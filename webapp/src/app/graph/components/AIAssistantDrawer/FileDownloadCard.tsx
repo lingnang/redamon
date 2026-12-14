@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { Download, FileCode, Loader2, AlertCircle, CheckCircle } from 'lucide-react'
 import { readApiError, toApiError } from '@/lib/apiError'
 import styles from './FileDownloadCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface FileDownloadCardProps {
   filepath: string
@@ -18,16 +19,15 @@ interface FileDownloadCardProps {
  * Cards of messages written before downloads were scoped to a project point at the shared
  * sandbox's /tmp and name no project: the route refuses them, so say why instead of asking.
  */
-const OUTSIDE_WORKSPACE = 'This file was saved outside the project\'s workspace and cannot be downloaded from the chat. Ask the agent to save it again.'
-
 export function FileDownloadCard({ filepath, filename, description, source, projectId }: FileDownloadCardProps) {
+  const { t } = useI18n()
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [downloaded, setDownloaded] = useState(false)
 
   const handleDownload = async () => {
     if (!projectId) {
-      setError(OUTSIDE_WORKSPACE)
+      setError(t('assistant.fileOutsideWorkspace'))
       return
     }
     setDownloading(true)
@@ -36,7 +36,7 @@ export function FileDownloadCard({ filepath, filename, description, source, proj
     try {
       const resp = await fetch(`/api/agent/files?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(filepath)}`)
 
-      if (!resp.ok) throw await readApiError(resp, 'Download failed')
+      if (!resp.ok) throw await readApiError(resp, t('assistant.downloadFailed'))
 
       const blob = await resp.blob()
       const url = URL.createObjectURL(blob)
@@ -47,7 +47,7 @@ export function FileDownloadCard({ filepath, filename, description, source, proj
       URL.revokeObjectURL(url)
       setDownloaded(true)
     } catch (err) {
-      setError(toApiError(err, 'Download failed').message)
+      setError(toApiError(err, t('assistant.downloadFailed')).message)
     } finally {
       setDownloading(false)
     }
@@ -74,7 +74,7 @@ export function FileDownloadCard({ filepath, filename, description, source, proj
         className={`${styles.downloadButton} ${downloaded ? styles.downloaded : ''}`}
         onClick={handleDownload}
         disabled={downloading}
-        title={downloaded ? 'Download again' : 'Download file'}
+        title={downloaded ? t('assistant.downloadAgain') : t('assistant.downloadFile')}
       >
         {downloading ? (
           <Loader2 size={16} className={styles.spinner} />
