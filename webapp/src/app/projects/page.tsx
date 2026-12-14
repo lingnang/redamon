@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useProjects, useDeleteProject, type ProjectListItem } from '@/hooks/useProjects'
 import { useUsers, useCreateUser, useDeleteUser } from '@/hooks/useUsers'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useOptionalAuth } from '@/providers/AuthProvider'
 import { useCan, useRbacFlags } from '@/hooks/useCan'
 import { useRefusalCheck } from '@/hooks/useRefusal'
@@ -36,6 +37,7 @@ const LIST_FILTERS: ReadonlyArray<{ value: ListFilter; label: string }> = [
 const OVERSIGHT_FILTER: { value: ListFilter; label: string } = { value: 'oversight', label: 'All projects (oversight)' }
 
 export default function ProjectsPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const { userId, setUserId, setCurrentProject, currentProject, checkAccessNow } = useProject()
   const { alertError, dangerConfirm, confirm } = useAlertModal()
@@ -306,14 +308,14 @@ export default function ProjectsPage() {
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <FolderOpen size={20} />
-          <h1 className={styles.title}>Projects</h1>
+          <h1 className={styles.title}>{t('projects.title')}</h1>
           <WikiInfoButton target="projects" title="Open Creating a Project wiki page" />
         </div>
         <div className={styles.headerActions}>
           <button
             className="iconButton"
             onClick={() => refetch()}
-            title="Refresh"
+            title={t('projects.refresh')}
           >
             <RefreshCw size={14} />
           </button>
@@ -324,18 +326,18 @@ export default function ProjectsPage() {
               title="Import project from backup"
             >
               <Upload size={14} />
-              Import Project
+              {t('projects.import')}
             </button>
           )}
           {userId ? (
             <Link href="/projects/new" className="primaryButton">
               <Plus size={14} />
-              New Project
+              {t('projects.new')}
             </Link>
           ) : (
             <button className="primaryButton" disabled>
               <Plus size={14} />
-              New Project
+              {t('projects.new')}
             </button>
           )}
         </div>
@@ -345,7 +347,7 @@ export default function ProjectsPage() {
         <div className={styles.userSelector}>
           <div className={styles.userSelectorLabel}>
             <Users size={14} />
-            <span>User:</span>
+            <span>{t('projects.user')}</span>
           </div>
           <select
             className="select"
@@ -360,7 +362,7 @@ export default function ProjectsPage() {
             disabled={!canSwitchUser}
             title={canSwitchUser ? undefined : 'Acting as another user needs the users:impersonate permission'}
           >
-            <option value="">Select a user</option>
+            <option value="">{t('projects.selectUser')}</option>
             {users?.map((user) => (
               <option key={user.id} value={user.id}>
                 {user.name} ({user.email})
