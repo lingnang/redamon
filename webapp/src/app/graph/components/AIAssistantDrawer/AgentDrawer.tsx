@@ -6,6 +6,7 @@ import { RefusalNotice } from '@/components/auth/ForbiddenNotice'
 import { AIAssistantDrawer } from './AIAssistantDrawer'
 import type { AIAssistantDrawerProps } from './types'
 import styles from './AIAssistantDrawer.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * The agent drawer the graph page mounts (step 3.16b, UI-12): the chat, or, for someone whose set
@@ -21,6 +22,7 @@ export function AgentDrawer(props: AIAssistantDrawerProps) {
 }
 
 function RefusedAgentDrawer({ isOpen, onClose, refusal }: Pick<AIAssistantDrawerProps, 'isOpen' | 'onClose'> & { refusal: Refusal }) {
+  const { t } = useI18n()
   return (
     <div className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ''}`} aria-hidden={!isOpen}>
       <div className={styles.header}>
@@ -29,11 +31,11 @@ function RefusedAgentDrawer({ isOpen, onClose, refusal }: Pick<AIAssistantDrawer
             <Bot size={16} />
           </div>
           <div className={styles.headerText}>
-            <h2 className={styles.title}>AI Agent</h2>
+            <h2 className={styles.title}>{t('assistant.aiAgent')}</h2>
           </div>
         </div>
         <div className={styles.headerActions}>
-          <button className={styles.closeButton} onClick={onClose} aria-label="Close assistant">
+          <button className={styles.closeButton} onClick={onClose} aria-label={t('assistant.closeAssistant')}>
             &times;
           </button>
         </div>
