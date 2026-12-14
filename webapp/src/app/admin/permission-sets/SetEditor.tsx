@@ -63,6 +63,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
   const words = SET_WORDS[kind]
   const one = kind === 'admin' ? t('admin.adminProfile') : t('admin.permissionSet')
   const pickHint = kind === 'admin' ? t('admin.profilePickHint') : t('admin.permissionSetPickHint')
+  const areaLabel = (area: { id: string; title: string }) => ({ administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'), projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'), workspace: t('admin.areaWorkspace'), graph: t('admin.areaGraph'), triage: t('admin.areaTriage'), reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins') }[area.id] ?? area.title)
   const [start] = useState(() => startOf(mode, givable))
   const [draft, setDraft] = useState<Draft>(start.draft)
   const [password, setPassword] = useState('')
@@ -152,7 +153,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
           <div className={styles.permissionChoices}>
             {groups.map(({ area, permissions }) => (
               <div key={area.id} className={choiceStyles.area}>
-                <p className={choiceStyles.areaTitle}>{area.title}</p>
+                <p className={choiceStyles.areaTitle}>{areaLabel(area)}</p>
                 {permissions.map((p) => {
                   const refused = !addable(p, original, givable)
                   const checked = draft.permissions.includes(p)
