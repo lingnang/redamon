@@ -151,12 +151,12 @@ export default function AdminOperationsPage() {
     lastReadAt.current = Date.now()
     setRefreshing(true)
     try {
-      const data = await fetchJson<OperationsView>('/api/admin/operations', { cache: 'no-store' }, 'Could not load the operations view')
+      const data = await fetchJson<OperationsView>('/api/admin/operations', { cache: 'no-store' }, t('admin.loadOperationsFailed'))
       hasData.current = true
       setView({ kind: 'ready', data })
       setRefreshError('')
     } catch (err) {
-      const error = toApiError(err, 'Could not load the operations view')
+      const error = toApiError(err, t('admin.loadOperationsFailed'))
       const permission = forbiddenPermission(error)
       if (permission) {
         hasData.current = false
@@ -201,25 +201,25 @@ export default function AdminOperationsPage() {
 
   async function stopAll() {
     const confirmed = await alerts.dangerConfirm(
-      'Every running agent run of every user stops now, with the tool calls it has in flight, and every Kali sandbox stops with its shells, sessions and tunnels. Scans and triage runs are not touched.',
-      'Stop every agent run',
-      { confirmLabel: 'Stop every run' },
+      t('admin.stopAllConfirm'),
+      t('admin.stopAllAgentRuns'),
+      { confirmLabel: t('admin.stopEveryRun') },
     )
     if (!confirmed) return
     setStopping('all')
     try {
       const answer = await fetchJson<{ scope: 'all' | 'own'; stopped: number; sandboxes?: unknown }>(
-        '/api/agent/emergency-stop-all', { method: 'POST' }, 'The emergency stop failed')
+        '/api/agent/emergency-stop-all', { method: 'POST' }, t('admin.emergencyStopFailed'))
       const { scope, stopped } = answer
       const runs = `${stopped} agent run${stopped === 1 ? '' : 's'}`
       const sandboxes = sandboxStopSummary(answer, scope)
       setNotice([scope === 'all'
-        ? `Emergency stop: stopped ${runs}.`
-        : `You may no longer stop other people's runs: stopped ${runs} of your own.`,
+        ? `${t('admin.emergencyStop')}: ${t('admin.stopped')} ${runs}.`
+        : `${t('admin.cannotStopOthers')}: ${t('admin.stopped')} ${runs} ${t('admin.ofYourOwn')}.`,
       sandboxes?.ok ? sandboxes.text : null].filter(Boolean).join(' '))
-      if (sandboxes && !sandboxes.ok) await alerts.alertError(`${sandboxes.text} Press "Stop every run" again to retry.`, 'Kali sandboxes not stopped')
+      if (sandboxes && !sandboxes.ok) await alerts.alertError(`${sandboxes.text} Press "Stop every run" again to retry.`, t('admin.kaliSandboxesNotStopped'))
     } catch (err) {
-      const error = toApiError(err, 'The emergency stop failed')
+      const error = toApiError(err, t('admin.emergencyStopFailed'))
       // A failed agent call still names what happened to the sandboxes.
       const sandboxes = sandboxStopSummary(error.body, undefined)
       await alerts.alertError([error.message, sandboxes?.text].filter(Boolean).join(' '), 'Emergency stop failed')
@@ -230,11 +230,11 @@ export default function AdminOperationsPage() {
   }
 
   async function stopSandbox(box: OpsSandbox) {
-    const who = personLabel(box.person)
+    const who = personLabel(box.person, t('admin.account'))
     const confirmed = await alerts.dangerConfirm(
       `${who}'s Kali sandbox stops now, both its own and any acting-as one: its shells, sessions and tunnels end, and files outside its project folders are lost.`,
-      'Stop this Kali sandbox',
-      { confirmLabel: 'Stop the sandbox' },
+      t('admin.stopKaliSandbox'),
+      { confirmLabel: t('admin.stopSandbox') },
     )
     if (!confirmed) return
     setStopping(`sandbox:${box.key}`)
@@ -243,10 +243,10 @@ export default function AdminOperationsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: box.person.id }),
-      }, 'Could not stop the sandbox')
-      setNotice(stopped > 0 ? `Stopped ${who}'s Kali sandbox.` : `${who}'s Kali sandbox had already stopped.`)
+      }, t('admin.stopSandboxFailed'))
+      setNotice(stopped > 0 ? `${t('admin.stoppedSandboxFor')} ${who}.` : `${t('admin.sandboxAlreadyStoppedFor')} ${who}.`)
     } catch (err) {
-      await alerts.alertError(toApiError(err, 'Could not stop the sandbox').message, 'Could not stop the sandbox')
+      await alerts.alertError(toApiError(err, t('admin.stopSandboxFailed')).message, t('admin.stopSandboxFailed'))
     } finally {
       setStopping(null)
       void load()
@@ -255,11 +255,11 @@ export default function AdminOperationsPage() {
 
   async function stopRun(run: OpsAgentRun) {
     const who = run.actor.name || `account ${run.actor.id}`
-    const where = projectName(run.project)
+    const where = projectName(run.project, t('admin.noProjectKnown'), t('admin.deletedProject'))
     const confirmed = await alerts.dangerConfirm(
       `${who}'s agent run in ${where} stops now, with the tool calls it has in flight. The conversation is kept.`,
-      'Stop this agent run',
-      { confirmLabel: 'Stop the run' },
+      t('admin.stopAgentRun'),
+      { confirmLabel: t('admin.stopRun') },
     )
     if (!confirmed) return
     setStopping(run.key)
@@ -268,10 +268,10 @@ export default function AdminOperationsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: run.actor.id, projectId: run.project.id, sessionId: run.sessionId }),
-      }, 'Could not stop the agent run')
-      setNotice(stopped ? `Stopped ${who}'s agent run in ${where}.` : `${who}'s run in ${where} had already ended.`)
+      }, t('admin.stopAgentRunFailed'))
+      setNotice(stopped ? `${t('admin.stoppedAgentRunFor')} ${who}，${where}。` : `${who} ${t('admin.runAlreadyEnded')} ${where}。`)
     } catch (err) {
-      await alerts.alertError(toApiError(err, 'Could not stop the agent run').message, 'Could not stop the run')
+      await alerts.alertError(toApiError(err, t('admin.stopAgentRunFailed')).message, t('admin.stopRunFailed'))
     } finally {
       setStopping(null)
       void load()
@@ -284,12 +284,12 @@ export default function AdminOperationsPage() {
     <div className={consoleStyles.page}>
       <ConsoleHeader
         icon={SECTION_ICONS.operations}
-        title="Operations"
-        lead={<>What runs on this instance now, whoever started it. The view reads it again every 30 seconds while this tab is in view; it shows names only, never a project&apos;s content.</>}
+        title={t('admin.operationsTitle')}
+        lead={t('admin.operationsLead')}
         actions={
           <>
             {data && (
-              <p className={styles.updated} aria-live="polite">Updated <time dateTime={data.generatedAt}>{whenLabel(data.generatedAt, '')}</time></p>
+              <p className={styles.updated} aria-live="polite">{t('admin.updated')} <time dateTime={data.generatedAt}>{whenLabel(data.generatedAt, '')}</time></p>
             )}
             {data?.actions.stopRuns && (
               <button
@@ -298,45 +298,45 @@ export default function AdminOperationsPage() {
                 onClick={() => void stopAll()}
                 disabled={stopping !== null}
               >
-                {stopping === 'all' ? 'Stopping…' : 'Stop every agent run'}
+                {stopping === 'all' ? 'Stopping…' : t('admin.stopAllAgentRuns')}
               </button>
             )}
             <button type="button" className={pageStyles.actionButton} onClick={() => void load()} disabled={refreshing}>
-              {refreshing ? 'Refreshing…' : 'Refresh now'}
+              {refreshing ? t('admin.refreshing') : t('admin.refreshNow')}
             </button>
           </>
         }
       />
       {refreshError && (
-        <p className={styles.refreshError} role="alert">Could not refresh: {refreshError}. The lists below are from the last successful read.</p>
+        <p className={styles.refreshError} role="alert">{t('admin.refreshFailed')}: {refreshError}。{t('admin.lastSuccessfulRead') }</p>
       )}
       {notice && <p className={overviewStyles.notice} role="status">{notice}</p>}
 
-      {view.kind === 'loading' && <p className={consoleStyles.state} role="status">Loading the operations view…</p>}
+      {view.kind === 'loading' && <p className={consoleStyles.state} role="status">{t('admin.loadingOperations')}</p>}
       {view.kind === 'denied' && <ForbiddenNotice permission={view.permission} />}
       {view.kind === 'error' && (
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{view.message}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void load()}>Retry</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void load()}>{t('admin.retry')}</button>
         </div>
       )}
 
       {data && (
         <>
-          <Section id="ops-agent-runs" title="Agent runs" count={data.agentRuns.runs.filter((r) => r.running).length}>
-            <SourceDown state={data.agentRuns.state} what="Agent runs cannot be listed now" />
+          <Section id="ops-agent-runs" title={t('admin.agentRuns')} count={data.agentRuns.runs.filter((r) => r.running).length}>
+            <SourceDown state={data.agentRuns.state} what={t('admin.agentRunsUnavailable')} />
             {data.agentRuns.state.ok && (data.agentRuns.runs.length === 0 ? (
-              <p className={consoleStyles.state}>No agent session is open and no agent run is in progress.</p>
+              <p className={consoleStyles.state}>{t('admin.noAgentRuns')}</p>
             ) : (
-              <Table label="Agent runs" head={['Project', 'Owner', 'Run by', 'State', 'Actions']}>
+              <Table label={t('admin.agentRuns')} head={[t('admin.project'), t('admin.owner'), t('admin.runBy'), t('admin.state'), t('admin.actions')]}>
                 {data.agentRuns.runs.map((run) => (
                   <tr key={run.key} className={pageStyles.tr}>
                     <ProjectCells project={run.project} linkUsers={linkUsers} />
                     <ActorCell actor={run.actor} realActor={run.realActor} linkUsers={linkUsers} />
                     <td className={pageStyles.td}>
                       <span className={pageStyles.cellStack}>
-                        <span>{run.running ? 'Running' : 'Idle'}</span>
-                        <span className={pageStyles.email}>{run.connected ? 'a tab is open' : 'no tab open'}</span>
+                        <span>{run.running ? t('admin.running') : t('admin.idle')}</span>
+                        <span className={pageStyles.email}>{run.connected ? t('admin.tabOpen') : t('admin.noTabOpen')}</span>
                       </span>
                     </td>
                     <td className={pageStyles.td}>
@@ -344,11 +344,11 @@ export default function AdminOperationsPage() {
                         <button
                           type="button"
                           className={`${pageStyles.actionButton} ${pageStyles.deleteButton}`}
-                          aria-label={`Stop ${run.actor.name || run.actor.id}'s agent run in ${projectName(run.project)}`}
+                          aria-label={`Stop ${run.actor.name || run.actor.id}'s agent run in ${projectName(run.project, t('admin.noProjectKnown'), t('admin.deletedProject'))}`}
                           onClick={() => void stopRun(run)}
                           disabled={stopping !== null}
                         >
-                          {stopping === run.key ? 'Stopping…' : 'Stop'}
+                          {stopping === run.key ? t('admin.stopping') : t('admin.stop')}
                         </button>
                       )}
                     </td>
@@ -358,17 +358,17 @@ export default function AdminOperationsPage() {
             ))}
           </Section>
 
-          <Section id="ops-scans" title="Scans running" count={data.scans.running.length}>
-            <SourceDown state={data.scans.orchestrator} what="Only the scans the database records are listed" />
+          <Section id="ops-scans" title={t('admin.scansRunning')} count={data.scans.running.length}>
+            <SourceDown state={data.scans.orchestrator} what={t('admin.databaseScansOnly')} />
             {data.scans.running.length === 0 ? (
-              <p className={consoleStyles.state}>No scan is running.</p>
+              <p className={consoleStyles.state}>{t('admin.noScansRunning')}</p>
             ) : (
-              <Table label="Scans running" head={['Scan', 'Project', 'Owner', 'Run as', 'Status', 'Started']}>
+              <Table label={t('admin.scansRunning')} head={[t('admin.scan'), t('admin.project'), t('admin.owner'), t('admin.runAs'), t('admin.status'), t('admin.started')]}>
                 {data.scans.running.map((s) => (
                   <tr key={s.key} className={pageStyles.tr}>
                     <td className={pageStyles.td}>{scanKind(s)}</td>
                     <ProjectCells project={s.project} linkUsers={linkUsers} />
-                    <ActorCell actor={s.actor} linkUsers={linkUsers} fallback="No person (a schedule or the system)" />
+                    <ActorCell actor={s.actor} linkUsers={linkUsers} fallback={t('admin.noPersonScheduleSystem')} />
                     <td className={pageStyles.td}>{s.status}</td>
                     <td className={pageStyles.td}><When iso={s.startedAt} /></td>
                   </tr>
@@ -377,23 +377,23 @@ export default function AdminOperationsPage() {
             )}
           </Section>
 
-          <Section id="ops-queued" title="Queued scans" count={data.scans.queuedTotal}>
+          <Section id="ops-queued" title={t('admin.queuedScans')} count={data.scans.queuedTotal}>
             {data.scans.queued.length === 0 ? (
-              <p className={consoleStyles.state}>No scan is waiting in the queue.</p>
+              <p className={consoleStyles.state}>{t('admin.noScansQueued')}</p>
             ) : (
               <>
                 {data.scans.queuedTotal > data.scans.queued.length && (
-                  <p className={overviewStyles.count}>Showing the first {data.scans.queued.length} of {data.scans.queuedTotal}, in the order they will start.</p>
+                  <p className={overviewStyles.count}>{t('admin.showingQueuedScans').replace('{shown}', String(data.scans.queued.length)).replace('{total}', String(data.scans.queuedTotal))}</p>
                 )}
-                <Table label="Queued scans" head={['Scan', 'Project', 'Owner', 'Run as', 'Status', 'Queued']}>
+                <Table label={t('admin.queuedScans')} head={[t('admin.scan'), t('admin.project'), t('admin.owner'), t('admin.runAs'), t('admin.status'), t('admin.queued')]}>
                   {data.scans.queued.map((s) => (
                     <tr key={s.key} className={pageStyles.tr}>
                       <td className={pageStyles.td}>{scanKind(s)}</td>
                       <ProjectCells project={s.project} linkUsers={linkUsers} />
-                      <ActorCell actor={s.actor} linkUsers={linkUsers} fallback="No person (a schedule or the system)" />
+                      <ActorCell actor={s.actor} linkUsers={linkUsers} fallback={t('admin.noPersonScheduleSystem')} />
                       <td className={pageStyles.td}>
                         <span className={pageStyles.cellStack}>
-                          <span>{s.status === 'needs_review' ? 'Needs review' : 'Queued'}</span>
+                          <span>{s.status === 'needs_review' ? t('admin.needsReview') : t('admin.queued')}</span>
                           {s.blockedReason && <span className={pageStyles.email}>{s.blockedReason}</span>}
                         </span>
                       </td>
@@ -405,17 +405,17 @@ export default function AdminOperationsPage() {
             )}
           </Section>
 
-          <Section id="ops-triage" title="Triage runs" count={data.triageRuns.length}>
+          <Section id="ops-triage" title={t('admin.triageRuns')} count={data.triageRuns.length}>
             {data.triageRuns.length === 0 ? (
-              <p className={consoleStyles.state}>No triage run is in progress.</p>
+              <p className={consoleStyles.state}>{t('admin.noTriageRuns')}</p>
             ) : (
-              <Table label="Triage runs" head={['Project', 'Owner', 'Run by', 'Started from', 'Progress', 'Started']}>
+              <Table label={t('admin.triageRuns')} head={[t('admin.project'), t('admin.owner'), t('admin.runBy'), t('admin.startedFrom'), t('admin.progress'), t('admin.started')]}>
                 {data.triageRuns.map((r: OpsTriageRun) => (
                   <tr key={r.id} className={pageStyles.tr}>
                     <ProjectCells project={r.project} linkUsers={linkUsers} />
                     <ActorCell actor={r.actor} realActor={r.realActor} linkUsers={linkUsers} />
-                    <td className={pageStyles.td}>{r.trigger === 'mcp' ? 'An MCP client' : 'The app'}</td>
-                    <td className={pageStyles.td}>{r.status === 'publishing' ? 'Publishing' : `${r.phase || 'Running'} · ${r.progress}%`}</td>
+                    <td className={pageStyles.td}>{r.trigger === 'mcp' ? t('admin.mcpClient') : t('admin.app')}</td>
+                    <td className={pageStyles.td}>{r.status === 'publishing' ? t('admin.publishing') : `${r.phase || t('admin.running')} · ${r.progress}%`}</td>
                     <td className={pageStyles.td}><When iso={r.startedAt} /></td>
                   </tr>
                 ))}
@@ -423,18 +423,18 @@ export default function AdminOperationsPage() {
             )}
           </Section>
 
-          <Section id="ops-shells" title="Shell sessions" count={data.shells.sessions.length}>
-            <SourceDown state={data.shells.state} what="Shell sessions cannot be listed now" />
+          <Section id="ops-shells" title={t('admin.shellSessions')} count={data.shells.sessions.length}>
+            <SourceDown state={data.shells.state} what={t('admin.shellSessionsUnavailable')} />
             {data.shells.state.ok && data.shells.unavailable > 0 && (
               <p className={styles.sourceDown} role="status">{partialAnswerLine(data.shells.unavailable)}</p>
             )}
             {data.shells.state.ok && (data.shells.sessions.length === 0 ? (
-              <p className={consoleStyles.state}>No shell session or listener is open.</p>
+              <p className={consoleStyles.state}>{t('admin.noShellSessions')}</p>
             ) : (
-              <Table label="Shell sessions" head={['Session', 'Project', 'Owner', 'Person']}>
+              <Table label={t('admin.shellSessions')} head={[t('admin.session'), t('admin.project'), t('admin.owner'), t('admin.person')]}>
                 {data.shells.sessions.map((s: OpsShell) => (
                   <tr key={s.key} className={pageStyles.tr}>
-                    <td className={pageStyles.td}>{s.kind === 'listener' ? 'Listener' : 'Session'} {s.id} · {s.type}{s.sandbox && ` · sandbox ${s.sandbox}`}</td>
+                    <td className={pageStyles.td}>{s.kind === 'listener' ? t('admin.listener') : t('admin.session')} {s.id} · {s.type}{s.sandbox && ` · ${t('admin.sandbox')} ${s.sandbox}`}</td>
                     <ProjectCells project={s.project} linkUsers={linkUsers} />
                     <td className={pageStyles.td}><Person person={s.person} linkUsers={linkUsers} /></td>
                   </tr>
@@ -446,17 +446,17 @@ export default function AdminOperationsPage() {
             )}
           </Section>
 
-          <Section id="ops-sandboxes" title="Kali sandboxes" count={data.sandboxes.list.length}>
-            <SourceDown state={data.sandboxes.state} what="Kali sandboxes cannot be listed now" />
+          <Section id="ops-sandboxes" title={t('admin.kaliSandboxes')} count={data.sandboxes.list.length}>
+            <SourceDown state={data.sandboxes.state} what={t('admin.kaliSandboxesUnavailable')} />
             {data.sandboxes.state.ok && (data.sandboxes.list.length === 0 ? (
-              <p className={consoleStyles.state}>No Kali sandbox is running.</p>
+              <p className={consoleStyles.state}>{t('admin.noKaliSandboxes')}</p>
             ) : (
-              <Table label="Kali sandboxes" head={['Person', 'Works as', 'State', 'Reverse port', 'Started', 'Last used', 'Stops', 'Actions']}>
+              <Table label={t('admin.kaliSandboxes')} head={[t('admin.person'), t('admin.worksAs'), t('admin.state'), t('admin.reversePort'), t('admin.started'), t('admin.lastUsed'), t('admin.stops'), t('admin.actions')]}>
                 {data.sandboxes.list.map((box) => (
                   <tr key={box.key} className={pageStyles.tr}>
                     <td className={pageStyles.td}><Person person={box.person} linkUsers={linkUsers} /></td>
-                    <td className={pageStyles.td}>{SANDBOX_VIEWS[box.view] ?? box.view}</td>
-                    <td className={pageStyles.td}>{SANDBOX_STATES[box.state] ?? box.state}</td>
+                    <td className={pageStyles.td}>{sandboxViews[box.view] ?? box.view}</td>
+                    <td className={pageStyles.td}>{sandboxStates[box.state] ?? box.state}</td>
                     <td className={pageStyles.td} data-testid="ops-sandbox-port">{reversePortCell(box.reversePort) ?? <span className={overviewStyles.muted}>-</span>}</td>
                     <td className={pageStyles.td}><When iso={box.createdAt} /></td>
                     <td className={pageStyles.td}><When iso={box.lastUsed} /></td>
@@ -466,11 +466,11 @@ export default function AdminOperationsPage() {
                         <button
                           type="button"
                           className={`${pageStyles.actionButton} ${pageStyles.deleteButton}`}
-                          aria-label={`Stop ${personLabel(box.person)}'s Kali sandbox`}
+                          aria-label={`Stop ${personLabel(box.person, t('admin.account'))}'s Kali sandbox`}
                           onClick={() => void stopSandbox(box)}
                           disabled={stopping !== null}
                         >
-                          {stopping === `sandbox:${box.key}` ? 'Stopping…' : 'Stop'}
+                          {stopping === `sandbox:${box.key}` ? t('admin.stopping') : t('admin.stop')}
                         </button>
                       )}
                     </td>
