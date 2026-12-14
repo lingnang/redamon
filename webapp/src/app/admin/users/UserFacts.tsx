@@ -1,9 +1,9 @@
 'use client'
 
-import { ACCOUNT_TYPE_LABEL } from '@/components/auth/IdentityLabel'
 import type { DirectoryRow, SetRef } from '@/lib/authz/userDirectory'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from './users.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The words and cells the directory and the detail both show for an account (step 6.2). */
 
@@ -14,7 +14,9 @@ const TYPE_TONE: Record<DirectoryRow['accountType'], string> = {
 }
 
 export function TypeBadge({ type }: { type: DirectoryRow['accountType'] }) {
-  return <span className={`${pageStyles.badge} ${TYPE_TONE[type]}`}>{ACCOUNT_TYPE_LABEL[type]}</span>
+  const { t } = useI18n()
+  const label = type === 'root' ? t('admin.root') : type === 'admin' ? t('admin.admin') : t('admin.member')
+  return <span className={`${pageStyles.badge} ${TYPE_TONE[type]}`}>{label}</span>
 }
 
 export const STATUS_LABEL: Record<string, string> = { active: 'Active', invited: 'Invited', disabled: 'Disabled' }
@@ -25,10 +27,11 @@ const STATUS_TONE: Record<string, string> = {
 }
 
 export function StatusCell({ status, mustChange }: { status: string; mustChange: boolean }) {
+  const { t } = useI18n()
   return (
     <span className={pageStyles.cellStack}>
-      <span className={`${pageStyles.badge} ${STATUS_TONE[status] ?? pageStyles.badgeStandard}`}>{STATUS_LABEL[status] ?? status}</span>
-      {mustChange && <span className={`${pageStyles.badge} ${pageStyles.badgeWarn}`}>Must change password</span>}
+      <span className={`${pageStyles.badge} ${STATUS_TONE[status] ?? pageStyles.badgeStandard}`}>{status === 'active' ? t('admin.active') : status === 'invited' ? t('admin.invited') : status === 'disabled' ? t('admin.disabled') : status}</span>
+      {mustChange && <span className={`${pageStyles.badge} ${pageStyles.badgeWarn}`}>{t('admin.mustChangePassword')}</span>}
     </span>
   )
 }
@@ -38,9 +41,10 @@ export function StatusCell({ status, mustChange }: { status: string; mustChange:
  * account without one may have signed in before that: "Not recorded", never "Never".
  */
 export function LastLogin({ at }: { at: string | null }) {
+  const { t } = useI18n()
   const when = at ? new Date(at) : null
   if (!when || Number.isNaN(when.getTime())) {
-    return <span className={pageStyles.badgeNo} title="No sign-in recorded since this version">Not recorded</span>
+    return <span className={pageStyles.badgeNo} title={t('admin.noSignInRecorded')}>{t('admin.notRecorded')}</span>
   }
   return (
     <time dateTime={when.toISOString()} title={when.toLocaleString()}>
@@ -49,20 +53,21 @@ export function LastLogin({ at }: { at: string | null }) {
   )
 }
 
-function setName(s: SetRef): string {
-  return s.name ?? 'Deleted set'
+function setName(s: SetRef, fallback: string): string {
+  return s.name ?? fallback
 }
 
 /** A member's sets, an admin's profile, or Root's every permission. */
 export function SetsCell({ row }: { row: Pick<DirectoryRow, 'accountType' | 'sets' | 'profile'> }) {
-  if (row.accountType === 'root') return <span className={styles.muted}>Every permission</span>
-  if (row.profile) return <span title="Admin profile">{setName(row.profile)}</span>
+  const { t } = useI18n()
+  if (row.accountType === 'root') return <span className={styles.muted}>{t('admin.everyPermission')}</span>
+  if (row.profile) return <span title={t('admin.adminProfile')}>{setName(row.profile, t('admin.deletedSet'))}</span>
   if (!row.sets || row.sets.length === 0) {
-    return <span className={styles.muted} title="No set assigned: the account holds the default set for members">Default set</span>
+    return <span className={styles.muted} title={t('admin.noSetAssigned')}>{t('admin.defaultSet')}</span>
   }
   return (
-    <ul className={styles.setList} aria-label="Permission sets">
-      {row.sets.map((s) => <li key={s.id} className={s.name ? undefined : styles.muted}>{setName(s)}</li>)}
+    <ul className={styles.setList} aria-label={t('admin.permissionSets')}>
+      {row.sets.map((s) => <li key={s.id} className={s.name ? undefined : styles.muted}>{setName(s, t('admin.deletedSet'))}</li>)}
     </ul>
   )
 }
