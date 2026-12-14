@@ -44,7 +44,7 @@ export function ApiKeyModal({
       <div className={styles.apiKeyModal} onClick={e => e.stopPropagation()}>
         <h3 className={styles.apiKeyModalTitle}>{info.label} {t('assistant.apiKey')}</h3>
         <div className="formGroup">
-          <label className="formLabel">{info.label} API Key</label>
+          <label className="formLabel">{info.label} {t('assistant.apiKey')}</label>
           <div className={styles.apiKeyInputWrapper}>
             <input
               className="textInput"
