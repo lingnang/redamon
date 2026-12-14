@@ -9,6 +9,7 @@ import { failureText } from '@/components/settings/failureText'
 import { DEFAULT_MEMBER_SET_ID } from '@/lib/authz/builtinSets'
 import { FieldRow, Panel, RootOnlyNote, Rows } from './Panel'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SetRow { id: string; name: string; description: string | null; builtin: boolean; holders: number }
 
@@ -19,9 +20,6 @@ type View =
   | { kind: 'ready'; sets: SetRow[]; current: string }
 
 const SETS_URL = '/api/admin/permission-sets'
-const LOAD_FAILED = "Couldn't load the permission sets"
-const SAVE_FAILED = 'The default set was not changed'
-
 /**
  * The defaults for new members: the member permission set a member gets while never assigned one
  * (step 3.11, PE-17). Read from the permission sets list (roles:manage or users:assign_permissions)
@@ -29,6 +27,7 @@ const SAVE_FAILED = 'The default set was not changed'
  * Root's, with its password. No stored default reads as the built-in Default member set.
  */
 export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean; unconfirmedRoot: boolean }) {
+  const { t } = useI18n()
   const toast = useToast()
   const [view, setView] = useState<View>({ kind: 'loading' })
   const [pick, setPick] = useState('')
@@ -39,7 +38,7 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
     try {
       const res = await fetch(SETS_URL, { cache: 'no-store' })
       if (!res.ok) {
-        const err = await readApiError(res, LOAD_FAILED)
+        const err = await readApiError(res, t('admin.couldNotListPermissionSets'))
         const permission = forbiddenPermission(err)
         setView(permission ? { kind: 'denied', permission } : { kind: 'error', message: err.message })
         return
@@ -49,16 +48,16 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
       setView({ kind: 'ready', sets: body.sets ?? [], current })
       setPick(current)
     } catch (err) {
-      setView({ kind: 'error', message: failureText(LOAD_FAILED, err) })
+      setView({ kind: 'error', message: failureText(t('admin.couldNotListPermissionSets'), err) })
     }
-  }, [])
+  }, [t])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch in an effect: load() also serves Retry, so it starts from the loading state
   useEffect(() => { load() }, [load])
 
-  const lead = 'The permission set a member gets until an administrator assigns one: new members, and members never assigned a set.'
+  const lead = t('admin.defaultMemberSetLead')
   if (view.kind === 'loading') {
-    return <Panel id="default-set" title="Defaults for new members" lead={lead}><p className={styles.state} role="status">Loading the permission sets…</p></Panel>
+    return <Panel id="default-set" title={t('admin.defaultsForNewMembers')} lead={lead}><p className={styles.state} role="status">{t('admin.loadingPermissionSets')}</p></Panel>
   }
   if (view.kind === 'denied') {
     return <Panel id="default-set" title="Defaults for new members" lead={lead}><ForbiddenNotice permission={view.permission} /></Panel>
@@ -68,7 +67,7 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
       <Panel id="default-set" title="Defaults for new members" lead={lead}>
         <div className={styles.error} role="alert">
           {view.message}.{' '}
-          <button type="button" className="textButton" onClick={load}>Retry</button>
+          <button type="button" className="textButton" onClick={load}>{t('admin.retry')}</button>
         </div>
       </Panel>
     )
@@ -79,7 +78,7 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
     return (
       <Panel id="default-set" title="Defaults for new members" lead={lead}>
         <dl className={styles.readList}>
-          <dt>Default member set</dt>
+          <dt>{t('admin.defaultMemberSet')}</dt>
           <dd>{nameOf(view.current)}</dd>
         </dl>
         <RootOnlyNote unconfirmedRoot={unconfirmedRoot} />
@@ -98,8 +97,8 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
         <Rows>
           <FieldRow
             id="default-member-set"
-            label="Default member set"
-            hint="A member never assigned a set who loses a permission with the change is signed out."
+            label={t('admin.defaultMemberSet')}
+            hint={t('admin.defaultSetChangeSignsOutHint')}
           >
             <select
               id="default-member-set"
@@ -109,32 +108,32 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
               onChange={(e) => setPick(e.target.value)}
             >
               {view.sets.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}{s.builtin ? ' (built-in)' : ''}</option>
+                <option key={s.id} value={s.id}>{s.name}{s.builtin ? ` (${t('admin.builtIn')})` : ''}</option>
               ))}
             </select>
           </FieldRow>
         </Rows>
         <div className={styles.actions}>
-          <button type="submit" className="primaryButton" disabled={!pick || pick === view.current}>Make it the default</button>
-          <span className={styles.hint}>Saving asks for your password.</span>
+          <button type="submit" className="primaryButton" disabled={!pick || pick === view.current}>{t('admin.makeDefault')}</button>
+          <span className={styles.hint}>{t('admin.savingNeedsPassword')}</span>
         </div>
       </form>
       <StepUpModal
         isOpen={confirming}
-        title="Change the default member set"
-        message={`New members and members never assigned a set will hold "${nameOf(pick)}" instead of "${nameOf(view.current)}". Those who lose a permission are signed out. Enter your password to confirm.`}
-        confirmLabel="Make it the default"
+        title={t('admin.changeDefaultMemberSet')}
+        message={t('admin.changeDefaultSetConfirm').replace('{new}', nameOf(pick)).replace('{old}', nameOf(view.current))}
+        confirmLabel={t('admin.makeDefault')}
         onConfirm={async (password) => {
           const res = await fetch(`${SETS_URL}/${encodeURIComponent(pick)}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ instanceDefault: true, stepUpPassword: password }),
           })
-          if (!res.ok) throw await readApiError(res, SAVE_FAILED)
+          if (!res.ok) throw await readApiError(res, t('admin.defaultSetNotChanged'))
           const body = await res.json() as { signedOut?: number }
           toast.success(body.signedOut
-            ? `Default member set changed; ${body.signedOut} member(s) signed out`
-            : 'Default member set changed')
+            ? t('admin.defaultSetChangedWithSignOut').replace('{count}', String(body.signedOut))
+            : t('admin.defaultSetChanged'))
           setView((v) => (v.kind === 'ready' ? { ...v, current: pick } : v))
         }}
         onClose={() => setConfirming(false)}
