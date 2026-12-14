@@ -397,6 +397,8 @@ export const messages = {
     'admin.loadingInstance': 'Loading the instance settings…',
     'admin.noInstanceSections': 'No section of this page is open to you.',
     'admin.instanceSections': 'Instance sections'
+    'admin.couldNotReadMoreAuditRows': 'Could not read more rows',
+    'admin.couldNotReadAudit': 'Could not read the audit log',
     'admin.auditTitle': 'Audit',
     'admin.auditLead': 'Who did what and when. Rows are never deleted from here; the instance’s audit retention decides how long they are kept.',
     'admin.exportFilteredRows': 'Export the rows these filters select',
@@ -887,6 +889,8 @@ export const messages = {
     'admin.loadingInstance': '正在加载实例设置…',
     'admin.noInstanceSections': '你无权访问此页面中的任何分区。',
     'admin.instanceSections': '实例设置分区'
+    'admin.couldNotReadMoreAuditRows': '无法读取更多记录',
+    'admin.couldNotReadAudit': '无法读取审计日志',
     'admin.auditTitle': '审计日志',
     'admin.auditLead': '查看谁在何时执行了什么操作。此处不会删除记录；记录保留时长由实例的审计保留策略决定。',
     'admin.exportFilteredRows': '导出符合当前筛选条件的记录',
