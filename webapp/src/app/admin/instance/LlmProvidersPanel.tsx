@@ -147,14 +147,14 @@ export function LlmProvidersPanel() {
     if (!draft || !draft.name.trim()) return
     const d = draft
     setPending({
-      title: d.id ? 'Save the instance LLM provider' : 'Add an instance LLM provider',
-      message: `"${d.name.trim()}" will be offered to the holders of ${d.setIds.length} permission set(s). Enter your password to confirm.`,
-      confirmLabel: d.id ? 'Save' : 'Add',
+      title: d.id ? t('admin.saveInstanceLlmProvider') : t('admin.addInstanceLlmProvider'),
+      message: t('admin.instanceLlmProviderSaveConfirm').replace('{name}', d.name.trim()).replace('{count}', String(d.setIds.length)),
+      confirmLabel: d.id ? t('admin.save') : t('admin.add'),
       run: async (password) => {
         await send(d.id ? `${LLM_PROVIDERS_URL}/${encodeURIComponent(d.id)}` : LLM_PROVIDERS_URL, d.id ? 'PUT' : 'POST',
-          { ...providerBody(d), stepUpPassword: password }, SAVE_FAILED)
+          { ...providerBody(d), stepUpPassword: password }, t('admin.instanceLlmProviderSaveFailed'))
         void invalidateInstanceProviderReads(queryClient)
-        toast.success(d.id ? 'Instance LLM provider saved' : 'Instance LLM provider added')
+        toast.success(d.id ? t('admin.instanceLlmProviderSaved') : t('admin.instanceLlmProviderAdded'))
         setDraft(null)
         await load()
       },
@@ -163,31 +163,30 @@ export function LlmProvidersPanel() {
 
   const remove = async (p: ProviderRow) => {
     const ok = await dangerConfirm(
-      `Delete "${p.name}"? Its holders lose its models at once, and a project or feature set to one of them stops until someone picks another model.`,
-      'Delete the instance LLM provider', { confirmLabel: 'Delete' })
+      t('admin.deleteInstanceLlmProviderConfirm').replace('{name}', p.name),
+      t('admin.deleteInstanceLlmProvider'), { confirmLabel: t('admin.delete') })
     if (!ok) return
     setPending({
-      title: 'Delete the instance LLM provider',
-      message: `Enter your password to delete "${p.name}".`,
-      confirmLabel: 'Delete',
+      title: t('admin.deleteInstanceLlmProvider'),
+      message: t('admin.enterPasswordDeleteProvider').replace('{name}', p.name),
+      confirmLabel: t('admin.delete'),
       run: async (password) => {
-        await send(`${LLM_PROVIDERS_URL}/${encodeURIComponent(p.id)}`, 'DELETE', { stepUpPassword: password }, DELETE_FAILED)
+        await send(`${LLM_PROVIDERS_URL}/${encodeURIComponent(p.id)}`, 'DELETE', { stepUpPassword: password }, t('admin.instanceLlmProviderDeleteFailed'))
         void invalidateInstanceProviderReads(queryClient)
-        toast.success('Instance LLM provider deleted')
+        toast.success(t('admin.instanceLlmProviderDeleted'))
         await load()
       },
     })
   }
 
   const savePolicy = () => setPending({
-    title: 'Change the bring-your-own policy',
+    title: t('admin.changeBringYourOwnPolicy'),
     message: byoDraft
-      ? 'Accounts without the "Add your own LLM providers" permission will no longer have the agent use the providers they added. Enter your password to confirm.'
-      : 'The agent will again use the providers every account added itself. Enter your password to confirm.',
-    confirmLabel: 'Save the policy',
+      ? t('admin.byoPolicyDisableConfirm') : t('admin.byoPolicyEnableConfirm'),
+    confirmLabel: t('admin.savePolicy'),
     run: async (password) => {
-      await send(`${LLM_PROVIDERS_URL}/policy`, 'PUT', { byoLlmForbidden: byoDraft, stepUpPassword: password }, POLICY_FAILED)
-      toast.success('Policy saved')
+      await send(`${LLM_PROVIDERS_URL}/policy`, 'PUT', { byoLlmForbidden: byoDraft, stepUpPassword: password }, t('admin.byoPolicySaveFailed'))
+      toast.success(t('admin.policySaved'))
       await load()
     },
   })
