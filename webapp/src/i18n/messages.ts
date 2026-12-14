@@ -1152,7 +1152,7 @@
     'admin.section.audit': 'Audit',
     'admin.section.instance': 'Instance',
   },
-  'zh-CN': {,
+  'zh-CN': {
     'assistant.testingModeConfirm': '智能体会保留目前已发现的内容，并使用代码工具读取 {label}。此操作在当前会话中不可撤销；如需切回黑盒模式，请新建会话。已运行过的会话会在报告中标记为灰盒模式。',
     'assistant.switchToWhiteBoxQuestion': '要将此会话切换为白盒模式吗？',
     'assistant.switchToWhiteBox': '切换为白盒模式',
@@ -2245,6 +2245,8 @@
     'admin.revoking': "正在撤销…",
     'admin.revokeAdminSession': "撤销管理员会话",
     'admin.revokeAdminSessionConfirm': "确定将 {subject} 从 {browser} 退出吗？请使用你自己的密码确认。",
+    'admin.write': '写入',
+    'admin.mcpToken': 'MCP 令牌',
     'admin.usersTitle': '用户',
     'admin.usersLead': '此实例中的所有账户：包括邀请、状态、权限集和登录记录。',
     'admin.inviteUser': '邀请用户',
