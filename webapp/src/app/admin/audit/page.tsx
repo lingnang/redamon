@@ -21,6 +21,7 @@ import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import usersStyles from '../users/users.module.css'
 import styles from './audit.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type ExportFormat = 'csv' | 'json'
 
@@ -33,6 +34,7 @@ type ExportFormat = 'csv' | 'json'
  * this page renders; nothing here deletes a row.
  */
 export default function AdminAuditPage() {
+  const { t } = useI18n()
   const uid = useId()
   const canExport = useCan('audit:export')
   const { alertError } = useAlertModal()
@@ -89,7 +91,7 @@ export default function AdminAuditPage() {
     setExported(null)
     try {
       const res = await fetch(`/api/admin/audit/export?${queryOf(view, { format })}`, { cache: 'no-store' })
-      if (!res.ok) throw await readApiError(res, 'Could not export the audit log')
+      if (!res.ok) throw await readApiError(res, t('admin.exportAuditFailed'))
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
@@ -103,9 +105,9 @@ export default function AdminAuditPage() {
       const total = res.headers.get('x-audit-export-total') ?? rows
       setExported(res.headers.get('x-audit-export-truncated') === 'true'
         ? `Exported the first ${rows} of ${total} rows: narrow the filters to export the rest.`
-        : `Exported ${rows} row${rows === '1' ? '' : 's'}.`)
+        : t('admin.exportedRows').replace('{rows}', rows))
     } catch (err) {
-      await alertError(toApiError(err, 'Could not export the audit log').message, 'Export failed')
+      await alertError(toApiError(err, t('admin.exportAuditFailed')).message, t('admin.exportFailed'))
     } finally {
       setExporting(null)
     }
@@ -113,19 +115,28 @@ export default function AdminAuditPage() {
 
   const filtered = hasFilters(view)
   const fields = TAB_FILTERS[view.table]
-  const tabLabel = TABS.find((t) => t.id === view.table)!.label
+  const tabLabels = { audit: t('admin.auditTab'), act_as: t('admin.actAsTab'), fireteam: t('admin.fireteamTab') }
+  const fieldLabels = {
+    actor: t('admin.actor'), onBehalfOf: t('admin.onBehalfOf'), target: t('admin.target'), targetType: t('admin.targetType'),
+    project: t('admin.projectId'), action: t('admin.action'), group: t('admin.kind'), from: t('admin.from'), to: t('admin.to'),
+  }
+  const fieldHints = {
+    actor: t('admin.emailOrAccountId'), onBehalfOf: t('admin.accountAdminActedAs'), target: t('admin.emailOrId'),
+    targetType: t('admin.targetTypeHint'), action: t('admin.actionHint'),
+  }
+  const tabLabel = tabLabels[view.table]
 
   return (
     <div className={consoleStyles.page}>
       <ConsoleHeader
         icon={SECTION_ICONS.audit}
-        title="Audit"
-        lead={<>Who did what and when. Rows are never deleted from here; the instance&apos;s audit retention decides how long they are kept.</>}
+        title={t('admin.auditTitle')}
+        lead={t('admin.auditLead')}
         actions={canExport ? (
-          <div className={pageStyles.actions} role="group" aria-label="Export the rows these filters select">
+          <div className={pageStyles.actions} role="group" aria-label={t('admin.exportFilteredRows')}>
             {(['csv', 'json'] as const).map((f) => (
               <button key={f} type="button" className={pageStyles.actionButton} onClick={() => void exportAs(f)} disabled={exporting !== null}>
-                {exporting === f ? 'Exporting…' : `Export ${f.toUpperCase()}`}
+                {exporting === f ? t('admin.exporting') : `${t('admin.export')} ${f.toUpperCase()}`}
               </button>
             ))}
           </div>
@@ -133,7 +144,7 @@ export default function AdminAuditPage() {
       />
       <RetentionStatus />
 
-      <div role="tablist" aria-label="Audit tables" className={styles.tabs}>
+      <div role="tablist" aria-label={t('admin.auditTables')} className={styles.tabs}>
         {TABS.map((t, i) => (
           <button
             key={t.id}
@@ -148,19 +159,19 @@ export default function AdminAuditPage() {
             onClick={() => switchTab(t.id)}
             onKeyDown={(e) => tabKey(e, i)}
           >
-            {t.label}
+            {tabLabels[t.id]}
           </button>
         ))}
       </div>
 
       <div role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${view.table}`} className={styles.panel}>
-        <form className={usersStyles.filters} onSubmit={submit} role="search" aria-label={`Filter the ${tabLabel} rows`}>
+        <form className={usersStyles.filters} onSubmit={submit} role="search" aria-label={`${t('admin.filterRows')} ${tabLabel}`}>
           {fields.map((f) => (
             <div key={f.key} className={usersStyles.filter}>
-              <label className={pageStyles.label} htmlFor={`${uid}-${f.key}`}>{f.label}</label>
+              <label className={pageStyles.label} htmlFor={`${uid}-${f.key}`}>{fieldLabels[f.key]}</label>
               {f.kind === 'group' ? (
                 <select id={`${uid}-${f.key}`} className={pageStyles.select} value={draft[f.key] ?? ''} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}>
-                  <option value="">Any kind</option>
+                  <option value="">{t('admin.anyKind')}</option>
                   {GROUP_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                 </select>
               ) : (
@@ -169,18 +180,18 @@ export default function AdminAuditPage() {
                   type={f.kind === 'date' ? 'date' : 'text'}
                   className={pageStyles.input}
                   value={draft[f.key] ?? ''}
-                  placeholder={f.hint}
+                  placeholder={fieldHints[f.key] ?? f.hint}
                   aria-describedby={f.hint ? `${uid}-${f.key}-hint` : undefined}
                   onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
                   maxLength={320}
                 />
               )}
-              {f.hint && <span id={`${uid}-${f.key}-hint`} className={styles.srOnly}>{f.hint}</span>}
+              {f.hint && <span id={`${uid}-${f.key}-hint`} className={styles.srOnly}>{fieldHints[f.key] ?? f.hint}</span>}
             </div>
           ))}
-          <button type="submit" className={pageStyles.actionButton}>Apply</button>
+          <button type="submit" className={pageStyles.actionButton}>{t('admin.apply')}</button>
           {filtered && (
-            <button type="button" className={pageStyles.actionButton} onClick={() => apply({ ...view, filters: {} })}>Clear filters</button>
+            <button type="button" className={pageStyles.actionButton} onClick={() => apply({ ...view, filters: {} })}>{t('admin.clearFilters')}</button>
           )}
         </form>
 
@@ -189,22 +200,22 @@ export default function AdminAuditPage() {
         {denied ? <ForbiddenNotice permission={denied} /> : !shown && (failure && !list.isFetching ? (
           <div className={pageStyles.errorState}>
             <div className={pageStyles.error} role="alert">{failure.message}</div>
-            <button type="button" className={pageStyles.actionButton} onClick={readAgain}>Retry</button>
+            <button type="button" className={pageStyles.actionButton} onClick={readAgain}>{t('admin.retry')}</button>
           </div>
-        ) : <p className={consoleStyles.state} role="status">Loading the audit rows…</p>)}
+        ) : <p className={consoleStyles.state} role="status">{t('admin.loadingAuditRows')}</p>)}
         {shown && !denied && (
           shown.rows.length === 0 ? (
-            <p className={consoleStyles.state}>{filtered ? 'No row matches these filters.' : 'No row recorded yet.'}</p>
+            <p className={consoleStyles.state}>{filtered ? t('admin.noAuditRowMatches') : t('admin.noAuditRowsYet')}</p>
           ) : (
             <>
               <p className={usersStyles.count} aria-live="polite">
-                Showing {shown.rows.length} row{shown.rows.length === 1 ? '' : 's'}{list.hasNextPage ? ' (more below)' : ''}
+                {t('admin.showingRows')} {shown.rows.length}{list.hasNextPage ? `（${t('admin.moreBelow')}）` : ''}
               </p>
               <AuditRows table={shown.last.table} entries={shown.rows} onOpen={setSelected} />
               {list.hasNextPage && (
                 <div className={usersStyles.more}>
                   <button type="button" className={pageStyles.actionButton} onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
-                    {list.isFetchingNextPage ? 'Loading…' : 'Load more'}
+                    {list.isFetchingNextPage ? t('admin.loadingMore') : t('admin.loadMore')}
                   </button>
                 </div>
               )}
