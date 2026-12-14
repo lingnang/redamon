@@ -49,7 +49,6 @@ export function SetsManager({ kind }: { kind: SetKind }) {
   const builtinLabel = kind === 'admin' ? t('admin.builtInProfiles') : t('admin.builtInSets')
   const customLabel = kind === 'admin' ? t('admin.customProfiles') : t('admin.customSets')
   const lead = kind === 'admin' ? t('admin.profilesLead') : t('admin.permissionSetsLead')
-  const pickHint = kind === 'admin' ? t('admin.profilePickHint') : t('admin.permissionSetPickHint')
   const emptyCustom = kind === 'admin' ? t('admin.noCustomProfiles') : t('admin.noCustomSets')
   const alerts = useAlertModal()
   const { user: me, capabilities } = useAuth()
@@ -81,7 +80,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
       setMine(givable)
       setView({ kind: 'ready', list })
     } catch (err) {
-      const error = toApiError(err, `Could not list the ${words.title.toLowerCase()}`)
+      const error = toApiError(err, t('admin.couldNotListSets').replace('{kind}', one))
       const permission = forbiddenPermission(error)
       setView(permission ? { kind: 'denied', permission } : { kind: 'error', message: error.message })
     }
@@ -134,7 +133,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
       await fetchOk(words.itemUrl(set.id), { method: 'DELETE' }, t('admin.couldNotDeleteSet').replace('{kind}', one))
       deleted(set)
     } catch (err) {
-      deleteRefused(set, toApiError(err, `Could not delete the ${words.one}`))
+      deleteRefused(set, toApiError(err, t('admin.couldNotDeleteSet').replace('{kind}', one)))
     }
   }
 
