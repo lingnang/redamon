@@ -86,12 +86,6 @@ function duration(job: Job): string {
 // person it ran as lost access, or the project changed owner and it was the old owner's (step 5.12).
 const pausedForAccess = (s: Schedule) => s.pausedReason === 'actor_no_access' || s.pausedReason === 'ownership_transferred'
 
-function describeSchedule(s: Schedule): string {
-  if (s.mode === 'once') return `once at ${fmt(s.runAt)}`
-  if (s.mode === 'interval') return `every ${s.intervalMinutes} min`
-  return `cron ${s.cronExpr} (UTC)`
-}
-
 /**
  * The Scans tab: a project's whole scan lifecycle, in time order.
  *
@@ -103,6 +97,7 @@ function describeSchedule(s: Schedule): string {
 export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
   const { t } = useI18n()
   const { alertError, confirm, dangerConfirm } = useAlertModal()
+  const describe = (s: Schedule) => s.mode === 'once' ? `${t('scans.onceAt')} ${fmt(s.runAt)}` : s.mode === 'interval' ? `${t('scans.every')} ${s.intervalMinutes} ${t('scans.minutes')}` : `Cron ${s.cronExpr} (UTC)`
   // A read share lists schedules and runs (recon:read) and changes none (step 4.11).
   const scheduleRefusal = useRefusal('recon:schedule', projectId)?.text ?? null
   const historyRefusal = useRefusal('scan:versions_delete', projectId)?.text ?? null
@@ -147,18 +142,18 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
     fetchProjectRow(queryClient, projectId).catch(() => {})
     try {
       const body = await fetchJson<{ schedules?: Schedule[]; jobs?: Job[] }>(
-        `/api/projects/${projectId}/schedules`, undefined, 'Failed to load schedules',
+        `/api/projects/${projectId}/schedules`, undefined, t('scans.loadSchedulesFailed'),
       )
       setSchedules(body.schedules ?? [])
       setJobs(body.jobs ?? [])
       // Drop any selection that no longer maps to a visible row.
       setSelected(new Set())
     } catch (err) {
-      setLoadError(toApiError(err, 'Failed to load schedules').message)
+      setLoadError(toApiError(err, t('scans.loadSchedulesFailed')).message)
     } finally {
       setLoading(false)
     }
-  }, [projectId, queryClient])
+  }, [projectId, queryClient, t])
 
   useEffect(() => { load() }, [load])
 
@@ -177,12 +172,12 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
           ...(mode === 'interval' ? { intervalMinutes: Number(intervalMinutes) } : {}),
           ...(mode === 'cron' ? { cronExpr } : {}),
         }),
-      }, 'Could not create the schedule')
-      toast.info('Schedule created')
+      }, t('scans.createScheduleFailed'))
+      toast.info(t('scans.scheduleCreated'))
       setLabel('')
       load()
     } catch (err) {
-      alertError(toApiError(err, 'Could not create the schedule').message, 'Schedule not created')
+      alertError(toApiError(err, t('scans.createScheduleFailed')).message, t('scans.scheduleNotCreated'))
     } finally {
       setCreating(false)
     }
@@ -196,10 +191,10 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
-      }, 'Could not update the schedule')
+      }, t('scans.updateScheduleFailed'))
       load()
     } catch (err) {
-      alertError(toApiError(err, 'Could not update the schedule').message, 'Schedule')
+      alertError(toApiError(err, t('scans.updateScheduleFailed')).message, t('scans.schedule'))
     } finally {
       setBusyId(null)
     }
@@ -210,12 +205,11 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
   const confirmSchedule = async (s: Schedule) => {
     if (!projectId) return
     const why = s.pausedReason === 'ownership_transferred'
-      ? `The project changed owner and it ran as ${personLabel(s.createdBy)}, so it paused.`
-      : `${personLabel(s.createdBy)} no longer has access to this project, so it paused.`
+      ? t('scans.schedulePausedOwnerChanged').replace('{person}', personLabel(s.createdBy))
+      : t('scans.schedulePausedNoAccess').replace('{person}', personLabel(s.createdBy))
     const yes = await confirm(
-      `Run this schedule (${describeSchedule(s)}) as you from now on? ${why} Its next run is counted from now; ` +
-      'missed runs are not caught up.',
-      'Confirm schedule',
+      t('scans.confirmScheduleTakeover').replace('{schedule}', describe(s)).replace('{why}', why),
+      t('scans.confirmSchedule'),
     )
     if (!yes) return
     setBusyId(s.id)
@@ -224,11 +218,11 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: '{}',
-      }, 'Could not confirm the schedule')
-      toast.info('Schedule confirmed: it now runs as you')
+      }, t('scans.confirmScheduleFailed'))
+      toast.info(t('scans.scheduleConfirmed'))
       load()
     } catch (err) {
-      alertError(toApiError(err, 'Could not confirm the schedule').message, 'Schedule')
+      alertError(toApiError(err, t('scans.confirmScheduleFailed')).message, t('scans.schedule'))
     } finally {
       setBusyId(null)
     }
@@ -237,17 +231,17 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
   const remove = async (s: Schedule) => {
     if (!projectId) return
     const confirmed = await dangerConfirm(
-      `Delete this schedule (${describeSchedule(s)})? Past runs stay in the history.`,
-      'Delete schedule'
+      t('scans.deleteScheduleConfirm').replace('{schedule}', describe(s)),
+      t('scans.deleteSchedule')
     )
     if (!confirmed) return
     setBusyId(s.id)
     try {
-      await fetchJson(`/api/projects/${projectId}/schedules/${s.id}`, { method: 'DELETE' }, 'Could not delete the schedule')
-      toast.info('Schedule deleted')
+      await fetchJson(`/api/projects/${projectId}/schedules/${s.id}`, { method: 'DELETE' }, t('scans.deleteScheduleFailed'))
+      toast.info(t('scans.scheduleDeleted'))
       load()
     } catch (err) {
-      alertError(toApiError(err, 'Could not delete the schedule').message, 'Schedule')
+      alertError(toApiError(err, t('scans.deleteScheduleFailed')).message, t('scans.schedule'))
     } finally {
       setBusyId(null)
     }
@@ -273,9 +267,8 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
     if (!projectId || selected.size === 0) return
     const n = selected.size
     const confirmed = await dangerConfirm(
-      `Delete ${n} run-history ${n === 1 ? 'record' : 'records'}? This cannot be undone. ` +
-      'Schedules and saved versions are not affected, and any scan still running keeps running.',
-      'Delete run history'
+      t('scans.deleteRunHistoryConfirm').replace('{count}', String(n)),
+      t('scans.deleteRunHistory')
     )
     if (!confirmed) return
     setClearing(true)
@@ -284,12 +277,12 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: Array.from(selected) }),
-      }, 'Could not clear run history')
+      }, t('scans.clearRunHistoryFailed'))
       const deleted = body.deleted ?? n
-      toast.info(`Deleted ${deleted} run ${deleted === 1 ? 'record' : 'records'}`)
+      toast.info(t('scans.runHistoryDeleted').replace('{count}', String(deleted)))
       load()
     } catch (err) {
-      alertError(toApiError(err, 'Could not clear run history').message, 'Run history')
+      alertError(toApiError(err, t('scans.clearRunHistoryFailed')).message, t('scans.runHistory'))
     } finally {
       setClearing(false)
     }
