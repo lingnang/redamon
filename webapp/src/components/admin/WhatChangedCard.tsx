@@ -6,6 +6,7 @@ import {
   ADMIN_CHANGE_LINES, MEMBER_CHANGE_LINES, plural, type WhatsNewAnswer,
 } from './updateNotes'
 import styles from './AdminNotices.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type View =
   | { kind: 'loading' }
@@ -21,13 +22,14 @@ const ENDPOINT = '/api/admin/whats-new'
  * route's `applies`). It renders nothing while it loads or for a refusal.
  */
 export function WhatChangedCard() {
+  const { t } = useI18n()
   const [view, setView] = useState<View>({ kind: 'loading' })
   const [dismissing, setDismissing] = useState(false)
   const [dismissError, setDismissError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const answer = await fetchJson<WhatsNewAnswer>(ENDPOINT, { cache: 'no-store' }, 'Could not load the update notes')
+      const answer = await fetchJson<WhatsNewAnswer>(ENDPOINT, { cache: 'no-store' }, t('admin.couldNotLoadUpdateNotes'))
       setView(answer.dismissed || !answer.applies
         ? { kind: 'hidden' }
         : { kind: 'shown', stdioMembers: Array.isArray(answer.stdioMembers) ? answer.stdioMembers : [] })
@@ -35,7 +37,7 @@ export function WhatChangedCard() {
       const e = toApiError(err, 'Could not load the update notes')
       setView(e instanceof ApiError && e.status === 403 ? { kind: 'hidden' } : { kind: 'error', message: e.message })
     }
-  }, [])
+  }, [t])
 
   useEffect(() => { void load() }, [load])
 
@@ -47,7 +49,7 @@ export function WhatChangedCard() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'dismiss' }),
-      }, 'Could not dismiss the update notes')
+      }, t('admin.couldNotDismissUpdateNotes'))
       setView({ kind: 'hidden' })
     } catch (err) {
       setDismissError(toApiError(err, 'Could not dismiss the update notes').message)
@@ -60,33 +62,32 @@ export function WhatChangedCard() {
   if (view.kind === 'error') {
     return (
       <p role="status" className={styles.error}>
-        Could not load the update notes: {view.message}{' '}
-        <button type="button" className="textButton" onClick={() => { setView({ kind: 'loading' }); void load() }}>Retry</button>
+        {t('admin.couldNotLoadUpdateNotes')}: {view.message}{' '}
+        <button type="button" className="textButton" onClick={() => { setView({ kind: 'loading' }); void load() }}>{t('admin.retry')}</button>
       </p>
     )
   }
 
   return (
     <section aria-labelledby="whats-new-title" className={styles.card}>
-      <h2 id="whats-new-title" className={styles.cardTitle}>What changed in this update</h2>
-      <h3 className={styles.cardSubtitle}>For admins</h3>
+      <h2 id="whats-new-title" className={styles.cardTitle}>{t('admin.whatChangedInUpdate')}</h2>
+      <h3 className={styles.cardSubtitle}>{t('admin.forAdmins')}</h3>
       <ul className={styles.list}>
-        {ADMIN_CHANGE_LINES.map(line => <li key={line}>{line}</li>)}
+        {[1, 2, 3].map((n) => <li key={n}>{t(`admin.updateAdmin${n}` as never)}</li>)}
       </ul>
-      <h3 className={styles.cardSubtitle}>For members</h3>
+      <h3 className={styles.cardSubtitle}>{t('admin.forMembers')}</h3>
       <ul className={styles.list}>
-        {MEMBER_CHANGE_LINES.map(line => <li key={line}>{line}</li>)}
+        {[1, 2, 3, 4, 5, 6].map((n) => <li key={n}>{t(`admin.updateMember${n}` as never)}</li>)}
       </ul>
       {view.stdioMembers.length > 0 && (
         <>
-          <h3 className={styles.cardSubtitle}>stdio MCP servers that no longer load</h3>
+          <h3 className={styles.cardSubtitle}>{t('admin.stdioServersNoLongerLoad')}</h3>
           <p className={styles.cardText}>
-            A stdio server runs inside the agent, so only an admin&apos;s is started now. These accounts&apos; servers stay
-            saved but are not loaded:
+            {t('admin.stdioServersExplanation')}
           </p>
           <ul className={styles.list}>
             {view.stdioMembers.map(m => (
-              <li key={m.id}>{m.name} ({m.email}): {plural(m.servers, 'server', 'servers')}</li>
+              <li key={m.id}>{m.name} ({m.email}): {t('admin.serverCount').replace('{count}', String(m.servers))}</li>
             ))}
           </ul>
         </>
@@ -94,7 +95,7 @@ export function WhatChangedCard() {
       {dismissError && <p role="alert" className={styles.inlineError}>{dismissError}</p>}
       <div className={styles.actions} style={{ marginTop: 'var(--space-3)' }}>
         <button type="button" className="secondaryButton" onClick={dismiss} disabled={dismissing}>
-          {dismissing ? 'Saving...' : 'Got it'}
+          {dismissing ? t('admin.saving') : t('admin.gotIt')}
         </button>
       </div>
     </section>
