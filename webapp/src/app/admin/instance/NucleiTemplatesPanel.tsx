@@ -75,16 +75,16 @@ export function NucleiTemplatesPanel() {
         { confirmLabel: t('admin.promoteNucleiTemplate') },
       )
       : await alerts.dangerConfirm(
-        t('admin.deleteNucleiTemplateConfirm').replace('{path}', t.path),
+        t('admin.deleteNucleiTemplateConfirm').replace('{path}', template.path),
         t('admin.deleteThisTemplate'),
         { confirmLabel: t('admin.delete') },
       )
     if (!ok) return
-    setBusy(t.path)
+    setBusy(template.path)
     try {
       const res = action === 'promote'
-        ? await fetch(TEMPLATES_URL, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: t.path, promote: true }) })
-        : await fetch(`${TEMPLATES_URL}?path=${encodeURIComponent(t.path)}`, { method: 'DELETE' })
+        ? await fetch(TEMPLATES_URL, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: template.path, promote: true }) })
+        : await fetch(`${TEMPLATES_URL}?path=${encodeURIComponent(template.path)}`, { method: 'DELETE' })
       const failure = action === 'promote' ? t('admin.nucleiTemplatePromoteFailed') : t('admin.nucleiTemplateDeleteFailed')
       if (!res.ok) {
         const err = await readApiError(res, failure)
@@ -95,7 +95,7 @@ export function NucleiTemplatesPanel() {
       adopt(await res.json())
       toast.success(action === 'promote' ? t('admin.nucleiTemplatePromoted') : t('admin.nucleiTemplateDeleted'))
     } catch (err) {
-      await alerts.alertError(failureText(action === 'promote' ? 'The template was not made an instance template' : 'The template was not deleted', err))
+      await alerts.alertError(failureText(action === 'promote' ? t('admin.nucleiTemplatePromoteFailed') : t('admin.nucleiTemplateDeleteFailed'), err))
     } finally {
       setBusy(null)
     }
@@ -125,7 +125,7 @@ export function NucleiTemplatesPanel() {
           <tbody>
             {view.templates.map((template) => (
               <tr key={template.path}>
-                <td><code>{t.path}</code>{template.name && <><br /><span className={styles.hint}>{t.name}</span></>}</td>
+                <td><code>{template.path}</code>{template.name && <><br /><span className={styles.hint}>{template.name}</span></>}</td>
                 <td><span className={styles.badge}>{template.severity}</span></td>
                 <td>{ownerText(template, ownerLabels)}</td>
                 <td>
@@ -135,18 +135,18 @@ export function NucleiTemplatesPanel() {
                         type="button"
                         className="secondaryButton"
                         disabled={busy !== null}
-                        aria-label={`${t('admin.promoteNucleiTemplate')} ${t.path}`}
+                        aria-label={`${t('admin.promoteNucleiTemplate')} ${template.path}`}
                         onClick={() => act(template, 'promote')}
                       >
-                        Make instance template
+                        {t('admin.promoteNucleiTemplate')}
                       </button>
                     )}
                     <button
                       type="button"
                       className="secondaryButton"
                       disabled={busy !== null}
-                      aria-label={`${t('admin.delete')} ${t.path}`}
-                      onClick={() => act(t, 'delete')}
+                      aria-label={`${t('admin.delete')} ${template.path}`}
+                      onClick={() => act(template, 'delete')}
                     >
                       {t('admin.delete')}
                     </button>
