@@ -143,30 +143,35 @@ const CAP_TEXT: Record<string, string> = {
 }
 
 /** One "because" line (PE-16, UI-12): why a permission is held or not. */
-export function reasonText(r: ReasonView): string {
+export function reasonText(r: ReasonView, labels: Record<string, string>): string {
+  const setVia: Record<SetVia, string> = {
+    assigned: labels.assigned,
+    instance_default: labels.instanceDefaultNoSet,
+    default: labels.defaultNoSet,
+    dangling: labels.allAssignedSetsGone,
+  }
   switch (r.kind) {
     case 'root':
-      return 'Root holds every permission'
+      return labels.reasonRoot
     case 'root_unconfirmed':
-      return r.effect === 'grant'
-        ? 'Root, not yet confirmed: every permission but Root\'s own'
-        : 'Root\'s own permission: Root must be confirmed first'
+      return r.effect === 'grant' ? labels.reasonRootUnconfirmedGrant : labels.reasonRootUnconfirmedDeny
     case 'set':
-      return `granted by the ${setInForceText(r.set)}`
+      return labels.reasonGrantedBySet.replace('{kind}', r.set.kind === 'admin' ? labels.adminProfile : labels.set).replace('{name}', r.set.name).replace('{via}', setVia[r.set.via])
     case 'legacy_grant':
-      return `granted by the legacy access ${r.grant}, kept from before permission sets`
+      return labels.reasonLegacyGrant.replace('{grant}', r.grant)
     case 'phase1_admin':
-      return 'admins manage admins while the identity switch is off'
+      return labels.reasonPhase1Admin
     case 'override':
-      return `${r.effect === 'grant' ? 'granted' : 'denied'} by an override${when(r.expiresAt)}${r.reason ? `: ${r.reason}` : ''}`
+      return (r.effect === 'grant' ? labels.reasonOverrideGranted : labels.reasonOverrideDenied)
+        .replace('{until}', when(r.expiresAt)).replace('{reason}', r.reason ? `: ${r.reason}` : '')
     case 'instance_cap':
-      return CAP_TEXT[r.setting] ?? `switched off on this instance (${r.setting})`
+      return labels[r.setting] ?? labels.reasonInstanceDisabled.replace('{setting}', r.setting)
     case 'inactive':
-      return `the account is ${r.status}`
+      return labels.reasonInactive.replace('{status}', r.status)
     case 'not_granted':
       return r.sets.length
-        ? `no set in force holds it (${r.sets.map((s) => s.name).join(', ')})`
-        : 'no set in force holds it'
+        ? labels.reasonNoSetHolds.replace('{sets}', r.sets.map((s) => s.name).join(', '))
+        : labels.reasonNoSetHoldsSimple
   }
 }
 
