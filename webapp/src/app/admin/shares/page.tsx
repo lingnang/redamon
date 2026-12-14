@@ -16,6 +16,7 @@ import { SECTION_ICONS } from '../consoleIcons'
 import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from '../projects/overview.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Filters {
   q: string
@@ -45,6 +46,7 @@ function queryOf(f: Filters, cursor?: string | null, limit?: number | null): str
  * same, so a policy changed meanwhile shows here as the hidden state.
  */
 export default function AdminSharesPage() {
+  const { t } = useI18n()
   const uid = useId()
   const usersOpen = useConsoleSections().some((s) => s.id === 'users')
   const filters = useAddressFilters(filtersFrom)
@@ -54,9 +56,9 @@ export default function AdminSharesPage() {
 
   const list = useConsoleList(adminKeys.shares(), queryOf(filters), (cursor, signal) => fetchJson<SharesOverview>(
     `/api/admin/shares?${queryOf(filters, cursor)}`, { cache: 'no-store', signal },
-    cursor ? 'Could not list more shares' : 'Could not list the shares',
+    cursor ? t('admin.couldNotListMoreShares') : t('admin.couldNotListShares'),
   ))
-  const failure = list.error ? toApiError(list.error, 'Could not list the shares') : null
+  const failure = list.error ? toApiError(list.error, t('admin.couldNotListShares')) : null
   const nextPageFailed = list.isFetchNextPageError
   const denied = failure && !nextPageFailed ? forbiddenPermission(failure) : null
   // Sharing went out of force, or Root's policy now hides others' shares, after the console read it.
@@ -78,7 +80,7 @@ export default function AdminSharesPage() {
 
   // In place: every page "Load more" reached stays, with the scroll position.
   function revoked(s: AdminShareRow, socketsClosed: boolean) {
-    setNotice(`Revoked ${s.collaborator.name}'s share of ${s.project.name}.${socketsClosed ? '' : ' The agent did not confirm closing their open sessions on it.'}`)
+    setNotice(t('admin.shareRevokedNotice').replace('{person}', s.collaborator.name).replace('{project}', s.project.name).replace('{socketNote}', socketsClosed ? '' : ` ${t('admin.sessionsNotClosed')}`))
     dropShare(queryClient, s)
   }
 
@@ -86,53 +88,53 @@ export default function AdminSharesPage() {
     <div className={consoleStyles.page}>
       <ConsoleHeader
         icon={SECTION_ICONS.shares}
-        title="Shares"
-        lead="Every share between accounts on this instance. Expired shares give nothing and are removed by the next sweep."
+        title={t('admin.sharesTitle')}
+        lead={t('admin.sharesLead')}
       />
 
-      <form className={styles.filters} onSubmit={submitSearch} role="search" aria-label="Find shares">
+      <form className={styles.filters} onSubmit={submitSearch} role="search" aria-label={t('admin.findShares')}>
         <div className={styles.filter}>
-          <label className={pageStyles.label} htmlFor={`${uid}-q`}>Project, owner or person</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-q`}>{t('admin.projectOwnerOrPerson')}</label>
           <input id={`${uid}-q`} type="search" className={pageStyles.input} value={search} onChange={(e) => setSearch(e.target.value)} maxLength={200} />
         </div>
-        <button type="submit" className={pageStyles.actionButton}>Search</button>
+        <button type="submit" className={pageStyles.actionButton}>{t('admin.search')}</button>
         {filtered && (
           <button type="button" className={pageStyles.actionButton} onClick={() => { setSearch(''); apply({ q: '', project: '', user: '' }) }}>
             Clear filters
           </button>
         )}
       </form>
-      {narrowed && <p className={styles.filterTag}>{filters.project ? "Showing one project's shares only." : "Showing one account's shares only."}</p>}
+      {narrowed && <p className={styles.filterTag}>{filters.project ? t('admin.showingOneProjectsShares') : t('admin.showingOneAccountsShares')}</p>}
       {notice && <p className={styles.notice} role="status">{notice}</p>}
 
       {denied && <ForbiddenNotice permission={denied} />}
       {hidden && (
         <div role="alert" className={noticeStyles.notice}>
-          <p className={noticeStyles.title}>Shares are not listed here now.</p>
+          <p className={noticeStyles.title}>{t('admin.sharesNotListedNow')}</p>
           <p className={noticeStyles.body}>
-            This section lists every share only while sharing is in force and Root&apos;s sharing policy lets administrators see every share.
+            {t('admin.sharesListingPolicy')}
           </p>
         </div>
       )}
       {!denied && !hidden && !shown && (failure && !list.isFetching ? (
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{failure.message}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void list.refetch()}>Retry</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void list.refetch()}>{t('admin.retry')}</button>
         </div>
-      ) : <p className={consoleStyles.state} role="status">Loading the shares…</p>)}
+      ) : <p className={consoleStyles.state} role="status">{t('admin.loadingShares')}</p>)}
       {shown && (
         shown.rows.length === 0 ? (
-          <p className={consoleStyles.state}>{filtered ? 'No share matches these filters.' : 'No project is shared yet.'}</p>
+          <p className={consoleStyles.state}>{filtered ? t('admin.noShareMatches') : t('admin.noProjectSharedYet')}</p>
         ) : (
           <>
             <p className={styles.count} aria-live="polite">
-              Showing {shown.rows.length} of {shown.last.total} share{shown.last.total === 1 ? '' : 's'}
+              {t('admin.showingShares').replace('{shown}', String(shown.rows.length)).replace('{total}', String(shown.last.total))}
             </p>
-            <SharesTable shares={shown.rows} canRevoke={shown.last.actions.revoke} linkUsers={usersOpen} caption="Shares" onRevoked={revoked} />
+            <SharesTable shares={shown.rows} canRevoke={shown.last.actions.revoke} linkUsers={usersOpen} caption={t('admin.sharesTitle')} onRevoked={revoked} />
             {list.hasNextPage && (
               <div className={styles.more}>
                 <button type="button" className={pageStyles.actionButton} onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
-                  {list.isFetchingNextPage ? 'Loading…' : 'Load more'}
+                  {list.isFetchingNextPage ? t('admin.loadingMore') : t('admin.loadMore')}
                 </button>
               </div>
             )}
