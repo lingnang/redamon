@@ -10,6 +10,7 @@ import {
 import { putInstanceSettings } from './instanceSettingsClient'
 import { CheckField, FieldRow, Panel, RootOnlyNote, Rows } from './Panel'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Props {
   settings: InstanceSettingsView
@@ -17,14 +18,12 @@ interface Props {
   onSaved: (settings: InstanceSettingsView) => void
 }
 
-const SAVE_FAILED = 'The security policy was not saved'
-const URL_SAVE_FAILED = 'The public address was not saved'
-
 /**
  * The instance security policy (step 2.6's fields): every administrator reads it, the confirmed
  * Root changes it with its password. The Save sends only the fields that changed.
  */
 export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Props) {
+  const { t } = useI18n()
   const toast = useToast()
   const canEdit = settings.canManageSecurityPolicy === true
   const saved = useMemo(() => policyDraftOf(settings.securityPolicy), [settings.securityPolicy])
@@ -47,24 +46,24 @@ export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Prop
     if (dirty && !invalid) setConfirming(true)
   }
 
-  const lead = 'Passwords, how long sessions and links last, and how administrators act as other accounts.'
+  const lead = t('admin.securityPolicyLead')
   if (!canEdit) {
     return (
-      <Panel id="security" title="Security policy" lead={lead}>
+      <Panel id="security" title={t('admin.securityPolicy')} lead={lead}>
         {SECURITY_POLICY_GROUPS.map((g) => (
           <div key={g.title} className={styles.group}>
-            <h3 className={styles.groupTitle}>{g.title}</h3>
+            <h3 className={styles.groupTitle}>{({ Passwords: t('admin.securityGroupPasswords'), 'Sessions and links': t('admin.securityGroupSessions'), 'Acting as another account': t('admin.securityGroupActAs') } as Record<string, string>)[g.title]}</h3>
             <dl className={styles.readList}>
               {g.integers.map((f) => (
                 <div key={f.field} style={{ display: 'contents' }}>
-                  <dt>{f.label}</dt>
-                  <dd>{saved[f.field] ? `${saved[f.field]} ${f.unit}` : 'Not set'}</dd>
+                  <dt>{t(`admin.securityField.${f.field}` as never)}</dt>
+                  <dd>{saved[f.field] ? `${saved[f.field]} ${t(`admin.unit.${f.unit}` as never)}` : t('admin.notSet')}</dd>
                 </div>
               ))}
               {g.booleans.map((f) => (
                 <div key={f.field} style={{ display: 'contents' }}>
                   <dt>{f.label}</dt>
-                  <dd>{saved[f.field] ? 'Yes' : 'No'}</dd>
+                  <dd>{saved[f.field] ? t('admin.yes') : t('admin.no')}</dd>
                 </div>
               ))}
             </dl>
@@ -85,7 +84,7 @@ export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Prop
               {g.integers.map((f) => {
                 const id = `policy-${f.field}`
                 return (
-                  <FieldRow key={f.field} id={id} label={`${f.label} (${f.unit})`} hint={`${f.hint} ${f.min} to ${f.max}.`} error={errors[f.field]}>
+                  <FieldRow key={f.field} id={id} label={`${t(`admin.securityField.${f.field}` as never)} (${t(`admin.unit.${f.unit}` as never)})`} hint={`${t(`admin.securityHint.${f.field}` as never)} ${f.min}–${f.max}.`} error={errors[f.field] ? t('admin.securityPolicyNumberError').replace('{unit}', t(`admin.unit.${f.unit}` as never)).replace('{min}', String(f.min)).replace('{max}', String(f.max)) : undefined}>
                     <input
                       id={id}
                       className="textInput"
@@ -102,8 +101,8 @@ export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Prop
                 <CheckField
                   key={f.field}
                   id={`policy-${f.field}`}
-                  label={f.label}
-                  hint={f.hint}
+                  label={t(`admin.securityField.${f.field}` as never)}
+                  hint={t(`admin.securityHint.${f.field}` as never)}
                   checked={draft[f.field]}
                   onChange={(checked) => setDraft((d) => ({ ...d, [f.field]: checked }))}
                 />
@@ -112,20 +111,20 @@ export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Prop
           </fieldset>
         ))}
         <div className={styles.actions}>
-          <button type="submit" className="primaryButton" disabled={!dirty || invalid}>Save the security policy</button>
-          {dirty && <button type="button" className="secondaryButton" onClick={() => setDraft(saved)}>Revert</button>}
-          <span className={styles.hint}>Saving asks for your password.</span>
+          <button type="submit" className="primaryButton" disabled={!dirty || invalid}>{t('admin.saveSecurityPolicy')}</button>
+          {dirty && <button type="button" className="secondaryButton" onClick={() => setDraft(saved)}>{t('admin.revert')}</button>}
+          <span className={styles.hint}>{t('admin.savingNeedsPassword')}</span>
         </div>
       </form>
       <StepUpModal
         isOpen={confirming}
-        title="Change the security policy"
-        message={`This changes ${Object.keys(patch).length} setting(s) for every account on the instance. Enter your password to confirm.`}
-        confirmLabel="Save the security policy"
+        title={t('admin.changeSecurityPolicy')}
+        message={t('admin.changeSecurityPolicyConfirm').replace('{count}', String(Object.keys(patch).length))}
+        confirmLabel={t('admin.saveSecurityPolicy')}
         onConfirm={async (password) => {
-          const answer = await putInstanceSettings({ ...patch, stepUpPassword: password }, SAVE_FAILED)
+          const answer = await putInstanceSettings({ ...patch, stepUpPassword: password }, t('admin.securityPolicySaveFailed'))
           onSaved(answer)
-          toast.success('Security policy saved')
+          toast.success(t('admin.securityPolicySaved'))
         }}
         onClose={() => setConfirming(false)}
       />
@@ -134,10 +133,10 @@ export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Prop
 }
 
 /** A light check before the route's own (which also refuses credentials, a query or a fragment). */
-function baseUrlProblem(text: string): string | null {
+function baseUrlProblem(text: string, message = 'An http:// or https:// address, e.g. https://redamon.example.com'): string | null {
   const v = text.trim()
   if (!v) return null
-  return /^https?:\/\/[^\s/]+/i.test(v) ? null : 'An http:// or https:// address, e.g. https://redamon.example.com'
+  return /^https?:\/\/[^\s/]+/i.test(v) ? null : message
 }
 
 /**
@@ -145,6 +144,7 @@ function baseUrlProblem(text: string): string | null {
  * the address the person's browser used. Root's, with its password.
  */
 export function PublicUrlPanel({ settings, unconfirmedRoot, onSaved }: Props) {
+  const { t } = useI18n()
   const toast = useToast()
   const canEdit = settings.canManageSecurityPolicy === true
   const saved = baseUrlOf(settings.securityPolicy)
@@ -157,16 +157,16 @@ export function PublicUrlPanel({ settings, unconfirmedRoot, onSaved }: Props) {
     setValue(saved)
   }
 
-  const problem = baseUrlProblem(value)
+  const problem = baseUrlProblem(value, t('admin.publicUrlProblem'))
   const dirty = value.trim() !== saved
-  const lead = 'The address invite and reset links point to. Empty: the links use the address the browser used, which is wrong behind a proxy.'
+  const lead = t('admin.publicUrlLead')
 
   if (!canEdit) {
     return (
-      <Panel id="public-url" title="Public address" lead={lead}>
+      <Panel id="public-url" title={t('admin.publicAddress')} lead={lead}>
         <dl className={styles.readList}>
-          <dt>Public base URL</dt>
-          <dd>{saved || 'Not set'}</dd>
+          <dt>{t('admin.publicBaseUrl')}</dt>
+          <dd>{saved || t('admin.notSet')}</dd>
         </dl>
         <RootOnlyNote unconfirmedRoot={unconfirmedRoot} />
       </Panel>
@@ -181,7 +181,7 @@ export function PublicUrlPanel({ settings, unconfirmedRoot, onSaved }: Props) {
         className={styles.page}
       >
         <Rows>
-          <FieldRow id="policy-publicBaseUrl" label="Public base URL" hint="No query or fragment; leave it empty to clear it." error={problem}>
+          <FieldRow id="policy-publicBaseUrl" label={t('admin.publicBaseUrl')} hint={t('admin.publicBaseUrlHint')} error={problem}>
             <input
               id="policy-publicBaseUrl"
               className="textInput"
@@ -195,19 +195,19 @@ export function PublicUrlPanel({ settings, unconfirmedRoot, onSaved }: Props) {
           </FieldRow>
         </Rows>
         <div className={styles.actions}>
-          <button type="submit" className="primaryButton" disabled={!dirty || !!problem}>Save the public address</button>
-          <span className={styles.hint}>Saving asks for your password.</span>
+          <button type="submit" className="primaryButton" disabled={!dirty || !!problem}>{t('admin.savePublicAddress')}</button>
+          <span className={styles.hint}>{t('admin.savingNeedsPassword')}</span>
         </div>
       </form>
       <StepUpModal
         isOpen={confirming}
-        title="Change the public address"
-        message="New invite and reset links will point to this address. Enter your password to confirm."
-        confirmLabel="Save the public address"
+        title={t('admin.changePublicAddress')}
+        message={t('admin.changePublicAddressConfirm')}
+        confirmLabel={t('admin.savePublicAddress')}
         onConfirm={async (password) => {
-          const answer = await putInstanceSettings({ publicBaseUrl: value.trim() || null, stepUpPassword: password }, URL_SAVE_FAILED)
+          const answer = await putInstanceSettings({ publicBaseUrl: value.trim() || null, stepUpPassword: password }, t('admin.publicAddressSaveFailed'))
           onSaved(answer)
-          toast.success('Public address saved')
+          toast.success(t('admin.publicAddressSaved'))
         }}
         onClose={() => setConfirming(false)}
       />
