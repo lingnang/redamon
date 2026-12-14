@@ -20,6 +20,7 @@ import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import overviewStyles from '../projects/overview.module.css'
 import styles from './operations.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * How often a visible view reads the instance again. Each read asks the agent, the orchestrator and
@@ -34,38 +35,28 @@ type View =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; data: OperationsView }
 
-const SOURCE_WORDS: Record<string, string> = {
-  agent_unreachable: 'the agent did not answer',
-  agent_timeout: 'the agent did not answer in time',
-  agent_not_ready: 'the agent is still starting, or its INTERNAL_API_KEY is not configured',
-  agent_refused: "the agent refused the webapp's internal key",
-  agent_route_missing: 'the running agent is older than this view and does not list its sessions; rebuild the agent',
-  agent_error: 'the agent answered with an error',
-  orchestrator_unreachable: 'the recon orchestrator did not answer',
-  orchestrator_timeout: 'the recon orchestrator did not answer in time',
-  orchestrator_error: 'the recon orchestrator answered with an error',
-}
-
 function SourceDown({ state, what }: { state: SourceState; what: string }) {
+  const { t } = useI18n()
   if (state.ok) return null
   return (
     <p className={styles.sourceDown} role="status">
-      {what}: {SOURCE_WORDS[state.code] ?? 'the service did not answer'} (<code>{state.code}</code>).
+      {what}: {({ agent_unreachable: t('admin.agentNoAnswer'), agent_timeout: t('admin.agentTimeout'), agent_not_ready: t('admin.agentNotReady'), agent_refused: t('admin.agentRefused'), agent_route_missing: t('admin.agentRouteMissing'), agent_error: t('admin.agentError'), orchestrator_unreachable: t('admin.orchestratorNoAnswer'), orchestrator_timeout: t('admin.orchestratorTimeout'), orchestrator_error: t('admin.orchestratorError') } as Record<string, string>)[state.code] ?? t('admin.serviceNoAnswer')} (<code>{state.code}</code>).
     </p>
   )
 }
 
-function Person({ person, linkUsers, fallback = '-' }: { person: OpsPerson | null; linkUsers: boolean; fallback?: string }) {
-  if (!person) return <span className={overviewStyles.muted}>{fallback}</span>
-  const label = person.name || `Account ${person.id}`
+function Person({ person, linkUsers, fallback }: { person: OpsPerson | null; linkUsers: boolean; fallback?: string }) {
+  const { t } = useI18n()
+  if (!person) return <span className={overviewStyles.muted}>{fallback ?? t('admin.dash')}</span>
+  const label = person.name || `${t('admin.account')} ${person.id}`
   return linkUsers
     ? <Link href={`/admin/users/${encodeURIComponent(person.id)}`} className={overviewStyles.nameLink}>{label}</Link>
     : <span>{label}</span>
 }
 
-function projectName(project: OpsProject | null): string {
-  if (!project) return 'No project known'
-  return project.name ?? `Deleted project (${project.id})`
+function projectName(project: OpsProject | null, noProject: string, deletedProject: string): string {
+  if (!project) return noProject
+  return project.name ?? `${deletedProject} (${project.id})`
 }
 
 function ProjectCells({ project, linkUsers }: { project: OpsProject | null; linkUsers: boolean }) {
@@ -81,11 +72,12 @@ function ProjectCells({ project, linkUsers }: { project: OpsProject | null; link
 function ActorCell({ actor, realActor, linkUsers, fallback }: {
   actor: OpsPerson | null; realActor?: OpsPerson | null; linkUsers: boolean; fallback?: string
 }) {
+  const { t } = useI18n()
   return (
     <td className={pageStyles.td}>
       <span className={pageStyles.cellStack}>
         <Person person={actor} linkUsers={linkUsers} fallback={fallback} />
-        {realActor && <span className={pageStyles.email}>started by <Person person={realActor} linkUsers={linkUsers} /> acting as them</span>}
+        {realActor && <span className={pageStyles.email}>{t('admin.startedBy')} <Person person={realActor} linkUsers={linkUsers} /> {t('admin.actingAsThem')}</span>}
       </span>
     </td>
   )
@@ -123,13 +115,8 @@ function scanKind(s: OpsScan): string {
   return s.detail ? `${scanKindText(s.kind)} · ${s.detail}` : scanKindText(s.kind)
 }
 
-const SANDBOX_STATES: Record<OpsSandbox['state'], string> = {
-  starting: 'Starting', running: 'Running', draining: 'Draining', stopping: 'Stopping',
-}
-const SANDBOX_VIEWS: Record<OpsSandbox['view'], string> = { own: 'Own work', act_as: 'An admin acting as them' }
-
-function personLabel(person: OpsPerson): string {
-  return person.name || `Account ${person.id}`
+function personLabel(person: OpsPerson, accountLabel = 'Account'): string {
+  return person.name || `${accountLabel} ${person.id}`
 }
 
 /**
@@ -143,6 +130,9 @@ function personLabel(person: OpsPerson): string {
  * are listed with a Stop per person for the same holders; shells name the sandbox they run in.
  */
 export default function AdminOperationsPage() {
+  const { t } = useI18n()
+  const sandboxStates: Record<OpsSandbox['state'], string> = { starting: t('admin.starting'), running: t('admin.running'), draining: t('admin.draining'), stopping: t('admin.stopping') }
+  const sandboxViews: Record<OpsSandbox['view'], string> = { own: t('admin.ownWork'), act_as: t('admin.adminActingAsThem') }
   const alerts = useAlertModal()
   const sections = useConsoleSections()
   const linkUsers = sections.some((s) => s.id === 'users')
