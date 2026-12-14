@@ -6,6 +6,7 @@ import { groupByArea } from '@/lib/authz/permissionAreas'
 import { setRelations, type SetOption } from './permissionModel'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from './UserPermissions.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SetPermissionsModalProps {
   /** The set or admin profile shown; null keeps the dialog closed. */
@@ -26,47 +27,47 @@ const names = (sets: readonly SetOption[]) => sets.map((s) => s.name).join(', ')
  * otherwise bubble through the React tree to the dialog that opened it).
  */
 export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalProps) {
+  const { t } = useI18n()
   const relations = set ? setRelations(set, all) : null
   const groups = set ? groupByArea(set.permissions.map((permission) => ({ permission }))) : []
-  const what = set?.kind === 'admin' ? 'profile' : 'set'
+  const what = set?.kind === 'admin' ? t('admin.profile') : t('admin.set')
 
   return (
     <div className={styles.portalHost} onKeyDown={(e) => { if (e.key === 'Escape') e.stopPropagation() }}>
       <Modal
         isOpen={set !== null}
         onClose={onClose}
-        title={set ? `${set.name}: ${set.permissions.length} permission${set.permissions.length === 1 ? '' : 's'}` : ''}
+        title={set ? `${set.name}: ${t('admin.permissionsCount').replace('{count}', String(set.permissions.length))}` : ''}
         size="large"
-        footer={<button type="button" className="secondaryButton" onClick={onClose}>Close</button>}
+        footer={<button type="button" className="secondaryButton" onClick={onClose}>{t('admin.close')}</button>}
       >
         {set && relations && (
           <div className={styles.panel}>
             <div className={styles.setSummary}>
               {set.description && <p className={pageStyles.message}>{set.description}</p>}
               <div className={styles.tags}>
-                <span className={styles.tag}>{set.builtin ? 'built-in' : 'custom'}</span>
-                {set.instanceDefault && <span className={styles.tag}>instance default</span>}
+                <span className={styles.tag}>{set.builtin ? t('admin.builtIn') : t('admin.custom')}</span>
+                {set.instanceDefault && <span className={styles.tag}>{t('admin.instanceDefault')}</span>}
               </div>
             </div>
 
             {(relations.same.length > 0 || relations.includes.length > 0 || relations.within.length > 0) && (
-              <ul className={styles.relations} aria-label="How it overlaps the other sets">
+              <ul className={styles.relations} aria-label={t('admin.setOverlap')}>
                 {relations.same.length > 0 && (
-                  <li><strong>Identical to</strong> {names(relations.same)}: ticking both gives nothing more.</li>
+                  <li><strong>{t('admin.identicalTo')}</strong> {names(relations.same)}: {t('admin.tickingBothAddsNothing')}.</li>
                 )}
                 {relations.includes.length > 0 && (
-                  <li><strong>Contains everything in</strong> {names(relations.includes)}: ticking those with this {what} adds nothing.</li>
+                  <li><strong>{t('admin.containsEverythingIn')}</strong> {names(relations.includes)}: {t('admin.tickingThoseWithThisAddsNothing').replace('{kind}', what)}.</li>
                 )}
                 {relations.within.length > 0 && (
-                  <li><strong>Fully inside</strong> {names(relations.within)}: with one of those ticked, this {what} adds nothing.</li>
+                  <li><strong>{t('admin.fullyInside')}</strong> {names(relations.within)}: {t('admin.withOneTickedAddsNothing').replace('{kind}', what)}.</li>
                 )}
               </ul>
             )}
 
             {set.permissions.length === 0 ? (
               <p className={pageStyles.hint}>
-                This {what} grants nothing. Ticked alone it leaves the account without permissions; ticked with other
-                sets it changes nothing, because sets only add.
+                {t('admin.emptySetGrantsNothing').replace('{kind}', what)}
               </p>
             ) : (
               <div className={styles.areas}>
@@ -78,8 +79,8 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
                         <li key={permission} className={styles.item}>
                           <span>
                             <code className={styles.permission}>{permission}</code>
-                            {PERMISSIONS[permission].level === 'W+X' && <span className={`${styles.tag} ${styles.tagDanger}`}>exploitation</span>}
-                            {PERMISSIONS[permission].crossTenant && <span className={`${styles.tag} ${styles.tagDanger}`}>platform tool</span>}
+                            {PERMISSIONS[permission].level === 'W+X' && <span className={`${styles.tag} ${styles.tagDanger}`}>{t('admin.exploitation')}</span>}
+                            {PERMISSIONS[permission].crossTenant && <span className={`${styles.tag} ${styles.tagDanger}`}>{t('admin.platformTool')}</span>}
                           </span>
                           <span className={styles.description}>{PERMISSIONS[permission].description}</span>
                         </li>
