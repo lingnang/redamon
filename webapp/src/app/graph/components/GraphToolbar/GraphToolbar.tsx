@@ -351,7 +351,7 @@ export function GraphToolbar({
                 ) : (
                   <Play size={14} />
                 )}
-                <span>{isReconStopping ? t('graph.stopping') : isReconPausing ? t('graph.pausing') : isReconBusy ? 'Running...' : isReconPaused ? t('graph.resume') : 'Start Recon Pipeline'}</span>
+                <span>{isReconStopping ? t('graph.stopping') : isReconPausing ? t('graph.pausing') : isReconBusy ? t('graph.running') : isReconPaused ? t('graph.resume') : t('graph.startReconPipeline')}</span>
               </button>
 
               {isReconBusy && (
@@ -478,7 +478,7 @@ export function GraphToolbar({
                 className={styles.downloadButton}
                 onClick={onDownloadGvmJSON}
                 disabled={!hasGvmData || isGvmActive || viewingPastVersion}
-                title={viewingPastVersion ? t('graph.downloadActiveVersionOnly') : hasGvmData ? t('graph.downloadGvmJson') : gvmDataError || 'No GVM data available'}
+                title={viewingPastVersion ? t('graph.downloadActiveVersionOnly') : hasGvmData ? t('graph.downloadGvmJson') : gvmDataError || t('graph.noGvmData')}
               >
                 <Download size={14} />
               </button>
