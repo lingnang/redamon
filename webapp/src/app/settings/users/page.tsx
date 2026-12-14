@@ -21,7 +21,7 @@ import { UserPermissionsPanel } from '@/components/admin/UserPermissionsPanel'
 import { InitialSetPicker, NO_INITIAL_SET, initialSetFields, type InitialSetChoice } from '@/components/admin/InitialSetPicker'
 import { ForbiddenNotice, forbiddenPermission } from '@/components/auth/ForbiddenNotice'
 import { opensOwnPasswordDialog } from '@/components/auth/ownPasswordDialog'
-import { ACCOUNT_TYPE_LABEL, IdentityLabel, accountTypeFor, type AccountType } from '@/components/auth/IdentityLabel'
+import { IdentityLabel, accountTypeFor, type AccountType } from '@/components/auth/IdentityLabel'
 import { BASE_PASSWORD_POLICY, validateNewPassword } from '@/lib/authz/passwordPolicy'
 import { usePasswordPolicy } from '@/hooks/usePasswordPolicy'
 import styles from './page.module.css'
@@ -520,7 +520,7 @@ export default function UsersPage() {
                             <button
                               type="button"
                               className={styles.iconAction}
-                              aria-label={`Reset the credentials of ${user.name}`}
+                              aria-label={`${t('users.resetCredentials')}: ${user.name}`}
                               onClick={() => openModal({
                                 type: 'reset', userId: user.id, userName: user.name, userEmail: user.email,
                                 targetIsAdmin: user.role === 'admin',
@@ -533,7 +533,7 @@ export default function UsersPage() {
                             <button
                               type="button"
                               className={styles.iconAction}
-                              aria-label={`Permissions of ${user.name}`}
+                              aria-label={`${t('users.permissions')}: ${user.name}`}
                               onClick={() => openModal({ type: 'permissions', userId: user.id, userName: user.name, userEmail: user.email })}
                             >
                               <ActionLabel icon={ShieldCheck}>{t('users.permissions')}</ActionLabel>
@@ -580,7 +580,7 @@ export default function UsersPage() {
       <Modal
         isOpen={modal.type === 'permissions'}
         onClose={closeModal}
-        title={`Permissions - ${modal.type === 'permissions' ? modal.userName : ''}`}
+        title={`${t('users.permissions')} - ${modal.type === 'permissions' ? modal.userName : ''}`}
         size="large"
       >
         {modal.type === 'permissions' && authUser && (
