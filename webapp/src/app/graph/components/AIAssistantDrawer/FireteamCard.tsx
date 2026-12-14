@@ -16,6 +16,7 @@ import {
 import styles from './FireteamCard.module.css'
 import { FireteamMemberCard } from './FireteamMemberCard'
 import type { FireteamItem } from './types'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface FireteamCardProps {
   item: FireteamItem
@@ -44,14 +45,16 @@ function headerIcon(status: FireteamItem['status']) {
 }
 
 export function FireteamCard({ item, missingApiKeys, onAddApiKey, onToolConfirmation, onToolStop }: FireteamCardProps) {
+  const { t } = useI18n()
+  const statusLabel = ({ running: t('assistant.running'), completed: t('assistant.completed'), timeout: t('assistant.timeout'), failed: t('assistant.failed'), cancelled: t('assistant.cancelled') } as Record<string, string>)[item.status] ?? t('assistant.unknown')
   const [expanded, setExpanded] = useState(true)
   const counts = item.status_counts ?? {}
   const countStrs: string[] = []
-  if (counts.success) countStrs.push(`${counts.success} ok`)
-  if (counts.timeout) countStrs.push(`${counts.timeout} timeout`)
-  if (counts.error) countStrs.push(`${counts.error} error`)
-  if (counts.cancelled) countStrs.push(`${counts.cancelled} cancel`)
-  if (counts.needs_confirmation) countStrs.push(`${counts.needs_confirmation} approval`)
+  if (counts.success) countStrs.push(`${counts.success} ${t('assistant.ok')}`)
+  if (counts.timeout) countStrs.push(`${counts.timeout} ${t('assistant.timeout')}`)
+  if (counts.error) countStrs.push(`${counts.error} ${t('assistant.error')}`)
+  if (counts.cancelled) countStrs.push(`${counts.cancelled} ${t('assistant.cancel')}`)
+  if (counts.needs_confirmation) countStrs.push(`${counts.needs_confirmation} ${t('assistant.approval')}`)
 
   return (
     <div className={`${styles.card} ${styles[`status_${item.status}`] || ''}`}>
@@ -59,10 +62,10 @@ export function FireteamCard({ item, missingApiKeys, onAddApiKey, onToolConfirma
         {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         <Users size={14} className={styles.teamIcon} />
         <span className={styles.title}>
-          Fireteam · step {item.iteration} · {item.members.length} specialists
+          {t('assistant.fireteamStep').replace('{iteration}', String(item.iteration)).replace('{count}', String(item.members.length))}
         </span>
         {headerIcon(item.status)}
-        <span className={styles.statusLabel}>{item.status}</span>
+        <span className={styles.statusLabel}>{statusLabel}</span>
         <span className={styles.meta}>
           {countStrs.join(' · ')}
           {item.wall_clock_seconds !== undefined && ` · ${item.wall_clock_seconds.toFixed(1)}s`}
