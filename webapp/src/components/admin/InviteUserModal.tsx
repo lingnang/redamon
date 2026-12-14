@@ -7,6 +7,7 @@ import { fetchJson, toApiError } from '@/lib/apiError'
 import { ActionLabel } from './ActionLabel'
 import { InitialSetPicker, NO_INITIAL_SET, initialSetFields, type InitialSetChoice } from './InitialSetPicker'
 import styles from '@/app/settings/users/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** A link as the invite routes answer it: shown once, never stored by the page. */
 export interface InviteLink {
@@ -21,11 +22,12 @@ export interface InviteLink {
  * (step 2.10) is shown the same way.
  */
 export function InviteLinkPanel({ result, id, kind = 'invite' }: { result: InviteLink; id: string; kind?: 'invite' | 'reset' }) {
-  const what = kind === 'invite' ? 'invite' : 'reset'
+  const { t } = useI18n()
+  const what = kind === 'invite' ? t('admin.invite') : t('admin.reset')
   return (
     <div className={styles.form}>
       <div className={styles.field}>
-        <label className={styles.label} htmlFor={id}>{kind === 'invite' ? 'Invite link' : 'Reset link'}</label>
+        <label className={styles.label} htmlFor={id}>{kind === 'invite' ? t('admin.inviteLink') : t('admin.resetLink')}</label>
         <div className={styles.actions}>
           <input
             id={id}
@@ -35,19 +37,15 @@ export function InviteLinkPanel({ result, id, kind = 'invite' }: { result: Invit
             onFocus={(e) => e.currentTarget.select()}
             aria-describedby={`${id}-hint`}
           />
-          <CopyButton text={result.link} title={`Copy the ${what} link`} />
+          <CopyButton text={result.link} title={t('admin.copyLink').replace('{kind}', what)} />
         </div>
         <span id={`${id}-hint`} className={styles.hint}>
-          Expires {new Date(result.expiresAt).toLocaleString()}. This link is shown only once: send it to the person
-          now. {kind === 'invite'
-            ? 'It works once; Resend makes a new one and cancels this one.'
-            : 'It works once; a new reset cancels it.'}
+          {t('admin.inviteLinkExpiry').replace('{expiry}', new Date(result.expiresAt).toLocaleString())} {kind === 'invite' ? t('admin.inviteLinkSingleUse') : t('admin.resetLinkSingleUse')}
         </span>
       </div>
       {result.localhostWarning && (
         <div className={styles.error} role="note">
-          This link points to localhost: only this computer can open it. Root can set the instance&apos;s public
-          address (publicBaseUrl) in the instance settings.
+          {t('admin.localhostInviteWarning')}
         </div>
       )}
     </div>
@@ -70,6 +68,7 @@ interface ModalProps {
  * switch on, a person who assigns sets also chooses the one it starts with (ID-28).
  */
 export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalProps) {
+  const { t } = useI18n()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [setChoice, setSetChoice] = useState<InitialSetChoice>(NO_INITIAL_SET)
@@ -91,7 +90,7 @@ export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalPro
     if (busy) return
     setError('')
     if (!name.trim() || !email.trim()) {
-      setError('Name and email are required')
+      setError(t('admin.nameAndEmailRequired'))
       return
     }
     const fields = initialSetFields(setChoice)
@@ -105,7 +104,7 @@ export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalPro
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name.trim(), email: email.trim(), ...fields }),
-      }, 'Could not invite the user')
+      }, t('admin.couldNotInviteUser'))
       setResult({ link: answer.link, expiresAt: answer.expiresAt, localhostWarning: answer.localhostWarning })
       onInvited()
     } catch (err) {
@@ -116,23 +115,23 @@ export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalPro
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Invite user">
+    <Modal isOpen={isOpen} onClose={close} title={t('admin.inviteUser')}>
       {result ? (
         <div className={styles.form}>
           <InviteLinkPanel result={result} id="invite-user-link" />
           <div className={styles.modalActions}>
-            <button type="button" className="primaryButton" onClick={close}>Done</button>
+            <button type="button" className="primaryButton" onClick={close}>{t('admin.done')}</button>
           </div>
         </div>
       ) : (
         <form className={styles.form} onSubmit={submit} noValidate>
           {error && <div className={styles.error} role="alert">{error}</div>}
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="invite-user-name">Name</label>
+            <label className={styles.label} htmlFor="invite-user-name">{t('admin.name')}</label>
             <input id="invite-user-name" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="invite-user-email">Email</label>
+            <label className={styles.label} htmlFor="invite-user-email">{t('admin.email')}</label>
             <input
               id="invite-user-email"
               type="email"
@@ -142,14 +141,14 @@ export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalPro
               aria-describedby="invite-user-email-hint"
             />
             <span id="invite-user-email-hint" className={styles.hint}>
-              The person gets a member account and chooses their own password through the link.
+              {t('admin.invitedPersonPasswordHint')}
             </span>
           </div>
           <InitialSetPicker idPrefix="invite-user" selfId={selfId} value={setChoice} onChange={setSetChoice} />
           <div className={styles.modalActions}>
-            <button type="button" className={styles.actionButton} onClick={close}>Cancel</button>
+            <button type="button" className={styles.actionButton} onClick={close}>{t('admin.cancel')}</button>
             <button type="submit" className="primaryButton" disabled={busy}>
-              {busy ? 'Creating…' : 'Create the invite link'}
+              {busy ? t('admin.creating') : t('admin.createInviteLink')}
             </button>
           </div>
         </form>
