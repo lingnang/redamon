@@ -249,6 +249,7 @@ export const messages = {
     'cypherfix.allSeverities': 'All Severities',
     'cypherfix.allStatuses': 'All Statuses',
     'cypherfix.clear': 'Clear'
+    'cypherfix.vulnerabilityTriage': 'Vulnerability Triage',
     'cypherfix.starting': 'Starting...',
     'cypherfix.complete': 'complete',
     'cypherfix.failed': 'failed',
@@ -582,6 +583,7 @@ export const messages = {
     'cypherfix.allSeverities': '所有严重程度',
     'cypherfix.allStatuses': '所有状态',
     'cypherfix.clear': '清除'
+    'cypherfix.vulnerabilityTriage': '漏洞分诊',
     'cypherfix.starting': '正在启动…',
     'cypherfix.complete': '已完成',
     'cypherfix.failed': '失败',
