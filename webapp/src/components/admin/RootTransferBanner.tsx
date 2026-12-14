@@ -6,6 +6,7 @@ import { useOptionalAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { fetchJson, toApiError } from '@/lib/apiError'
 import styles from './AdminNotices.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** Fired after an offer is made, accepted, declined or cancelled: the banner reads it again. */
 export const ROOT_TRANSFER_CHANGED_EVENT = 'redamon:root-transfer-changed'
@@ -20,7 +21,6 @@ export interface RootTransferOffer {
   forYou: boolean
 }
 
-const WITHDRAW_FAILED = 'Could not withdraw the Root transfer'
 
 /**
  * The header's Root transfer banner (step 2.6, ID-07): admins only, identity switch on. It reads
@@ -31,6 +31,7 @@ const WITHDRAW_FAILED = 'Could not withdraw the Root transfer'
  * banner never blocks the page).
  */
 export function RootTransferBanner() {
+  const { t } = useI18n()
   const alerts = useOptionalAlertModal()
   const [offer, setOffer] = useState<RootTransferOffer | null>(null)
   const [accepting, setAccepting] = useState(false)
@@ -67,9 +68,9 @@ export function RootTransferBanner() {
     try {
       await fetchJson('/api/root/transfer/cancel', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
-      }, WITHDRAW_FAILED)
+      }, t('admin.couldNotWithdrawRootTransfer'))
     } catch (err) {
-      void alerts?.alertError(toApiError(err, WITHDRAW_FAILED).message, title)
+      void alerts?.alertError(toApiError(err, t('admin.couldNotWithdrawRootTransfer')).message, title)
     } finally {
       setBusy(false)
       window.dispatchEvent(new Event(ROOT_TRANSFER_CHANGED_EVENT))
@@ -78,16 +79,16 @@ export function RootTransferBanner() {
 
   if (!offer.forYou) {
     return (
-      <div role="status" aria-label="Root transfer pending" className={`${styles.banner} ${styles.rootNotice}`}>
+      <div role="status" aria-label={t('admin.rootTransferPending')} className={`${styles.banner} ${styles.rootNotice}`}>
         <Crown size={14} className={styles.icon} aria-hidden />
         <span>
-          You offered Root to <strong>{offer.toEmail}</strong> until {until} (UTC); it moves when they accept.{' '}
+          {t('admin.rootOfferedTo').replace('{email}', offer.toEmail).replace('{until}', until)}{' '}
         </span>
         <button
           type="button"
           className={styles.bannerAction}
           disabled={busy}
-          onClick={() => void withdraw(`Cancel the offer of Root to ${offer.toEmail}? You stay Root.`, 'Cancel the Root transfer', 'Cancel the offer')}
+          onClick={() => void withdraw(t('admin.cancelRootOfferConfirm').replace('{email}', offer.toEmail), t('admin.cancelRootTransfer'), t('admin.cancelTheOffer'))}
         >
           Cancel the offer
         </button>
@@ -96,10 +97,10 @@ export function RootTransferBanner() {
   }
 
   return (
-    <div role="status" aria-label="Root transfer offered to you" className={`${styles.banner} ${styles.rootNotice}`}>
+    <div role="status" aria-label={t('admin.rootTransferOfferedToYou')} className={`${styles.banner} ${styles.rootNotice}`}>
       <Crown size={14} className={styles.icon} aria-hidden />
       <span>
-        <strong>{offer.fromEmail}</strong> offers you Root until {until} (UTC).{' '}
+        {t('admin.rootOfferedToYou').replace('{email}', offer.fromEmail).replace('{until}', until)}{' '}
       </span>
       <button type="button" className={styles.bannerAction} disabled={busy} onClick={() => setAccepting(true)}>
         Accept Root
@@ -108,19 +109,19 @@ export function RootTransferBanner() {
         type="button"
         className={styles.bannerAction}
         disabled={busy}
-        onClick={() => void withdraw(`Decline Root from ${offer.fromEmail}? They stay Root.`, 'Decline Root', 'Decline')}
+        onClick={() => void withdraw(t('admin.declineRootConfirm').replace('{email}', offer.fromEmail), t('admin.declineRoot'), t('admin.decline'))}
       >
         Decline
       </button>
       <StepUpModal
         isOpen={accepting}
-        title="Accept Root"
-        message="You become this instance's Root: you manage the admins and the security policy. You and the current Root both sign in again. Confirm with your own password."
-        confirmLabel="Accept Root"
+        title={t('admin.acceptRoot')}
+        message={t('admin.acceptRootConfirm')}
+        confirmLabel={t('admin.acceptRoot')}
         onConfirm={async (pw) => {
           await fetchJson('/api/root/transfer/accept', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stepUpPassword: pw }),
-          }, 'Could not accept Root')
+          }, t('admin.couldNotAcceptRoot'))
           // Both sessions ended; this browser's cookie was cleared on the answer.
           window.location.replace('/login')
         }}
