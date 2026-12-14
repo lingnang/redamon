@@ -74,7 +74,7 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
       onSaved()
       onClose()
     } catch (err) {
-      setError(toApiError(err, 'Could not save the account').message)
+      setError(toApiError(err, t('admin.couldNotSaveAccount')).message)
     } finally {
       setSaving(false)
     }
