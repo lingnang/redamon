@@ -137,11 +137,6 @@ function when(iso: string | null): string {
   return iso ? ` until ${new Date(iso).toLocaleString()}` : ''
 }
 
-const CAP_TEXT: Record<string, string> = {
-  MCP_SERVER_ENABLED: 'the MCP server is switched off on this instance (MCP_SERVER_ENABLED)',
-  AGENT_IN_THE_LOOP_ENABLED: 'Agent in the Loop is switched off on this instance (AGENT_IN_THE_LOOP_ENABLED)',
-}
-
 /** One "because" line (PE-16, UI-12): why a permission is held or not. */
 export function reasonText(r: ReasonView, labels: Record<string, string>): string {
   const setVia: Record<SetVia, string> = {
