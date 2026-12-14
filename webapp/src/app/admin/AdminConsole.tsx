@@ -8,6 +8,7 @@ import { GuardedLink } from '@/components/GuardedLink'
 import { ForbiddenNotice } from '@/components/auth/ForbiddenNotice'
 import noticeStyles from '@/components/auth/ForbiddenNotice.module.css'
 import { useAuth } from '@/providers/AuthProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { PERMISSIONS, type PermissionId } from '@/lib/authz/permissions'
 import {
   openSections, sectionAccess, sectionForPath, type AllSharesView, type ConsoleSection, type Holds,
@@ -42,17 +43,18 @@ function useAllSharesView(ask: boolean): AllSharesView {
 }
 
 function MissingPermissions({ missing }: { missing: readonly PermissionId[] }) {
+  const { t } = useI18n()
   if (missing.length === 1) return <ForbiddenNotice permission={missing[0]} />
   return (
     <div role="alert" className={noticeStyles.notice}>
-      <p className={noticeStyles.title}>You do not have the permission this needs.</p>
-      <p className={noticeStyles.body}>Any one of these opens this section:</p>
+      <p className={noticeStyles.title}>{t('admin.missingPermission')}</p>
+      <p className={noticeStyles.body}>{t('admin.anyPermission')}</p>
       <ul className={styles.missingList}>
         {missing.map((p) => (
           <li key={p}><code className={noticeStyles.id}>{p}</code>: {PERMISSIONS[p].description}</li>
         ))}
       </ul>
-      <p className={noticeStyles.body}>Ask an administrator to grant one to you.</p>
+      <p className={noticeStyles.body}>{t('admin.askAdmin')}</p>
     </div>
   )
 }
@@ -67,13 +69,14 @@ function Frame({ children }: { children: ReactNode }) {
  * not open it. The layout renders it only with RBAC_GOVERNANCE_ENABLED on.
  */
 export function AdminConsole({ children }: { children: ReactNode }) {
+  const { t } = useI18n()
   const pathname = usePathname()
   const { user, isLoading, capabilities, sessionError } = useAuth()
   const holds: Holds = (p) => capabilities.has(p)
   const allShares = useAllSharesView(user?.sharing?.enabled === true && capabilities.has('users:read'))
 
   if (isLoading) {
-    return <Frame><p className={styles.state} role="status">Loading the IAM console…</p></Frame>
+    return <Frame><p className={styles.state} role="status">{t('admin.loading')}</p></Frame>
   }
   if (!user) {
     return (
@@ -82,11 +85,11 @@ export function AdminConsole({ children }: { children: ReactNode }) {
           <>
             <div className={styles.error} role="alert">{sessionError.message}</div>
             <div>
-              <button type="button" className="primaryButton" onClick={() => window.location.reload()}>Retry</button>
+              <button type="button" className="primaryButton" onClick={() => window.location.reload()}>{t('admin.retry')}</button>
             </div>
           </>
         ) : (
-          <p className={styles.state}>You are signed out. <Link href="/login">Sign in</Link> to open the IAM console.</p>
+          <p className={styles.state}>{t('admin.signedOut')} <Link href="/login">{t('admin.signIn')}</Link> {t('admin.openConsole')}</p>
         )}
       </Frame>
     )
@@ -98,10 +101,9 @@ export function AdminConsole({ children }: { children: ReactNode }) {
     return (
       <Frame>
         <div role="alert" className={noticeStyles.notice}>
-          <p className={noticeStyles.title}>The IAM console needs an administration permission.</p>
+          <p className={noticeStyles.title}>{t('admin.noPermissionTitle')}</p>
           <p className={noticeStyles.body}>
-            You hold none of the permissions that open its sections (for example <code className={noticeStyles.id}>users:read</code> or{' '}
-            <code className={noticeStyles.id}>audit:read</code>). Ask an administrator to grant one to you.
+            {t('admin.noPermissionBody')}
           </p>
         </div>
       </Frame>
@@ -111,19 +113,32 @@ export function AdminConsole({ children }: { children: ReactNode }) {
   const access = current ? sectionAccess(current, holds, allShares) : { state: 'open' as const }
   let body: ReactNode = children
   if (access.state === 'pending') {
-    body = <p className={styles.state} role="status">Checking the sharing policy…</p>
+    body = <p className={styles.state} role="status">{t('admin.checkingPolicy')}</p>
   } else if (access.state === 'denied') {
     body = <MissingPermissions missing={access.missing} />
   } else if (access.state === 'policy') {
     body = (
       <div role="alert" className={noticeStyles.notice}>
-        <p className={noticeStyles.title}>Shares are not listed here now.</p>
+        <p className={noticeStyles.title}>{t('admin.sharesHiddenTitle')}</p>
         <p className={noticeStyles.body}>
-          This section lists every share only while sharing is in force and Root&apos;s sharing policy lets
-          administrators see every share.
+          {t('admin.sharesHiddenBody')}
         </p>
       </div>
     )
+  }
+
+  const sectionLabel = (id: ConsoleSection['id'], fallback: string) => {
+    const keys: Record<ConsoleSection['id'], Parameters<typeof t>[0]> = {
+      users: 'admin.section.users',
+      'permission-sets': 'admin.section.permissionSets',
+      'admin-profiles': 'admin.section.adminProfiles',
+      projects: 'admin.section.projects',
+      shares: 'admin.section.shares',
+      operations: 'admin.section.operations',
+      audit: 'admin.section.audit',
+      instance: 'admin.section.instance',
+    }
+    return t(keys[id]) || fallback
   }
 
   const navItem = (href: string, label: string, isCurrent: boolean, Icon: LucideIcon) => (
@@ -143,10 +158,10 @@ export function AdminConsole({ children }: { children: ReactNode }) {
     <SectionsContext.Provider value={sections}>
       <div className={styles.console}>
         {sections.length > 0 && (
-          <nav className={styles.nav} aria-label="IAM">
+          <nav className={styles.nav} aria-label={t('admin.navLabel')}>
             <p className={styles.navTitle} aria-hidden="true">IAM</p>
             <ul className={styles.navList}>
-              {sections.map((s) => navItem(s.href, s.label, current?.id === s.id, SECTION_ICONS[s.id]))}
+              {sections.map((s) => navItem(s.href, sectionLabel(s.id, s.label), current?.id === s.id, SECTION_ICONS[s.id]))}
             </ul>
           </nav>
         )}
