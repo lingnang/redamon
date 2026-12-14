@@ -36,11 +36,12 @@ function DetailsButton({ entry, what, onOpen }: { entry: AuditEntryView; what: s
 }
 
 function Head({ columns }: { columns: string[] }) {
+  const { t } = useI18n()
   return (
     <thead>
       <tr>
         {columns.map((c) => <th key={c} scope="col" className={pageStyles.th}>{c}</th>)}
-        <th scope="col" className={pageStyles.th}><span className={styles.srOnly}>Details</span></th>
+        <th scope="col" className={pageStyles.th}><span className={styles.srOnly}>{t('admin.details')}</span></th>
       </tr>
     </thead>
   )
