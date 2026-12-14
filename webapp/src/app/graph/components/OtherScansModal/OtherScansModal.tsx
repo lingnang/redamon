@@ -15,6 +15,7 @@ import { RefusalNotice } from '@/components/auth/ForbiddenNotice'
 import { useSupplyChainConfig } from './useSupplyChainConfig'
 import { SupplyChainOrgBatchButton } from './SupplyChainOrgBatchButton'
 import styles from './OtherScansModal.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface OtherScansModalProps {
   isOpen: boolean
@@ -84,6 +85,7 @@ interface OtherScansModalProps {
 }
 
 function StatusBadge({ status, error }: { status: string; error?: string | null }) {
+  const { t } = useI18n()
   const styleMap: Record<string, string> = {
     idle: styles.statusIdle,
     starting: styles.statusRunning,
@@ -98,7 +100,7 @@ function StatusBadge({ status, error }: { status: string; error?: string | null 
       className={`${styles.statusBadge} ${styleMap[status] || styles.statusIdle}`}
       title={status === 'error' && error ? error : undefined}
     >
-      {status}
+      {status === 'idle' ? t('scans.idle') : status === 'starting' ? t('scans.starting') : status === 'running' ? t('scans.running') : status === 'paused' ? t('scans.paused') : status === 'stopping' ? t('scans.stopping') : status === 'completed' ? t('scans.completed') : status === 'error' ? t('scans.error') : status}
     </span>
   )
 }
@@ -167,6 +169,8 @@ function OpenOtherScansModal({
   projectId,
   onOpenProjectSettings,
 }: OtherScansModalProps) {
+  const { t } = useI18n()
+  const supplyChainInputLabels = { upload: t('scans.sbomLockfile'), github: t('scans.repository'), org: t('scans.organization') }
   // GitHub Hunt derived state
   const isGHBusy = githubHuntStatus === 'running' || githubHuntStatus === 'starting' || githubHuntStatus === 'pausing'
   const isGHStopping = githubHuntStatus === 'stopping'
@@ -218,8 +222,8 @@ function OpenOtherScansModal({
   const secretsText = secretsRefusal?.text ?? ''
   const supplyChainText = supplyChainRefusal?.text ?? ''
   const blockedTitle = viewingPastVersion
-    ? 'Viewing a saved version - switch back to the active version to run scans'
-    : 'A version activation is in progress'
+    ? t('scans.viewSavedVersion')
+    : t('scans.versionActivationInProgress')
 
   // A settings href that points at the page ALREADY under the modal only swaps
   // the hash: no navigation, no unmount, so the click would look dead. The host
@@ -248,7 +252,7 @@ function OpenOtherScansModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Other Scans"
+      title={t('scans.otherScans')}
       size="large"
       className={styles.wideModal}
     >
@@ -261,13 +265,13 @@ function OpenOtherScansModal({
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <Github size={18} className={styles.cardIcon} />
-            <h3 className={styles.cardTitle}>GitHub Secret Hunt</h3>
-            <WikiInfoButton target="Github" title="GitHub Secret Hunting wiki" />
+            <h3 className={styles.cardTitle}>{t('scans.githubSecretHunt')}</h3>
+            <WikiInfoButton target="Github" title={t('scans.githubSecretHuntWiki')} />
             <StatusBadge status={githubHuntStatus} error={githubHuntError} />
             <ScanStatusWarning errors={[githubHuntStatusError]} />
           </div>
           <p className={styles.cardDescription}>
-            Search GitHub repositories for exposed secrets, API keys, and credentials related to your target domain.
+            {t('scans.githubSecretHuntDescription')}
           </p>
           {secretsRefusal && <RefusalNotice refusal={secretsRefusal} />}
           {!githubTokenSet && (
@@ -279,7 +283,7 @@ function OpenOtherScansModal({
                 className={styles.resumeButton}
                 onClick={onResumeGithubHunt}
                 disabled={secretsRefused || !githubTokenSet || scanBlocked}
-                title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? 'GitHub token required' : 'Resume GitHub Hunt'}
+                title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? t('scans.githubTokenRequired') : t('scans.resumeGithubHunt')}
               >
                 <Play size={12} />
                 <span>Resume</span>
@@ -289,14 +293,14 @@ function OpenOtherScansModal({
                 className={styles.startButton}
                 onClick={onStartGithubHunt}
                 disabled={secretsRefused || !githubTokenSet || isGHRunning || (!hasReconData && !isGHPaused) || scanBlocked}
-                title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? 'GitHub token required' : !hasReconData ? 'Run recon first' : isGHRunning ? 'In progress...' : 'Start GitHub Hunt'}
+                title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? 'GitHub token required' : !hasReconData ? t('scans.runReconFirst') : isGHRunning ? t('scans.inProgress') : t('scans.startGithubHunt')}
               >
                 {isGHRunning ? (
                   <Loader2 size={12} className={styles.spinner} />
                 ) : (
                   <Play size={12} />
                 )}
-                <span>{isGHPausing ? 'Pausing...' : isGHBusy ? 'Running...' : isGHStopping ? 'Stopping...' : 'Start'}</span>
+                <span>{isGHPausing ? t('scans.pausing') : isGHBusy ? t('scans.running') : isGHStopping ? t('scans.stopping') : t('scans.start')}</span>
               </button>
             )}
 
@@ -305,7 +309,7 @@ function OpenOtherScansModal({
                 className={styles.pauseButton}
                 onClick={onPauseGithubHunt}
                 disabled={secretsRefused || isGHPausing}
-                title={secretsRefused ? secretsText : 'Pause'}
+                title={secretsRefused ? secretsText : t('scans.pause')}
               >
                 {isGHPausing ? <Loader2 size={12} className={styles.spinner} /> : <Pause size={12} />}
                 <span>Pause</span>
@@ -317,7 +321,7 @@ function OpenOtherScansModal({
                 className={styles.stopButton}
                 onClick={onStopGithubHunt}
                 disabled={secretsRefused || isGHStopping}
-                title={secretsRefused ? secretsText : 'Stop'}
+                title={secretsRefused ? secretsText : t('scans.stop')}
               >
                 <Square size={12} />
                 <span>Stop</span>
@@ -328,20 +332,20 @@ function OpenOtherScansModal({
               className={`${styles.logsButton} ${isGithubHuntLogsOpen ? styles.logsButtonActive : ''}`}
               onClick={onToggleGithubHuntLogs}
               disabled={!isGHActive}
-              title="View Logs"
+              title={t('scans.viewLogs')}
             >
               <Terminal size={12} />
-              <span>Logs</span>
+              <span>{t('scans.logs')}</span>
             </button>
 
             <button
               className={styles.downloadButton}
               onClick={onDownloadGithubHuntJSON}
               disabled={!hasGithubHuntData || isGHActive || viewingPastVersion}
-              title={viewingPastVersion ? 'Download reflects the active version, not this saved view' : hasGithubHuntData ? 'Download JSON' : githubHuntDataError || 'No data available'}
+              title={viewingPastVersion ? t('scans.downloadActiveVersionOnly') : hasGithubHuntData ? t('scans.downloadJson') : githubHuntDataError || t('scans.noDataAvailable')}
             >
               <Download size={12} />
-              <span>Download</span>
+              <span>{t('scans.download')}</span>
             </button>
 
             {projectId && (
@@ -349,8 +353,8 @@ function OpenOtherScansModal({
                 href={projectSettingsHref(projectId, 'github-secret-hunting')}
                 {...settingsLinkProps('github-secret-hunting')}
                 className={styles.settingsButton}
-                title="Configure the target org, repos and scan options in project settings"
-                aria-label="Configure GitHub Secret Hunt in project settings"
+                title={t('scans.configureGithubTarget')}
+                aria-label={t('scans.configureGithubSecretHunt')}
               >
                 <Settings size={13} />
               </Link>
@@ -362,14 +366,13 @@ function OpenOtherScansModal({
         <div className={`${styles.card} ${styles.cardTall}`}>
           <div className={styles.cardHeader}>
             <Search size={18} className={styles.cardIcon} />
-            <h3 className={styles.cardTitle}>Secret Multiscanner</h3>
-            <WikiInfoButton target="Trufflehog" title="Secret Multiscanner wiki" />
+            <h3 className={styles.cardTitle}>{t('scans.secretMultiscanner')}</h3>
+            <WikiInfoButton target="Trufflehog" title={t('scans.secretMultiscannerWiki')} />
             <StatusBadge status={trufflehogCardStatus} />
             <ScanStatusWarning errors={[trufflehogStatusError]} />
           </div>
           <p className={styles.cardDescription}>
-            Deep secret scanning with 700+ detectors across git hosts, container registries,
-            Hugging Face, object storage and CI systems. Sources run independently and in parallel.
+            {t('scans.secretMultiscannerDescription')}
           </p>
           {secretsRefusal && <RefusalNotice refusal={secretsRefusal} />}
 
@@ -411,9 +414,9 @@ function OpenOtherScansModal({
               const blockedReason = secretsRefused ? secretsText
                 : missing.length
                 ? (credentialKeys.readOnly
-                  ? `The project owner has not set ${missing.map(m => m.label).join(', ')}`
-                  : `Set ${missing.map(m => m.label).join(', ')} below`)
-                : invalid ? 'This source is not fully configured'
+                  ? `${t('scans.projectOwnerMissingKeys')} ${missing.map(m => m.label).join(', ')}`
+                  : `${t('scans.setKeysBelow')} ${missing.map(m => m.label).join(', ')}`)
+                : invalid ? t('scans.sourceNotConfigured')
                 : scanBlocked ? blockedTitle : ''
 
               return (
@@ -457,7 +460,7 @@ function OpenOtherScansModal({
                     className={`${styles.logsButton} ${openTrufflehogLogsSource === profile.source ? styles.logsButtonActive : ''}`}
                     onClick={() => onToggleTrufflehogLogs?.(profile.source)}
                     disabled={!active}
-                    title="View Logs"
+                    title={t('scans.viewLogs')}
                   >
                     <Terminal size={12} />
                     <span>Logs</span>
@@ -508,7 +511,7 @@ function OpenOtherScansModal({
                 {...settingsLinkProps('trufflehog-scanner')}
                 className={styles.settingsButton}
                 title="Configure which sources to scan and their options in project settings"
-                aria-label="Configure Secret Multiscanner in project settings"
+                aria-label={t('scans.configureSecretMultiscanner')}
               >
                 <Settings size={13} />
               </Link>
@@ -523,8 +526,8 @@ function OpenOtherScansModal({
         <div className={styles.card}>
           <div className={styles.cardHeader}>
             <PackageSearch size={18} className={styles.cardIcon} />
-            <h3 className={styles.cardTitle}>Supply Chain Scanner</h3>
-            <WikiInfoButton target="SupplyChainScan" title="Supply-Chain Scanning wiki" />
+            <h3 className={styles.cardTitle}>{t('scans.supplyChainScanner')}</h3>
+            <WikiInfoButton target="SupplyChainScan" title={t('scans.supplyChainWiki')} />
             <StatusBadge status={supplyChainStatus} error={supplyChainError} />
             <ScanStatusWarning errors={[supplyChainStatusError]} />
           </div>
@@ -536,12 +539,12 @@ function OpenOtherScansModal({
 
           {supplyChain.ready ? (
             <p className={styles.targetLine}>
-              <span className={styles.targetKind}>{SUPPLY_CHAIN_INPUT_LABEL[supplyChain.source]}</span>
+              <span className={styles.targetKind}>{supplyChainInputLabels[supplyChain.source]}</span>
               <span className={styles.targetValue} title={supplyChain.target}>{supplyChain.target}</span>
             </p>
           ) : (
             <p className={styles.cardDescription} style={{ opacity: 0.75 }}>
-              {supplyChain.loading ? 'Loading the configured input...'
+              {supplyChain.loading ? t('scans.loadingConfiguredInput')
                 : supplyChain.error ? <span role="alert">{supplyChain.error}</span>
                 : <>No input configured.{' '}
                 {supplyChainSettingsLink} to make it startable here.</>}
@@ -551,7 +554,7 @@ function OpenOtherScansModal({
           <div className={styles.cardActions}>
             {isSCPaused ? (
               <button className={styles.resumeButton} onClick={onResumeSupplyChain} disabled={supplyChainRefused || scanBlocked}
-                title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : 'Resume Supply-Chain scan'}>
+                title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : t('scans.resumeSupplyChain')}>
                 <Play size={12} /><span>Resume</span>
               </button>
             ) : supplyChain.source === 'org' && projectId ? (
@@ -567,7 +570,7 @@ function OpenOtherScansModal({
             ) : (
               <button className={styles.startButton} onClick={onStartSupplyChain}
                 disabled={supplyChainRefused || !supplyChain.ready || isSCRunning || scanBlocked}
-                title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : !supplyChain.ready ? 'Configure the scan input in project settings first' : isSCRunning ? 'In progress...' : 'Start Supply-Chain scan'}>
+                title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : !supplyChain.ready ? t('scans.configureScanInputFirst') : isSCRunning ? 'In progress...' : t('scans.startSupplyChain')}>
                 {isSCRunning ? <Loader2 size={12} className={styles.spinner} /> : <Play size={12} />}
                 <span>{isSCPausing ? 'Pausing...' : isSCBusy ? 'Running...' : isSCStopping ? 'Stopping...' : 'Start'}</span>
               </button>
@@ -599,8 +602,8 @@ function OpenOtherScansModal({
                 href={projectSettingsHref(projectId, 'supply-chain-scanner')}
                 {...settingsLinkProps('supply-chain-scanner')}
                 className={styles.settingsButton}
-                title="Configure the SBOM / lockfile, repository or organization to scan in project settings"
-                aria-label="Configure Supply Chain Scanner in project settings"
+                title={t('scans.configureSupplyChainInput')}
+                aria-label={t('scans.configureSupplyChainScanner')}
               >
                 <Settings size={13} />
               </Link>
