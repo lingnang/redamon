@@ -234,6 +234,10 @@ export const messages = {
     'insights.opening': 'Opening the project…', 'insights.tagline': 'What is proven. What needs validation. Where to investigate next.',
     'insights.refresh': 'Refresh Insights', 'insights.openBoard': 'Open Priority Board',
     'insights.openReports': 'Open Reports', 'insights.project': 'Project',
+    'cypherfix.reasoning': 'Reasoning',
+    'cypherfix.showLess': 'Show less',
+    'cypherfix.showMore': 'Show more',
+    'cypherfix.output': 'Output'
     'cypherfix.loadFailed': 'Failed to load remediations',
     'cypherfix.retry': 'Retry',
     'cypherfix.refresh': 'Refresh',
@@ -532,6 +536,10 @@ export const messages = {
     'insights.opening': '正在打开项目…', 'insights.tagline': '已验证的内容、待验证的事项，以及下一步调查方向。',
     'insights.refresh': '刷新洞察', 'insights.openBoard': '打开优先级看板',
     'insights.openReports': '打开报告', 'insights.project': '项目',
+    'cypherfix.reasoning': '推理过程',
+    'cypherfix.showLess': '收起',
+    'cypherfix.showMore': '展开',
+    'cypherfix.output': '输出'
     'cypherfix.loadFailed': '修复项加载失败',
     'cypherfix.retry': '重试',
     'cypherfix.refresh': '刷新',
