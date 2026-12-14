@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Shield, Scan, ArrowDown, Brain } from 'lucide-react'
 import { TriageRunButton } from '@/components/triage/TriageRunButton'
 import styles from './EmptyState.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface EmptyStateProps {
   onStartTriage: () => void
@@ -15,6 +16,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ onStartTriage, projectId, running = false, banner }: EmptyStateProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.wrapper}>
       <div className={styles.card}>
@@ -22,7 +24,7 @@ export function EmptyState({ onStartTriage, projectId, running = false, banner }
         <div className={styles.iconWrapper}>
           <Shield size={48} strokeWidth={1.5} />
         </div>
-        <h2 className={styles.title}>No Remediations Yet</h2>
+        <h2 className={styles.title}>{t('cypherfix.noRemediations')}</h2>
         <p className={styles.description}>
           A triage run scores every finding in the graph, groups the ones that
           share a fix, and writes one fix item per group. The same run also
@@ -31,17 +33,17 @@ export function EmptyState({ onStartTriage, projectId, running = false, banner }
         <div className={styles.steps}>
           <div className={styles.step}>
             <Scan size={16} />
-            <span>Score every finding from the graph</span>
+            <span>{t('cypherfix.scoreFindings')}</span>
           </div>
           <ArrowDown size={14} className={styles.arrow} />
           <div className={styles.step}>
             <Brain size={16} />
-            <span>Group by fix, review the evidence</span>
+            <span>{t('cypherfix.groupByFix')}</span>
           </div>
           <ArrowDown size={14} className={styles.arrow} />
           <div className={styles.step}>
             <Shield size={16} />
-            <span>One fix item per group</span>
+            <span>{t('cypherfix.oneFixPerGroup')}</span>
           </div>
         </div>
         <TriageRunButton
