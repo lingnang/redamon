@@ -14,6 +14,7 @@ import { useState, useRef, useEffect, Fragment } from 'react'
 import dynamic from 'next/dynamic'
 import { GitBranch, Maximize2, ChevronDown, ChevronUp } from 'lucide-react'
 import styles from './LatsSearchCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 // The tree overlay is the only user of @xyflow/react on /graph: it loads when a tree is expanded.
 const LatsTreePanel = dynamic(() => import('./LatsTreePanel').then((m) => m.LatsTreePanel), { ssr: false })
@@ -55,6 +56,7 @@ function OutlineNode({
   bestSet: Set<string>
   depth: number
 }) {
+  const { t } = useI18n()
   const children = byParent.get(node.id) ?? []
   const isHot = bestSet.has(node.id) && node.status !== 'pruned'
   const rowClass = [
@@ -68,7 +70,7 @@ function OutlineNode({
       <div className={rowClass} style={{ paddingLeft: `${depth * 14}px` }} data-status={node.status}>
         <span className={styles.glyph}>{STATUS_GLYPH[node.status]}</span>
         <span className={styles.nodeLabel}>{node.label || node.tool_name || node.id}</span>
-        {node.is_dangerous && <span className={styles.dangerFlag} title="Will prompt for confirmation">!</span>}
+        {node.is_dangerous && <span className={styles.dangerFlag} title={t('assistant.willPromptForConfirmation')}>!</span>}
         <span className={styles.nodeValue}>{node.value.toFixed(2)}</span>
         {node.reflection ? (
           <span className={styles.reflection}>{node.reflection}</span>
@@ -84,6 +86,7 @@ function OutlineNode({
 }
 
 export function LatsSearchCard({ item, onExpand }: LatsSearchCardProps) {
+  const { t } = useI18n()
   const [collapsed, setCollapsed] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
   const [bestExpanded, setBestExpanded] = useState(false)
@@ -119,24 +122,24 @@ export function LatsSearchCard({ item, onExpand }: LatsSearchCardProps) {
     <div className={styles.card} data-testid="lats-search-card">
       <div className={styles.header} onClick={() => setCollapsed(c => !c)}>
         <GitBranch size={14} className={styles.headerIcon} />
-        <span className={styles.title}>Exploit-Path Search</span>
+        <span className={styles.title}>{t('assistant.exploitPathSearch')}</span>
         {item.status === 'running' && (
           <span className={styles.statusBadge}>
             <span className={styles.statusDot} />running
           </span>
         )}
         <span className={styles.phaseBadge}>{snap.phase}</span>
-        <span className={styles.rolloutBadge}>rollout {snap.rollouts}/{snap.budget.max_rollouts}</span>
-        {item.shadow_mode && <span className={styles.shadowBadge}>observe-only</span>}
+        <span className={styles.rolloutBadge}>{t('assistant.rolloutCount').replace('{done}', String(snap.rollouts)).replace('{total}', String(snap.budget.max_rollouts))}</span>
+        {item.shadow_mode && <span className={styles.shadowBadge}>{t('assistant.observeOnly')}</span>}
         {item.status === 'complete' && (
           <span className={styles.outcomeBadge} data-outcome={item.outcome}>{item.outcome}</span>
         )}
       </div>
 
       <div className={styles.hud}>
-        <span>probes {probes}/{snap.budget.max_rollouts}</span>
-        <span>depth {maxDepthReached}/{snap.budget.max_depth}</span>
-        <span>{snap.nodes.length} nodes</span>
+        <span>{t('assistant.probesCount').replace('{done}', String(probes)).replace('{total}', String(snap.budget.max_rollouts))}</span>
+        <span>{t('assistant.depthCount').replace('{done}', String(maxDepthReached)).replace('{total}', String(snap.budget.max_depth))}</span>
+        <span>{t('assistant.nodesCount').replace('{count}', String(snap.nodes.length))}</span>
       </div>
 
       {!collapsed && (
@@ -149,7 +152,7 @@ export function LatsSearchCard({ item, onExpand }: LatsSearchCardProps) {
 
       {bestLabels.length > 0 && (
         <div className={styles.bestLine} data-testid="lats-best-line">
-          <span className={styles.bestLineLabel}>best line:</span>
+          <span className={styles.bestLineLabel}>{t('assistant.bestLine')}:</span>
           <span
             ref={bestPathRef}
             className={`${styles.bestLinePath} ${bestExpanded ? '' : styles.bestLinePathClamped}`}
@@ -170,7 +173,7 @@ export function LatsSearchCard({ item, onExpand }: LatsSearchCardProps) {
               aria-expanded={bestExpanded}
             >
               {bestExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-              {bestExpanded ? 'show less' : 'show full line'}
+              {bestExpanded ? t('assistant.showLess') : t('assistant.showFullLine')}
             </button>
           )}
         </div>
