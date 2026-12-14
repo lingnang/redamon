@@ -3,6 +3,7 @@
 import React from 'react'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import styles from './AIAssistantDrawer.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ApiKeyInfo {
   label: string
@@ -33,6 +34,7 @@ export function ApiKeyModal({
   closeApiKeyModal,
   saveApiKey,
 }: ApiKeyModalProps) {
+  const { t } = useI18n()
   if (!apiKeyModal || !apiKeyInfo[apiKeyModal]) return null
 
   const info = apiKeyInfo[apiKeyModal]
@@ -40,7 +42,7 @@ export function ApiKeyModal({
   return (
     <div className={styles.apiKeyOverlay} onClick={closeApiKeyModal}>
       <div className={styles.apiKeyModal} onClick={e => e.stopPropagation()}>
-        <h3 className={styles.apiKeyModalTitle}>{info.label} API Key</h3>
+        <h3 className={styles.apiKeyModalTitle}>{info.label} {t('assistant.apiKey')}</h3>
         <div className="formGroup">
           <label className="formLabel">{info.label} API Key</label>
           <div className={styles.apiKeyInputWrapper}>
@@ -49,7 +51,7 @@ export function ApiKeyModal({
               type={apiKeyVisible ? 'text' : 'password'}
               value={apiKeyValue}
               onChange={e => setApiKeyValue(e.target.value)}
-              placeholder={`Enter ${info.label.toLowerCase()} API key`}
+              placeholder={`${t('assistant.enter')} ${info.label.toLowerCase()} ${t('assistant.apiKey').toLowerCase()}`}
               autoFocus
             />
             <button
@@ -69,7 +71,7 @@ export function ApiKeyModal({
           </span>
         </div>
         <div className={styles.apiKeyModalActions}>
-          <button className="secondaryButton" onClick={closeApiKeyModal}>Cancel</button>
+          <button className="secondaryButton" onClick={closeApiKeyModal}>{t('assistant.cancel')}</button>
           <button
             className="primaryButton"
             disabled={!apiKeyValue.trim() || apiKeySaving}
