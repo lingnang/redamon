@@ -88,7 +88,7 @@ export function RoleControl({ user, identity, className, onChanged }: Props) {
       <StepUpModal
         isOpen={stepUpTo !== null}
         title={stepUpTo === 'admin' ? t('admin.makeAnAdmin') : t('admin.removeAdminRole')}
-        message={stepUpTo ? `${describe(stepUpTo)} {t('admin.confirmWithOwnPassword')}` : ''}
+        message={stepUpTo ? `${describe(stepUpTo)} ${t('admin.confirmWithOwnPassword')}` : ''}
         confirmLabel={stepUpTo === 'admin' ? t('admin.makeAdmin') : t('admin.makeMember')}
         onConfirm={async (pw) => {
           if (!stepUpTo) return
