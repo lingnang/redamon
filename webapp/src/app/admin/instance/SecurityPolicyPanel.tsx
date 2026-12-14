@@ -75,7 +75,7 @@ export function SecurityPolicyPanel({ settings, unconfirmedRoot, onSaved }: Prop
   }
 
   return (
-    <Panel id="security" title="Security policy" lead={lead}>
+    <Panel id="security" title={t('admin.securityPolicy')} lead={lead}>
       <form onSubmit={submit} noValidate className={styles.page}>
         {SECURITY_POLICY_GROUPS.map((g) => (
           <fieldset key={g.title} className={styles.group}>
