@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { Lightbulb, ChevronDown, ChevronRight, Copy, Check } from 'lucide-react'
 import { copyText } from '@/lib/copyText'
 import styles from './DeepThinkCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { DeepThinkItem } from './AgentTimeline'
 
 interface DeepThinkCardProps {
@@ -20,6 +21,7 @@ interface DeepThinkCardProps {
 
 export function DeepThinkCard({ item, isExpanded, onToggleExpand }: DeepThinkCardProps) {
   const [copied, setCopied] = useState(false)
+  const { t } = useI18n()
 
   const handleCopy = async () => {
     try {
@@ -42,7 +44,7 @@ export function DeepThinkCard({ item, isExpanded, onToggleExpand }: DeepThinkCar
             <Lightbulb size={14} className={styles.deepThinkIcon} />
           </div>
           <div className={styles.headerInfo}>
-            <span className={styles.titleText}>Deep Think</span>
+            <span className={styles.titleText}>{t('assistant.deepThink')}</span>
             <span className={styles.triggerBadge}>{item.trigger_reason}</span>
           </div>
           <div className={styles.cardActions}>
@@ -52,7 +54,7 @@ export function DeepThinkCard({ item, isExpanded, onToggleExpand }: DeepThinkCar
                 e.stopPropagation()
                 handleCopy()
               }}
-              title="Copy analysis"
+              title={t('assistant.copyAnalysis')}
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
             </button>
@@ -72,31 +74,31 @@ export function DeepThinkCard({ item, isExpanded, onToggleExpand }: DeepThinkCar
         <div className={styles.cardContent}>
           {sections.situation && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Situation</div>
+              <div className={styles.sectionLabel}>{t('assistant.situation')}</div>
               <p className={styles.text}>{sections.situation}</p>
             </div>
           )}
           {sections.vectors && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Attack Vectors</div>
+              <div className={styles.sectionLabel}>{t('assistant.attackVectors')}</div>
               <p className={styles.text}>{sections.vectors}</p>
             </div>
           )}
           {sections.approach && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Approach</div>
+              <div className={styles.sectionLabel}>{t('assistant.approach')}</div>
               <p className={styles.text}>{sections.approach}</p>
             </div>
           )}
           {sections.priority && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Priority</div>
+              <div className={styles.sectionLabel}>{t('assistant.priority')}</div>
               <p className={styles.text}>{sections.priority}</p>
             </div>
           )}
           {sections.risks && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Risks</div>
+              <div className={styles.sectionLabel}>{t('assistant.risks')}</div>
               <p className={styles.text}>{sections.risks}</p>
             </div>
           )}
