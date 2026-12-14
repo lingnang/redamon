@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm'
 import { CodeHighlighter } from './CodeHighlighter'
 import type { QuestionRequestPayload } from '@/lib/websocket-types'
 import styles from './AIAssistantDrawer.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface QuestionDialogProps {
   awaitingQuestion: boolean
@@ -32,13 +33,14 @@ export function QuestionDialog({
   setSelectedOptions,
   handleAnswer,
 }: QuestionDialogProps) {
+  const { t } = useI18n()
   if (!awaitingQuestion || !questionRequest) return null
 
   return (
     <div className={styles.questionDialog}>
       <div className={styles.questionHeader}>
         <HelpCircle size={16} />
-        <span>Agent Question</span>
+        <span>{t('assistant.agentQuestion')}</span>
       </div>
       <div className={styles.questionContent}>
         <div className={styles.questionText}>
@@ -74,7 +76,7 @@ export function QuestionDialog({
         {questionRequest.format === 'text' && (
           <textarea
             className={styles.answerInput}
-            placeholder={questionRequest.default_value || 'Type your answer...'}
+            placeholder={questionRequest.default_value || t('assistant.typeAnswer')}
             value={answerText}
             onChange={(e) => setAnswerText(e.target.value)}
           />
@@ -121,7 +123,7 @@ export function QuestionDialog({
       </div>
       {!isConnected && (
         <p className={styles.decisionNotConnected} role="status">
-          Not connected to the agent: your answer cannot be sent until the connection is back.
+          {t('assistant.notConnectedAnswer')}
         </p>
       )}
       <div className={styles.questionActions}>
