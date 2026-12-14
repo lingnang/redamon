@@ -299,7 +299,7 @@ export default function AdminOperationsPage() {
                 onClick={() => void stopAll()}
                 disabled={stopping !== null}
               >
-                {stopping === 'all' ? 'Stopping…' : t('admin.stopAllAgentRuns')}
+                {stopping === 'all' ? t('admin.stopping') : t('admin.stopAllAgentRuns')}
               </button>
             )}
             <button type="button" className={pageStyles.actionButton} onClick={() => void load()} disabled={refreshing}>
