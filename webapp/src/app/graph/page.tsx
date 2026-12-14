@@ -111,7 +111,7 @@ const PageBottomBar = memo(PageBottomBarView)
 const NO_PROJECT_ROW = {}
 
 const PAST_VERSION_SCAN_MSG =
-  'You are viewing a saved version, which is read-only. Switch back to the active version to run this scan.'
+  t('graph.savedVersionReadOnlyScan')
 
 export default function GraphPage() {
   const { t } = useI18n()
@@ -236,7 +236,7 @@ export default function GraphPage() {
   const { views: graphViews, deleteView, executeCypher, fetchViews, actionError: graphViewActionError } = useGraphViews(projectId)
   // A filter deleted from the toolbar fails here, where nothing else shows the hook's error.
   const graphViewFailure = useMemo(() => (graphViewActionError ? { message: graphViewActionError } : null), [graphViewActionError])
-  useErrorToast(graphViewFailure, 'Filter not changed')
+  useErrorToast(graphViewFailure, t('graph.filterNotChanged'))
   // A saved view naming a Domain the org model renamed is flagged, never rewritten.
   const dataFilterViews = useMemo(
     () => graphViews.map(v => ({ ...v, staleNote: staleViewNote(v.cypherQuery, currentProject?.scopeGroups ?? []) })),
@@ -340,7 +340,7 @@ export default function GraphPage() {
   const scanVersionsErrorShownRef = useRef<string | null>(null)
   useEffect(() => {
     if (scanVersionsErrorText && scanVersionsErrorShownRef.current !== scanVersionsErrorText) {
-      toast.error(scanVersionsErrorText, 'Scan versions unavailable')
+      toast.error(scanVersionsErrorText, t('graph.scanVersionsUnavailable'))
     }
     scanVersionsErrorShownRef.current = scanVersionsErrorText
   }, [scanVersionsErrorText, toast])
@@ -508,7 +508,7 @@ export default function GraphPage() {
         // of the way or the scan looks like it did nothing.
         setIsOtherScansModalOpen(false)
         setActiveLogsDrawer('supplyChain')
-        toast.info('Supply-Chain scan started')
+        toast.info(t('graph.supplyChainScanStarted'))
       }
     } catch {
       // Temporary -> Cancel / Add to queue; permanent -> error (Scan Queue Phase 3).
@@ -855,10 +855,10 @@ export default function GraphPage() {
     setAllNodesExporting('csv')
     try {
       await exportToCsv(allNodesView.exportRows(effectiveTableRows))
-      toast.success('CSV exported')
+      toast.success(t('graph.csvExported'))
     } catch (err) {
       console.error('Failed to export CSV:', err)
-      toast.error('Failed to export CSV')
+      toast.error(t('graph.csvExportFailed'))
     } finally {
       setAllNodesExporting(null)
     }
@@ -869,10 +869,10 @@ export default function GraphPage() {
     setAllNodesExporting('json')
     try {
       await exportToJson(allNodesView.exportRows(effectiveTableRows))
-      toast.success('JSON exported')
+      toast.success(t('graph.jsonExported'))
     } catch (err) {
       console.error('Failed to export JSON:', err)
-      toast.error('Failed to export JSON')
+      toast.error(t('graph.jsonExportFailed'))
     } finally {
       setAllNodesExporting(null)
     }
@@ -883,10 +883,10 @@ export default function GraphPage() {
     setAllNodesExporting('md')
     try {
       await exportToMarkdown(allNodesView.exportRows(effectiveTableRows))
-      toast.success('Markdown exported')
+      toast.success(t('graph.markdownExported'))
     } catch (err) {
       console.error('Failed to export Markdown:', err)
-      toast.error('Failed to export Markdown')
+      toast.error(t('graph.markdownExportFailed'))
     } finally {
       setAllNodesExporting(null)
     }
@@ -1096,11 +1096,11 @@ export default function GraphPage() {
   const saveProjectField = useProjectFieldSave(projectId, currentProject, setCurrentProject)
 
   const handleToggleStealth = useCallback(
-    (newValue: boolean) => saveProjectField('stealthMode', newValue, 'Could not change Stealth Mode'),
+    (newValue: boolean) => saveProjectField('stealthMode', newValue, t('graph.couldNotChangeStealthMode')),
     [saveProjectField])
 
   const handleModelChange = useCallback(
-    (modelId: string) => saveProjectField('agentOpenaiModel', modelId, 'Could not change the agent model'),
+    (modelId: string) => saveProjectField('agentOpenaiModel', modelId, t('graph.couldNotChangeAgentModel')),
     [saveProjectField])
 
   const handleStartRecon = useCallback(() => {
@@ -1178,14 +1178,14 @@ export default function GraphPage() {
   useEffect(() => {
     if (!nodeDeepLink) return
     if (graphRenderOff) {
-      toast.info('The Graph Map is not rendering this project, so the linked node could not be opened.')
+      toast.info(t('graph.mapNotRenderingLinkedNode'))
       setNodeDeepLink(null)
       return
     }
     if (!data || isLoading) return
     const node = findLinkedNode(data.nodes, nodeDeepLink)
     if (node) handleNodeClick(node)
-    else toast.info('The linked node is no longer in this graph: it may have been muted, removed or recreated.')
+    else toast.info(t('graph.linkedNodeNoLongerInGraph'))
     setNodeDeepLink(null)
   }, [nodeDeepLink, data, isLoading, graphRenderOff, handleNodeClick, toast])
 
@@ -1214,7 +1214,7 @@ export default function GraphPage() {
   const handleDownloadJSON = useCallback(async () => {
     if (!projectId) return
     const error = await downloadScanFile(`/api/recon/${projectId}/download`, `recon_${projectId}.json`)
-    if (error) toast.error(error, 'Recon JSON not downloaded')
+    if (error) toast.error(error, t('graph.reconJsonNotDownloaded'))
   }, [projectId, toast])
 
   const handleDeleteNode = useCallback(async (nodeId: string) => {
@@ -1223,8 +1223,8 @@ export default function GraphPage() {
     // act on it (and node delete would otherwise silently hit the LIVE graph).
     if (isViewingPastVersion) {
       alertError(
-        'You are viewing a saved version, which is read-only. Switch back to the active version to delete nodes.',
-        'Read-only version'
+        t('graph.savedVersionReadOnlyDelete'),
+        t('graph.readOnlyVersion')
       )
       return
     }
@@ -1234,16 +1234,16 @@ export default function GraphPage() {
         method: 'DELETE',
       })
     } catch (err) {
-      alertError(toApiError(err, 'Failed to delete node').message)
+      alertError(toApiError(err, t('graph.failedToDeleteNode')).message)
       return
     }
     if (!res.ok) {
-      alertError((await readApiError(res, 'Failed to delete node')).message)
+      alertError((await readApiError(res, t('graph.failedToDeleteNode'))).message)
       return
     }
     const notice = await readNodeDeleteNotice(res)
-    if (notice.kind === 'warning') toast.warning(notice.message, 'Node deleted')
-    else toast.success('Node deleted')
+    if (notice.kind === 'warning') toast.warning(notice.message, t('graph.nodeDeleted'))
+    else toast.success(t('graph.nodeDeleted'))
     refetchGraphAndTables()
   }, [projectId, refetchGraphAndTables, toast, isViewingPastVersion, alertError])
 
@@ -1262,7 +1262,7 @@ export default function GraphPage() {
 
   const handleStartGvm = useCallback(() => {
     if (isViewingPastVersion) {
-      alertError(PAST_VERSION_SCAN_MSG, 'Read-only version')
+      alertError(PAST_VERSION_SCAN_MSG, t('graph.readOnlyVersion'))
       return
     }
     setGvmConfirmAttempted(false)
@@ -1271,7 +1271,7 @@ export default function GraphPage() {
 
   const handleConfirmGvm = useCallback(async () => {
     if (isViewingPastVersion) {
-      alertError(PAST_VERSION_SCAN_MSG, 'Read-only version')
+      alertError(PAST_VERSION_SCAN_MSG, t('graph.readOnlyVersion'))
       return
     }
     clearScanLogs('gvm')
@@ -1280,7 +1280,7 @@ export default function GraphPage() {
     if (result) {
       setIsGvmModalOpen(false)
       setActiveLogsDrawer('gvm')
-      toast.info('GVM scan started')
+      toast.info(t('graph.gvmScanStarted'))
       return
     }
     // Failed to start: temporary -> Cancel / Add to queue; permanent -> error
@@ -1303,7 +1303,7 @@ export default function GraphPage() {
 
   const handleStartGithubHunt = useCallback(async () => {
     if (isViewingPastVersion) {
-      alertError(PAST_VERSION_SCAN_MSG, 'Read-only version')
+      alertError(PAST_VERSION_SCAN_MSG, t('graph.readOnlyVersion'))
       return
     }
     try {
@@ -1312,7 +1312,7 @@ export default function GraphPage() {
       if (result) {
         setIsOtherScansModalOpen(false)
         setActiveLogsDrawer('githubHunt')
-        toast.info('GitHub Hunt started')
+        toast.info(t('graph.githubHuntStarted'))
       }
     } catch {
       // Temporary -> Cancel / Add to queue; permanent -> error (Scan Queue Phase 3).
@@ -1337,7 +1337,7 @@ export default function GraphPage() {
       if (result) {
         setIsOtherScansModalOpen(false)
         setActiveLogsDrawer(`trufflehog:${source}`)
-        toast.info(`Secret Multiscanner ${source} scan started`)
+        toast.info(t('graph.secretMultiscannerStarted').replace('{source}', source))
       } else {
         throw new Error('start failed')
       }
@@ -1390,7 +1390,7 @@ export default function GraphPage() {
     if (failedReconActions.length === 0) return
     for (const failed of failedReconActions) {
       const reason = failed.source === 'recon' ? reconError : partialReconError
-      toast.error(reason || 'No reason was given.', failed.title)
+      toast.error(reason || t('graph.noReasonGiven'), failed.title)
     }
     setFailedReconActions([])
   }, [failedReconActions, reconError, partialReconError, toast])
@@ -1404,52 +1404,52 @@ export default function GraphPage() {
 
   // Pause/Resume/Stop handlers
   const handlePauseRecon = useCallback(async () => {
-    if (!await pauseRecon()) reportReconFailure('Recon did not pause', 'recon')
+    if (!await pauseRecon()) reportReconFailure(t('graph.reconDidNotPause'), 'recon')
   }, [pauseRecon, reportReconFailure])
   // A resume outside the RoE time window is refused and the scan stays paused;
   // say so, or the button just does nothing. An outage is not a refusal, so the
   // wording leaves the reason (with its code and status) to say which it was.
   const handleResumeRecon = useCallback(async () => {
     if (await resumeRecon()) return
-    toast.error(`Resume failed: ${getLastResumeError() ?? 'the scan could not be resumed'}. The scan stays paused.`)
+    toast.error(t('graph.reconResumeFailed').replace('{error}', getLastResumeError() ?? t('graph.scanCouldNotResume')))
   }, [resumeRecon, getLastResumeError, toast])
   const handleStopRecon = useCallback(async () => {
-    if (!await stopRecon()) reportReconFailure('Recon did not stop', 'recon')
+    if (!await stopRecon()) reportReconFailure(t('graph.reconDidNotStop'), 'recon')
   }, [stopRecon, reportReconFailure])
   const handlePauseGvm = useCallback(async () => {
-    if (reportAction(await pauseGvm(), getGvmActionError, 'Failed to pause GVM scan')) toast.info('GVM scan paused')
+    if (reportAction(await pauseGvm(), getGvmActionError, t('graph.failedToPauseGvm'))) toast.info(t('graph.gvmScanPaused'))
   }, [pauseGvm, getGvmActionError, reportAction, toast])
   const handleResumeGvm = useCallback(async () => {
-    if (reportAction(await resumeGvm(), getGvmActionError, 'Failed to resume GVM scan')) toast.info('GVM scan resumed')
+    if (reportAction(await resumeGvm(), getGvmActionError, t('graph.failedToResumeGvm'))) toast.info(t('graph.gvmScanResumed'))
   }, [resumeGvm, getGvmActionError, reportAction, toast])
   const handleStopGvm = useCallback(async () => {
-    if (reportAction(await stopGvm(), getGvmActionError, 'Failed to stop GVM scan')) toast.info('GVM scan stopped')
+    if (reportAction(await stopGvm(), getGvmActionError, t('graph.failedToStopGvm'))) toast.info(t('graph.gvmScanStopped'))
   }, [stopGvm, getGvmActionError, reportAction, toast])
   const handlePauseGithubHunt = useCallback(async () => {
-    reportAction(await pauseGithubHunt(), getGithubActionError, 'Failed to pause GitHub hunt')
+    reportAction(await pauseGithubHunt(), getGithubActionError, t('graph.failedToPauseGithubHunt'))
   }, [pauseGithubHunt, getGithubActionError, reportAction])
   const handleResumeGithubHunt = useCallback(async () => {
-    reportAction(await resumeGithubHunt(), getGithubActionError, 'Failed to resume GitHub hunt')
+    reportAction(await resumeGithubHunt(), getGithubActionError, t('graph.failedToResumeGithubHunt'))
   }, [resumeGithubHunt, getGithubActionError, reportAction])
   const handleStopGithubHunt = useCallback(async () => {
-    reportAction(await stopGithubHunt(), getGithubActionError, 'Failed to stop GitHub Secret Hunt')
+    reportAction(await stopGithubHunt(), getGithubActionError, t('graph.failedToStopGithubHunt'))
   }, [stopGithubHunt, getGithubActionError, reportAction])
   const handleStopTrufflehog = useCallback(async (source: string) => {
-    reportAction(await stopTrufflehog(source), getTrufflehogActionError, 'Failed to stop Secret Multiscanner scan')
+    reportAction(await stopTrufflehog(source), getTrufflehogActionError, t('graph.failedToStopSecretMultiscanner'))
   }, [stopTrufflehog, getTrufflehogActionError, reportAction])
   const handlePauseSupplyChain = useCallback(async () => {
-    reportAction(await pauseSupplyChain(), getSupplyActionError, 'Failed to pause supply-chain')
+    reportAction(await pauseSupplyChain(), getSupplyActionError, t('graph.failedToPauseSupplyChain'))
   }, [pauseSupplyChain, getSupplyActionError, reportAction])
   const handleResumeSupplyChain = useCallback(async () => {
-    reportAction(await resumeSupplyChain(), getSupplyActionError, 'Failed to resume supply-chain')
+    reportAction(await resumeSupplyChain(), getSupplyActionError, t('graph.failedToResumeSupplyChain'))
   }, [resumeSupplyChain, getSupplyActionError, reportAction])
   const handleStopSupplyChain = useCallback(async () => {
-    reportAction(await stopSupplyChain(), getSupplyActionError, 'Failed to stop Supply-Chain scan')
+    reportAction(await stopSupplyChain(), getSupplyActionError, t('graph.failedToStopSupplyChain'))
   }, [stopSupplyChain, getSupplyActionError, reportAction])
 
   // Partial Recon handlers
   const handleStopPartialRecon = useCallback(async (runId: string) => {
-    if (!await stopPartialRecon(runId)) reportReconFailure('Partial recon did not stop', 'partial')
+    if (!await stopPartialRecon(runId)) reportReconFailure(t('graph.partialReconDidNotStop'), 'partial')
   }, [stopPartialRecon, reportReconFailure])
   const handleTogglePartialReconLogs = useCallback((runId: string) => {
     setActiveLogsDrawer(prev => prev === `partialRecon:${runId}` ? null : `partialRecon:${runId}`)
@@ -1500,16 +1500,16 @@ export default function GraphPage() {
       tasks.push(pauseRecon().then(r => { reconFailed = !r; return null }, () => { reconFailed = true; return null }))
     }
     if (gvmState?.status === 'running' || gvmState?.status === 'starting') {
-      viaHook('GVM scan', pauseGvm(), getGvmActionError)
+      viaHook(t('graph.gvmScan'), pauseGvm(), getGvmActionError)
     }
     if (githubHuntState?.status === 'running' || githubHuntState?.status === 'starting') {
-      viaHook('GitHub Secret Hunt', pauseGithubHunt(), getGithubActionError)
+      viaHook(t('graph.githubSecretHunt'), pauseGithubHunt(), getGithubActionError)
     }
     // TruffleHog has no pause (dropped with the multi-source migration, matching
     // ai_attack): emergency stop stops each live SOURCE.
     for (const run of trufflehogRuns) {
       if (run.status === 'running' || run.status === 'starting') {
-        viaHook(`Secret Multiscanner ${run.source ?? ''}`, stopTrufflehog(run.source ?? ''), getTrufflehogActionError)
+        viaHook(t('graph.secretMultiscanner').replace('{source}', run.source ?? ''), stopTrufflehog(run.source ?? ''), getTrufflehogActionError)
       }
     }
     for (const run of activePartialRecons) {
@@ -1526,31 +1526,31 @@ export default function GraphPage() {
         // The route names the sandbox outcome on a failed agent call too: read it before the error.
         const answer = await res.clone().json().catch(() => null)
         sandboxes = sandboxStopSummary(answer, isEmergencyStopScope(answer?.scope) ? answer.scope : emergencyStopScope)
-        if (!res.ok) return `${agentLabel}: ${(await readApiError(res, 'Failed to stop agents')).message}`
+        if (!res.ok) return `${agentLabel}: ${(await readApiError(res, t('graph.failedToStopAgents'))).message}`
         if (isEmergencyStopScope(answer?.scope)) setEmergencyStopScope(answer.scope)
         agentSummary = agentStopSummary(answer)
         return null
       },
-      err => `${agentLabel}: ${toApiError(err, 'Failed to stop agents').message}`,
+      err => `${agentLabel}: ${toApiError(err, t('graph.failedToStopAgents')).message}`,
     ))
     const failures = (await Promise.allSettled(tasks))
       .map(r => r.status === 'fulfilled' ? r.value : `${toApiError(r.reason, 'request failed').message}`)
       .filter((f): f is string => !!f)
     const sandboxOutcome = sandboxes as ReturnType<typeof sandboxStopSummary>
-    if (failures.length) toast.error(failures.join('; '), 'Emergency pause: not everything stopped')
+    if (failures.length) toast.error(failures.join('; '), t('graph.emergencyPauseIncomplete'))
     if (sandboxOutcome && !sandboxOutcome.ok) {
       // A stop the orchestrator did not do is never retried by itself: the press offers it.
       toast.addToast({
-        type: 'error', title: 'Emergency pause: Kali sandboxes not stopped', message: sandboxOutcome.text, duration: 0,
-        action: { label: 'Retry', onClick: () => { void emergencyPauseRef.current?.(refreshKali) } },
+        type: 'error', title: t('graph.emergencyPauseKaliNotStopped'), message: sandboxOutcome.text, duration: 0,
+        action: { label: t('graph.retry'), onClick: () => { void emergencyPauseRef.current?.(refreshKali) } },
       })
     }
     const summary = [agentSummary, sandboxOutcome?.ok ? sandboxOutcome.text : null].filter(Boolean).join(' ')
     if (summary) toast.info(summary)
     refreshKali?.()
     // The recon hooks keep their reason for the next render (see reportReconFailure).
-    if (reconFailed) reportReconFailure('Emergency pause: recon did not pause', 'recon')
-    if (partialFailed) reportReconFailure('Emergency pause: a partial recon did not stop', 'partial')
+    if (reconFailed) reportReconFailure(t('graph.emergencyPauseReconNotPaused'), 'recon')
+    if (partialFailed) reportReconFailure(t('graph.emergencyPausePartialReconNotStopped'), 'partial')
   }, [reconState?.status, gvmState?.status, githubHuntState?.status, trufflehogRuns, activePartialRecons, pauseRecon, pauseGvm, pauseGithubHunt, stopTrufflehog, stopPartialRecon, getGvmActionError, getGithubActionError, getTrufflehogActionError, reportReconFailure, toast, emergencyStopScope])
   useEffect(() => { emergencyPauseRef.current = handleEmergencyPauseAll }, [handleEmergencyPauseAll])
 
@@ -1596,8 +1596,8 @@ export default function GraphPage() {
     return (
       <div className={styles.page}>
         <div className={styles.noProject}>
-          <h2>No Project Selected</h2>
-          <p>Select a project from the dropdown in the header or create a new one.</p>
+          <h2>{t('graph.noProjectSelected')}</h2>
+          <p>{t('graph.selectProjectOrCreate')}</p>
           <button className="primaryButton" onClick={() => router.push('/projects')}>
             Go to Projects
           </button>
@@ -1833,7 +1833,7 @@ export default function GraphPage() {
           {activeView === 'graph' ? (
             graphRenderOff ? (
               <div className={styles.nodeCap}>
-                <h2>Graph rendering is off</h2>
+                <h2>{t('graph.graphRenderingOff')}</h2>
                 <p>
                   Rendering is usually switched off once a graph has grown large enough that
                   laying it out makes the tab sluggish.
@@ -1849,7 +1849,7 @@ export default function GraphPage() {
               </div>
             ) : overNodeCap ? (
               <div className={styles.nodeCap}>
-                <h2>Graph too large to render</h2>
+                <h2>{t('graph.graphTooLarge')}</h2>
                 <p>
                   This graph has more than 100,000 nodes. Rendering is disabled to keep your
                   browser responsive. To review the recon data, consult the Node inspector section instead.
@@ -2104,8 +2104,8 @@ export default function GraphPage() {
         isOpen={isReconModalOpen && !reconRefused}
         onClose={closeReconModal}
         onConfirm={handleConfirmRecon}
-        projectName={currentProject?.name || 'Unknown'}
-        targetDomain={currentProject?.targetDomain || 'Unknown'}
+        projectName={currentProject?.name || t('graph.unknown')}
+        targetDomain={currentProject?.targetDomain || t('graph.unknown')}
         ipMode={currentProject?.ipMode}
         targetIps={currentProject?.targetIps}
         batchGroups={currentProject?.domainBatchMode ? currentProject.scopeGroups : undefined}
@@ -2130,8 +2130,8 @@ export default function GraphPage() {
         isOpen={isGvmModalOpen && !gvmRefused}
         onClose={closeGvmModal}
         onConfirm={handleConfirmGvm}
-        projectName={currentProject?.name || 'Unknown'}
-        targetDomain={currentProject?.targetLabel || currentProject?.targetDomain || currentProject?.targetIps?.join(', ') || 'Unknown'}
+        projectName={currentProject?.name || t('graph.unknown')}
+        targetDomain={currentProject?.targetLabel || currentProject?.targetDomain || currentProject?.targetIps?.join(', ') || t('graph.unknown')}
         stats={gvmStats}
         isLoading={isGvmLoading}
         // Only the start's own failure: the status poll and pause/stop have their
