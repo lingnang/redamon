@@ -15,11 +15,12 @@ export const when = (iso: string) => formatDateTime(iso)
 
 /** A person by name, email and account type; a deleted account by the email its row recorded. */
 export function Person({ person }: { person: AuditPerson | null }) {
+  const { t } = useI18n()
   if (person && !person.deleted && person.email) {
     const label = <IdentityLabel name={person.name} email={person.email} accountType={person.accountType ?? undefined} />
     return person.id ? <Link href={`/admin/users/${encodeURIComponent(person.id)}`} className={styles.personLink}>{label}</Link> : label
   }
-  return <span className={person?.deleted ? styles.deleted : usersStyles.muted}>{personText(person)}</span>
+  return <span className={person?.deleted ? styles.deleted : usersStyles.muted}>{!person ? t('admin.theSystem') : person.deleted ? t('admin.deletedAccount').replace('{email}', person.email ?? '') : person.email ?? person.id ?? t('admin.unknownAccount')}</span>
 }
 
 function Time({ at }: { at: string }) {
@@ -30,7 +31,7 @@ function DetailsButton({ entry, what, onOpen }: { entry: AuditEntryView; what: s
   const { t } = useI18n()
   return (
     <button type="button" className={pageStyles.actionButton} onClick={() => onOpen(entry)} aria-label={`Details: ${what}, ${when(entry.at)}`}>
-      Details
+      {t('admin.details')}
     </button>
   )
 }
