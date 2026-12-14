@@ -55,7 +55,7 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
             {(relations.same.length > 0 || relations.includes.length > 0 || relations.within.length > 0) && (
               <ul className={styles.relations} aria-label={t('admin.setOverlap')}>
                 {relations.same.length > 0 && (
-                  <li><strong>{t('admin.identicalTo')}</strong> {names(relations.same)}: {t('admin.tickingBothAddsNothing')}.</li>
+                  <li><strong>{t('admin.identicalTo')}</strong> {names(relations.same)}: {t('admin.tickingBothAddsNothing')}</li>
                 )}
                 {relations.includes.length > 0 && (
                   <li><strong>{t('admin.containsEverythingIn')}</strong> {names(relations.includes)}: {t('admin.tickingThoseWithThisAddsNothing').replace('{kind}', what)}.</li>
@@ -73,7 +73,7 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
             ) : (
               <div className={styles.areas}>
                 {groups.map(({ area, items }) => (
-                  <section key={area.id} className={styles.area} aria-label={area.title}>
+                  <section key={area.id} className={styles.area} aria-label={areaLabel(area)}>
                     <h4 className={styles.areaTitle}>{areaLabel(area)} <span className={styles.areaCount}>{items.length}</span></h4>
                     <ul className={styles.list}>
                       {items.map(({ permission }) => (
