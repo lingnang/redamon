@@ -7,6 +7,7 @@ import { readApiError } from '@/lib/apiError'
 import { failureText } from '@/components/settings/failureText'
 import { Panel } from './Panel'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Template {
   id: string
@@ -24,13 +25,12 @@ type View =
   | { kind: 'ready'; templates: Template[] }
 
 const TEMPLATES_URL = '/api/nuclei-templates'
-const LOAD_FAILED = "Couldn't load the Nuclei templates"
 const MANAGE_ALL = 'platform:nuclei_templates'
 
-function ownerText(t: Template): string {
-  if (t.ownership === 'instance') return 'Instance'
-  if (t.ownership === 'own') return 'You'
-  return t.owner ?? 'A deleted account'
+function ownerText(template: Template, labels: { instance: string; you: string; deleted: string }): string {
+  if (template.ownership === 'instance') return labels.instance
+  if (template.ownership === 'own') return labels.you
+  return template.owner ?? labels.deleted
 }
 
 /**
@@ -41,6 +41,8 @@ function ownerText(t: Template): string {
  * project's Nuclei settings.
  */
 export function NucleiTemplatesPanel() {
+  const { t } = useI18n()
+  const ownerLabels = { instance: t('admin.instance'), you: t('admin.you'), deleted: t('admin.deletedAccountNoEmail') }
   const toast = useToast()
   const alerts = useAlertModal()
   const [view, setView] = useState<View>({ kind: 'loading' })
@@ -56,26 +58,26 @@ export function NucleiTemplatesPanel() {
     setView({ kind: 'loading' })
     try {
       const res = await fetch(TEMPLATES_URL, { cache: 'no-store' })
-      if (!res.ok) throw await readApiError(res, LOAD_FAILED)
+      if (!res.ok) throw await readApiError(res, t('admin.couldNotLoadNucleiTemplates'))
       adopt(await res.json())
     } catch (err) {
-      setView({ kind: 'error', message: failureText(LOAD_FAILED, err) })
+      setView({ kind: 'error', message: failureText(t('admin.couldNotLoadNucleiTemplates'), err) })
     }
-  }, [adopt])
+  }, [adopt, t])
 
   useEffect(() => { load() }, [load])
 
   const act = useCallback(async (t: Template, action: 'promote' | 'delete') => {
     const ok = action === 'promote'
       ? await alerts.confirm(
-        `"${t.path}" becomes an instance template: every project on the instance may select it, and it no longer belongs to ${ownerText(t) === 'You' ? 'you' : ownerText(t)}.`,
-        'Make it an instance template?',
-        { confirmLabel: 'Make it an instance template' },
+        t('admin.promoteNucleiTemplateConfirm').replace('{path}', t.path).replace('{owner}', ownerText(t, ownerLabels)),
+        t('admin.promoteNucleiTemplate'),
+        { confirmLabel: t('admin.promoteNucleiTemplate') },
       )
       : await alerts.dangerConfirm(
-        `"${t.path}" is deleted from the templates folder. Projects that selected it stop using it at their next scan.`,
-        'Delete this template?',
-        { confirmLabel: 'Delete' },
+        t('admin.deleteNucleiTemplateConfirm').replace('{path}', t.path),
+        t('admin.deleteThisTemplate'),
+        { confirmLabel: t('admin.delete') },
       )
     if (!ok) return
     setBusy(t.path)
@@ -83,49 +85,49 @@ export function NucleiTemplatesPanel() {
       const res = action === 'promote'
         ? await fetch(TEMPLATES_URL, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: t.path, promote: true }) })
         : await fetch(`${TEMPLATES_URL}?path=${encodeURIComponent(t.path)}`, { method: 'DELETE' })
-      const failure = action === 'promote' ? 'The template was not made an instance template' : 'The template was not deleted'
+      const failure = action === 'promote' ? t('admin.nucleiTemplatePromoteFailed') : t('admin.nucleiTemplateDeleteFailed')
       if (!res.ok) {
         const err = await readApiError(res, failure)
         const permission = forbiddenPermission(err)
-        await alerts.alertError(permission ? `${failure}: it needs ${permission}.` : err.message)
+        await alerts.alertError(permission ? t('admin.nucleiTemplatePermissionRequired').replace('{failure}', failure).replace('{permission}', permission) : err.message)
         return
       }
       adopt(await res.json())
-      toast.success(action === 'promote' ? 'Template made an instance template' : 'Template deleted')
+      toast.success(action === 'promote' ? t('admin.nucleiTemplatePromoted') : t('admin.nucleiTemplateDeleted'))
     } catch (err) {
       await alerts.alertError(failureText(action === 'promote' ? 'The template was not made an instance template' : 'The template was not deleted', err))
     } finally {
       setBusy(null)
     }
-  }, [alerts, toast, adopt])
+  }, [alerts, toast, adopt, t, ownerLabels])
 
-  const lead = 'Custom templates in the shared templates folder. An instance template is selectable in every project; any other belongs to the account that uploaded it.'
+  const lead = t('admin.nucleiTemplatesLead')
   let body
-  if (view.kind === 'loading') body = <p className={styles.state} role="status">Loading the templates…</p>
+  if (view.kind === 'loading') body = <p className={styles.state} role="status">{t('admin.loadingNucleiTemplates')}</p>
   else if (view.kind === 'denied') body = <ForbiddenNotice permission={view.permission} />
   else if (view.kind === 'error') {
     body = (
       <div className={styles.error} role="alert">
         {view.message}.{' '}
-        <button type="button" className="textButton" onClick={load}>Retry</button>
+        <button type="button" className="textButton" onClick={load}>{t('admin.retry')}</button>
       </div>
     )
   } else if (view.templates.length === 0) {
-    body = <p className={styles.note}>No custom template yet. Templates are uploaded from a project&apos;s Nuclei settings.</p>
+    body = <p className={styles.note}>{t('admin.noCustomNucleiTemplates')}</p>
   } else {
     body = (
       <div className={styles.tableWrap}>
         <table className={styles.table}>
-          <caption className={styles.note}>{view.templates.length} template(s)</caption>
+          <caption className={styles.note}>{t('admin.nucleiTemplateCount').replace('{count}', String(view.templates.length))}</caption>
           <thead>
-            <tr><th scope="col">Template</th><th scope="col">Severity</th><th scope="col">Owner</th><th scope="col">Actions</th></tr>
+            <tr><th scope="col">{t('admin.template')}</th><th scope="col">{t('admin.severity')}</th><th scope="col">{t('admin.owner')}</th><th scope="col">{t('admin.actions')}</th></tr>
           </thead>
           <tbody>
             {view.templates.map((t) => (
               <tr key={t.path}>
                 <td><code>{t.path}</code>{t.name && <><br /><span className={styles.hint}>{t.name}</span></>}</td>
                 <td><span className={styles.badge}>{t.severity}</span></td>
-                <td>{ownerText(t)}</td>
+                <td>{ownerText(t, ownerLabels)}</td>
                 <td>
                   <div className={styles.actions}>
                     {t.ownership !== 'instance' && (
@@ -133,7 +135,7 @@ export function NucleiTemplatesPanel() {
                         type="button"
                         className="secondaryButton"
                         disabled={busy !== null}
-                        aria-label={`Make ${t.path} an instance template`}
+                        aria-label={`${t('admin.promoteNucleiTemplate')} ${t.path}`}
                         onClick={() => act(t, 'promote')}
                       >
                         Make instance template
@@ -143,10 +145,10 @@ export function NucleiTemplatesPanel() {
                       type="button"
                       className="secondaryButton"
                       disabled={busy !== null}
-                      aria-label={`Delete ${t.path}`}
+                      aria-label={`${t('admin.delete')} ${t.path}`}
                       onClick={() => act(t, 'delete')}
                     >
-                      Delete
+                      {t('admin.delete')}
                     </button>
                   </div>
                 </td>
@@ -158,5 +160,5 @@ export function NucleiTemplatesPanel() {
     )
   }
 
-  return <Panel id="nuclei" title="Nuclei templates" lead={lead}>{body}</Panel>
+  return <Panel id="nuclei" title={t('admin.nucleiTemplates')} lead={lead}>{body}</Panel>
 }
