@@ -15,6 +15,7 @@ import {
   type TextMode,
 } from '../../utils/columnFilters'
 import styles from './ColumnFilterPanel.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Props<R> {
   profiles: ColumnProfile[]
@@ -28,24 +29,6 @@ interface Props<R> {
   onClearColumn: (columnId: string) => void
   onClearAll: () => void
 }
-
-const KIND_LABEL: Record<ColumnKind, string> = {
-  boolean: 'yes/no', number: 'range', date: 'dates',
-  enum: 'pick', list: 'tags', text: 'text',
-}
-
-const PRESENCE_OPTIONS: { value: Presence; label: string }[] = [
-  { value: 'any', label: 'Any' },
-  { value: 'filled', label: 'Has value' },
-  { value: 'empty', label: 'Empty' },
-]
-
-const TEXT_MODES: { value: TextMode; label: string }[] = [
-  { value: 'contains', label: 'contains' },
-  { value: 'equals', label: 'is exactly' },
-  { value: 'startsWith', label: 'starts with' },
-  { value: 'regex', label: 'regex' },
-]
 
 /**
  * A range bound from a text input. Blank and unparseable both mean "no bound":
@@ -67,6 +50,7 @@ function FacetList({ profile, filter, counts, onChange }: {
   counts: Map<string, number>
   onChange: (next: ColumnFilter) => void
 }) {
+  const { t } = useI18n()
   const [q, setQ] = useState('')
   const [showAll, setShowAll] = useState(false)
 
@@ -96,15 +80,15 @@ function FacetList({ profile, filter, counts, onChange }: {
       {profile.facets.length > FACET_VISIBLE && (
         <input
           className={styles.facetSearch}
-          placeholder={`Search ${profile.label} values…`}
+          placeholder={t('redzone.searchColumnValues').replace('{column}', profile.label)}
           value={q}
           onChange={e => setQ(e.target.value)}
-          aria-label={`Search values for ${profile.label}`}
+          aria-label={`${t('redzone.searchValuesFor')} ${profile.label}`}
         />
       )}
 
       {profile.kind === 'list' && (
-        <div className={styles.segmented} role="group" aria-label="Match mode">
+        <div className={styles.segmented} role="group" aria-label={t('redzone.matchMode')}>
           {(['any', 'all'] as const).map(mode => (
             <button
               key={mode}
@@ -112,14 +96,14 @@ function FacetList({ profile, filter, counts, onChange }: {
               className={filter.listMode === mode ? styles.segActive : styles.seg}
               onClick={() => onChange({ ...filter, listMode: mode })}
             >
-              {mode === 'any' ? 'Any of' : 'All of'}
+              {mode === 'any' ? t('redzone.anyOf') : t('redzone.allOf')}
             </button>
           ))}
         </div>
       )}
 
       <div className={styles.facetList}>
-        {shown.length === 0 && <span className={styles.hint}>No values match.</span>}
+        {shown.length === 0 && <span className={styles.hint} >{t('redzone.noValuesMatch')}</span>}
         {shown.map(opt => (
           <label key={opt.value} className={styles.facetRow}>
             <input
@@ -135,7 +119,7 @@ function FacetList({ profile, filter, counts, onChange }: {
 
       {options.length > FACET_VISIBLE && (
         <button type="button" className={styles.linkBtn} onClick={() => setShowAll(s => !s)}>
-          {showAll ? 'Show fewer' : `Show all ${options.length}`}
+          {showAll ? t('redzone.showFewer') : `${t('redzone.showAll')} ${options.length}`}
         </button>
       )}
     </div>
@@ -151,6 +135,10 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
   onChange: (next: ColumnFilter) => void
   onClear: () => void
 }) {
+  const { t } = useI18n()
+  const kindLabels: Record<ColumnKind, string> = { boolean: t('redzone.yesNo'), number: t('redzone.range'), date: t('redzone.dates'), enum: t('redzone.pick'), list: t('redzone.tags'), text: t('redzone.text') }
+  const presenceOptions = [{ value: 'any', label: t('redzone.any') }, { value: 'filled', label: t('redzone.hasValue') }, { value: 'empty', label: t('redzone.empty') }] as const
+  const textModes = [{ value: 'contains', label: t('redzone.contains') }, { value: 'equals', label: t('redzone.exactly') }, { value: 'startsWith', label: t('redzone.startsWith') }, { value: 'regex', label: t('redzone.regex') }] as const
   const active = isFilterActive(filter)
   const badRegex = isInvalidRegex(filter)
 
@@ -163,18 +151,18 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
         className={styles.cardHeader}
         onClick={onToggleExpand}
         aria-expanded={expanded}
-        aria-label={`Filter by ${profile.label}${active ? ' (active)' : ''}`}
+        aria-label={`${t('redzone.filterBy')} ${profile.label}${active ? `（${t('redzone.active')}）` : ''}`}
       >
         {expanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
         <span className={styles.cardLabel} title={profile.label}>{profile.label}</span>
-        <span className={styles.kindBadge}>{KIND_LABEL[profile.kind]}</span>
-        {active && <span className={styles.activeDot} aria-label="filter active" />}
+        <span className={styles.kindBadge}>{kindLabels[profile.kind]}</span>
+        {active && <span className={styles.activeDot} aria-label={t('redzone.filterActive')} />}
       </button>
 
       {expanded && (
         <div className={styles.cardBody}>
-          <div className={styles.segmented} role="group" aria-label="Presence">
-            {PRESENCE_OPTIONS.map(p => (
+          <div className={styles.segmented} role="group" aria-label={t('redzone.presence')}>
+            {presenceOptions.map(p => (
               <button
                 key={p.value}
                 type="button"
@@ -199,19 +187,19 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
                   <input
                     type="number"
                     className={styles.rangeInput}
-                    placeholder={profile.min !== null ? `min ${profile.min}` : 'min'}
+                    placeholder={profile.min !== null ? `${t('redzone.min')} ${profile.min}` : t('redzone.min')}
                     value={filter.min ?? ''}
                     onChange={e => onChange({ ...filter, min: parseBound(e.target.value) })}
-                    aria-label={`Minimum ${profile.label}`}
+                    aria-label={`${t('redzone.minimum')} ${profile.label}`}
                   />
                   <span className={styles.rangeDash}>to</span>
                   <input
                     type="number"
                     className={styles.rangeInput}
-                    placeholder={profile.max !== null ? `max ${profile.max}` : 'max'}
+                    placeholder={profile.max !== null ? `${t('redzone.max')} ${profile.max}` : t('redzone.max')}
                     value={filter.max ?? ''}
                     onChange={e => onChange({ ...filter, max: parseBound(e.target.value) })}
-                    aria-label={`Maximum ${profile.label}`}
+                    aria-label={`${t('redzone.maximum')} ${profile.label}`}
                   />
                 </div>
               )}
@@ -223,7 +211,7 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
                     className={styles.rangeInput}
                     value={filter.from}
                     onChange={e => onChange({ ...filter, from: e.target.value })}
-                    aria-label={`${profile.label} from`}
+                    aria-label={`${profile.label} ${t('redzone.from')}`}
                   />
                   <span className={styles.rangeDash}>to</span>
                   <input
@@ -231,7 +219,7 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
                     className={styles.rangeInput}
                     value={filter.to}
                     onChange={e => onChange({ ...filter, to: e.target.value })}
-                    aria-label={`${profile.label} to`}
+                    aria-label={`${profile.label} ${t('redzone.to')}`}
                   />
                 </div>
               )}
@@ -244,29 +232,29 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
                   className={styles.modeSelect}
                   value={filter.textMode}
                   onChange={e => onChange({ ...filter, textMode: e.target.value as TextMode })}
-                  aria-label={`Match mode for ${profile.label}`}
+                  aria-label={`${t('redzone.matchModeFor')} ${profile.label}`}
                 >
-                  {TEXT_MODES.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+                  {textModes.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                 </select>
                 <input
                   className={styles.textInput}
-                  placeholder="value…"
+                  placeholder={t('redzone.valuePlaceholder')}
                   value={filter.q}
                   onChange={e => onChange({ ...filter, q: e.target.value })}
-                  aria-label={`Text filter for ${profile.label}`}
+                  aria-label={`${t('redzone.textFilterFor')} ${profile.label}`}
                 />
-                <label className={styles.negateLabel} title="Invert this text match">
+                <label className={styles.negateLabel} title={t('redzone.invertTextMatch')}>
                   <input
                     type="checkbox"
                     checked={filter.negate}
                     onChange={e => onChange({ ...filter, negate: e.target.checked })}
                   />
-                  not
+                  {t('redzone.not')}
                 </label>
               </div>
               {badRegex && (
                 <span className={styles.warn}>
-                  <AlertTriangle size={11} /> Invalid regex - no rows will match.
+                  <AlertTriangle size={11} /> {t('redzone.invalidRegex')}
                 </span>
               )}
             </>
@@ -274,15 +262,15 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
 
           <div className={styles.cardFooter}>
             <span className={styles.hint}>
-              {profile.emptyCount > 0 && `${profile.emptyCount} empty`}
+              {profile.emptyCount > 0 && `${profile.emptyCount} ${t('redzone.emptyCount')}`}
               {profile.kind === 'text' && profile.distinctCount > 0 && (
                 profile.emptyCount > 0
-                  ? ` · ${profile.distinctCount} distinct`
-                  : `${profile.distinctCount} distinct`
+                  ? ` · ${profile.distinctCount} ${t('redzone.distinct')}`
+                  : `${profile.distinctCount} ${t('redzone.distinct')}`
               )}
             </span>
             {active && (
-              <button type="button" className={styles.linkBtn} onClick={onClear}>Clear</button>
+              <button type="button" className={styles.linkBtn} onClick={onClear}>{t('redzone.clear')}</button>
             )}
           </div>
         </div>
@@ -328,10 +316,10 @@ export function ColumnFilterPanel<R>({
           <Search size={12} className={styles.panelSearchIcon} />
           <input
             className={styles.panelSearchInput}
-            placeholder="Find a column…"
+            placeholder={t('redzone.findColumn')}
             value={columnQuery}
             onChange={e => setColumnQuery(e.target.value)}
-            aria-label="Find a column to filter"
+            aria-label={t('redzone.findColumnToFilter')}
           />
         </div>
         <button
@@ -345,7 +333,7 @@ export function ColumnFilterPanel<R>({
       </div>
 
       <div className={styles.cardList}>
-        {visible.length === 0 && <span className={styles.hint}>No column matches that name.</span>}
+        {visible.length === 0 && <span className={styles.hint} >{t('redzone.noColumnMatches')}</span>}
         {visible.map(profile => (
           <ColumnCard
             key={profile.columnId}
@@ -369,6 +357,7 @@ export function ActiveFilterChips({ chips, onRemove, onClearAll }: {
   onRemove: (columnId: string) => void
   onClearAll: () => void
 }) {
+  const { t } = useI18n()
   if (chips.length === 0) return null
   return (
     <div className={styles.chipBar}>
@@ -379,13 +368,13 @@ export function ActiveFilterChips({ chips, onRemove, onClearAll }: {
             type="button"
             className={styles.chipX}
             onClick={() => onRemove(chip.columnId)}
-            aria-label={`Remove filter: ${chip.text}`}
+            aria-label={`${t('redzone.removeFilter')}: ${chip.text}`}
           >
             <X size={10} />
           </button>
         </span>
       ))}
-      <button type="button" className={styles.linkBtn} onClick={onClearAll}>Clear all</button>
+      <button type="button" className={styles.linkBtn} onClick={onClearAll}>{t('redzone.clearAll')}</button>
     </div>
   )
 }
