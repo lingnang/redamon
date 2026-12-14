@@ -292,7 +292,7 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
     <div className={styles.wrap}>
       <section className={styles.section}>
         <h3 className={styles.heading}>
-          <CalendarClock size={14} /> Scheduled scans
+          <CalendarClock size={14} /> {t('scans.scheduledScans')}
           <WikiInfoButton target="ScanSchedule" title={t('scans.scansWiki')} />
           {loading && <Loader2 size={12} className={styles.spinner} />}
         </h3>
@@ -303,17 +303,12 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
             and enqueues kind 'full_recon'. C-11: queue-origin jobs never appear in
             this schedule-keyed table; they are in the Scan queue section below. */}
         <p className={styles.hint}>
-          {t('scans.scheduleDescription')}
-          (GVM, GitHub hunt, Secret Multiscanner, supply chain, AI attack surface) and partial
-          recon are started by hand from their own cards and cannot be scheduled here.
-          <br />
-          A scheduled run that cannot start on time is queued and runs automatically
-          when resources free up; watch it in Scan queue, below.
+          {t('scans.scheduleFullDescription')}
         </p>
 
         <div className={styles.form}>
           <label className={styles.field}>
-            When
+            {t('scans.when')}
             <select className={styles.input} value={mode} onChange={e => setMode(e.target.value as Schedule['mode'])}>
               <option value="once">{t('scans.once')}</option>
               <option value="interval">{t('scans.everyNMinutes')}</option>
@@ -322,13 +317,13 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
           </label>
           {mode === 'once' && (
             <label className={styles.field}>
-              Date/time (local)
+              {t('scans.dateTimeLocal')}
               <input className={styles.input} type="datetime-local" value={runAt} onChange={e => setRunAt(e.target.value)} />
             </label>
           )}
           {mode === 'interval' && (
             <label className={styles.field}>
-              Minutes
+              {t('scans.minutes')}
               <input
                 className={styles.input}
                 type="number"
@@ -340,20 +335,20 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
           )}
           {mode === 'cron' && (
             <label className={styles.field}>
-              Expression (UTC)
+              {t('scans.expressionUtc')}
               <input className={styles.input} value={cronExpr} onChange={e => setCronExpr(e.target.value)} placeholder="0 3 * * *" />
             </label>
           )}
           <label className={styles.field}>
-            Previous graph
+            {t('scans.previousGraph')}
             <select className={styles.input} value={scanMode} onChange={e => setScanMode(e.target.value as Schedule['scanMode'])}>
               <option value="new">{t('scans.keepNewVersion')}</option>
               <option value="overwrite">{t('scans.overwriteDiscard')}</option>
             </select>
           </label>
           <label className={styles.field}>
-            Label
-            <input className={styles.input} value={label} maxLength={120} onChange={e => setLabel(e.target.value)} placeholder="optional" />
+            {t('scans.label')}
+            <input className={styles.input} value={label} maxLength={120} onChange={e => setLabel(e.target.value)} placeholder={t('scans.optional')} />
           </label>
           <button className={styles.createBtn} onClick={create} disabled={creating || !projectId || !!scheduleRefusal}
             title={scheduleRefusal ?? undefined}>
@@ -376,8 +371,8 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
             {schedPage.slice.map(s => (
               <tr key={s.id}>
                 <td>{s.label || '-'}</td>
-                <td>{describeSchedule(s)}</td>
-                <td>{s.scanMode === 'new' ? 'keep as version' : 'overwrite'}</td>
+                <td>{describe(s)}</td>
+                <td>{s.scanMode === 'new' ? t('scans.keepAsVersion') : t('scans.overwrite')}</td>
                 <td className={styles.muted}>{s.enabled ? fmt(s.nextRunAt) : '-'}</td>
                 <td className={styles.muted}>{fmt(s.lastRunAt)}</td>
                 <td className={styles.muted} title={s.createdBy?.email}>{personLabel(s.createdBy)}</td>
@@ -388,15 +383,15 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
                   {pausedForAccess(s) && (
                     <span className={styles.accessBadge}>
                       {s.pausedReason === 'ownership_transferred'
-                        ? <>paused: the project changed owner and it ran as {personLabel(s.createdBy)}; confirm to run it as you</>
-                        : <>paused: {personLabel(s.createdBy)} no longer has access to this project; confirm to run it as you</>}
+                        ? <>{t('scans.pausedOwnerTransferred').replace('{person}', personLabel(s.createdBy))}</>
+                        : <>{t('scans.pausedActorNoAccess').replace('{person}', personLabel(s.createdBy))}</>}
                     </span>
                   )}
                   {scopeProblem && (
                     <span className={styles.scopeBadge} title={scopeProblem.message}>
-                      {s.enabled ? 'next run will be refused' : 'paused'}: the saved scope is no longer valid
+                      {s.enabled ? t('scans.nextRunRefused') : t('scans.paused')}：{t('scans.savedScopeInvalid')}
                       {scopeProblem.invalid.length > 0 && ` (${scopeProblem.invalid.map(i => i.entry).join(', ')})`}
-                      ; edit the target list{s.enabled ? '' : ' and re-enable'}
+                      ；{t('scans.editTargetList')}{s.enabled ? '' : ` ${t('scans.andReenable')}`}
                     </span>
                   )}
                 </td>
@@ -448,7 +443,7 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
             <button className={styles.clearBtn} onClick={deleteSelected} disabled={clearing || !!historyRefusal}
               title={historyRefusal ?? undefined}>
               {clearing ? <Loader2 size={13} className={styles.spinner} /> : <Trash2 size={13} />}
-              <span>Delete selected ({selected.size})</span>
+              <span>{t('scans.deleteSelected')} ({selected.size})</span>
             </button>
           )}
         </div>
@@ -480,12 +475,12 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
                     type="checkbox"
                     checked={selected.has(j.id)}
                     onChange={() => toggleJob(j.id)}
-                    aria-label={`Select run ${j.version ? `v${j.version.seq}` : j.id}`}
+                    aria-label={`${t('scans.selectRun')} ${j.version ? `v${j.version.seq}` : j.id}`}
                   />
                 </td>
                 <td>{kindLabel(j.kind)}</td>
-                <td>{j.trigger}</td>
-                <td>{j.mode ?? '-'}</td>
+                <td>{j.trigger === 'manual' ? t('scans.manual') : t('scans.scheduled')}</td>
+                <td>{j.mode === 'new' ? t('scans.newVersion') : j.mode === 'overwrite' ? t('scans.overwrite') : '-'}</td>
                 <td>
                   <span className={
                     j.status === 'completed' ? styles.statusOk
@@ -493,12 +488,12 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
                     : j.status === 'deferred_ram' ? styles.statusDeferred
                     : styles.statusBad
                   }>
-                    {j.status}
+                    {j.status === 'completed' ? t('scans.completed') : j.status === 'running' ? t('scans.running') : j.status === 'deferred_ram' ? t('scans.deferredResources') : j.status === 'failed' ? t('scans.failed') : j.status}
                   </span>
                   {typeof j.degradedSources === 'number' && j.degradedSources > 0 && (
                     <span className={styles.partialBadge}
                       title={t('scans.partialSourceRecheck')}>
-                      partial — {j.degradedSources} source{j.degradedSources === 1 ? '' : 's'} skipped
+                      {t('scans.partial')} — {j.degradedSources} {t('scans.sourcesSkipped')}
                     </span>
                   )}
                 </td>
