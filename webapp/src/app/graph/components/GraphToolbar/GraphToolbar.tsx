@@ -327,7 +327,7 @@ export function GraphToolbar({
               data-testid={`tunnel-badge-${provider}`}
             >
               <span className={styles.tunnelDot} />
-              {provider}{display.state === 'connecting' ? ' (connecting)' : display.state === 'error' ? ' (failed)' : ''}
+              {provider}{display.state === 'connecting' ? `（${t('graph.connecting')}）` : display.state === 'error' ? `（${t('graph.failed')}）` : ''}
             </span>
           ))}
         </div>
@@ -510,12 +510,12 @@ export function GraphToolbar({
             {agentActiveCount > 0 ? (
               <div className={styles.agentActiveBadge}>
                 <span className={styles.agentDot} />
-                <span>{agentActiveCount} active</span>
+                <span>{agentActiveCount} {t('graph.active')}</span>
               </div>
             ) : (
               <div className={styles.agentIdleBadge}>
                 <MessageSquare size={10} />
-                <span>{totalConversations} chat{totalConversations !== 1 ? 's' : ''}</span>
+                <span>{totalConversations} {t('graph.chats')}</span>
               </div>
             )}
             {runningAgent && (() => {
@@ -527,9 +527,9 @@ export function GraphToolbar({
                   style={{ color: phase.color, backgroundColor: phase.bg, borderColor: phase.color }}
                 >
                   <PhaseIcon size={10} />
-                  <span>{runningAgent.currentPhase.replace('_', ' ')}</span>
+                  <span>{runningAgent.currentPhase === 'post_exploitation' ? t('graph.postExploitation') : runningAgent.currentPhase === 'exploitation' ? t('graph.exploitation') : t('graph.informational')}</span>
                   {runningAgent.iterationCount > 0 && (
-                    <span className={styles.agentStep}>Step {runningAgent.iterationCount}</span>
+                    <span className={styles.agentStep}>{t('graph.step')} {runningAgent.iterationCount}</span>
                   )}
                 </div>
               )
