@@ -294,7 +294,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
 
   return (
     <div className={styles.panel}>
-      <p className={pageStyles.hint}>{user.name} ({user.email}), {target.accountType === 'admin' ? 'an admin' : 'a member'}.</p>
+      <p className={pageStyles.hint}>{user.name} ({user.email}), {target.accountType === 'admin' ? t('admin.admin') : t('admin.member')}.</p>
       {notice && <div className={pageStyles.success} role="status">{notice}</div>}
       {saveError && (
         <div className={pageStyles.errorState}>
@@ -304,13 +304,13 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       )}
 
       <fieldset className={styles.section}>
-        <legend className={styles.sectionTitle}>Member permission sets</legend>
+        <legend className={styles.sectionTitle}>{t('admin.memberPermissionSets')}</legend>
         {sets instanceof ApiError ? <ListError error={sets} /> : (
           <>
             <span className={pageStyles.hint}>
               {draft.sets.length === 0
-                ? `None ticked: the account holds the instance default set${defaultSet ? `, ${defaultSet.name}` : ''}, and follows it when it changes.`
-                : 'The account holds every set ticked, together.'}
+                ? t('admin.noneTickedDefaultSet').replace('{default}', defaultSet ? `, ${defaultSet.name}` : '')
+                : t('admin.accountHoldsAllTickedSets')}
             </span>
             {offered.map((s, i) => {
               const assigned = target.assignment.sets.includes(s.id)
@@ -330,16 +330,16 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
                     />
                     <span>
                       {s.name}
-                      {s.instanceDefault && <span className={styles.tag}>instance default</span>}
-                      {!s.builtin && <span className={styles.tag}>custom</span>}
-                      {s.id === DEFAULT_MEMBER_SET && <span className={styles.tag}>no longer offered</span>}
+                      {s.instanceDefault && <span className={styles.tag}>{t('admin.instanceDefault')}</span>}
+                      {!s.builtin && <span className={styles.tag}>{t('admin.custom')}</span>}
+                      {s.id === DEFAULT_MEMBER_SET && <span className={styles.tag}>{t('admin.noLongerOffered')}</span>}
                     </span>
                   </label>
                   <span id={hint} className={styles.description}>
                     {s.id === DEFAULT_MEMBER_SET
-                      ? 'The same permissions as Red-team operator. Untick it to follow the instance default, or tick Red-team operator to keep these rights.'
-                      : s.description ?? `${s.permissions.length} permissions.`}
-                    {refused && <span className={styles.refusal}> You do not hold {missing.join(', ')}: you can give only what you hold.</span>}
+                      ? t('admin.defaultSetRedTeamHint')
+                      : s.description ?? t('admin.permissionsCount').replace('{count}', String(s.permissions.length))}
+                    {refused && <span className={styles.refusal}> {t('admin.youDoNotHoldPermissions').replace('{permissions}', missing.join(', '))}</span>}
                   </span>
                 </div>
                 <ViewSetButton set={s} onView={setViewing} />
@@ -349,7 +349,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
             {gone.map((id) => (
               <label key={id} className={styles.choice}>
                 <input type="checkbox" checked onChange={() => toggleSet(id, false)} disabled={saving} />
-                <span>{id} (this set no longer exists: it gives nothing)</span>
+                <span>{id}（{t('admin.setNoLongerExists')}）</span>
               </label>
             ))}
           </>
@@ -357,27 +357,27 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       </fieldset>
 
       <fieldset className={styles.section}>
-        <legend className={styles.sectionTitle}>Overrides</legend>
-        {draft.overrides.length === 0 ? <p className={styles.description}>No overrides.</p> : (
-          <ul className={styles.list} aria-label="Overrides">
+        <legend className={styles.sectionTitle}>{t('admin.overrides')}</legend>
+        {draft.overrides.length === 0 ? <p className={styles.description}>{t('admin.noOverrides')}</p> : (
+          <ul className={styles.list} aria-label={t('admin.overrides')}>
             {draft.overrides.map((o) => {
               const liftRefused = o.effect === 'deny' && liveDeny(o.permission) && !givable.has(o.permission)
               return (
                 <li key={o.permission} className={styles.row}>
                   <span>
-                    {o.effect === 'grant' ? 'Grant' : 'Deny'} <code className={styles.permission}>{o.permission}</code>
-                    {o.expiresAt ? ` until ${localTime(o.expiresAt)}` : ', no expiry'}
+                    {o.effect === 'grant' ? t('admin.grant') : t('admin.deny')} <code className={styles.permission}>{o.permission}</code>
+                    {o.expiresAt ? ` ${t('admin.until')} ${localTime(o.expiresAt)}` : `, ${t('admin.noExpiry')}`}
                     {o.reason ? `: ${o.reason}` : ''}
-                    {liftRefused && <span className={styles.refusal}> You do not hold {o.permission}, so you cannot lift this deny.</span>}
+                    {liftRefused && <span className={styles.refusal}> {t('admin.cannotLiftDeny')}</span>}
                   </span>
                   <button
                     type="button"
                     className={pageStyles.actionButton}
                     disabled={liftRefused || saving}
-                    aria-label={`Remove the override of ${o.permission}`}
+                    aria-label={`${t('admin.removeOverrideOf')} ${o.permission}`}
                     onClick={() => removeOverride(o.permission)}
                   >
-                    Remove
+                    {t('admin.remove')}
                   </button>
                 </li>
               )
@@ -386,25 +386,25 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
         )}
         {expired > 0 && (
           <span className={pageStyles.hint}>
-            {expired} expired override{expired === 1 ? '' : 's'} not listed: they no longer apply, and saving the overrides removes them.
+            {t('admin.expiredOverridesNotListed').replace('{count}', String(expired))}
           </span>
         )}
         <div className={styles.grid}>
           <div className={pageStyles.field}>
-            <label className={pageStyles.label} htmlFor={ids.effect}>Effect</label>
+            <label className={pageStyles.label} htmlFor={ids.effect}>{t('admin.effect')}</label>
             <select id={ids.effect} className={pageStyles.select} value={effect} onChange={(e) => chooseEffect(e.target.value === 'deny' ? 'deny' : 'grant')}>
-              <option value="grant">Grant</option>
-              <option value="deny">Deny</option>
+              <option value="grant">{t('admin.grant')}</option>
+              <option value="deny">{t('admin.deny')}</option>
             </select>
           </div>
           <div className={pageStyles.field}>
-            <label className={pageStyles.label} htmlFor={ids.expires}>Expires (optional)</label>
+            <label className={pageStyles.label} htmlFor={ids.expires}>{t('admin.expiresOptional')}</label>
             <input id={ids.expires} type="datetime-local" className={pageStyles.input} value={expires} onChange={(e) => setExpires(e.target.value)} />
           </div>
         </div>
         <PermissionPicker
           id={ids.permission}
-          label="Permission"
+          label={t('admin.permission')}
           accountType={target.accountType}
           effect={effect}
           givable={givable}
@@ -413,21 +413,21 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
           onChange={setPermission}
         />
         <div className={pageStyles.field}>
-          <label className={pageStyles.label} htmlFor={ids.reason}>Reason (optional)</label>
+          <label className={pageStyles.label} htmlFor={ids.reason}>{t('admin.reasonOptional')}</label>
           <input id={ids.reason} className={pageStyles.input} value={reason} maxLength={MAX_REASON} onChange={(e) => setReason(e.target.value)} />
         </div>
         {addError && <div className={pageStyles.error} role="alert">{addError}</div>}
         <div className={pageStyles.actions}>
-          <button type="button" className={pageStyles.actionButton} onClick={addOverride} disabled={saving}>Add the override</button>
+          <button type="button" className={pageStyles.actionButton} onClick={addOverride} disabled={saving}>{t('admin.addOverride')}</button>
         </div>
       </fieldset>
 
       {target.accountType === 'admin' && (
         <fieldset className={styles.section}>
-          <legend className={styles.sectionTitle}>Admin profile</legend>
+          <legend className={styles.sectionTitle}>{t('admin.adminProfile')}</legend>
           {profiles instanceof ApiError ? <ListError error={profiles} /> : (
             <div className={pageStyles.field}>
-              <label className={pageStyles.label} htmlFor={profileId}>Profile</label>
+              <label className={pageStyles.label} htmlFor={profileId}>{t('admin.profile')}</label>
               <div className={styles.inlineRow}>
               <select
                 id={profileId}
@@ -446,7 +446,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
                   const refused = p.id !== (profileOf(target) ?? FULL_ADMIN_PROFILE) && !profileAssignable(me, givable, p.permissions)
                   return (
                     <option key={p.id} value={p.id} disabled={refused}>
-                      {p.name}{refused ? ' (not strictly inside your own admin permissions)' : ''}
+                      {p.name}{refused ? ` (${t('admin.profileOutsideOwnPermissions')})` : ''}
                     </option>
                   )
                 })}
@@ -454,7 +454,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
               {shownProfile && <ViewSetButton set={shownProfile} onView={setViewing} />}
               </div>
               <span id={`${profileId}-hint`} className={pageStyles.hint}>
-                Root gives any profile; an admin holding admins:manage gives only a profile strictly inside their own.
+                {t('admin.profileAssignRule')}
               </span>
             </div>
           )}
@@ -462,13 +462,13 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       )}
 
       <section className={styles.section} aria-labelledby={`${uid}-effective`}>
-        <h3 id={`${uid}-effective`} className={styles.sectionTitle}>Effective permissions</h3>
-        <div className={styles.segmented} role="group" aria-label="Which permissions to show">
+        <h3 id={`${uid}-effective`} className={styles.sectionTitle}>{t('admin.effectivePermissions')}</h3>
+        <div className={styles.segmented} role="group" aria-label={t('admin.whichPermissionsToShow')}>
           <button type="button" className={styles.segment} aria-pressed={mode === 'saved'} onClick={() => setMode('saved')}>
-            Saved
+            {t('admin.saved')}
           </button>
           <button type="button" className={styles.segment} aria-pressed={mode === 'draft'} onClick={() => setMode('draft')}>
-            With your changes
+            {t('admin.withYourChanges')}
             {diff && diff.gained.length + diff.lost.length > 0 && (
               <span className={styles.segmentBadge}>+{diff.gained.length} / −{diff.lost.length}</span>
             )}
@@ -477,7 +477,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
         {mode === 'saved' ? (
           <>
             <span className={pageStyles.hint}>
-              In force now: {target.sets.map(setInForceText).join('; ') || 'nothing'}.
+              {t('admin.inForceNow').replace('{sets}', target.sets.map(setInForceText).join('；') || t('admin.nothing'))}
             </span>
             <EffectivePermissions explain={target.explain} />
           </>
@@ -485,17 +485,17 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
           <>
             <span className={pageStyles.hint}>
               {inactive
-                ? `The account is ${inactive}: it holds nothing until it is active, whatever its sets. `
+                ? t('admin.inactiveAccountPreview').replace('{status}', inactive)
                 : ''}
               {dirty
-                ? `After saving: ${preview.sets.map(setInForceText).join('; ') || 'nothing'}. Added and removed permissions are tagged.`
-                : 'No unsaved changes: this is what is saved.'}{' '}
-              A preview of the form as it is now; the server decides when you save.
+                ? t('admin.afterSavingPreview').replace('{sets}', preview.sets.map(setInForceText).join('；') || t('admin.nothing'))
+                : t('admin.noUnsavedChangesSaved')}{' '}
+              {t('admin.previewServerDecides')}
             </span>
             <EffectivePermissions explain={preview.explain} changes={{ gained: new Set(diff.gained), lost: new Set(diff.lost) }} />
           </>
         ) : (
-          <p className={pageStyles.hint}>No preview: the list of permission sets could not be read. Saving still works.</p>
+          <p className={pageStyles.hint}>{t('admin.noPreviewSetListFailed')}</p>
         )}
       </section>
 
@@ -505,24 +505,24 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
         <span className={styles.saveSummary} aria-live="polite">
           {dirty ? (
             <>
-              <strong>{plural(edits.count, 'unsaved change')}</strong>
+              <strong>{t('admin.unsavedChangesCount').replace('{count}', String(edits.count))}</strong>
               {diff && (
                 <>
                   {' · '}
                   <span className={styles.gainText}>+{diff.gained.length}</span>
                   {' / '}
-                  <span className={styles.lossText}>−{diff.lost.length}</span> permissions
+                  <span className={styles.lossText}>−{diff.lost.length}</span> {t('admin.permissions')}
                 </>
               )}
             </>
-          ) : 'No unsaved changes'}
+          ) : t('admin.noUnsavedChanges')}
         </span>
         <div className={styles.saveActions}>
           <button type="button" className={pageStyles.actionButton} onClick={discard} disabled={!dirty || saving}>
-            <Undo2 size={14} /> Discard changes
+            <Undo2 size={14} /> {t('admin.discardChanges')}
           </button>
           <button type="button" className="primaryButton" onClick={() => void save()} disabled={saving}>
-            {saving ? 'Saving…' : 'Save the permissions'}
+            {saving ? t('admin.saving') : t('admin.savePermissions')}
           </button>
         </div>
       </div>
@@ -531,9 +531,9 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
 
       <StepUpModal
         isOpen={stepUp !== null}
-        title="Confirm with your password"
+        title={t('admin.confirmWithYourPassword')}
         message={stepUp?.why ?? ''}
-        confirmLabel="Save the permissions"
+        confirmLabel={t('admin.savePermissions')}
         onConfirm={async (password) => {
           if (!stepUp) return
           await put(stepUp.body, password)
