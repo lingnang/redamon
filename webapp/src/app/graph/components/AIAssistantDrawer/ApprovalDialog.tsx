@@ -3,6 +3,7 @@
 import React from 'react'
 import { AlertCircle, ShieldAlert } from 'lucide-react'
 import type { ApprovalRequestPayload } from '@/lib/websocket-types'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './AIAssistantDrawer.module.css'
 
 interface ApprovalDialogProps {
@@ -25,6 +26,7 @@ export function ApprovalDialog({
   setModificationText,
   handleApproval,
 }: ApprovalDialogProps) {
+  const { t } = useI18n()
   if (!awaitingApproval || !approvalRequest) return null
   const blocked = isLoading || !isConnected
 
@@ -32,7 +34,7 @@ export function ApprovalDialog({
     <div className={styles.approvalDialog}>
       <div className={styles.approvalHeader}>
         <AlertCircle size={16} />
-        <span>Phase Transition Request</span>
+        <span>{t('assistant.phaseRequest')}</span>
       </div>
       <div className={styles.approvalContent}>
         <p className={styles.approvalTransition}>
@@ -44,10 +46,7 @@ export function ApprovalDialog({
         <div className={styles.approvalDisclaimer}>
           <ShieldAlert size={16} className={styles.approvalDisclaimerIcon} />
           <p className={styles.approvalDisclaimerText}>
-            This transition will enable <strong>active operations</strong> against the target.
-            By approving, you confirm that you <strong>own the target</strong> or have{' '}
-            <strong>explicit written permission</strong> from the owner.
-            Unauthorized activity is illegal and may result in criminal penalties.
+            {t('assistant.activeWarning')}
           </p>
         </div>
 
@@ -55,7 +54,7 @@ export function ApprovalDialog({
 
         {approvalRequest.planned_actions.length > 0 && (
           <div className={styles.approvalSection}>
-            <strong>Planned Actions:</strong>
+            <strong>{t('assistant.plannedActions')}</strong>
             <ul>
               {approvalRequest.planned_actions.map((action, i) => (
                 <li key={i}>{action}</li>
@@ -66,7 +65,7 @@ export function ApprovalDialog({
 
         {approvalRequest.risks.length > 0 && (
           <div className={styles.approvalSection}>
-            <strong>Risks:</strong>
+            <strong>{t('assistant.risks')}</strong>
             <ul>
               {approvalRequest.risks.map((risk, i) => (
                 <li key={i}>{risk}</li>
@@ -77,14 +76,14 @@ export function ApprovalDialog({
 
         <textarea
           className={styles.modificationInput}
-          placeholder="Optional: provide modification feedback..."
+          placeholder="{t('assistant.modificationPlaceholder')}"
           value={modificationText}
           onChange={(e) => setModificationText(e.target.value)}
         />
       </div>
       {!isConnected && (
         <p className={styles.decisionNotConnected} role="status">
-          Not connected to the agent: your decision cannot be sent until the connection is back.
+          {t('assistant.notConnected')}
         </p>
       )}
       <div className={styles.approvalActions}>
