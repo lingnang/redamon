@@ -288,13 +288,13 @@ export function PhaseIndicatorBar({
                 className={styles.settingsDropdownItem}
                 onClick={() => { setSettingsModal('agent'); setShowSettingsDropdown(false) }}
               >
-                Agent Behaviour
+                {t('assistant.agentBehaviour')}
               </button>
               <button
                 className={styles.settingsDropdownItem}
                 onClick={() => { setSettingsModal('toolmatrix'); setShowSettingsDropdown(false) }}
               >
-                Tool Matrix
+                {t('assistant.toolMatrix')}
               </button>
               <button
                 className={styles.settingsDropdownItem}
