@@ -20,6 +20,7 @@ import { usePaged, Pager } from './pagination'
 import { readApiError, toApiError, type ApiError } from '@/lib/apiError'
 import { useRefusal } from '@/hooks/useRefusal'
 import styles from './ScanScheduleTable.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface QueueJob {
   id: string
@@ -82,6 +83,9 @@ function isRunning(status: string): boolean {
 }
 
 export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
+  const { t } = useI18n()
+  const kindLabels: Record<string, string> = { full_recon: t('scans.fullRecon'), partial_recon: t('scans.partialRecon'), gvm: 'GVM', github_hunt: t('scans.githubHunt'), trufflehog: t('scans.secretMultiscanner'), supply_chain: t('scans.supplyChain'), supply_chain_repo: t('scans.supplyChainRepo'), ai_attack: t('scans.aiAttackSurface') }
+  const statusLabels: Record<string, string> = { running: t('scans.running'), dispatching: t('scans.dispatching'), starting: t('scans.starting'), queued: t('scans.queued'), paused: t('scans.paused'), stopping: t('scans.stopping'), needs_review: t('scans.needsReview') }
   const [data, setData] = useState<ActivityPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -91,13 +95,13 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
   const refresh = useCallback(async () => {
     try {
       const res = await fetch('/api/system/jobs')
-      if (!res.ok) { setError((await readApiError(res, 'Could not load scan activity.')).message); return }
+      if (!res.ok) { setError((await readApiError(res, t('scans.loadActivityFailed'))).message); return }
       setData(await res.json())
       setError(null)
     } catch (err) {
       setError(toApiError(err, 'Could not load scan activity.').message)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     refresh()
@@ -109,16 +113,15 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
   const act = useCallback(async (id: string, action: 'cancel' | 'reconfirm') => {
     setBusyId(id)
     try {
-      const failure = `Could not ${action} the job.`
+      const failure = t('scans.jobActionFailed').replace('{action}', action === 'cancel' ? t('scans.cancel') : t('scans.reconfirm'))
       let res = await fetch(`/api/job-queue/${id}/${action}`, { method: 'POST' })
       let refusal: ApiError | null = res.ok ? null : await readApiError(res, failure)
       // An AI attack launch needs the RoE confirmed again once settings changed.
       if (refusal?.code === 'roe_confirmation_required') {
         const ok = await confirm(
-          'The project settings changed since this AI attack scan was queued. Confirm that its targets are ' +
-          'within the current Rules of Engagement and that you authorise the launch.',
-          'Confirm the Rules of Engagement',
-          { confirmLabel: 'Confirm and re-queue' },
+          t('scans.roeConfirmationText'),
+          t('scans.confirmRoe'),
+          { confirmLabel: t('scans.confirmRequeue') },
         )
         if (!ok) {
           await refresh()
@@ -141,7 +144,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
     } finally {
       setBusyId(null)
     }
-  }, [refresh, confirm])
+  }, [refresh, confirm, t])
 
   const { here, elsewhere, shared } = useMemo(() => {
     const mine = data?.mine
@@ -170,7 +173,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
   return (
     <section className={styles.section}>
       <h3 className={styles.heading}>
-        <Activity size={14} /> Scan queue
+        <Activity size={14} /> {t('scans.scanQueue')}
         {!data && !error && <Loader2 size={12} className={styles.spinner} />}
       </h3>
 
@@ -179,17 +182,17 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Scan</th><th>Status</th><th>Since</th><th>Reason</th><th>Actions</th>
+            <th>{t('scans.scan')}</th><th>{t('scans.status')}</th><th>{t('scans.since')}</th><th>{t('scans.reason')}</th><th>{t('scans.actions')}</th>
           </tr>
         </thead>
         <tbody>
           {here.length === 0 && (
-            <tr><td colSpan={5} className={styles.empty}>Nothing running or queued for this project.</td></tr>
+            <tr><td colSpan={5} className={styles.empty}>{t('scans.nothingRunningQueued')}</td></tr>
           )}
           {herePage.slice.map(j => (
             <tr key={`${j.source}:${j.id}`}>
-              <td>{kindLabel(j.kind)}</td>
-              <td><span className={statusClass(j.status)}>{j.status.replace('_', ' ')}</span></td>
+              <td>{kindLabels[j.kind] ?? j.kind}</td>
+              <td><span className={statusClass(j.status)}>{statusLabels[j.status] ?? j.status.replace('_', ' ')}</span></td>
               <td className={styles.muted}>{fmt(j.startedAt ?? j.enqueuedAt)}</td>
               <td className={styles.muted}>{j.detail || j.blockedReason || j.error || '-'}</td>
               <td className={styles.actions}>
@@ -199,9 +202,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
                     className={`${styles.iconBtn} ${styles.textBtn}`}
                     disabled={busyId === j.id || !!queueRefusal}
                     onClick={() => act(j.id, 'reconfirm')}
-                    title={queueRefusal ?? 'Run it again. A job is held when the project settings changed after it was ' +
-                      'queued (it then runs with the current settings), or when its start got no ' +
-                      'answer (check first that the scan did not start).'}
+                    title={queueRefusal ?? t('scans.reconfirmJobHint')}
                   >
                     Re-confirm
                   </button>
@@ -211,7 +212,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
                     className={`${styles.iconBtn} ${styles.textBtn} ${styles.dangerBtn}`}
                     disabled={busyId === j.id || !!queueRefusal}
                     onClick={() => act(j.id, 'cancel')}
-                    title={queueRefusal ?? 'Cancel this queued job'}
+                    title={queueRefusal ?? t('scans.cancelQueuedJob')}
                   >
                     Cancel
                   </button>
@@ -227,14 +228,14 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
       {(elsewhere.length > 0 || shared.length > 0 || (others && others.running + others.queued + others.needsReview > 0)) && (
         <p className={styles.hint}>
           {elsewhere.length > 0 && (
-            <>Your other projects: {elsewhereRunning} running, {elsewhereQueued} queued. </>
+            <>{t('scans.otherProjects')}: {elsewhereRunning} {t('scans.running')}, {elsewhereQueued} {t('scans.queued')}. </>
           )}
           {shared.length > 0 && (
-            <>Projects shared with you: {sharedRunning} running, {sharedQueued} queued. </>
+            <>{t('scans.sharedProjects')}: {sharedRunning} {t('scans.running')}, {sharedQueued} {t('scans.queued')}. </>
           )}
           {others && others.running + others.queued + others.needsReview > 0 && (
-            <>Other users: {others.running} running, {others.queued} queued
-              {others.needsReview ? `, ${others.needsReview} awaiting review` : ''}.</>
+            <>{t('scans.otherUsers')}: {others.running} {t('scans.running')}, {others.queued} {t('scans.queued')}
+              {others.needsReview ? `, ${others.needsReview} ${t('scans.awaitingReview')}` : ''}.</>
           )}
         </p>
       )}
