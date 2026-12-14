@@ -11,6 +11,7 @@ import { Code2 } from 'lucide-react'
 import { useOptionalAlertModal } from '@/components/ui'
 import { readApiError } from '@/lib/apiError'
 import styles from './TestingModeChip.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ModeView {
   mode: 'black_box' | 'white_box'
@@ -34,6 +35,7 @@ interface Props {
 export function TestingModeChip({ projectId, sessionId, readOnly = false }: Props) {
   // Optional: the bar also renders in tests without the app shell; the chip then cannot switch.
   const modal = useOptionalAlertModal()
+  const { t } = useI18n()
   const [mode, setMode] = useState<ModeView | null>(null)
   const [code, setCode] = useState<CodeStatus | null>(null)
   const [open, setOpen] = useState(false)
@@ -71,16 +73,15 @@ export function TestingModeChip({ projectId, sessionId, readOnly = false }: Prop
   async function switchToWhite() {
     if (!projectId || !sessionId || !modal) return
     const ok = await modal.confirm(
-      `The agent keeps what it found so far and will now read ${label} with its code tools. This can't be undone in this `
-      + 'conversation: start a new one for black-box. A conversation that already ran says Grey-box in its report.',
-      'Switch this conversation to white-box?', { confirmLabel: 'Switch to white-box' })
+      t('assistant.testingModeConfirm').replace('{label}', label),
+      t('assistant.switchToWhiteBoxQuestion'), { confirmLabel: t('assistant.switchToWhiteBox') })
     if (!ok) return
     setWorking(true)
     try {
       const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/agent-sessions/${encodeURIComponent(sessionId)}/testing-mode`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'white_box' }),
       })
-      if (!res.ok) await modal.alertError((await readApiError(res, "Couldn't switch to white-box")).message, "Couldn't switch to white-box")
+      if (!res.ok) await modal.alertError((await readApiError(res, t('assistant.switchToWhiteBoxFailed'))).message, t('assistant.switchToWhiteBoxFailed'))
     } finally {
       setWorking(false)
       setOpen(false)
@@ -90,9 +91,9 @@ export function TestingModeChip({ projectId, sessionId, readOnly = false }: Prop
 
   const building = white && mode.snapshot?.briefStatus === 'building'
   const title = white
-    ? `White-box: the agent reads ${mode.snapshot ? `${mode.snapshot.label}@${mode.snapshot.sha7}` : 'the attached code'}`
-      + (mode.newerAvailable ? '. Newer code is attached: start a new conversation to use it.' : '')
-    : 'Black-box: the agent sees only the live target'
+    ? `${t('assistant.whiteBox')}：${t('assistant.agentReads')} ${mode.snapshot ? `${mode.snapshot.label}@${mode.snapshot.sha7}` : t('assistant.attachedCode')}`
+      + (mode.newerAvailable ? `。${t('assistant.newerCodeStartNew')}` : '')
+    : `${t('assistant.blackBox')}：${t('assistant.agentSeesLiveTarget')}`
 
   return (
     <div className={styles.wrapper} ref={ref}>
@@ -100,30 +101,29 @@ export function TestingModeChip({ projectId, sessionId, readOnly = false }: Prop
               onClick={() => setOpen((v) => !v)} data-testid="testing-mode-chip" aria-haspopup="menu" aria-expanded={open}>
         <Code2 size={11} />
         {white
-          ? <>White-box{mode.snapshot ? ` · ${mode.snapshot.sha7}` : ''} <span className={`${styles.dot} ${building ? styles.dotBuilding : ''}`} /></>
-          : 'Black-box'}
+          ? <>{t('assistant.whiteBox')}{mode.snapshot ? ` · ${mode.snapshot.sha7}` : ''} <span className={`${styles.dot} ${building ? styles.dotBuilding : ''}`} /></>
+          : t('assistant.blackBox')}
       </button>
       {open && (
         <div className={styles.menu} role="menu">
           <button type="button" className={`${styles.item} ${!white ? styles.itemActive : ''}`} role="menuitem"
-                  disabled={white} title={white ? "Code knowledge can't be removed from a session. Start a new session for black-box." : undefined}>
-            Black-box {white ? '(start a new conversation)' : '(current)'}
+                  disabled={white} title={white ? t('assistant.cannotSwitchBack') : undefined}>
+            {t('assistant.blackBox')} {white ? `（${t('assistant.startNewConversation')}）` : `（${t('assistant.current')}）`}
           </button>
           <button type="button" className={`${styles.item} ${white ? styles.itemActive : ''}`} role="menuitem"
                   disabled={white || readOnly || !ready || working} onClick={() => void switchToWhite()} data-testid="testing-mode-white">
-            White-box {white ? '(current)' : ready ? `· ${label}` : ''}
+            {t('assistant.whiteBox')} {white ? `（${t('assistant.current')}）` : ready ? `· ${label}` : ''}
           </button>
           {!white && !ready && (
             <span className={styles.hint}>
-              {current ? "The project's source code is not ready yet." : 'This project has no source code attached.'}{' '}
-              <a href={`/projects/${encodeURIComponent(projectId)}/settings?tab=sourcecode`}>Project Settings &gt; Source Code</a>
+              {current ? t('assistant.sourceCodeNotReady') : t('assistant.noSourceCode')}{' '}
+              <a href={`/projects/${encodeURIComponent(projectId)}/settings?tab=sourcecode`}>{t('assistant.projectSourceCodeSettings')}</a>
             </span>
           )}
-          {white && mode.newerAvailable && <span className={styles.hint}>Newer code is attached: start a new conversation to use it.</span>}
+          {white && mode.newerAvailable && <span className={styles.hint}>{t('assistant.newerCodeStartNew')}</span>}
           {white && mode.snapshot && (
             <span className={styles.hint}>
-              Brief: {mode.snapshot.briefStatus === 'ready' ? 'ready' : mode.snapshot.briefStatus.replace('_', ' ')}. The agent picks the
-              mode up at your next message.
+              {t('assistant.briefStatus')}：{mode.snapshot.briefStatus === 'ready' ? t('assistant.ready') : mode.snapshot.briefStatus.replace('_', ' ')}。{t('assistant.modeAppliesNextMessage')}
             </span>
           )}
         </div>
