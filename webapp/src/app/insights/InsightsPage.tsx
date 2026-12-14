@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation'
 import { TrendingUp } from 'lucide-react'
 import { ApiError, errorMessage } from '@/lib/apiError'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useProjects, type ProjectListItem } from '@/hooks/useProjects'
 import { projectTargetLabel } from '@/lib/projectSummary'
 import type { Disposition } from '@/lib/triage/disposition'
@@ -38,6 +39,7 @@ import { PortfolioView } from './components/portfolio/PortfolioView'
 import styles from './insights.module.css'
 
 export function InsightsPage() {
+  const { t } = useI18n()
   const [state, set, base] = useInsightsUrl()
   const { projectId, currentProject, isLoading, userId } = useProject()
   const projectsQuery = useProjects(userId ?? undefined, { enabled: !!userId })
@@ -65,10 +67,10 @@ export function InsightsPage() {
           <div className={cx('ins-page')}>
             <div className={cx('empty')}>
               <TrendingUp size={40} />
-              <b>No project selected</b>
-              Select a project from the header to see what is proven and what needs validation.
-              <button type="button" className={cx('btn', 'primary')} onClick={() => router.push('/projects')}>Go to Projects</button>
-              <button type="button" className={cx('btn')} onClick={() => set({ portfolio: true })}>View portfolio</button>
+              <b>{t('insights.noProject')}</b>
+              {t('insights.selectProject')}
+              <button type="button" className={cx('btn', 'primary')} onClick={() => router.push('/projects')}>{t('insights.goProjects')}</button>
+              <button type="button" className={cx('btn')} onClick={() => set({ portfolio: true })}>{t('insights.portfolio')}</button>
             </div>
           </div>
         </main>
@@ -76,7 +78,7 @@ export function InsightsPage() {
     )
   }
   if (!projectId || !currentProject) {
-    return <div className={styles.root}><div className={cx('loading')}>Opening the project…</div></div>
+    return <div className={styles.root}><div className={cx('loading')}>{t('insights.opening')}</div></div>
   }
   return (
     <ProjectInsights key={projectId} projectId={projectId} project={currentProject} projects={projects}
