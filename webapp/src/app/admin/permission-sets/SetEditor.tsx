@@ -45,12 +45,10 @@ function startOf(mode: EditorMode, givable: ReadonlySet<PermissionId>): { draft:
   return { draft: { name: '', description: '', permissions: [] }, leftOut: [] }
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
-function savedLine(name: string, answer: PutAnswer, t: (key: string) => string): string {
-  if (answer.changed === false) return t('admin.nothingChanged').replace('{name}', name)
+function savedLine(name: string, answer: PutAnswer, labels: { nothingChanged: string; summary: string; holdersLost: string }): string {
+  if (answer.changed === false) return labels.nothingChanged.replace('{name}', name)
   const signedOut = answer.signedOut ?? 0
-  return t('admin.savedSetSummary').replace('{name}', name).replace('{added}', String(answer.added?.length ?? 0)).replace('{removed}', String(answer.removed?.length ?? 0)).replace('{signedOut}', signedOut ? ` ${t('admin.holdersLostPermission').replace('{count}', String(signedOut))}` : '')
+  return labels.summary.replace('{name}', name).replace('{added}', String(answer.added?.length ?? 0)).replace('{removed}', String(answer.removed?.length ?? 0)).replace('{signedOut}', signedOut ? ` ${labels.holdersLost.replace('{count}', String(signedOut))}` : '')
 }
 
 /**
@@ -105,7 +103,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
         headers: JSON_HEADERS,
         body: JSON.stringify(askPassword ? { ...body, stepUpPassword: password } : body),
       }, edit ? t('admin.couldNotChangeSet').replace('{kind}', one) : t('admin.couldNotCreateSet').replace('{kind}', one))
-      onSaved(edit ? savedLine(mode.set.name, answer, t) : t('admin.createdSet').replace('{name}', draft.name.trim()))
+      onSaved(edit ? savedLine(mode.set.name, answer, { nothingChanged: t('admin.nothingChanged'), summary: t('admin.savedSetSummary'), holdersLost: t('admin.holdersLostPermission') }) : t('admin.createdSet').replace('{name}', draft.name.trim()))
       onClose()
     } catch (err) {
       const refusal = toApiError(err, t('admin.setNotSaved').replace('{kind}', one))
