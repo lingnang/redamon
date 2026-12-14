@@ -7,6 +7,7 @@ import type { InstanceSettingsView } from './instanceView'
 import { putInstanceSettings } from './instanceSettingsClient'
 import { FieldRow, Panel, RootOnlyNote, Rows, ValueRow } from './Panel'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** lib/authz/auditRetention.ts AUDIT_RETENTION_MAX_DAYS; that module reads the database (instanceView.test.ts pins the copy). */
 export const RETENTION_MAX_DAYS = 36_500
@@ -43,8 +44,6 @@ export function retentionProblem(text: string, minDays: number): string | null {
     : `A whole number of days from ${minDays} (the shortest retention allowed) to ${RETENTION_MAX_DAYS}.`
 }
 
-const SAVE_FAILED = 'The audit retention was not changed'
-
 /**
  * How long the audit log keeps its rows (step 6.6, AU-04, OQ-40): every administrator reads it, the
  * confirmed Root changes it with its password. A change never applies at once: it waits its delay (7
@@ -56,7 +55,9 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
   unconfirmedRoot: boolean
   onSaved: (settings: InstanceSettingsView) => void
 }) {
+  const { t } = useI18n()
   const toast = useToast()
+  const kept = (days: number | null) => days === null ? t('admin.keptForever') : t('admin.deletedAfterDays').replace('{days}', String(days))
   const retention = useMemo(() => retentionOf(settings), [settings])
   const canEdit = settings.canManageAuditRetention === true
   const [forever, setForever] = useState(retention?.days === null)
@@ -71,11 +72,11 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
   }
   if (!retention) return null
 
-  const lead = `How long the audit log keeps its rows. A change applies ${retention.delayDays} days after Root asks for it; the rows the code reads back (upgrade markers, legacy-grant decisions) and the act-as and Fireteam records are always kept.`
+  const lead = t('admin.auditRetentionLead').replace('{delay}', String(retention.delayDays))
   const pending = retention.pending && (
     <div className={styles.callout}>
       <span role="status">
-        Change waiting: {keptText(retention.pending.days).toLowerCase()} from {day(retention.pending.effectiveAt)} (asked {day(retention.pending.requestedAt)}).
+        {t('admin.auditRetentionWaiting').replace('{retention}', kept(retention.pending.days).toLowerCase()).replace('{effective}', day(retention.pending.effectiveAt)).replace('{requested}', day(retention.pending.requestedAt))}
       </span>
       {canEdit && (
         <button type="button" className="secondaryButton" onClick={() => setAsking({ days: retention.days, cancel: true })}>
@@ -87,9 +88,9 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
 
   if (!canEdit) {
     return (
-      <Panel id="retention" title="Audit retention" lead={lead}>
+      <Panel id="retention" title={t('admin.auditRetention')} lead={lead}>
         <dl className={styles.readList}>
-          <dt>Audit rows</dt><dd>{keptText(retention.days)}</dd>
+          <dt >{t('admin.auditRows')}</dt><dd>{kept(retention.days)}</dd>
         </dl>
         {pending}
         <RootOnlyNote unconfirmedRoot={unconfirmedRoot} />
@@ -111,22 +112,22 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
       {pending}
       <form onSubmit={submit} noValidate className={styles.page}>
         <Rows>
-          <ValueRow label="In force now">{keptText(retention.days)}</ValueRow>
-          <ValueRow label="Keep audit rows" labelId="retention-mode-label" hint="What the next change asks for.">
+          <ValueRow label={t('admin.inForceNow')}>{kept(retention.days)}</ValueRow>
+          <ValueRow label={t('admin.keepAuditRows')} labelId="retention-mode-label" hint={t('admin.nextChangeAsksFor')}>
             <fieldset className={styles.choice} aria-labelledby="retention-mode-label">
               <label className={styles.choiceOption}>
-                <input type="radio" className="radio" name="retention-mode" checked={forever} onChange={() => setForever(true)} /> Forever
+                <input type="radio" className="radio" name="retention-mode" checked={forever} onChange={() => setForever(true)} /> {t('admin.forever')}
               </label>
               <label className={styles.choiceOption}>
-                <input type="radio" className="radio" name="retention-mode" checked={!forever} onChange={() => setForever(false)} /> For a number of days
+                <input type="radio" className="radio" name="retention-mode" checked={!forever} onChange={() => setForever(false)} /> {t('admin.forNumberOfDays')}
               </label>
             </fieldset>
           </ValueRow>
           {!forever && (
             <FieldRow
               id="retention-days"
-              label="Days to keep audit rows"
-              hint={`At least ${retention.minDays} days. Once the change applies, older rows are deleted by the background maintenance.`}
+              label={t('admin.daysToKeepAuditRows')}
+              hint={t('admin.auditRetentionDaysHint').replace('{min}', String(retention.minDays))}
               error={problem}
             >
               <input
@@ -142,21 +143,21 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
           )}
         </Rows>
         <div className={styles.actions}>
-          <button type="submit" className="primaryButton" disabled={!dirty}>Ask for this retention</button>
-          <span className={styles.hint}>Asking needs your password; the change applies {retention.delayDays} days later.</span>
+          <button type="submit" className="primaryButton" disabled={!dirty}>{t('admin.askForRetention')}</button>
+          <span className={styles.hint}>{t('admin.askRetentionPasswordHint').replace('{delay}', String(retention.delayDays))}</span>
         </div>
       </form>
       <StepUpModal
         isOpen={asking !== null}
-        title={asking?.cancel ? 'Cancel the waiting change' : 'Change the audit retention'}
+        title={asking?.cancel ? t('admin.cancelWaitingChange') : t('admin.changeAuditRetention')}
         message={asking?.cancel
-          ? `The audit retention stays ${keptText(retention.days).toLowerCase()}. Enter your password to confirm.`
-          : `Audit rows will be ${keptText(asking?.days ?? null).toLowerCase()} from ${retention.delayDays} days after now; until then nothing changes and you can cancel. Enter your password to confirm.`}
-        confirmLabel={asking?.cancel ? 'Cancel the change' : 'Ask for this retention'}
+          ? t('admin.retentionStaysConfirm').replace('{retention}', kept(retention.days).toLowerCase())
+          : t('admin.retentionChangeConfirm').replace('{retention}', kept(asking?.days ?? null).toLowerCase()).replace('{delay}', String(retention.delayDays))}
+        confirmLabel={asking?.cancel ? t('admin.cancelTheChange') : t('admin.askForRetention')}
         onConfirm={async (password) => {
-          const answer = await putInstanceSettings({ auditRetentionDays: asking!.days, stepUpPassword: password }, SAVE_FAILED)
+          const answer = await putInstanceSettings({ auditRetentionDays: asking!.days, stepUpPassword: password }, t('admin.auditRetentionSaveFailed'))
           onSaved(answer)
-          toast.success(asking!.cancel ? 'The waiting change was cancelled' : `The new retention applies in ${retention.delayDays} days`)
+          toast.success(asking!.cancel ? t('admin.waitingRetentionCancelled') : t('admin.newRetentionApplies').replace('{delay}', String(retention.delayDays)))
         }}
         onClose={() => setAsking(null)}
       />
