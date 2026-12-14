@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useState, useRef, useCallback, useEffect, useMemo, useDeferredValue } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { LiveGraphToolbar } from './components/LiveGraphToolbar/LiveGraphToolbar'
 import {
@@ -113,6 +114,7 @@ const PAST_VERSION_SCAN_MSG =
   'You are viewing a saved version, which is read-only. Switch back to the active version to run this scan.'
 
 export default function GraphPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const searchParams = useSearchParams()
   const { alertError, confirm: confirmModal } = useAlertModal()
