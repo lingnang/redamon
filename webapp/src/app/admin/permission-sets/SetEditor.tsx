@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import { Modal } from '@/components/ui'
-import { NOT_HELD_SUFFIX } from '@/components/admin/PermissionPicker'
 import { fetchJson, toApiError } from '@/lib/apiError'
 import { PERMISSIONS, type PermissionId } from '@/lib/authz/permissions'
 import {
@@ -168,7 +167,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
                           onChange={(e) => toggle(p, e.target.checked)}
                           aria-describedby={hint}
                         />
-                        <span className={choiceStyles.permission}>{p}{refused ? NOT_HELD_SUFFIX : ''}</span>
+                        <span className={choiceStyles.permission}>{p}{refused ? ` (${t('admin.youDoNotHoldIt')})` : ''}</span>
                       </label>
                       <span id={hint} className={choiceStyles.description}>{PERMISSIONS[p].description}</span>
                     </div>
