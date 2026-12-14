@@ -81,7 +81,6 @@ function ListError({ error }: { error: ApiError }) {
 }
 
 const localTime = (iso: string) => new Date(iso).toLocaleString()
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 const overrideText = (o: OverrideView, labels: { grant: string; deny: string; until: string; noExpiry: string }) =>
   `${o.effect === 'grant' ? labels.grant : labels.deny} ${o.permission}${o.expiresAt ? ` ${labels.until} ${localTime(o.expiresAt)}` : `, ${labels.noExpiry}`}${o.reason ? ` (${o.reason})` : ''}`
 
@@ -174,6 +173,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
     for (const e of target.explain) for (const r of e.reasons) if (r.kind === 'inactive') return r.status
     return null
   })()
+  const setInForceTextLocal = (set: Parameters<typeof setInForceText>[0]) => `${set.kind === 'admin' ? t('admin.adminProfile') : t('admin.set')} ${set.name} (${({ assigned: t('admin.assigned'), instance_default: t('admin.instanceDefaultNoSet'), default: t('admin.defaultNoSet'), dangling: t('admin.allAssignedSetsGone') })[set.via]})`
   const setName = (id: string) => setRows.find((s) => s.id === id)?.name ?? id
   const profileName = (id: string | null) => profileRows.find((p) => p.id === (id ?? FULL_ADMIN_PROFILE))?.name ?? id ?? t('admin.fullAdmin')
   const shownProfile = profileRows.find((p) => p.id === (draft.profile ?? FULL_ADMIN_PROFILE)) ?? null
@@ -281,7 +281,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
     try {
       await put(body)
     } catch (err) {
-      const error = toApiError(err, "Could not change the account's permissions")
+      const error = toApiError(err, t('admin.couldNotChangePermissions'))
       if (error.code === 'step_up_required') setStepUp({ body, why: t('admin.confirmWithOwnPassword') })
       else setSaveError(error.message)
     } finally {
@@ -299,7 +299,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       {saveError && (
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{saveError}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void reload()}>Reload</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void reload()}>{t('admin.reload')}</button>
         </div>
       )}
 
@@ -477,7 +477,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
         {mode === 'saved' ? (
           <>
             <span className={pageStyles.hint}>
-              {t('admin.inForceNow').replace('{sets}', target.sets.map(setInForceText).join('；') || t('admin.nothing'))}
+              {t('admin.inForceNow').replace('{sets}', target.sets.map(setInForceTextLocal).join('；') || t('admin.nothing'))}
             </span>
             <EffectivePermissions explain={target.explain} />
           </>
@@ -488,7 +488,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
                 ? t('admin.inactiveAccountPreview').replace('{status}', inactive)
                 : ''}
               {dirty
-                ? t('admin.afterSavingPreview').replace('{sets}', preview.sets.map(setInForceText).join('；') || t('admin.nothing'))
+                ? t('admin.afterSavingPreview').replace('{sets}', preview.sets.map(setInForceTextLocal).join('；') || t('admin.nothing'))
                 : t('admin.noUnsavedChangesSaved')}{' '}
               {t('admin.previewServerDecides')}
             </span>
