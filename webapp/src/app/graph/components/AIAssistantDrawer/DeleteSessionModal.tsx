@@ -16,7 +16,6 @@ type Preview =
   | { state: 'failed'; message: string }
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
-const itOrThem = (n: number) => (n === 1 ? 'it' : 'them')
 
 interface DeleteSessionModalProps {
   conversation: { id: string; title: string }
@@ -74,7 +73,7 @@ export function DeleteSessionModal({ conversation, onCancel, onConfirm }: Delete
       footer={
         <>
           <button type="button" className="secondaryButton" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t('assistant.cancel')}
           </button>
           <button type="button" className={`secondaryButton ${styles.deleteConfirm}`} onClick={() => void confirm()} disabled={busy}>
             {busy ? t('assistant.deleting') : t('assistant.delete')}
@@ -84,7 +83,7 @@ export function DeleteSessionModal({ conversation, onCancel, onConfirm }: Delete
     >
       <p className={styles.deleteText}>
         {ready
-          ? `This deletes the chat, its attack chain (${count(ready.chain.steps, t('assistant.step'), t('assistant.steps'))}) and its ${count(ready.chain.findings, t('assistant.chainFinding'), t('assistant.chainFindings'))}.`
+          ? t('assistant.deleteChatSummary').replace('{steps}', count(ready.chain.steps, t('assistant.step'), t('assistant.steps'))).replace('{findings}', count(ready.chain.findings, t('assistant.chainFinding'), t('assistant.chainFindings')))
           : t('assistant.deleteChatChain')}
       </p>
 
@@ -111,7 +110,7 @@ export function DeleteSessionModal({ conversation, onCancel, onConfirm }: Delete
             <label className={styles.deleteOption}>
               <input type="radio" name="agent-vulnerabilities" checked={chosen === 'keep'} onChange={() => setMode('keep')} disabled={busy} />
               <span className={styles.deleteOptionBody}>
-                <span>Keep the {count(vulns.total, 'vulnerability', 'vulnerabilities')} the agent found (recommended)</span>
+                <span>{t('assistant.keepVulns')} {count(vulns.total, t('assistant.vulnerability'), t('assistant.vulnerabilities'))}（{t('assistant.recommended')}）</span>
                 <span className={styles.deleteHint}>{t('assistant.keepVulnsHint')}</span>
               </span>
             </label>
