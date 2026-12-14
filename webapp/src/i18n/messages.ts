@@ -44,6 +44,8 @@ export const messages = {
     'assistant.exploitation': 'Exploitation',
     'assistant.postExploitation': 'Post-Exploitation',
     'assistant.succeeded': 'succeeded'
+    'assistant.vulnerability': 'vulnerability',
+    'assistant.vulnerabilities': 'vulnerabilities',
     'assistant.deleteSession': 'Delete session',
     'assistant.deleting': 'Deleting…',
     'assistant.delete': 'Delete',
@@ -274,6 +276,8 @@ export const messages = {
     'assistant.exploitation': '漏洞利用',
     'assistant.postExploitation': '后渗透',
     'assistant.succeeded': '项成功'
+    'assistant.vulnerability': '个漏洞',
+    'assistant.vulnerabilities': '个漏洞',
     'assistant.deleteSession': '删除会话',
     'assistant.deleting': '正在删除…',
     'assistant.delete': '删除',
