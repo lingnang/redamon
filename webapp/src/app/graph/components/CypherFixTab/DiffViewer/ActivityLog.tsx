@@ -20,6 +20,7 @@ import remarkGfm from 'remark-gfm'
 import { DiffBlock as DiffBlockComponent } from './DiffBlock'
 import type { ActivityEntry, DiffBlockPayload, FixPlanPayload, PRCreatedPayload } from '@/lib/cypherfix-types'
 import styles from './ActivityLog.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 // Module-level, so a memoized entry's Markdown sees the same plugin list on every render.
 const REMARK_PLUGINS = [remarkGfm]
@@ -111,6 +112,7 @@ const PhaseEntry = memo(function PhaseEntry({ phase, description }: { phase: str
 // CFX-2: memoized on its text, so a new entry (or a chunk that extends the newest one) parses only
 // the Markdown that changed, not every reasoning entry of the run.
 const ThinkingEntry = memo(function ThinkingEntry({ text }: { text: string }) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
   const lineCount = text.split('\n').length
   const isLong = lineCount > 3 || text.length > 300
@@ -119,14 +121,14 @@ const ThinkingEntry = memo(function ThinkingEntry({ text }: { text: string }) {
     <div className={styles.thinkingEntry}>
       <div className={styles.thinkingHeader}>
         <Brain size={11} />
-        Reasoning
+        {t('cypherfix.reasoning')}
       </div>
       <div className={`${styles.thinkingText} ${expanded ? styles.thinkingTextExpanded : ''}`}>
         <ReactMarkdown remarkPlugins={REMARK_PLUGINS}>{text}</ReactMarkdown>
       </div>
       {isLong && (
         <button className={styles.thinkingToggle} onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'Show less' : 'Show more'}
+          {expanded ? t('cypherfix.showLess') : t('cypherfix.showMore')}
         </button>
       )}
     </div>
@@ -148,6 +150,7 @@ const ToolEntry = memo(function ToolEntry({
   success?: boolean
   output?: string
 }) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(false)
 
   const displayName = name.replace(/^github_/, '')
@@ -174,7 +177,7 @@ const ToolEntry = memo(function ToolEntry({
           <div className={styles.toolArgs}>{JSON.stringify(args, null, 2)}</div>
           {output && (
             <>
-              <div className={styles.toolOutputLabel}>Output</div>
+              <div className={styles.toolOutputLabel}>{t('cypherfix.output')}</div>
               <div className={styles.toolOutput}>{output}</div>
             </>
           )}
