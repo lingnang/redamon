@@ -29,6 +29,20 @@ const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(
  */
 export function EffectivePermissions({ explain, emptyText, changes }: EffectivePermissionsProps) {
   const { t } = useI18n()
+  const areaLabel = (id: string, fallback: string) => ({
+    administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'),
+    projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'),
+    workspace: t('admin.areaWorkspace'), graph: t('admin.areaGraph'), triage: t('admin.areaTriage'),
+    reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins'),
+  }[id] ?? fallback)
+  const reasonLabels: Record<string, string> = {
+    assigned: t('admin.assigned'), instanceDefaultNoSet: t('admin.instanceDefaultNoSet'), defaultNoSet: t('admin.defaultNoSet'), allAssignedSetsGone: t('admin.allAssignedSetsGone'),
+    adminProfile: t('admin.adminProfile'), set: t('admin.set'), reasonRoot: t('admin.reasonRoot'), reasonRootUnconfirmedGrant: t('admin.reasonRootUnconfirmedGrant'),
+    reasonRootUnconfirmedDeny: t('admin.reasonRootUnconfirmedDeny'), reasonGrantedBySet: t('admin.reasonGrantedBySet'), reasonLegacyGrant: t('admin.reasonLegacyGrant'),
+    reasonPhase1Admin: t('admin.reasonPhase1Admin'), reasonOverrideGranted: t('admin.reasonOverrideGranted'), reasonOverrideDenied: t('admin.reasonOverrideDenied'),
+    reasonInstanceDisabled: t('admin.reasonInstanceDisabled'), MCP_SERVER_ENABLED: t('admin.reasonMcpDisabled'), AGENT_IN_THE_LOOP_ENABLED: t('admin.reasonAgentLoopDisabled'),
+    reasonInactive: t('admin.reasonInactive'), reasonNoSetHolds: t('admin.reasonNoSetHolds'), reasonNoSetHoldsSimple: t('admin.reasonNoSetHoldsSimple'),
+  }
   const toggleId = useId()
   const [showAll, setShowAll] = useState(false)
   const held = explain.filter((e) => e.held)
@@ -45,7 +59,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
       <div className={styles.scroll}>
         {groups.map(({ area, items }) => (
           <section key={area.id} className={styles.area} aria-label={area.title}>
-            <h4 className={styles.areaTitle}>{area.title}</h4>
+            <h4 className={styles.areaTitle}>{areaLabel(area.id, area.title)}</h4>
             <ul className={styles.list}>
               {items.map((e) => (
                 <li
@@ -64,7 +78,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
                     <ul className={styles.because}>
                       {e.reasons.map((r, i) => (
                         <li key={i} className={r.effect === 'deny' ? styles.deny : undefined}>
-                          {e.held ? `${t('admin.because')} ${reasonText(r)}` : capitalized(reasonText(r))}
+                          {e.held ? `${t('admin.because')} ${reasonText(r, reasonLabels)}` : capitalized(reasonText(r, reasonLabels))}
                         </li>
                       ))}
                     </ul>
