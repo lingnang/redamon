@@ -48,10 +48,10 @@ export default function AdminAuditPage() {
 
   const list = useConsoleList(adminKeys.audit(), queryOf(view), (cursor, signal) => fetchJson<AuditPage>(
     `/api/admin/audit?${queryOf(view, cursor ? { cursor } : {})}`, { cache: 'no-store', signal },
-    cursor ? 'Could not read more rows' : 'Could not read the audit log',
+    cursor ? t('admin.couldNotReadMoreAuditRows') : t('admin.couldNotReadAudit'),
   ))
   const shown = list.isPlaceholderData ? null : pagesOf(list.data, (p) => p.entries)
-  const failure = list.error ? toApiError(list.error, 'Could not read the audit log') : null
+  const failure = list.error ? toApiError(list.error, t('admin.couldNotReadAudit')) : null
   const denied = failure && !list.isFetchNextPageError ? forbiddenPermission(failure) : null
   const moreError = failure && shown && (list.isFetchNextPageError || list.isRefetchError) ? failure.message : null
   // From the first page again: the newest rows are what a person applying filters looks for.
@@ -104,7 +104,7 @@ export default function AdminAuditPage() {
       const rows = res.headers.get('x-audit-export-rows') ?? '?'
       const total = res.headers.get('x-audit-export-total') ?? rows
       setExported(res.headers.get('x-audit-export-truncated') === 'true'
-        ? `Exported the first ${rows} of ${total} rows: narrow the filters to export the rest.`
+        ? t('admin.exportTruncated').replace('{rows}', rows).replace('{total}', total)
         : t('admin.exportedRows').replace('{rows}', rows))
     } catch (err) {
       await alertError(toApiError(err, t('admin.exportAuditFailed')).message, t('admin.exportFailed'))
