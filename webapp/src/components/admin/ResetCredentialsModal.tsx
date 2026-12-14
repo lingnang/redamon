@@ -6,6 +6,7 @@ import { fetchJson, toApiError } from '@/lib/apiError'
 import { validateNewPassword, type PasswordPolicy } from '@/lib/authz/passwordPolicy'
 import { InviteLinkPanel, type InviteLink } from './InviteUserModal'
 import styles from '@/app/settings/users/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type Mode = 'link' | 'temporary'
 
@@ -35,6 +36,7 @@ interface Props {
  * their next sign-in; the server requires it once the person has signed in before.
  */
 export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onClose, onDone }: Props) {
+  const { t } = useI18n()
   const [mode, setMode] = useState<Mode>('link')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -69,12 +71,12 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
         return
       }
       if (password !== confirm) {
-        setError('The two passwords do not match')
+        setError(t('admin.passwordsDoNotMatch'))
         return
       }
     }
     if (targetIsAdmin && !stepUp) {
-      setError("Enter your password to reset another admin's credentials")
+      setError(t('admin.enterPasswordResetAdmin'))
       return
     }
     const body: Record<string, string> = { mode }
@@ -87,7 +89,7 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-      }, 'Could not reset the credentials')
+      }, t('admin.couldNotResetCredentials'))
       setPassword('')
       setConfirm('')
       setStepUp('')
@@ -98,7 +100,7 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
       }
       onDone()
     } catch (err) {
-      setError(toApiError(err, 'Could not reset the credentials').message)
+      setError(toApiError(err, t('admin.couldNotResetCredentials')).message)
     } finally {
       setBusy(false)
     }
@@ -107,43 +109,41 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
   const done = link !== null || temporaryDone
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title={`Reset credentials - ${user.name}`}>
+    <Modal isOpen={isOpen} onClose={close} title={`${t('admin.resetCredentials')} - ${user.name}`}>
       {done ? (
         <div className={styles.form}>
           {link ? (
             <InviteLinkPanel result={link} id={`${id}-link`} kind="reset" />
           ) : (
             <div className={styles.success} role="status">
-              The temporary password is set. {user.name} must choose a new one at the next sign-in; every
-              session and MCP token of the account has ended.
+              {t('admin.temporaryPasswordSet').replace('{name}', user.name)}
             </div>
           )}
           <div className={styles.modalActions}>
-            <button type="button" className="primaryButton" onClick={close}>Done</button>
+            <button type="button" className="primaryButton" onClick={close}>{t('admin.done')}</button>
           </div>
         </div>
       ) : (
         <form className={styles.form} onSubmit={submit} noValidate>
           {error && <div className={styles.error} role="alert">{error}</div>}
           <p className={styles.hint} id={`${id}-effect`}>
-            {user.name} ({user.email}) is signed out everywhere and every MCP token of the account is revoked.
-            Whoever holds the link or the temporary password can sign in as this person, so they are told.
+            {t('admin.resetCredentialsEffect').replace('{name}', user.name).replace('{email}', user.email)}
           </p>
           <fieldset className={styles.field} aria-describedby={`${id}-effect`}>
-            <legend className={styles.label}>How</legend>
+            <legend className={styles.label}>{t('admin.how')}</legend>
             <label className={styles.checkboxLabel}>
               <input type="radio" name={`${id}-mode`} checked={mode === 'link'} onChange={() => setMode('link')} />
-              {' '}Send a reset link
+              {' '}{t('admin.sendResetLink')}
             </label>
             <label className={styles.checkboxLabel}>
               <input type="radio" name={`${id}-mode`} checked={mode === 'temporary'} onChange={() => setMode('temporary')} />
-              {' '}Set a temporary password
+              {' '}{t('admin.setTemporaryPassword')}
             </label>
           </fieldset>
           {mode === 'temporary' && (
             <>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor={`${id}-password`}>Temporary password</label>
+                <label className={styles.label} htmlFor={`${id}-password`}>{t('admin.temporaryPassword')}</label>
                 <input
                   id={`${id}-password`}
                   type="password"
@@ -156,7 +156,7 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
                 {policy?.description && <span id={`${id}-policy`} className={styles.hint}>{policy.description}</span>}
               </div>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor={`${id}-confirm`}>Confirm the temporary password</label>
+                <label className={styles.label} htmlFor={`${id}-confirm`}>{t('admin.confirmTemporaryPassword')}</label>
                 <input
                   id={`${id}-confirm`}
                   type="password"
@@ -169,7 +169,7 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
             </>
           )}
           <div className={styles.field}>
-            <label className={styles.label} htmlFor={`${id}-reason`}>Reason</label>
+            <label className={styles.label} htmlFor={`${id}-reason`}>{t('admin.reason')}</label>
             <textarea
               id={`${id}-reason`}
               className={styles.input}
@@ -180,12 +180,12 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
               aria-describedby={`${id}-reason-hint`}
             />
             <span id={`${id}-reason-hint`} className={styles.hint}>
-              Required once the person has signed in before. They will read it at their next sign-in.
+              {t('admin.resetReasonHint')}
             </span>
           </div>
           {targetIsAdmin && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor={`${id}-step-up`}>Your password</label>
+              <label className={styles.label} htmlFor={`${id}-step-up`}>{t('admin.yourPassword')}</label>
               <input
                 id={`${id}-step-up`}
                 type="password"
@@ -194,13 +194,13 @@ export function ResetCredentialsModal({ isOpen, user, targetIsAdmin, policy, onC
                 onChange={(e) => setStepUp(e.target.value)}
                 autoComplete="current-password"
               />
-              <span className={styles.hint}>This account is an admin: confirm the reset with your own password.</span>
+              <span className={styles.hint}>{t('admin.resetAdminStepUpHint')}</span>
             </div>
           )}
           <div className={styles.modalActions}>
-            <button type="button" className={styles.actionButton} onClick={close}>Cancel</button>
+            <button type="button" className={styles.actionButton} onClick={close}>{t('admin.cancel')}</button>
             <button type="submit" className="primaryButton" disabled={busy}>
-              {busy ? 'Resetting…' : 'Reset credentials'}
+              {busy ? t('admin.resetting') : t('admin.resetCredentials')}
             </button>
           </div>
         </form>
