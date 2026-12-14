@@ -6,6 +6,7 @@ import { IdentityLabel } from '@/components/auth/IdentityLabel'
 import { fetchJson, toApiError } from '@/lib/apiError'
 import type { DirectoryRow } from '@/lib/authz/userDirectory'
 import pageStyles from '@/app/settings/users/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Props {
   isOpen: boolean
@@ -22,6 +23,7 @@ interface Props {
  * as it came, in the dialog.
  */
 export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
+  const { t } = useI18n()
   const uid = useId()
   const [name, setName] = useState(row.name)
   const [email, setEmail] = useState(row.email)
@@ -46,7 +48,7 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
     e.preventDefault()
     if (saving) return
     if (!name.trim() || !email.trim()) {
-      setError('Name and email are required')
+      setError(t('admin.nameAndEmailRequired'))
       return
     }
     if (!nameChanged && !emailChanged) {
@@ -54,7 +56,7 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
       return
     }
     if (needsPassword && !password) {
-      setError('Enter your password to confirm this change')
+      setError(t('admin.enterPasswordConfirmChange'))
       return
     }
     setError('')
@@ -68,7 +70,7 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
           ...(emailChanged ? { email: email.trim() } : {}),
           ...(needsPassword ? { stepUpPassword: password } : {}),
         }),
-      }, 'Could not save the account')
+      }, t('admin.couldNotSaveAccount'))
       onSaved()
       onClose()
     } catch (err) {
@@ -79,18 +81,18 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={saving ? () => {} : onClose} title="Edit account" size="small">
+    <Modal isOpen={isOpen} onClose={saving ? () => {} : onClose} title={t('admin.editAccount')} size="small">
       <form className={pageStyles.form} onSubmit={save} noValidate>
         <p className={pageStyles.hint}>
           <IdentityLabel name={row.name} email={row.email} accountType={row.accountType} />
         </p>
         {error && <div className={pageStyles.error} role="alert">{error}</div>}
         <div className={pageStyles.field}>
-          <label className={pageStyles.label} htmlFor={`${uid}-name`}>Name</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-name`}>{t('admin.name')}</label>
           <input id={`${uid}-name`} className={pageStyles.input} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </div>
         <div className={pageStyles.field}>
-          <label className={pageStyles.label} htmlFor={`${uid}-email`}>Sign-in email</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-email`}>{t('admin.signInEmail')}</label>
           <input
             id={`${uid}-email`}
             type="email"
@@ -105,7 +107,7 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
         </div>
         {needsPassword && (
           <div className={pageStyles.field}>
-            <label className={pageStyles.label} htmlFor={`${uid}-password`}>Your password</label>
+            <label className={pageStyles.label} htmlFor={`${uid}-password`}>{t('admin.yourPassword')}</label>
             <input
               id={`${uid}-password`}
               type="password"
@@ -116,13 +118,13 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
               aria-describedby={`${uid}-password-hint`}
             />
             <span id={`${uid}-password-hint`} className={pageStyles.hint}>
-              {emailChanged ? 'Changing a sign-in email' : "Changing another admin's account"} takes your own password.
+              {emailChanged ? t('admin.changingSignInEmail') : t('admin.changingAnotherAdmin')} {t('admin.requiresOwnPassword')}
             </span>
           </div>
         )}
         <div className={pageStyles.modalActions}>
-          <button type="button" className={pageStyles.actionButton} onClick={onClose} disabled={saving}>Cancel</button>
-          <button type="submit" className="primaryButton" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+          <button type="button" className={pageStyles.actionButton} onClick={onClose} disabled={saving}>{t('admin.cancel')}</button>
+          <button type="submit" className="primaryButton" disabled={saving}>{saving ? t('admin.saving') : t('admin.save')}</button>
         </div>
       </form>
     </Modal>
