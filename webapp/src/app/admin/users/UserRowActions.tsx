@@ -63,7 +63,7 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
       await fetchOk(url, { method: 'DELETE' }, t('admin.couldNotDeleteAccount'))
       onDeleted()
     } catch (err) {
-      void alerts.alertError(toApiError(err, 'Could not delete the account').message, row.name)
+      void alerts.alertError(toApiError(err, t('admin.couldNotDeleteAccount')).message, row.name)
     }
   }
 
@@ -119,7 +119,7 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
         <button
           type="button"
           className={`${pageStyles.actionButton} ${pageStyles.deleteButton}`}
-          aria-label={label('Delete')}
+          aria-label={label(t('admin.delete'))}
           onClick={() => (admin ? setDeletingAdmin(true) : void removeMember())}
         >
           Delete
@@ -148,7 +148,7 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
               method: 'DELETE',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ stepUpPassword }),
-            }, 'Could not delete the account')
+            }, t('admin.couldNotDeleteAccount'))
             onDeleted()
           }}
           onClose={() => setDeletingAdmin(false)}
