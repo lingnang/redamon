@@ -70,12 +70,12 @@ export default function AdminUsersPage() {
 
   const list = useConsoleList(adminKeys.users(), queryOf(filters), (cursor, signal) => fetchJson<DirectoryPage>(
     `/api/admin/users?${queryOf(filters, cursor)}`, { cache: 'no-store', signal },
-    cursor ? 'Could not list more accounts' : 'Could not list the accounts',
+    cursor ? t('admin.couldNotListMoreAccounts') : t('admin.couldNotListAccounts'),
   ))
   // A new filter's rows show only once read; until then the previous answer lends its set options.
   const shown = list.isPlaceholderData ? null : pagesOf(list.data, (p) => p.users)
   const setOptions = list.data?.pages.at(-1)?.setOptions ?? []
-  const failure = list.error ? toApiError(list.error, 'Could not list the accounts') : null
+  const failure = list.error ? toApiError(list.error, t('admin.couldNotListAccounts')) : null
   // A refused "Load more" is said below the rows; a refused list replaces them.
   const denied = failure && !list.isFetchNextPageError ? forbiddenPermission(failure) : null
   const moreError = failure && shown && (list.isFetchNextPageError || list.isRefetchError) ? failure.message : rowError
@@ -92,8 +92,8 @@ export default function AdminUsersPage() {
 
   const rowChanged = useCallback((id: string) => {
     setRowError(null)
-    rereadAccount(queryClient, id).catch((err) => setRowError(toApiError(err, 'Could not read the account again').message))
-  }, [queryClient])
+    rereadAccount(queryClient, id).catch((err) => setRowError(toApiError(err, t('admin.couldNotReadAccountAgain')).message))
+  }, [queryClient, t])
   const rowDeleted = useCallback((id: string) => forgetAccount(queryClient, id), [queryClient])
   // A new account is a new row on page one: the loaded pages are read again, kept on screen meanwhile.
   const invited = () => {
