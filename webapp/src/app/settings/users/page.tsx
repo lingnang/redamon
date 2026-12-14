@@ -608,18 +608,18 @@ export default function UsersPage() {
         <div className={styles.form}>
           {formError && <div className={styles.error}>{formError}</div>}
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="create-user-name">Name *</label>
+            <label className={styles.label} htmlFor="create-user-name">{t('users.name')} *</label>
             <input
               id="create-user-name"
               className={styles.input}
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="John Doe"
+              placeholder={t('users.namePlaceholder')}
               autoFocus
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="create-user-email">Email *</label>
+            <label className={styles.label} htmlFor="create-user-email">{t('users.email')} *</label>
             <input
               id="create-user-email"
               type="email"
@@ -630,22 +630,22 @@ export default function UsersPage() {
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="create-user-password">{sharingInForce ? 'Password *' : 'Password'}</label>
+            <label className={styles.label} htmlFor="create-user-password">{sharingInForce ? `${t('users.password')} *` : t('users.password')}</label>
             <input
               id="create-user-password"
               type="password"
               className={styles.input}
               value={password}
               onChange={e => setPassword(e.target.value)}
-              placeholder={sharingInForce ? undefined : 'Leave empty for passwordless user'}
+              placeholder={sharingInForce ? undefined : t('users.leaveEmptyPasswordless')}
               required={sharingInForce}
               autoComplete="new-password"
               aria-describedby={passwordPolicy ? 'create-user-password-hint create-user-password-policy' : 'create-user-password-hint'}
             />
             <span id="create-user-password-hint" className={styles.hint}>
               {sharingInForce
-                ? 'Sharing is on: every new account signs in with its own password, so projects are shared with a person, not reached by switching into an account.'
-                : 'Passwordless users can only be accessed via admin switching'}
+                ? t('users.sharingPasswordHint')
+                : t('users.passwordlessHint')}
             </span>
             {passwordPolicy && <span id="create-user-password-policy" className={styles.hint}>{passwordPolicy.description}</span>}
           </div>
@@ -706,7 +706,7 @@ export default function UsersPage() {
       <Modal
         isOpen={modal.type === 'password'}
         onClose={closeModal}
-        title={`Set Password - ${modal.type === 'password' ? modal.userName : ''}`}
+        title={`${t('users.setPassword')} - ${modal.type === 'password' ? modal.userName : ''}`}
       >
         <div className={styles.form}>
           {targetLabel}
@@ -756,7 +756,7 @@ export default function UsersPage() {
           )}
           {identity && modal.type === 'password' && !setOwnRow && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="set-password-reason">Reason</label>
+              <label className={styles.label} htmlFor="set-password-reason">{t('users.reason')}</label>
               <textarea
                 id="set-password-reason"
                 className={styles.input}
@@ -783,7 +783,7 @@ export default function UsersPage() {
                 onChange={e => setStepUpPassword(e.target.value)}
                 autoComplete="current-password"
               />
-              <span className={styles.hint}>This account is an admin: confirm the reset with your own password.</span>
+              <span className={styles.hint}>{t('users.confirmAdminResetHint')}</span>
             </div>
           )}
           <div className={styles.modalActions}>
@@ -810,8 +810,7 @@ export default function UsersPage() {
           {targetLabel}
           {formError && <div className={styles.error}>{formError}</div>}
           <p className={styles.message}>
-            Are you sure you want to delete <strong>{modal.type === 'delete' ? modal.userName : ''}</strong>?
-            This will also delete all their projects, conversations, and settings.
+            {t('users.deleteConfirm').replace('{name}', modal.type === 'delete' ? modal.userName : '')}
           </p>
           <div className={styles.modalActions}>
             <button className={styles.actionButton} onClick={closeModal}>{t('users.cancel')}</button>
@@ -829,7 +828,7 @@ export default function UsersPage() {
       <StepUpModal
         isOpen={modal.type === 'deleteAdmin'}
         title={t('users.deleteAdmin')}
-        message={`Delete ${modal.type === 'deleteAdmin' ? modal.userName : ''}, an admin account? This also deletes their projects, conversations and settings. Confirm with your own password.`}
+        message={t('users.deleteAdminConfirm').replace('{name}', modal.type === 'deleteAdmin' ? modal.userName : '')}
         confirmLabel={t('users.deleteUser')}
         onConfirm={async (pw) => {
           if (modal.type !== 'deleteAdmin') return
@@ -870,27 +869,28 @@ const TYPE_BADGE: Record<AccountType, string> = {
 
 /** Root, Admin or Member (identity switch on). An unconfirmed Root has no Root powers yet (step 2.5). */
 function AccountTypeBadge({ type, unconfirmed }: { type: AccountType; unconfirmed: boolean }) {
+  const { t } = useI18n()
   return (
     <span className={styles.cellStack}>
-      <span className={`${styles.badge} ${TYPE_BADGE[type]}`}>{ACCOUNT_TYPE_LABEL[type]}</span>
+      <span className={`${styles.badge} ${TYPE_BADGE[type]}`}>{type === 'root' ? t('users.root') : type === 'admin' ? t('users.admin') : t('users.member')}</span>
       {type === 'root' && unconfirmed && <span className={styles.hint}>{t('users.unconfirmed')}</span>}
     </span>
   )
 }
 
-const STATUS: Record<string, { label: string; tone: string }> = {
-  active: { label: 'Active', tone: styles.badgeYes },
-  invited: { label: 'Invited', tone: styles.badgeStandard },
-  disabled: { label: 'Disabled', tone: styles.badgeWarn },
-}
-
 /** The account's status; a row from an older server has none and reads as active. */
 function AccountStatusCell({ status, mustChange }: { status?: string; mustChange: boolean }) {
+  const { t } = useI18n()
+  const STATUS: Record<string, { label: string; tone: string }> = {
+    active: { label: t('users.active'), tone: styles.badgeYes },
+    invited: { label: t('users.invited'), tone: styles.badgeStandard },
+    disabled: { label: t('users.disabled'), tone: styles.badgeWarn },
+  }
   const known = STATUS[status || 'active'] ?? { label: status ?? '', tone: styles.badgeStandard }
   return (
     <span className={styles.statusStack}>
       <span className={`${styles.badge} ${known.tone}`}><span className={styles.dot} aria-hidden="true" />{known.label}</span>
-      {mustChange && <span className={`${styles.badge} ${styles.badgeWarn}`}>Must change password</span>}
+      {mustChange && <span className={`${styles.badge} ${styles.badgeWarn}`} >{t('users.mustChangePassword')}</span>}
     </span>
   )
 }
@@ -900,9 +900,10 @@ function AccountStatusCell({ status, mustChange }: { status?: string; mustChange
  * account without one may have signed in before that: "Not recorded", never "Never".
  */
 function LastLogin({ at }: { at?: string | null }) {
+  const { t } = useI18n()
   const when = at ? new Date(at) : null
   if (!when || Number.isNaN(when.getTime())) {
-    return <span className={styles.muted} title="No sign-in recorded since this version">Not recorded</span>
+    return <span className={styles.muted} title={t('users.noSignInRecorded')}>{t('users.notRecorded')}</span>
   }
   return (
     <time className={styles.when} dateTime={when.toISOString()} title={when.toLocaleString()}>
@@ -912,8 +913,9 @@ function LastLogin({ at }: { at?: string | null }) {
   )
 }
 
-/** "Require a change at first sign-in": the person replaces the password the admin chose (step 2.8). */
+/** "{t('users.requireChangeFirstSignIn')}": the person replaces the password the admin chose (step 2.8). */
 function RequireChangeField({ id, checked, onChange }: { id: string; checked: boolean; onChange: (v: boolean) => void }) {
+  const { t } = useI18n()
   return (
     <div className={styles.field}>
       <label className={styles.checkboxLabel} htmlFor={id}>
@@ -921,7 +923,7 @@ function RequireChangeField({ id, checked, onChange }: { id: string; checked: bo
         {' '}Require a change at first sign-in
       </label>
       <span id={`${id}-hint`} className={styles.hint}>
-        Until then the person can only reach the page that changes it.
+        {t('users.requireChangeHint')}
       </span>
     </div>
   )
