@@ -831,7 +831,7 @@ export const messages = {
     'admin.worksAs': 'Works as',
     'admin.reversePort': 'Reverse port',
     'admin.lastUsed': 'Last used',
-    'admin.stops': 'Stops'
+    'admin.stops': 'Stops',
     'admin.couldNotListMoreProjects': "Could not list more projects",
     'admin.couldNotListProjects': "Could not list the projects",
     'admin.projectDeletedNotice': "Deleted {project} (owned by {owner}).",
@@ -869,6 +869,12 @@ export const messages = {
     'admin.projectNotShared': "{project} is not shared with anyone.",
     'admin.sharesOf': "Shares of",
     'admin.seeAllShares': "See all {total} shares of {project}",
+    'admin.shares': "Shares",
+    'admin.created': "Created",
+    'admin.delete': "Delete",
+    'admin.shares': "共享",
+    'admin.created': "创建时间",
+    'admin.delete': "删除",
     'admin.usersTitle': 'Users',
     'admin.usersLead': 'Every account on this instance: invitations, status, permission sets and sign-ins.',
     'admin.inviteUser': 'Invite user',
@@ -904,7 +910,7 @@ export const messages = {
     'admin.loadMore': 'Load more',
     'admin.you': 'you',
     'admin.projectsOwned': 'Projects owned',
-    'admin.shared': 'shared'
+    'admin.shared': 'shared',
     'admin.loading': 'Loading the IAM console…',
     'admin.retry': 'Retry',
     'admin.signedOut': 'You are signed out.',
@@ -1758,7 +1764,7 @@ export const messages = {
     'admin.worksAs': '运行身份',
     'admin.reversePort': '反向端口',
     'admin.lastUsed': '最近使用',
-    'admin.stops': '停止时间'
+    'admin.stops': '停止时间',
     'admin.couldNotListMoreProjects': "无法加载更多项目",
     'admin.couldNotListProjects': "无法加载项目列表",
     'admin.projectDeletedNotice': "已删除项目 {project}（所有者：{owner}）。",
@@ -1831,7 +1837,7 @@ export const messages = {
     'admin.loadMore': '加载更多',
     'admin.you': '你',
     'admin.projectsOwned': '拥有的项目',
-    'admin.shared': '个共享'
+    'admin.shared': '个共享',
     'admin.loading': '正在加载身份与访问管理控制台…',
     'admin.retry': '重试',
     'admin.signedOut': '当前尚未登录。',
