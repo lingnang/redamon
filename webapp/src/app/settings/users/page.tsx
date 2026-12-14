@@ -25,6 +25,7 @@ import { ACCOUNT_TYPE_LABEL, IdentityLabel, accountTypeFor, type AccountType } f
 import { BASE_PASSWORD_POLICY, validateNewPassword } from '@/lib/authz/passwordPolicy'
 import { usePasswordPolicy } from '@/hooks/usePasswordPolicy'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type ModalState =
   | { type: 'none' }
@@ -39,6 +40,7 @@ type ModalState =
   | { type: 'changeOwn' }
 
 export default function UsersPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user: authUser, isLoading: authLoading } = useAuth()
@@ -132,11 +134,11 @@ export default function UsersPage() {
   async function handleCreateUser() {
     setFormError('')
     if (!name || !email) {
-      setFormError('Name and email are required')
+      setFormError(t('users.nameEmailRequired'))
       return
     }
     if (sharingInForce && !password) {
-      setFormError('Enter a password: with sharing on, every new account signs in with its own password')
+      setFormError(t('users.passwordRequiredSharing'))
       return
     }
     if (password) {
@@ -147,14 +149,14 @@ export default function UsersPage() {
       }
     }
     if (password && password !== confirmPassword) {
-      setFormError('Passwords do not match')
+      setFormError(t('users.passwordMismatch'))
       return
     }
 
     // With the identity switch on only Root creates an admin, with its own password.
     const rootCreatesAdmin = authUser?.rbac?.identity === true && role === 'admin'
     if (rootCreatesAdmin && !stepUpPassword) {
-      setFormError('Enter your password to create an admin')
+      setFormError(t('users.confirmAdminCreate'))
       return
     }
     // The picker shows for a member only; an admin's sets are set afterwards in its panel.
@@ -176,7 +178,7 @@ export default function UsersPage() {
       })
       closeModal()
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Failed to create user')
+      setFormError(err instanceof Error ? err.message : t('users.createFailed'))
     }
   }
 
@@ -190,17 +192,17 @@ export default function UsersPage() {
       return
     }
     if (password !== confirmPassword) {
-      setFormError('Passwords do not match')
+      setFormError(t('users.passwordMismatch'))
       return
     }
 
     const isOwnRow = modal.userId === authUser?.id
     if (isOwnRow && !currentPassword) {
-      setFormError('Current password is required')
+      setFormError(t('users.currentPasswordRequired'))
       return
     }
     if (!isOwnRow && modal.targetIsAdmin && !stepUpPassword) {
-      setFormError('Enter your password to reset another admin\'s password')
+      setFormError(t('users.confirmAdminReset'))
       return
     }
 
@@ -216,13 +218,13 @@ export default function UsersPage() {
               ...(authUser?.rbac?.identity === true && reason.trim() ? { reason: reason.trim() } : {}),
             },
       })
-      setFormSuccess('Password updated')
+      setFormSuccess(t('users.passwordUpdated'))
       setPassword('')
       setConfirmPassword('')
       setCurrentPassword('')
       setStepUpPassword('')
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Failed to change password')
+      setFormError(err instanceof Error ? err.message : t('users.changePasswordFailed'))
     }
   }
 
@@ -230,7 +232,7 @@ export default function UsersPage() {
     setFormError('')
     setFormSuccess('')
     if (!currentPassword) {
-      setFormError('Current password is required')
+      setFormError(t('users.currentPasswordRequired'))
       return
     }
     const check = validateNewPassword(password, policyInForce, { email: authUser?.email })
@@ -239,7 +241,7 @@ export default function UsersPage() {
       return
     }
     if (password !== confirmPassword) {
-      setFormError('Passwords do not match')
+      setFormError(t('users.passwordMismatch'))
       return
     }
     if (!authUser) return
@@ -249,12 +251,12 @@ export default function UsersPage() {
         userId: authUser.id,
         data: { newPassword: password, currentPassword },
       })
-      setFormSuccess('Password updated successfully')
+      setFormSuccess(t('users.passwordUpdated'))
       setCurrentPassword('')
       setPassword('')
       setConfirmPassword('')
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Failed to change password')
+      setFormError(err instanceof Error ? err.message : t('users.changePasswordFailed'))
     }
   }
 
@@ -266,7 +268,7 @@ export default function UsersPage() {
       await deleteUser.mutateAsync(modal.userId)
       closeModal()
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Failed to delete user')
+      setFormError(err instanceof Error ? err.message : t('users.deleteFailed'))
     }
   }
 
@@ -274,12 +276,12 @@ export default function UsersPage() {
   const ownPasswordOpen = modal.type === 'changeOwn'
     && opensOwnPasswordDialog({ readUsers: canReadUsers, switchUser: canSwitchUser, permissionsOn })
   const ownPasswordModal = (
-        <Modal isOpen={ownPasswordOpen} onClose={closeModal} title="Change Password">
+        <Modal isOpen={ownPasswordOpen} onClose={closeModal} title={t('users.changePassword')}>
           <div className={styles.form}>
             {formError && <div className={styles.error}>{formError}</div>}
             {formSuccess && <div className={styles.success}>{formSuccess}</div>}
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="change-own-current">Current Password</label>
+              <label className={styles.label} htmlFor="change-own-current">{t('users.currentPassword')}</label>
               <input
                 id="change-own-current"
                 type="password"
@@ -291,7 +293,7 @@ export default function UsersPage() {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="change-own-new">New Password</label>
+              <label className={styles.label} htmlFor="change-own-new">{t('users.newPassword')}</label>
               <input
                 id="change-own-new"
                 type="password"
@@ -304,7 +306,7 @@ export default function UsersPage() {
               {passwordPolicy && <span id="change-own-policy" className={styles.hint}>{passwordPolicy.description}</span>}
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="change-own-confirm">Confirm New Password</label>
+              <label className={styles.label} htmlFor="change-own-confirm">Confirm {t('users.newPassword')}</label>
               <input
                 id="change-own-confirm"
                 type="password"
@@ -315,13 +317,13 @@ export default function UsersPage() {
               />
             </div>
             <div className={styles.modalActions}>
-              <button className={styles.actionButton} onClick={closeModal}>Cancel</button>
+              <button className={styles.actionButton} onClick={closeModal}>{t('users.cancel')}</button>
               <button
                 className="primaryButton"
                 onClick={handleChangeOwnPassword}
                 disabled={changePasswordMutation.isPending}
               >
-                {changePasswordMutation.isPending ? 'Saving...' : 'Change Password'}
+                {changePasswordMutation.isPending ? t('users.saving') : t('users.changePassword')}
               </button>
             </div>
           </div>
@@ -367,10 +369,10 @@ export default function UsersPage() {
       <div className={styles.header}>
         <div>
           <div className={styles.titleRow}>
-            <h1 className={styles.title}>User Management</h1>
-            <WikiInfoButton target="settingsUsers" title="Open Identity & Access Management wiki page" size={15} />
+            <h1 className={styles.title}>{t('users.title')}</h1>
+            <WikiInfoButton target="settingsUsers" title={t('users.openIamWiki')} size={15} />
           </div>
-          <p className={styles.subtitle}>The accounts on this instance: their role, their status and what you can change for each.</p>
+          <p className={styles.subtitle}>{t('users.subtitle')}</p>
         </div>
         {!canCreateUsers ? null : identity ? (
           // Step 2.9 (ID-36): a link is the default, so the admin never knows a working password.
@@ -393,18 +395,18 @@ export default function UsersPage() {
       <LegacyAccessCard />
 
       {isLoading ? (
-        <div className={styles.tableCard}><div className={styles.empty} role="status">Loading users...</div></div>
+        <div className={styles.tableCard}><div className={styles.empty} role="status">{t('users.loading')}</div></div>
       ) : forbiddenPermission(usersError) ? (
         <ForbiddenNotice permission={forbiddenPermission(usersError)!} />
       ) : usersError ? (
         <div className={`${styles.tableCard} ${styles.cardPadded}`}>
           <div className={styles.errorState}>
             <div className={styles.error} role="alert">{usersError.message}</div>
-            <button type="button" className={styles.actionButton} onClick={() => void refetchUsers?.()}>Retry</button>
+            <button type="button" className={styles.actionButton} onClick={() => void refetchUsers?.()}>{t('users.retry')}</button>
           </div>
         </div>
       ) : !users || users.length === 0 ? (
-        <div className={styles.tableCard}><div className={styles.empty}>No users found</div></div>
+        <div className={styles.tableCard}><div className={styles.empty}>{t('users.noneFound')}</div></div>
       ) : (
         <div className={styles.tableCard}>
           <div className={styles.toolbar}>
@@ -418,8 +420,8 @@ export default function UsersPage() {
                 className={styles.input}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Search by name or email"
-                aria-label="Search accounts"
+                placeholder={t('users.searchPlaceholder')}
+                aria-label={t('users.searchAccounts')}
               />
             </div>
           </div>
@@ -427,15 +429,15 @@ export default function UsersPage() {
             <table className={styles.userTable}>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Email</th>
+                  <th>{t('users.name')}</th>
+                  <th>{t('users.email')}</th>
                   {/* Identity switch on: Root, Admin or Member (ID-31); off, Phase 1's stored role. */}
                   <th className={styles.fit}>{identity ? 'Type' : 'Role'}</th>
-                  <th className={styles.fit}>Status</th>
-                  <th className={styles.fit}>Password</th>
-                  <th className={styles.fit}>Projects</th>
-                  <th className={styles.fit}>Last login</th>
-                  <th className={`${styles.fit} ${styles.alignEnd}`}>Actions</th>
+                  <th className={styles.fit}>{t('users.status')}</th>
+                  <th className={styles.fit}>{t('users.password')}</th>
+                  <th className={styles.fit}>{t('users.projects')}</th>
+                  <th className={styles.fit}>{t('users.lastLogin')}</th>
+                  <th className={`${styles.fit} ${styles.alignEnd}`}>{t('users.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -454,7 +456,7 @@ export default function UsersPage() {
                             {initialsOf(user.name, user.email)}
                           </span>
                           <span className={styles.userName}>{user.name}</span>
-                          {isSelf && <span className={styles.youChip}>You</span>}
+                          {isSelf && <span className={styles.youChip}>{t('users.you')}</span>}
                         </div>
                       </td>
                       <td>
@@ -484,9 +486,9 @@ export default function UsersPage() {
                       </td>
                       <td className={styles.fit}>
                         {user.hasPassword ? (
-                          <span className={`${styles.badge} ${styles.badgeYes}`}>Set</span>
+                          <span className={`${styles.badge} ${styles.badgeYes}`}>{t('users.set')}</span>
                         ) : (
-                          <span className={styles.badgeNo}>Not set</span>
+                          <span className={styles.badgeNo}>{t('users.notSet')}</span>
                         )}
                       </td>
                       <td className={styles.fit}><span className={styles.number}>{user._count?.projects ?? 0}</span></td>
@@ -511,7 +513,7 @@ export default function UsersPage() {
                                 targetIsAdmin: user.role === 'admin',
                               })}
                             >
-                              <ActionLabel icon={KeyRound}>Set Password</ActionLabel>
+                              <ActionLabel icon={KeyRound}>{t('users.setPassword')}</ActionLabel>
                             </button>
                           )}
                           {identity && !isSelf && user.status !== 'invited' && (user.role !== 'admin' || confirmedRoot) && (
@@ -524,7 +526,7 @@ export default function UsersPage() {
                                 targetIsAdmin: user.role === 'admin',
                               })}
                             >
-                              <ActionLabel icon={RotateCcwKey}>Reset credentials</ActionLabel>
+                              <ActionLabel icon={RotateCcwKey}>{t('users.resetCredentials')}</ActionLabel>
                             </button>
                           )}
                           {mayAssign(user) && (
@@ -534,7 +536,7 @@ export default function UsersPage() {
                               aria-label={`Permissions of ${user.name}`}
                               onClick={() => openModal({ type: 'permissions', userId: user.id, userName: user.name, userEmail: user.email })}
                             >
-                              <ActionLabel icon={ShieldCheck}>Permissions</ActionLabel>
+                              <ActionLabel icon={ShieldCheck}>{t('users.permissions')}</ActionLabel>
                             </button>
                           )}
                           {confirmedRoot && isSelf && (
@@ -557,7 +559,7 @@ export default function UsersPage() {
                                 ? { type: 'deleteWizard', userId: user.id, userName: user.name, targetIsAdmin: user.role === 'admin' }
                                 : { type: user.role === 'admin' ? 'deleteAdmin' : 'delete', userId: user.id, userName: user.name })}
                             >
-                              <ActionLabel icon={Trash2}>Delete</ActionLabel>
+                              <ActionLabel icon={Trash2}>{t('users.delete')}</ActionLabel>
                             </button>
                           )}
                         </div>
@@ -602,7 +604,7 @@ export default function UsersPage() {
       )}
 
       {/* Create User Modal */}
-      <Modal isOpen={modal.type === 'create'} onClose={closeModal} title="Create User">
+      <Modal isOpen={modal.type === 'create'} onClose={closeModal} title={t('users.createUser')}>
         <div className={styles.form}>
           {formError && <div className={styles.error}>{formError}</div>}
           <div className={styles.field}>
@@ -649,7 +651,7 @@ export default function UsersPage() {
           </div>
           {password && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="create-user-confirm">Confirm Password</label>
+              <label className={styles.label} htmlFor="create-user-confirm">{t('users.confirmPassword')}</label>
               <input
                 id="create-user-confirm"
                 type="password"
@@ -663,19 +665,19 @@ export default function UsersPage() {
             <RequireChangeField id="create-user-require-change" checked={requireChange} onChange={setRequireChange} />
           )}
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="create-user-role">Role</label>
+            <label className={styles.label} htmlFor="create-user-role">{t('users.role')}</label>
             <select id="create-user-role" className={styles.select} value={role} onChange={e => setRole(e.target.value)}>
-              <option value="standard">Standard</option>
-              {manageAdmins && <option value="admin">Admin</option>}
+              <option value="standard">{t('users.standard')}</option>
+              {manageAdmins && <option value="admin">{t('users.admin')}</option>}
             </select>
-            {!manageAdmins && <span className={styles.hint}>Only Root creates admin accounts.</span>}
+            {!manageAdmins && <span className={styles.hint}>{t('users.onlyRootCreatesAdmins')}</span>}
           </div>
           {role === 'standard' && (
             <InitialSetPicker idPrefix="create-user" selfId={authUser?.id} value={setChoice} onChange={setSetChoice} />
           )}
           {createsAdminWithPassword && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="create-user-step-up">Your password</label>
+              <label className={styles.label} htmlFor="create-user-step-up">{t('users.yourPassword')}</label>
               <input
                 id="create-user-step-up"
                 type="password"
@@ -684,17 +686,17 @@ export default function UsersPage() {
                 onChange={e => setStepUpPassword(e.target.value)}
                 autoComplete="current-password"
               />
-              <span className={styles.hint}>Creating an admin is Root&apos;s action: confirm it with your own password.</span>
+              <span className={styles.hint}>{t('users.confirmAdminWithOwnPassword')}</span>
             </div>
           )}
           <div className={styles.modalActions}>
-            <button className={styles.actionButton} onClick={closeModal}>Cancel</button>
+            <button className={styles.actionButton} onClick={closeModal}>{t('users.cancel')}</button>
             <button
               className="primaryButton"
               onClick={handleCreateUser}
               disabled={createUser.isPending}
             >
-              {createUser.isPending ? 'Creating...' : 'Create User'}
+              {createUser.isPending ? t('users.creating') : t('users.createUser')}
             </button>
           </div>
         </div>
@@ -712,7 +714,7 @@ export default function UsersPage() {
           {formSuccess && <div className={styles.success}>{formSuccess}</div>}
           {setOwnRow && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="set-password-current">Current Password</label>
+              <label className={styles.label} htmlFor="set-password-current">{t('users.currentPassword')}</label>
               <input
                 id="set-password-current"
                 type="password"
@@ -725,7 +727,7 @@ export default function UsersPage() {
             </div>
           )}
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="set-password-new">New Password</label>
+            <label className={styles.label} htmlFor="set-password-new">{t('users.newPassword')}</label>
             <input
               id="set-password-new"
               type="password"
@@ -739,7 +741,7 @@ export default function UsersPage() {
             {passwordPolicy && <span id="set-password-policy" className={styles.hint}>{passwordPolicy.description}</span>}
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="set-password-confirm">Confirm Password</label>
+            <label className={styles.label} htmlFor="set-password-confirm">{t('users.confirmPassword')}</label>
             <input
               id="set-password-confirm"
               type="password"
@@ -772,7 +774,7 @@ export default function UsersPage() {
           )}
           {setAnotherAdmin && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="set-password-step-up">Your password</label>
+              <label className={styles.label} htmlFor="set-password-step-up">{t('users.yourPassword')}</label>
               <input
                 id="set-password-step-up"
                 type="password"
@@ -785,13 +787,13 @@ export default function UsersPage() {
             </div>
           )}
           <div className={styles.modalActions}>
-            <button className={styles.actionButton} onClick={closeModal}>Cancel</button>
+            <button className={styles.actionButton} onClick={closeModal}>{t('users.cancel')}</button>
             <button
               className="primaryButton"
               onClick={handleSetPassword}
               disabled={changePasswordMutation.isPending}
             >
-              {changePasswordMutation.isPending ? 'Saving...' : 'Set Password'}
+              {changePasswordMutation.isPending ? t('users.saving') : 'Set Password'}
             </button>
           </div>
         </div>
@@ -801,7 +803,7 @@ export default function UsersPage() {
       <Modal
         isOpen={modal.type === 'delete'}
         onClose={closeModal}
-        title="Delete User"
+        title={t('users.deleteUser')}
         size="small"
       >
         <div className={styles.form}>
@@ -812,13 +814,13 @@ export default function UsersPage() {
             This will also delete all their projects, conversations, and settings.
           </p>
           <div className={styles.modalActions}>
-            <button className={styles.actionButton} onClick={closeModal}>Cancel</button>
+            <button className={styles.actionButton} onClick={closeModal}>{t('users.cancel')}</button>
             <button
               className={styles.dangerButton}
               onClick={handleDeleteUser}
               disabled={deleteUser.isPending}
             >
-              {deleteUser.isPending ? 'Deleting...' : 'Delete User'}
+              {deleteUser.isPending ? t('users.deleting') : 'Delete User'}
             </button>
           </div>
         </div>
@@ -826,9 +828,9 @@ export default function UsersPage() {
 
       <StepUpModal
         isOpen={modal.type === 'deleteAdmin'}
-        title="Delete an admin"
+        title={t('users.deleteAdmin')}
         message={`Delete ${modal.type === 'deleteAdmin' ? modal.userName : ''}, an admin account? This also deletes their projects, conversations and settings. Confirm with your own password.`}
-        confirmLabel="Delete User"
+        confirmLabel={t('users.deleteUser')}
         onConfirm={async (pw) => {
           if (modal.type !== 'deleteAdmin') return
           await deleteUser.mutateAsync({ userId: modal.userId, stepUpPassword: pw })
@@ -871,7 +873,7 @@ function AccountTypeBadge({ type, unconfirmed }: { type: AccountType; unconfirme
   return (
     <span className={styles.cellStack}>
       <span className={`${styles.badge} ${TYPE_BADGE[type]}`}>{ACCOUNT_TYPE_LABEL[type]}</span>
-      {type === 'root' && unconfirmed && <span className={styles.hint}>unconfirmed</span>}
+      {type === 'root' && unconfirmed && <span className={styles.hint}>{t('users.unconfirmed')}</span>}
     </span>
   )
 }
