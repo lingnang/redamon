@@ -67,10 +67,10 @@ export function NucleiTemplatesPanel() {
 
   useEffect(() => { load() }, [load])
 
-  const act = useCallback(async (t: Template, action: 'promote' | 'delete') => {
+  const act = useCallback(async (template: Template, action: 'promote' | 'delete') => {
     const ok = action === 'promote'
       ? await alerts.confirm(
-        t('admin.promoteNucleiTemplateConfirm').replace('{path}', t.path).replace('{owner}', ownerText(t, ownerLabels)),
+        t('admin.promoteNucleiTemplateConfirm').replace('{path}', template.path).replace('{owner}', ownerText(template, ownerLabels)),
         t('admin.promoteNucleiTemplate'),
         { confirmLabel: t('admin.promoteNucleiTemplate') },
       )
@@ -123,20 +123,20 @@ export function NucleiTemplatesPanel() {
             <tr><th scope="col">{t('admin.template')}</th><th scope="col">{t('admin.severity')}</th><th scope="col">{t('admin.owner')}</th><th scope="col">{t('admin.actions')}</th></tr>
           </thead>
           <tbody>
-            {view.templates.map((t) => (
-              <tr key={t.path}>
-                <td><code>{t.path}</code>{t.name && <><br /><span className={styles.hint}>{t.name}</span></>}</td>
-                <td><span className={styles.badge}>{t.severity}</span></td>
-                <td>{ownerText(t, ownerLabels)}</td>
+            {view.templates.map((template) => (
+              <tr key={template.path}>
+                <td><code>{t.path}</code>{template.name && <><br /><span className={styles.hint}>{t.name}</span></>}</td>
+                <td><span className={styles.badge}>{template.severity}</span></td>
+                <td>{ownerText(template, ownerLabels)}</td>
                 <td>
                   <div className={styles.actions}>
-                    {t.ownership !== 'instance' && (
+                    {template.ownership !== 'instance' && (
                       <button
                         type="button"
                         className="secondaryButton"
                         disabled={busy !== null}
                         aria-label={`${t('admin.promoteNucleiTemplate')} ${t.path}`}
-                        onClick={() => act(t, 'promote')}
+                        onClick={() => act(template, 'promote')}
                       >
                         Make instance template
                       </button>
