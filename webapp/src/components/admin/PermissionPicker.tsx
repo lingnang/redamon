@@ -35,6 +35,7 @@ export function PermissionPicker({ id, label, accountType, effect, givable, excl
   const groups = PERMISSION_AREAS
     .map((area) => ({ area, ids: area.permissions.filter((p) => overrideAllowed(p, accountType) && !exclude?.has(p)) }))
     .filter((g) => g.ids.length > 0)
+  const areaLabel = (area: { id: string; title: string }) => ({ administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'), projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'), workspace: t('admin.areaWorkspace'), graph: t('admin.areaGraph'), triage: t('admin.areaTriage'), reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins') }[area.id] ?? area.title)
   const hintId = `${id}-hint`
 
   return (
@@ -49,7 +50,7 @@ export function PermissionPicker({ id, label, accountType, effect, givable, excl
       >
         <option value="">{t('admin.choosePermission')}</option>
         {groups.map(({ area, ids }) => (
-          <optgroup key={area.id} label={area.title}>
+          <optgroup key={area.id} label={areaLabel(area)}>
             {ids.map((p) => {
               const refused = effect === 'grant' && !givable.has(p)
               return (
