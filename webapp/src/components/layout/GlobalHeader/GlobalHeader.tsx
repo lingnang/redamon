@@ -7,6 +7,8 @@ import { HeaderLink as Link, HeaderPrefetcher } from './HeaderLink'
 import { usePathname } from 'next/navigation'
 import { Crosshair, FolderOpen, Shield, BookOpen, TrendingUp, FileText, Settings, Users, SlidersHorizontal, Network, Puzzle, LayoutDashboard } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { LanguageSwitcher } from '@/components/language/LanguageSwitcher'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ProjectSelector } from './ProjectSelector'
 import { UserSelector } from './UserSelector'
 import { AdminBanners } from '@/components/admin/CompatBanner'
@@ -21,6 +23,7 @@ import styles from './GlobalHeader.module.css'
 
 export function GlobalHeader() {
   const pathname = usePathname()
+  const { t } = useI18n()
   const { user, capabilities } = useAuth()
   const canReadUsers = useCan('users:read')
   // Governance switch on (step 6.1): "Admin" to the console replaces "Users", for any console permission.
@@ -32,19 +35,19 @@ export function GlobalHeader() {
   const adminHref = openSections(holds, 'no')[0]?.href ?? '/admin'
   const { projectId } = useProject()
 
-  const coreNav: Array<{ label: string; href: string; icon: ReactNode; isNew?: boolean }> = [
-    { label: 'Red Zone', href: '/graph', icon: <Crosshair size={14} /> },
+  const coreNav: Array<{ label: string; key: 'nav.redZone' | 'nav.opsConfig' | 'nav.cypherFix' | 'nav.insights' | 'nav.trafficMind' | 'nav.plugins' | 'nav.reports'; href: string; icon: ReactNode; isNew?: boolean }> = [
+    { label: 'Red Zone', key: 'nav.redZone', href: '/graph', icon: <Crosshair size={14} /> },
     ...(projectId
-      ? [{ label: 'Ops Config', href: `/projects/${projectId}/settings`, icon: <SlidersHorizontal size={14} /> }]
+      ? [{ label: 'Ops Config', key: 'nav.opsConfig' as const, href: `/projects/${projectId}/settings`, icon: <SlidersHorizontal size={14} /> }]
       : []),
-    { label: 'CypherFix', href: '/cypherfix', icon: <Shield size={14} /> },
-    { label: 'Insights', href: '/insights', icon: <TrendingUp size={14} /> },
+    { label: 'CypherFix', key: 'nav.cypherFix', href: '/cypherfix', icon: <Shield size={14} /> },
+    { label: 'Insights', key: 'nav.insights', href: '/insights', icon: <TrendingUp size={14} /> },
     // TrafficMind table view is visible to everyone (view captured traffic for
     // their project). Only the TrafficMind *settings* (egress guard, master
     // switch) need platform:traffic_capture, gated on the /traffic page.
-    { label: 'TrafficMind', href: '/traffic', icon: <Network size={14} /> },
-    { label: 'Plugins', href: '/plugins', icon: <Puzzle size={14} /> },
-    { label: 'Reports', href: '/reports', icon: <FileText size={14} /> },
+    { label: 'TrafficMind', key: 'nav.trafficMind', href: '/traffic', icon: <Network size={14} /> },
+    { label: 'Plugins', key: 'nav.plugins', href: '/plugins', icon: <Puzzle size={14} /> },
+    { label: 'Reports', key: 'nav.reports', href: '/reports', icon: <FileText size={14} /> },
   ]
 
   const prefetchHrefs = [
@@ -79,7 +82,7 @@ export function GlobalHeader() {
                 className={`${styles.coreNavItem} ${isActive ? styles.coreNavItemActive : ''}`}
               >
                 {item.icon}
-                <span>{item.label}</span>
+                <span>{t(item.key)}</span>
                 {'isNew' in item && item.isNew && <span className={styles.newBadge}>New!</span>}
               </Link>
             )
@@ -91,7 +94,7 @@ export function GlobalHeader() {
           className={`${styles.navItem} ${pathname === '/projects' || pathname.startsWith('/projects/') ? styles.navItemActive : ''}`}
         >
           <FolderOpen size={14} />
-          <span>Projects</span>
+          <span>{t('nav.projects')}</span>
         </Link>
 
         {showAdmin && (
@@ -110,13 +113,17 @@ export function GlobalHeader() {
             className={`${styles.navItem} ${pathname === '/settings/users' ? styles.navItemActive : ''}`}
           >
             <Users size={14} />
-            <span>Users</span>
+            <span>{t('nav.users')}</span>
           </Link>
         )}
 
         <div className={styles.divider} />
 
         <ProjectSelector />
+
+        <div className={styles.divider} />
+
+        <LanguageSwitcher />
 
         <div className={styles.divider} />
 
@@ -129,7 +136,7 @@ export function GlobalHeader() {
           target="_blank"
           rel="noopener noreferrer"
           className={styles.helpLink}
-          title="Wiki Documentation"
+          title={t('nav.wiki')}
         >
           <BookOpen size={17} />
         </a>
@@ -143,7 +150,7 @@ export function GlobalHeader() {
         <Link
           href="/settings"
           className={`${styles.helpLink} ${pathname === '/settings' ? styles.navItemActive : ''}`}
-          title="Global Settings"
+          title={t('nav.settings')}
         >
           <Settings size={17} />
         </Link>
