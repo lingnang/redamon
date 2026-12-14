@@ -2,9 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, fetchJson, toApiError } from '@/lib/apiError'
-import {
-  ADMIN_CHANGE_LINES, MEMBER_CHANGE_LINES, plural, type WhatsNewAnswer,
-} from './updateNotes'
+import type { WhatsNewAnswer } from './updateNotes'
 import styles from './AdminNotices.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
