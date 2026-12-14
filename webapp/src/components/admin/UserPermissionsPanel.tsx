@@ -133,13 +133,13 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
   }, [reload])
 
   if (state.kind === 'loading') {
-    return <p className={pageStyles.empty} role="status">Loading the permissions…</p>
+    return <p className={pageStyles.empty} role="status">{t('admin.loadingPermissions')}</p>
   }
   if (state.kind === 'denied') {
     const permissionNeeded = forbiddenPermission(state.error)
     return permissionNeeded ? <ForbiddenNotice permission={permissionNeeded} /> : (
       <div className={pageStyles.error} role="alert">
-        You cannot manage this account&apos;s permissions. {state.error.message}
+        {t('admin.cannotManageAccountPermissions')} {state.error.message}
       </div>
     )
   }
@@ -147,7 +147,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
     return (
       <div className={pageStyles.errorState}>
         <div className={pageStyles.error} role="alert">{state.message}</div>
-        <button type="button" className={pageStyles.actionButton} onClick={() => void reload()}>Retry</button>
+        <button type="button" className={pageStyles.actionButton} onClick={() => void reload()}>{t('admin.retry')}</button>
       </div>
     )
   }
@@ -175,7 +175,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
     return null
   })()
   const setName = (id: string) => setRows.find((s) => s.id === id)?.name ?? id
-  const profileName = (id: string | null) => profileRows.find((p) => p.id === (id ?? FULL_ADMIN_PROFILE))?.name ?? id ?? 'Full admin'
+  const profileName = (id: string | null) => profileRows.find((p) => p.id === (id ?? FULL_ADMIN_PROFILE))?.name ?? id ?? t('admin.fullAdmin')
   const shownProfile = profileRows.find((p) => p.id === (draft.profile ?? FULL_ADMIN_PROFILE)) ?? null
 
   function discard() {
@@ -203,24 +203,24 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
   function addOverride() {
     setAddError('')
     if (!permission) {
-      setAddError('Choose a permission.')
+      setAddError(t('admin.choosePermission'))
       return
     }
     if (effect === 'grant' && !givable.has(permission)) {
-      setAddError(`You do not hold ${permission}: you can grant only what you hold.`)
+      setAddError(t('admin.cannotGrantPermission').replace('{permission}', permission))
       return
     }
     let expiresAt: string | null = null
     if (expires) {
       const at = new Date(expires)
       if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now()) {
-        setAddError('The expiry must be a date and time in the future.')
+        setAddError(t('admin.expiryMustBeFuture'))
         return
       }
       expiresAt = at.toISOString()
     }
     if (reason.length > MAX_REASON) {
-      setAddError(`The reason is at most ${MAX_REASON} characters.`)
+      setAddError(t('admin.reasonMaxLength').replace('{max}', String(MAX_REASON)))
       return
     }
     const added: OverrideView = { permission, effect, expiresAt, reason: reason.trim() || null }
@@ -236,11 +236,10 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       method: 'PUT',
       headers: JSON_HEADERS,
       body: JSON.stringify(password ? { ...body, stepUpPassword: password } : body),
-    }, "Could not change the account's permissions")
+    }, t('admin.couldNotChangePermissions'))
     const added = answer.added?.length ?? 0
     const removed = answer.removed?.length ?? 0
-    setNotice(!answer.changed ? 'Nothing changed.' : `Saved: ${added} permission${added === 1 ? '' : 's'} added, ${removed} removed.${
-      answer.signedOut ? ' The account lost a permission, so it was signed out everywhere.' : ''}`)
+    setNotice(!answer.changed ? t('admin.nothingChanged') : t('admin.permissionsSaved').replace('{added}', String(added)).replace('{removed}', String(removed)).replace('{signedOut}', answer.signedOut ? ` ${t('admin.accountSignedOutAfterPermissionRemoval')}` : ''))
     onChanged?.()
     setMode('saved')
     try {
@@ -250,7 +249,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       setDraft(draftOf(loaded.target))
       setState({ kind: 'ready', ...loaded })
     } catch (err) {
-      setSaveError(`Saved, but the permissions could not be read again: ${toApiError(err, 'read failed').message}`)
+      setSaveError(t('admin.permissionsSavedButReloadFailed').replace('{error}', toApiError(err, t('admin.readFailed')).message))
     }
   }
 
@@ -259,13 +258,13 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
     setNotice('')
     const body = changeBody(target, draft)
     if (!body) {
-      setNotice('Nothing to save.')
+      setNotice(t('admin.nothingToSave'))
       return
     }
     const giving = givingOf(target, draft, setRows, profileRows)
     const missing = notGivable(giving, givable)
     if (missing.length) {
-      setSaveError(`You can give only permissions you hold yourself; you do not hold: ${missing.join(', ')}.`)
+      setSaveError(t('admin.canOnlyGiveHeldPermissions').replace('{permissions}', missing.join(', ')))
       return
     }
     const step = stepUpNeeded(target, giving)
@@ -273,8 +272,8 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       setStepUp({
         body,
         why: step === 'admin'
-          ? 'This account is an admin: every change to its permissions takes your own password.'
-          : `This change gives ${step.join(', ')}. Giving a cross-tenant tool, an exploitation approval, shell sessions or Kali commands takes your own password.`,
+          ? t('admin.adminPermissionsRequirePassword')
+          : t('admin.permissionChangeRequiresPassword').replace('{permissions}', step.join(', ')),
       })
       return
     }
@@ -283,7 +282,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       await put(body)
     } catch (err) {
       const error = toApiError(err, "Could not change the account's permissions")
-      if (error.code === 'step_up_required') setStepUp({ body, why: 'Confirm this change with your own password.' })
+      if (error.code === 'step_up_required') setStepUp({ body, why: t('admin.confirmWithOwnPassword') })
       else setSaveError(error.message)
     } finally {
       setSaving(false)
