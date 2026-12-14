@@ -4,12 +4,13 @@ import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton/WikiInfoButton'
 import styles from './admin.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * The heading every console page opens with: the section's icon, its title and lead, and the page's actions.
  * `wiki` (a wiki-links key) adds the book icon beside the title, outside the heading so its name stays the title.
  */
-export function ConsoleHeader({ icon: Icon, title, lead, actions, wiki, wikiTitle = 'Open Identity & Access Management wiki page' }: {
+export function ConsoleHeader({ icon: Icon, title, lead, actions, wiki, wikiTitle }: {
   icon: LucideIcon
   title: ReactNode
   lead?: ReactNode
@@ -17,6 +18,7 @@ export function ConsoleHeader({ icon: Icon, title, lead, actions, wiki, wikiTitl
   wiki?: string
   wikiTitle?: string
 }) {
+  const { t } = useI18n()
   return (
     <header className={styles.header}>
       <div className={styles.headerMain}>
