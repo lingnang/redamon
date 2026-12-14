@@ -99,9 +99,8 @@ export function AccountStatusActions({ user, selfId, identity, manageAdmins = fa
       const unconfirmed = agentUnconfirmed(answer)
       if (unconfirmed) {
         void alerts?.alertWarning(
-          `${user.name} is signed out, but the agent did not confirm that their open sessions and runs were ended `
-          + `(${unconfirmed}). No new session can be opened.`,
-          'Agent sessions not confirmed',
+          t('admin.agentSessionsNotConfirmed').replace('{name}', user.name).replace('{error}', unconfirmed),
+          t('admin.agentSessionsNotConfirmedTitle'),
         )
       }
     } catch (err) {
@@ -113,23 +112,22 @@ export function AccountStatusActions({ user, selfId, identity, manageAdmins = fa
   }
 
   const disable = () => run('disable', {
-    title: 'Disable account',
-    message: `Disable ${user.name}? They are signed out everywhere, their MCP tokens are revoked and their agent runs `
-      + 'stop. Their projects are kept, and their schedules and queued scans do not start while the account is disabled.',
-    label: 'Disable',
+    title: t('admin.disableAccount'),
+    message: t('admin.disableAccountConfirm').replace('{name}', user.name),
+    label: t('admin.disable'),
     danger: true,
   })
   const enable = () => run('enable', {
-    title: 'Enable account',
-    message: `Enable ${user.name}? They can sign in again with their previous password. MCP tokens revoked at the disable stay revoked.`,
-    label: 'Enable',
+    title: t('admin.enableAccount'),
+    message: t('admin.enableAccountConfirm').replace('{name}', user.name),
+    label: t('admin.enable'),
   })
   const revoke = () => run(self ? 'revoke-all' : 'revoke', {
-    title: 'Sign out everywhere',
+    title: t('admin.signOutEverywhere'),
     message: self
-      ? 'Sign your account out on every browser and device, this one included? Your MCP tokens are revoked too.'
-      : `Sign ${user.name} out on every browser and device? Their MCP tokens are revoked and their open agent sessions close. The account stays active.`,
-    label: 'Sign out everywhere',
+      ? t('admin.signOutYourselfConfirm')
+      : t('admin.signOutAccountConfirm').replace('{name}', user.name),
+    label: t('admin.signOutEverywhere'),
     danger: true,
   })
 
