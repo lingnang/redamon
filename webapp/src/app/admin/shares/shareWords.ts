@@ -12,9 +12,23 @@ const TOGGLE_WORDS: ReadonlyArray<[keyof ShareToggles, string]> = [
   ['manage', 'Manage (co-owner)'],
 ]
 
-export function shareLevelLabel(access: string, toggles: ShareToggles): string {
-  const level = access === 'write' ? 'Read + Write' : access === 'read' ? 'Read' : `Unknown level (${access})`
-  const on = TOGGLE_WORDS.filter(([key]) => toggles[key]).map(([, words]) => words)
+export interface ShareLevelWords {
+  read: string
+  readWrite: string
+  rawData: string
+  runScans: string
+  useAgent: string
+  exploitationShells: string
+  manage: string
+}
+
+export function shareLevelLabel(access: string, toggles: ShareToggles, words?: ShareLevelWords): string {
+  const labels: Record<keyof ShareToggles, string> = words ? {
+    rawData: words.rawData, runScans: words.runScans, useAgent: words.useAgent,
+    exploit: words.exploitationShells, manage: words.manage,
+  } : Object.fromEntries(TOGGLE_WORDS) as Record<keyof ShareToggles, string>
+  const level = access === 'write' ? (words?.readWrite ?? 'Read + Write') : access === 'read' ? (words?.read ?? 'Read') : `Unknown level (${access})`
+  const on = TOGGLE_WORDS.filter(([key]) => toggles[key]).map(([key]) => labels[key])
   return on.length ? `${level} · ${on.join(', ')}` : level
 }
 
