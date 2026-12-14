@@ -2,6 +2,20 @@ export type Locale = 'en' | 'zh-CN'
 
 export const messages = {
   en: {
+    'redzone.search': 'Search...',
+    'redzone.emptyDefault': 'No findings yet. Run a recon scan to populate this table.',
+    'redzone.noMatch': 'No rows match your search.',
+    'redzone.rows': 'rows',
+    'redzone.refresh': 'Refresh',
+    'redzone.exportCsv': 'Export to CSV',
+    'redzone.exportJson': 'Export to JSON',
+    'redzone.exportMarkdown': 'Export to Markdown',
+    'redzone.loading': 'Loading...',
+    'redzone.loadFailed': 'Failed to load',
+    'redzone.totalRows': 'total rows',
+    'redzone.clearSearch': 'clear the search',
+    'redzone.orActiveFilters': 'or the active filters',
+    'redzone.toSeeRows': 'to see them.'
     'users.namePlaceholder': 'John Doe',
     'users.reason': 'Reason',
     'users.confirmAdminResetHint': 'This account is an admin: confirm the reset with your own password.',
@@ -796,6 +810,20 @@ export const messages = {
     'assistant.typeAnswer': '输入你的回答…',
     'assistant.notConnectedAnswer': '尚未连接到智能体：连接恢复前，无法发送你的回答。',
     'assistant.submitAnswer': '提交回答'
+    'redzone.search': '搜索…',
+    'redzone.emptyDefault': '暂无发现项。运行侦察扫描以填充此表格。',
+    'redzone.noMatch': '没有符合搜索条件的记录。',
+    'redzone.rows': '行',
+    'redzone.refresh': '刷新',
+    'redzone.exportCsv': '导出为 CSV',
+    'redzone.exportJson': '导出为 JSON',
+    'redzone.exportMarkdown': '导出为 Markdown',
+    'redzone.loading': '正在加载…',
+    'redzone.loadFailed': '加载失败',
+    'redzone.totalRows': '条记录',
+    'redzone.clearSearch': '清除搜索条件',
+    'redzone.orActiveFilters': '或当前筛选条件',
+    'redzone.toSeeRows': '以查看全部记录。'
     'users.namePlaceholder': '例如：张三',
     'users.reason': '原因',
     'users.confirmAdminResetHint': '此账户是管理员：请使用你自己的密码确认重置。',
