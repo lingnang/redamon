@@ -7,6 +7,7 @@ import { fetchJson } from '@/lib/apiError'
 import pageStyles from '@/app/settings/users/page.module.css'
 import { ActionLabel } from './ActionLabel'
 import { ROOT_TRANSFER_CHANGED_EVENT } from './RootTransferBanner'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface TransferCandidate {
   id: string
@@ -32,22 +33,22 @@ interface Props {
  * server checks everything again; a refusal stays in the dialog with its code.
  */
 export function RootTransferAction({ selfId, users, className }: Props) {
+  const { t } = useI18n()
   const pickId = useId()
   const [open, setOpen] = useState(false)
   const [target, setTarget] = useState('')
   const candidates = users.filter((u) => u.id !== selfId && u.role === 'admin' && u.hasPassword && (u.status ?? 'active') === 'active')
 
   const message = candidates.length === 0
-    ? 'No other admin can receive Root: make an active account with a password an admin first.'
+    ? t('admin.noOtherRootCandidate')
     : (
       <>
-        Root goes to the admin you pick once they accept (the offer lasts 24 hours); you stay an admin with every
-        admin right, and you both sign in again.
+        {t('admin.rootTransferExplanation')}
         {/* Spans, not divs: StepUpModal renders the message inside a <p>. */}
         <span className={pageStyles.inlineField}>
-          <label className={pageStyles.label} htmlFor={pickId}>Transfer Root to</label>
+          <label className={pageStyles.label} htmlFor={pickId}>{t('admin.transferRootTo')}</label>
           <select id={pickId} className={pageStyles.select} value={target} onChange={(e) => setTarget(e.target.value)}>
-            <option value="">Pick an admin</option>
+            <option value="">{t('admin.pickAnAdmin')}</option>
             {candidates.map((u) => <option key={u.id} value={u.id}>{u.name} ({u.email})</option>)}
           </select>
         </span>
@@ -57,21 +58,21 @@ export function RootTransferAction({ selfId, users, className }: Props) {
   return (
     <>
       <button type="button" className={className} onClick={() => { setTarget(''); setOpen(true) }}>
-        <ActionLabel icon={Crown}>Transfer Root</ActionLabel>
+        <ActionLabel icon={Crown}>{t('admin.transferRoot')}</ActionLabel>
       </button>
       <StepUpModal
         isOpen={open}
-        title="Transfer Root"
+        title={t('admin.transferRoot')}
         message={message}
-        confirmLabel="Offer Root"
+        confirmLabel={t('admin.offerRoot')}
         onConfirm={async (pw) => {
-          if (candidates.length === 0) throw new Error('No other admin can receive Root.')
-          if (!target) throw new Error('Pick the admin to transfer Root to.')
+          if (candidates.length === 0) throw new Error(t('admin.noOtherRootCandidate'))
+          if (!target) throw new Error(t('admin.pickRootRecipient'))
           await fetchJson('/api/root/transfer', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ targetUserId: target, stepUpPassword: pw }),
-          }, 'Could not offer Root')
+          }, t('admin.couldNotOfferRoot'))
           window.dispatchEvent(new Event(ROOT_TRANSFER_CHANGED_EVENT))
         }}
         onClose={() => setOpen(false)}
