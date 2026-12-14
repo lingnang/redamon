@@ -62,6 +62,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
   const { t } = useI18n()
   const words = SET_WORDS[kind]
   const one = kind === 'admin' ? t('admin.adminProfile') : t('admin.permissionSet')
+  const permissionDescription = (id: string) => t(`admin.permissionDescription.${id}` as never)
   const pickHint = kind === 'admin' ? t('admin.profilePickHint') : t('admin.permissionSetPickHint')
   const areaLabel = (area: { id: string; title: string }) => ({ administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'), projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'), workspace: t('admin.areaWorkspace'), graph: t('admin.areaGraph'), triage: t('admin.areaTriage'), reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins') }[area.id] ?? area.title)
   const [start] = useState(() => startOf(mode, givable))
@@ -170,7 +171,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
                         />
                         <span className={choiceStyles.permission}>{p}{refused ? ` (${t('admin.youDoNotHoldIt')})` : ''}</span>
                       </label>
-                      <span id={hint} className={choiceStyles.description}>{PERMISSIONS[p].description}</span>
+                      <span id={hint} className={choiceStyles.description}>{permissionDescription(p)}</span>
                     </div>
                   )
                 })}
