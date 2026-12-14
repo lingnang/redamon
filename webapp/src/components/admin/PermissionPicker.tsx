@@ -32,6 +32,7 @@ export const NOT_HELD_SUFFIX = ' (you do not hold it)'
  */
 export function PermissionPicker({ id, label, accountType, effect, givable, exclude, value, onChange }: PermissionPickerProps) {
   const { t } = useI18n()
+  const permissionDescription = (id: string) => t(`admin.permissionDescription.${id}` as never)
   const groups = PERMISSION_AREAS
     .map((area) => ({ area, ids: area.permissions.filter((p) => overrideAllowed(p, accountType) && !exclude?.has(p)) }))
     .filter((g) => g.ids.length > 0)
@@ -63,7 +64,7 @@ export function PermissionPicker({ id, label, accountType, effect, givable, excl
         ))}
       </select>
       <span id={hintId} className={pageStyles.hint}>
-        {value ? PERMISSIONS[value].description : effect === 'grant'
+        {value ? permissionDescription(value) : effect === 'grant'
           ? t('admin.grantOnlyHeldPermissionsHint')
           : t('admin.denyOverridesAllGrantsHint')}
       </span>
