@@ -6,6 +6,7 @@ import { keptText, retentionOf, type RetentionView } from '../instance/AuditRete
 import type { InstanceSettingsView } from '../instance/instanceView'
 import { useInstanceSettings } from '../instance/useInstanceSettings'
 import styles from './audit.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
 
@@ -20,15 +21,17 @@ function retentionStatusOf(settings: InstanceSettingsView): { retention: Retenti
  * the viewer works without it. Root, who changes it, gets the link to the Instance page.
  */
 export function RetentionStatus() {
+  const { t } = useI18n()
   const state = useInstanceSettings({ select: retentionStatusOf }).data ?? null
   if (!state) return null
   const { retention, canManage } = state
+  const kept = (days: number | null) => days === null ? t('admin.keptForever') : t('admin.deletedAfterDays').replace('{days}', String(days))
   return (
     <p className={styles.retention} role="status">
       <History size={14} aria-hidden="true" className={styles.retentionIcon} />
-      Audit rows: {keptText(retention.days).toLowerCase()}.
-      {retention.pending && ` From ${day(retention.pending.effectiveAt)}: ${keptText(retention.pending.days).toLowerCase()}.`}
-      {canManage && <> <GuardedLink href="/admin/instance#retention">Change the audit retention</GuardedLink></>}
+      {t('admin.auditRows')}: {kept(retention.days)}.
+      {retention.pending && ` ${t('admin.fromDate')} ${day(retention.pending.effectiveAt)}：${kept(retention.pending.days)}。`}
+      {canManage && <> <GuardedLink href="/admin/instance#retention" >{t('admin.changeAuditRetention')}</GuardedLink></>}
     </p>
   )
 }
