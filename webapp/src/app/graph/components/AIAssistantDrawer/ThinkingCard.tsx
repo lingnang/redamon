@@ -9,6 +9,7 @@
 import { useState } from 'react'
 import { Brain, ChevronDown, ChevronRight, Copy, Check } from 'lucide-react'
 import styles from './ThinkingCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import { TodoListWidget } from './TodoListWidget'
 import { formatTokenCount } from '@/lib/formatTokens'
 import { copyText } from '@/lib/copyText'
