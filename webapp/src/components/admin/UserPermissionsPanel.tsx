@@ -18,6 +18,7 @@ import {
 } from './permissionModel'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from './UserPermissions.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface UserPermissionsPanelProps {
   user: { id: string; name: string; email: string }
@@ -62,14 +63,14 @@ async function listOf(url: string, fallback: string): Promise<SetList | ApiError
 }
 
 // What the person may give comes from their own cached permissions, shared with every reader.
-async function load(userId: string, selfId: string, client: QueryClient): Promise<Loaded> {
+async function load(userId: string, selfId: string, client: QueryClient, errors: { readAccount: string; listSets: string; listProfiles: string }): Promise<Loaded> {
   const [target, me] = await Promise.all([
-    fetchJson<AccountPermissionsView>(permissionsUrl(userId), undefined, "Could not read the account's permissions"),
+    fetchJson<AccountPermissionsView>(permissionsUrl(userId), undefined, errors.readAccount),
     readOwnPermissions(client, selfId),
   ])
   const [sets, profiles] = await Promise.all([
-    listOf('/api/admin/permission-sets', 'Could not list the permission sets'),
-    target.accountType === 'admin' ? listOf('/api/admin/admin-profiles', 'Could not list the admin profiles') : Promise.resolve(null),
+    listOf('/api/admin/permission-sets', errors.listSets),
+    target.accountType === 'admin' ? listOf('/api/admin/admin-profiles', errors.listProfiles) : Promise.resolve(null),
   ])
   return { target, me, givable: givableFrom(me.explain), sets, profiles }
 }
@@ -81,8 +82,8 @@ function ListError({ error }: { error: ApiError }) {
 
 const localTime = (iso: string) => new Date(iso).toLocaleString()
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
-const overrideText = (o: OverrideView) =>
-  `${o.effect === 'grant' ? 'Grant' : 'Deny'} ${o.permission}${o.expiresAt ? ` until ${localTime(o.expiresAt)}` : ', no expiry'}${o.reason ? ` (${o.reason})` : ''}`
+const overrideText = (o: OverrideView, labels: { grant: string; deny: string; until: string; noExpiry: string }) =>
+  `${o.effect === 'grant' ? labels.grant : labels.deny} ${o.permission}${o.expiresAt ? ` ${labels.until} ${localTime(o.expiresAt)}` : `, ${labels.noExpiry}`}${o.reason ? ` (${o.reason})` : ''}`
 
 /**
  * One account's permissions on the Users page (step 3.13; PE-15, PE-16, UI-12): its member sets
@@ -94,6 +95,8 @@ const overrideText = (o: OverrideView) =>
  * password first (the server's step-up). The server decides; its refusal is shown as it came.
  */
 export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermissionsPanelProps) {
+  const { t } = useI18n()
+  const errors = { readAccount: t('admin.couldNotReadPermissions'), listSets: t('admin.couldNotListPermissionSets'), listProfiles: t('admin.couldNotListAdminProfiles') }
   const uid = useId()
   const queryClient = useQueryClient()
   useOwnPermissionsSync()
@@ -116,14 +119,14 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
   const reload = useCallback(async () => {
     setState({ kind: 'loading' })
     try {
-      const loaded = await load(user.id, selfId, queryClient)
+      const loaded = await load(user.id, selfId, queryClient, errors)
       setDraft(draftOf(loaded.target))
       setState({ kind: 'ready', ...loaded })
     } catch (err) {
-      const error = toApiError(err, "Could not read the account's permissions")
+      const error = toApiError(err, t('admin.couldNotReadPermissions'))
       setState(error.status === 403 ? { kind: 'denied', error } : { kind: 'error', message: error.message })
     }
-  }, [user.id, selfId, queryClient])
+  }, [user.id, selfId, queryClient, t])
 
   useEffect(() => {
     void reload()
