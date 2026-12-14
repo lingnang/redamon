@@ -920,7 +920,7 @@ function RequireChangeField({ id, checked, onChange }: { id: string; checked: bo
     <div className={styles.field}>
       <label className={styles.checkboxLabel} htmlFor={id}>
         <input id={id} type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-describedby={`${id}-hint`} />
-        {' '}Require a change at first sign-in
+        {' '}{t('users.requireChangeFirstSignIn')}
       </label>
       <span id={`${id}-hint`} className={styles.hint}>
         {t('users.requireChangeHint')}
