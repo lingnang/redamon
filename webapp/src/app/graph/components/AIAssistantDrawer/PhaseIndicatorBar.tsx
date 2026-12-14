@@ -378,6 +378,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  */
 export function ActiveCountsBadge({ counts, onOpen, librarianWarning = '' }: { counts: ActiveCounts; onOpen: () => void; librarianWarning?: string }) {
   const { builtIn, user, tradecraft } = counts
+  const { t } = useI18n()
   const dim = (n: number): React.CSSProperties => (n === 0 ? { opacity: 0.4 } : {})
   const notActive = [
     ...(tradecraft.offInProject ? [`${tradecraft.offInProject} turned off in this project`] : []),
