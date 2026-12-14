@@ -21,6 +21,7 @@ import { SECTION_ICONS } from '../consoleIcons'
 import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from './overview.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Filters {
   q: string
@@ -51,6 +52,7 @@ function queryOf(f: Filters, cursor?: string | null, limit?: number | null): str
  * state to anyone without projects:oversee before this page renders.
  */
 export default function AdminProjectsPage() {
+  const { t } = useI18n()
   const uid = useId()
   const { user: me } = useAuth()
   const sections = useConsoleSections()
@@ -65,10 +67,10 @@ export default function AdminProjectsPage() {
 
   const list = useConsoleList(adminKeys.projects(), queryOf(filters), (cursor, signal) => fetchJson<ProjectsOverview>(
     `/api/admin/projects?${queryOf(filters, cursor)}`, { cache: 'no-store', signal },
-    cursor ? 'Could not list more projects' : 'Could not list the projects',
+    cursor ? t('admin.couldNotListMoreProjects') : t('admin.couldNotListProjects'),
   ))
   const shown = list.isPlaceholderData ? null : pagesOf(list.data, (p) => p.projects)
-  const failure = list.error ? toApiError(list.error, 'Could not list the projects') : null
+  const failure = list.error ? toApiError(list.error, t('admin.couldNotListProjects')) : null
   const denied = failure && !list.isFetchNextPageError ? forbiddenPermission(failure) : null
   const moreError = failure && shown && (list.isFetchNextPageError || list.isRefetchError) ? failure.message : null
 
@@ -86,7 +88,7 @@ export default function AdminProjectsPage() {
   // A delete or a revoke patches the rows in place: every page "Load more" reached, an open share
   // list and the scroll position stay.
   function deleted(p: AdminProjectRow) {
-    setNotice(`Deleted ${p.name} (owned by ${p.owner.name}).`)
+    setNotice(t('admin.projectDeletedNotice').replace('{project}', p.name).replace('{owner}', p.owner.name))
     if (expanded === p.id) setExpanded(null)
     dropProject(queryClient, p.id)
   }
@@ -101,13 +103,13 @@ export default function AdminProjectsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason: input.reason, durationMinutes: input.durationMinutes, stepUpPassword: input.password }),
       },
-      'Break-glass was refused',
+      t('admin.breakGlassRefused'),
     )
-    setNotice(`Break-glass open on ${glassTarget.name} until ${whenLabel(breakGlass.expiresAt, 'its expiry')}: opening it now reads everything, raw data included.`)
+    setNotice(t('admin.breakGlassOpenedNotice').replace('{project}', glassTarget.name).replace('{expiry}', whenLabel(breakGlass.expiresAt, t('admin.itsExpiry'))))
   }
 
   function revoked(s: AdminShareRow, socketsClosed: boolean) {
-    setNotice(`Revoked ${s.collaborator.name}'s share of ${s.project.name}.${socketsClosed ? '' : ' The agent did not confirm closing their open sessions on it.'}`)
+    setNotice(t('admin.shareRevokedNotice').replace('{person}', s.collaborator.name).replace('{project}', s.project.name).replace('{socketNote}', socketsClosed ? '' : ` ${t('admin.sessionsNotClosed')}`))
     dropShare(queryClient, s)
   }
 
@@ -115,52 +117,52 @@ export default function AdminProjectsPage() {
     <div className={consoleStyles.page}>
       <ConsoleHeader
         icon={SECTION_ICONS.projects}
-        title="Projects"
-        lead={<>Every project on this instance. Opening one you do not own is an oversight read: its owner sees it in the project&apos;s activity.</>}
+        title={t('admin.projectsTitle')}
+        lead={t('admin.projectsLead')}
       />
 
-      <form className={styles.filters} onSubmit={submitSearch} role="search" aria-label="Find projects">
+      <form className={styles.filters} onSubmit={submitSearch} role="search" aria-label={t('admin.findProjects')}>
         <div className={styles.filter}>
-          <label className={pageStyles.label} htmlFor={`${uid}-q`}>Project or owner</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-q`}>{t('admin.projectOrOwner')}</label>
           <input id={`${uid}-q`} type="search" className={pageStyles.input} value={search} onChange={(e) => setSearch(e.target.value)} maxLength={200} />
         </div>
-        <button type="submit" className={pageStyles.actionButton}>Search</button>
+        <button type="submit" className={pageStyles.actionButton}>{t('admin.search')}</button>
         {filtered && (
           <button type="button" className={pageStyles.actionButton} onClick={() => { setSearch(''); apply({ q: '', owner: '' }) }}>
             Clear filters
           </button>
         )}
       </form>
-      {filters.owner && <p className={styles.filterTag}>Showing one account&apos;s projects only.</p>}
+      {filters.owner && <p className={styles.filterTag}>{t('admin.showingOneAccountsProjects')}</p>}
       {notice && <p className={styles.notice} role="status">{notice}</p>}
 
       {denied ? <ForbiddenNotice permission={denied} /> : !shown && (failure && !list.isFetching ? (
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{failure.message}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void list.refetch()}>Retry</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void list.refetch()}>{t('admin.retry')}</button>
         </div>
-      ) : <p className={consoleStyles.state} role="status">Loading the projects…</p>)}
+      ) : <p className={consoleStyles.state} role="status">{t('admin.loadingProjects')}</p>)}
       {shown && !denied && (
         shown.rows.length === 0 ? (
-          <p className={consoleStyles.state}>{filtered ? 'No project matches these filters.' : 'No projects yet.'}</p>
+          <p className={consoleStyles.state}>{filtered ? t('admin.noProjectMatches') : t('admin.noProjectsYet')}</p>
         ) : (
           <>
             {!shown.last.sharing.inForce && (
-              <p className={styles.muted}>Sharing is not in force: projects cannot be opened read-only and no share is listed.</p>
+              <p className={styles.muted}>{t('admin.sharingNotInForceProjects')}</p>
             )}
             <p className={styles.count} aria-live="polite">
-              Showing {shown.rows.length} of {shown.last.total} project{shown.last.total === 1 ? '' : 's'}
+              {t('admin.showingProjects').replace('{shown}', String(shown.rows.length)).replace('{total}', String(shown.last.total))}
             </p>
             <div className={styles.tableWrap}>
-              <table className={pageStyles.table} aria-label="Projects">
+              <table className={pageStyles.table} aria-label={t('admin.projects')}>
                 <thead>
                   <tr>
-                    <th scope="col" className={pageStyles.th}>Project</th>
-                    <th scope="col" className={pageStyles.th}>Owner</th>
-                    <th scope="col" className={pageStyles.th}>Shares</th>
-                    <th scope="col" className={pageStyles.th}>Last activity</th>
-                    <th scope="col" className={pageStyles.th}>Created</th>
-                    <th scope="col" className={pageStyles.th}>Actions</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.project')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.owner')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.shares')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.lastActivity')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.created')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -185,7 +187,7 @@ export default function AdminProjectsPage() {
             {list.hasNextPage && (
               <div className={styles.more}>
                 <button type="button" className={pageStyles.actionButton} onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
-                  {list.isFetchingNextPage ? 'Loading…' : 'Load more'}
+                  {list.isFetchingNextPage ? t('admin.loadingMore') : t('admin.loadMore')}
                 </button>
               </div>
             )}
@@ -211,6 +213,7 @@ function ProjectRows({ project: p, page, own, linkUsers, listShares, expanded, o
   onBreakGlass: () => void
   onRevoked: (s: AdminShareRow, socketsClosed: boolean) => void
 }) {
+  const { t } = useI18n()
   const panelId = `shares-${p.id}`
   return (
     <>
@@ -234,10 +237,10 @@ function ProjectRows({ project: p, page, own, linkUsers, listShares, expanded, o
         </td>
         <td className={pageStyles.td}>
           {p.collaborators === null ? (
-            <span className={styles.muted} title="Sharing is not in force">Not in force</span>
+            <span className={styles.muted} title={t('admin.sharingNotInForce')}>{t('admin.notInForce')}</span>
           ) : listShares && p.collaborators > 0 ? (
             <button type="button" className={pageStyles.actionButton} aria-expanded={expanded} aria-controls={panelId} onClick={onToggle}>
-              {expanded ? 'Hide' : 'Show'} {p.collaborators} share{p.collaborators === 1 ? '' : 's'}
+              {expanded ? t('admin.hide') : t('admin.show')} {p.collaborators} {t('admin.shares')}
             </button>
           ) : (
             <span>{p.collaborators}</span>
@@ -248,25 +251,25 @@ function ProjectRows({ project: p, page, own, linkUsers, listShares, expanded, o
         <td className={pageStyles.td}>
           <span className={styles.rowActions}>
             {page.actions.openReadOnly && (
-              <Link href={`/graph?project=${encodeURIComponent(p.id)}`} className={pageStyles.actionButton} aria-label={`Open ${p.name}${own ? '' : ' read-only'}`}>
-                {own ? 'Open' : 'Open read-only'}
+              <Link href={`/graph?project=${encodeURIComponent(p.id)}`} className={pageStyles.actionButton} aria-label={`${t('admin.open')} ${p.name}${own ? '' : ` ${t('admin.readOnly')}`}`}>
+                {own ? t('admin.open') : t('admin.openReadOnly')}
               </Link>
             )}
             {page.actions.breakGlass && !own && (
-              <button type="button" className={pageStyles.actionButton} aria-label={`Open break-glass on ${p.name}`} onClick={onBreakGlass}>
+              <button type="button" className={pageStyles.actionButton} aria-label={`${t('admin.openBreakGlassOn')} ${p.name}`} onClick={onBreakGlass}>
                 Break-glass
               </button>
             )}
             {page.actions.delete && (
               <ForcedAction
-                label="Delete"
-                ariaLabel={`Delete ${p.name}`}
-                confirmTitle={`Delete ${p.name}`}
-                confirmMessage={`${p.name}, owned by ${p.owner.name} (${p.owner.email}), is deleted with its graph, scans, files and conversations, and its shares end. This cannot be undone.`}
-                stepUpMessage="Enter your password to delete the project. The deletion is recorded in the audit log."
-                confirmLabel="Delete the project"
+                label={t('admin.delete')}
+                ariaLabel={`${t('admin.delete')} ${p.name}`}
+                confirmTitle={`${t('admin.delete')} ${p.name}`}
+                confirmMessage={t('admin.deleteProjectConfirm').replace('{project}', p.name).replace('{owner}', p.owner.name).replace('{email}', p.owner.email)}
+                stepUpMessage={t('admin.deleteProjectStepUp')}
+                confirmLabel={t('admin.deleteProject')}
                 url={`/api/admin/projects/${encodeURIComponent(p.id)}`}
-                failure="Could not delete the project"
+                failure={t('admin.deleteProjectFailed')}
                 onDone={onDeleted}
               />
             )}
@@ -291,25 +294,26 @@ function ProjectShares({ project, canRevoke, linkUsers, onRevoked }: {
   linkUsers: boolean
   onRevoked: (s: AdminShareRow, socketsClosed: boolean) => void
 }) {
+  const { t } = useI18n()
   const shares = useQuery({
     queryKey: adminKeys.projectShares(project.id),
     queryFn: ({ signal }) => fetchJson<SharesOverview>(
-      `/api/admin/shares?project=${encodeURIComponent(project.id)}&limit=100`, { cache: 'no-store', signal }, 'Could not list the shares',
+      `/api/admin/shares?project=${encodeURIComponent(project.id)}&limit=100`, { cache: 'no-store', signal }, t('admin.couldNotListShares'),
     ),
     staleTime: 0,
   })
 
   const answer = shares.data
   if (!answer) {
-    if (!shares.error || shares.isFetching) return <p className={consoleStyles.state} role="status">Loading the shares…</p>
+    if (!shares.error || shares.isFetching) return <p className={consoleStyles.state} role="status">{t('admin.loadingShares')}</p>
     return (
       <div className={pageStyles.errorState}>
-        <div className={pageStyles.error} role="alert">{toApiError(shares.error, 'Could not list the shares').message}</div>
-        <button type="button" className={pageStyles.actionButton} onClick={() => void shares.refetch()}>Retry</button>
+        <div className={pageStyles.error} role="alert">{toApiError(shares.error, t('admin.couldNotListShares')).message}</div>
+        <button type="button" className={pageStyles.actionButton} onClick={() => void shares.refetch()}>{t('admin.retry')}</button>
       </div>
     )
   }
-  if (answer.shares.length === 0) return <p className={consoleStyles.state}>{project.name} is not shared with anyone.</p>
+  if (answer.shares.length === 0) return <p className={consoleStyles.state}>{t('admin.projectNotShared').replace('{project}', project.name)}</p>
   return (
     <>
       <SharesTable
@@ -317,12 +321,12 @@ function ProjectShares({ project, canRevoke, linkUsers, onRevoked }: {
         canRevoke={canRevoke && answer.actions.revoke}
         linkUsers={linkUsers}
         showProject={false}
-        caption={`Shares of ${project.name}`}
+        caption={`${t('admin.sharesOf')} ${project.name}`}
         onRevoked={onRevoked}
       />
       {answer.nextCursor && (
         <Link href={`/admin/shares?project=${encodeURIComponent(project.id)}`} className={styles.nameLink}>
-          See all {answer.total} shares of {project.name}
+          {t('admin.seeAllShares').replace('{total}', String(answer.total)).replace('{project}', project.name)}
         </Link>
       )}
     </>
