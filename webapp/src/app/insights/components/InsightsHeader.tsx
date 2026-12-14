@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Boxes, ExternalLink, Globe, KeyRound, Layers, RefreshCw, Server, Shield } from 'lucide-react'
 import { WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { priorityBoardHref } from '@/app/graph/deepLinks'
 import type { InsightsSummary } from '@/lib/insights/types'
 import { ago, Select, type SelectOption } from '../ui/primitives'
@@ -43,6 +44,7 @@ export function InsightsHeader({ projectId, name, mode, target, summary, project
   projectId: string; name: string; mode: ProjectMode; target: string; summary: InsightsSummary | undefined
   projects: SelectOption[]; onProject: (id: string) => void; onPortfolio: () => void; onRefresh: () => void
 }) {
+  const { t } = useI18n()
   const ModeIcon = MODE_ICON[mode]
   const access = summary?.access
   return (
@@ -57,13 +59,13 @@ export function InsightsHeader({ projectId, name, mode, target, summary, project
         </span>
         <span className={cx('grow')} />
         <RunChip s={summary} />
-        <button type="button" className={cx('icon-btn')} title="Read every Insights block again" aria-label="Refresh Insights" onClick={onRefresh}>
+        <button type="button" className={cx('icon-btn')} title={t('insights.refresh')} aria-label={t('insights.refresh')} onClick={onRefresh}>
           <RefreshCw size={14} />
         </button>
       </div>
       <div className={cx('ins-scopebar')}>
-        <Select label="Project" value={projectId} width={300} onChange={onProject} options={projects} />
-        <button type="button" className={cx('btn')} onClick={onPortfolio}><Layers size={13} />View portfolio</button>
+        <Select label={t('insights.project')} value={projectId} width={300} onChange={onProject} options={projects} />
+        <button type="button" className={cx('btn')} onClick={onPortfolio}><Layers size={13} />{t('insights.portfolio')}</button>
         {access && (
           <span className={cx('access-chip')} title={access.raw
             ? 'Your access reaches raw data (R*): agent step content is shown.'
@@ -72,10 +74,10 @@ export function InsightsHeader({ projectId, name, mode, target, summary, project
           </span>
         )}
         <span className={cx('grow')} style={{ flex: 1 }} />
-        <Link className={cx('btn')} href={priorityBoardHref(projectId)}><ExternalLink size={13} />Open Priority Board</Link>
-        <Link className={cx('btn')} href="/reports"><Shield size={13} />Open Reports</Link>
+        <Link className={cx('btn')} href={priorityBoardHref(projectId)}><ExternalLink size={13} />{t('insights.openBoard')}</Link>
+        <Link className={cx('btn')} href="/reports"><Shield size={13} />{t('insights.openReports')}</Link>
       </div>
-      <div className={cx('ins-tagline')}><p>What is proven. What needs validation. Where to investigate next.</p></div>
+      <div className={cx('ins-tagline')}><p>{t('insights.tagline')}</p></div>
     </>
   )
 }
