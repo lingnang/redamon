@@ -546,7 +546,8 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
 
 /** "N permissions" on a set's row: opens the set's contents. */
 function ViewSetButton({ set, onView }: { set: SetOption; onView: (set: SetOption) => void }) {
-  const count = plural(set.permissions.length, 'permission')
+  const { t } = useI18n()
+  const count = t('admin.permissionsCount').replace('{count}', String(set.permissions.length))
   return (
     <button
       type="button"
@@ -569,47 +570,49 @@ function ReviewChanges({ uid, edits, diff, inactive, setName, profileName }: {
   setName: (id: string) => string
   profileName: (id: string | null) => string
 }) {
+  const { t } = useI18n()
+  const overrideLabels = { grant: t('admin.grant'), deny: t('admin.deny'), until: t('admin.until'), noExpiry: t('admin.noExpiry') }
   return (
     <section className={styles.review} aria-labelledby={`${uid}-review`}>
-      <h3 id={`${uid}-review`} className={styles.reviewTitle}>Review before saving</h3>
+      <h3 id={`${uid}-review`} className={styles.reviewTitle}>{t('admin.reviewBeforeSaving')}</h3>
       <div className={styles.reviewGrid}>
         <div className={styles.reviewPart}>
-          <h4 className={styles.reviewHead}>What you changed</h4>
+          <h4 className={styles.reviewHead}>{t('admin.whatYouChanged')}</h4>
           <ul className={styles.changeList}>
-            {edits.setsAdded.map((id) => <li key={`sa-${id}`} className={styles.changeAdd}>Set <strong>{setName(id)}</strong> ticked</li>)}
-            {edits.setsRemoved.map((id) => <li key={`sr-${id}`} className={styles.changeRemove}>Set <strong>{setName(id)}</strong> unticked</li>)}
-            {edits.overridesAdded.map((o) => <li key={`oa-${o.permission}`} className={styles.changeAdd}>Override added: {overrideText(o)}</li>)}
-            {edits.overridesChanged.map((o) => <li key={`oc-${o.permission}`} className={styles.changeEdit}>Override changed: {overrideText(o)}</li>)}
-            {edits.overridesRemoved.map((o) => <li key={`or-${o.permission}`} className={styles.changeRemove}>Override removed: {overrideText(o)}</li>)}
+            {edits.setsAdded.map((id) => <li key={`sa-${id}`} className={styles.changeAdd} >{t('admin.set')} <strong>{setName(id)}</strong> {t('admin.ticked')}</li>)}
+            {edits.setsRemoved.map((id) => <li key={`sr-${id}`} className={styles.changeRemove} >{t('admin.set')} <strong>{setName(id)}</strong> {t('admin.unticked')}</li>)}
+            {edits.overridesAdded.map((o) => <li key={`oa-${o.permission}`} className={styles.changeAdd}>{t('admin.overrideAdded')}: {overrideText(o, overrideLabels)}</li>)}
+            {edits.overridesChanged.map((o) => <li key={`oc-${o.permission}`} className={styles.changeEdit}>{t('admin.overrideChanged')}: {overrideText(o, overrideLabels)}</li>)}
+            {edits.overridesRemoved.map((o) => <li key={`or-${o.permission}`} className={styles.changeRemove}>{t('admin.overrideRemoved')}: {overrideText(o, overrideLabels)}</li>)}
             {edits.profile && (
-              <li className={styles.changeEdit}>Admin profile: {profileName(edits.profile.from)} → <strong>{profileName(edits.profile.to)}</strong></li>
+              <li className={styles.changeEdit} >{t('admin.adminProfile')}: {profileName(edits.profile.from)} → <strong>{profileName(edits.profile.to)}</strong></li>
             )}
           </ul>
         </div>
         <div className={styles.reviewPart}>
-          <h4 className={styles.reviewHead}>What the account gains and loses</h4>
+          <h4 className={styles.reviewHead}>{t('admin.whatAccountGainsLoses')}</h4>
           {inactive ? (
             <p className={pageStyles.hint}>
-              Nothing yet: the account is {inactive} and holds nothing until it is active. These changes apply from then.
+              {t('admin.inactiveAccountHoldsNothing').replace('{status}', inactive)}
             </p>
           ) : !diff ? (
-            <p className={pageStyles.hint}>No preview: the list of permission sets could not be read.</p>
+            <p className={pageStyles.hint}>{t('admin.noPreviewSetListFailed')}</p>
           ) : diff.gained.length + diff.lost.length === 0 ? (
-            <p className={pageStyles.hint}>Nothing: the account can do exactly what it can do now.</p>
+            <p className={pageStyles.hint}>{t('admin.noEffectivePermissionChanges')}</p>
           ) : (
             <div className={styles.diffColumns}>
               <div>
-                <span className={styles.gainText}>+ {plural(diff.gained.length, 'permission')} gained</span>
+                <span className={styles.gainText}>+ {t('admin.permissionsGained').replace('{count}', String(diff.gained.length))}</span>
                 {diff.gained.length > 0 && (
-                  <ul className={styles.codeList} aria-label="Permissions gained">
+                  <ul className={styles.codeList} aria-label={t('admin.permissionsGainedLabel')}>
                     {diff.gained.map((p) => <li key={p}><code className={styles.permission}>{p}</code></li>)}
                   </ul>
                 )}
               </div>
               <div>
-                <span className={styles.lossText}>− {plural(diff.lost.length, 'permission')} lost</span>
+                <span className={styles.lossText}>− {t('admin.permissionsLost').replace('{count}', String(diff.lost.length))}</span>
                 {diff.lost.length > 0 && (
-                  <ul className={styles.codeList} aria-label="Permissions lost">
+                  <ul className={styles.codeList} aria-label={t('admin.permissionsLostLabel')}>
                     {diff.lost.map((p) => <li key={p}><code className={styles.permission}>{p}</code></li>)}
                   </ul>
                 )}
@@ -617,7 +620,7 @@ function ReviewChanges({ uid, edits, diff, inactive, setName, profileName }: {
             </div>
           )}
           {!inactive && diff && diff.lost.length > 0 && (
-            <p className={pageStyles.hint}>Taking a permission away signs the account out when you save.</p>
+            <p className={pageStyles.hint}>{t('admin.permissionRemovalSignsOut')}</p>
           )}
         </div>
       </div>
