@@ -4,6 +4,7 @@ import React from 'react'
 import { Bot, Wifi, WifiOff, Loader2, AlertTriangle, Eye, EyeOff, History, Plus, Download, FolderOpen } from 'lucide-react'
 import { ConnectionStatus } from '@/lib/websocket-types'
 import { useTheme } from '@/hooks/useTheme'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Tooltip } from '@/components/ui/Tooltip/Tooltip'
 import { ConversationHistory, type ConversationSharingControls } from './ConversationHistory'
 import { formatTokenCount } from '@/lib/formatTokens'
@@ -95,6 +96,7 @@ export function DrawerHeader({
   historySharing,
 }: DrawerHeaderProps) {
   const { isLight } = useTheme()
+  const { t } = useI18n()
   const detailLines = connectionDetailLines({ status, connectionError, lastClose, socketUrl, agentHealthError })
 
   // The header is a dark strip in dark mode and a light strip in light mode, so
@@ -118,11 +120,11 @@ export function DrawerHeader({
 
   const getConnectionStatusText = () => {
     switch (status) {
-      case ConnectionStatus.CONNECTING: return 'Connecting...'
-      case ConnectionStatus.CONNECTED: return 'Connected'
+      case ConnectionStatus.CONNECTING: return t('assistant.connecting')
+      case ConnectionStatus.CONNECTED: return t('assistant.connected')
       case ConnectionStatus.RECONNECTING: return `Reconnecting... (${reconnectAttempt}/5)`
-      case ConnectionStatus.FAILED: return 'Connection failed'
-      case ConnectionStatus.DISCONNECTED: return 'Disconnected'
+      case ConnectionStatus.FAILED: return t('assistant.connectionFailed')
+      case ConnectionStatus.DISCONNECTED: return t('assistant.disconnected')
     }
   }
 
@@ -137,14 +139,14 @@ export function DrawerHeader({
             <Bot size={16} />
           </div>
           <div className={styles.headerText}>
-            <h2 className={styles.title}>AI Agent</h2>
+            <h2 className={styles.title}>{t('assistant.aiAgent')}</h2>
             <div className={styles.connectionStatus}>
               {getConnectionStatusIcon()}
               <span className={styles.subtitle} style={{ color: getConnectionStatusColor() }}>
                 {getConnectionStatusText()}
               </span>
               <span className={styles.sessionCode} title={sessionId}>
-                Session: {sessionId.slice(-8)}
+                {t('assistant.session')}: {sessionId.slice(-8)}
               </span>
               {hasTokenTotal && (
                 <Tooltip content={`Session LLM usage · input ${totalInput.toLocaleString()} · output ${totalOutput.toLocaleString()}`}>
@@ -154,10 +156,10 @@ export function DrawerHeader({
                 </Tooltip>
               )}
               {!requireToolConfirmation && (
-                <Tooltip content="Tool confirmation is disabled. Dangerous tools will execute without manual approval.">
+                <Tooltip content="{t('assistant.autoExecWarning')}">
                   <div className={styles.dangerBadge}>
                     <AlertTriangle size={12} />
-                    <span>Auto-exec</span>
+                    <span>{t('assistant.autoExec')}</span>
                   </div>
                 </Tooltip>
               )}
@@ -181,8 +183,8 @@ export function DrawerHeader({
             <button
               className={`${styles.iconButton} ${isOtherChainsHidden ? styles.iconButtonActive : ''}`}
               onClick={onToggleOtherChains}
-              title={isOtherChainsHidden ? 'Show all sessions in graph' : 'Show only this session in graph'}
-              aria-label={isOtherChainsHidden ? 'Show all sessions in graph' : 'Show only this session in graph'}
+              title={isOtherChainsHidden ? t('assistant.showAllSessions') : t('assistant.showCurrentSession')}
+              aria-label={isOtherChainsHidden ? t('assistant.showAllSessions') : t('assistant.showCurrentSession')}
             >
               {isOtherChainsHidden ? <Eye size={14} /> : <EyeOff size={14} />}
             </button>
@@ -190,24 +192,24 @@ export function DrawerHeader({
           <button
             className={styles.iconButton}
             onClick={() => setShowHistory(!showHistory)}
-            title="Session history"
-            aria-label="Session history"
+            title={t('assistant.sessionHistory')}
+            aria-label={t('assistant.sessionHistory')}
           >
             <History size={14} />
           </button>
           <button
             className={styles.iconButton}
             onClick={handleNewChat}
-            title="New session"
-            aria-label="Start new session"
+            title={t('assistant.newSession')}
+            aria-label={t('assistant.startNewSession')}
           >
             <Plus size={14} />
           </button>
           <button
             className={styles.iconButton}
             onClick={handleDownloadMarkdown}
-            title="Download chat as Markdown"
-            aria-label="Download chat as Markdown"
+            title={t('assistant.downloadMarkdown')}
+            aria-label={t('assistant.downloadMarkdown')}
             disabled={chatItems.length === 0}
           >
             <Download size={14} />
@@ -216,8 +218,8 @@ export function DrawerHeader({
             <button
               className={styles.iconButton}
               onClick={onOpenFileSystem}
-              title="Open Workspace (files + jobs)"
-              aria-label="Open Workspace"
+              title={t('assistant.openWorkspace')}
+              aria-label={t('assistant.openWorkspace')}
             >
               <FolderOpen size={14} />
             </button>
@@ -225,7 +227,7 @@ export function DrawerHeader({
           <button
             className={styles.closeButton}
             onClick={onClose}
-            aria-label="Close assistant"
+            aria-label={t('assistant.closeAssistant')}
           >
             &times;
           </button>
