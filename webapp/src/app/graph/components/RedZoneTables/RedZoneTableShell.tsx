@@ -96,7 +96,7 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
           <span className={styles.title}>{title}</span>
           {meta && <span className={styles.meta}>{meta}</span>}
           <span className={styles.rowCount}>
-            {filteredRowCount === rowCount ? `${rowCount}` : `${filteredRowCount}/${rowCount}`} rows
+            {filteredRowCount === rowCount ? `${rowCount}` : `${filteredRowCount}/${rowCount}`} {t('redzone.rows')}
           </span>
         </div>
         <div className={styles.headerRight}>
