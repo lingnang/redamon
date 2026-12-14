@@ -93,7 +93,7 @@ export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalPro
       setError(t('admin.nameAndEmailRequired'))
       return
     }
-    const fields = initialSetFields(setChoice)
+    const fields = initialSetFields(setChoice, t('admin.enterPasswordToGiveSet'))
     if ('error' in fields) {
       setError(fields.error)
       return
