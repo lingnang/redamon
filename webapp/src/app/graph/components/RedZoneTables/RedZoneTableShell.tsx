@@ -3,6 +3,7 @@
 import { memo, useCallback, useState, type ReactNode } from 'react'
 import { Loader2, AlertTriangle, Database, Search, Download, RefreshCw, SearchX } from 'lucide-react'
 import styles from './RedZoneTableShell.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ColumnFilterButton, ActiveFilterChips } from '../ColumnFilterPanel'
 import type { RedZoneFilterUi } from './useRedZoneFilters'
 import {
@@ -43,7 +44,7 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
   meta,
   search,
   onSearchChange,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder,
   exportConfig,
   onExport,
   onRefresh,
@@ -51,11 +52,15 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
   error,
   rowCount,
   filteredRowCount,
-  emptyLabel = 'No findings yet. Run a recon scan to populate this table.',
-  noMatchLabel = 'No rows match your search.',
+  emptyLabel,
+  noMatchLabel,
   toolbar,
   children,
 }: RedZoneTableShellProps) {
+  const { t } = useI18n()
+  const searchLabel = searchPlaceholder ?? t('redzone.search')
+  const emptyText = emptyLabel ?? t('redzone.emptyDefault')
+  const noMatchText = noMatchLabel ?? t('redzone.noMatch')
   const [exporting, setExporting] = useState<'csv' | 'json' | 'md' | null>(null)
   const runExport = useCallback(
     async (format: 'csv' | 'json' | 'md', fn: () => Promise<void>) => {
@@ -100,32 +105,32 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
             <input
               type="text"
               className={styles.searchInput}
-              placeholder={searchPlaceholder}
+              placeholder={searchLabel}
               value={search}
               onChange={e => onSearchChange(e.target.value)}
-              aria-label={`Search ${title}`}
+              aria-label={`${t('redzone.search')} ${title}`}
             />
           </div>
           {onRefresh && (
-            <button className={styles.iconBtn} onClick={onRefresh} aria-label="Refresh" title="Refresh">
+            <button className={styles.iconBtn} onClick={onRefresh} aria-label={t('redzone.refresh')} title={t('redzone.refresh')}>
               <RefreshCw size={12} />
             </button>
           )}
           {exportConfig ? (
             <>
-              <button className={styles.exportBtn} onClick={handleCsv} disabled={!!exporting} aria-label="Export to CSV" title="Export to CSV">
+              <button className={styles.exportBtn} onClick={handleCsv} disabled={!!exporting} aria-label={t('redzone.exportCsv')} title={t('redzone.exportCsv')}>
                 {exporting === 'csv'
                   ? <Loader2 size={12} className={styles.spinner} />
                   : <Download size={12} />}
                 <span>CSV</span>
               </button>
-              <button className={styles.exportBtn} onClick={handleJson} disabled={!!exporting} aria-label="Export to JSON" title="Export to JSON">
+              <button className={styles.exportBtn} onClick={handleJson} disabled={!!exporting} aria-label={t('redzone.exportJson')} title={t('redzone.exportJson')}>
                 {exporting === 'json'
                   ? <Loader2 size={12} className={styles.spinner} />
                   : <Download size={12} />}
                 <span>JSON</span>
               </button>
-              <button className={styles.exportBtn} onClick={handleMd} disabled={!!exporting} aria-label="Export to Markdown" title="Export to Markdown">
+              <button className={styles.exportBtn} onClick={handleMd} disabled={!!exporting} aria-label={t('redzone.exportMarkdown')} title={t('redzone.exportMarkdown')}>
                 {exporting === 'md'
                   ? <Loader2 size={12} className={styles.spinner} />
                   : <Download size={12} />}
@@ -133,7 +138,7 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
               </button>
             </>
           ) : onExport ? (
-            <button className={styles.exportBtn} onClick={onExport} aria-label="Export to CSV">
+            <button className={styles.exportBtn} onClick={onExport} aria-label={t('redzone.exportCsv')}>
               <Download size={12} />
               <span>CSV</span>
             </button>
@@ -172,25 +177,25 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
         {isLoading ? (
           <div className={styles.stateContainer}>
             <Loader2 size={24} className={styles.spinner} />
-            <p className={styles.stateText}>Loading...</p>
+            <p className={styles.stateText}>{t('redzone.loading')}</p>
           </div>
         ) : error ? (
           <div className={styles.stateContainer}>
             <AlertTriangle size={24} className={styles.errorIcon} />
-            <p className={styles.stateText}>Failed to load</p>
+            <p className={styles.stateText}>{t('redzone.loadFailed')}</p>
             <p className={styles.stateSubtext}>{error}</p>
           </div>
         ) : rowCount === 0 ? (
           <div className={styles.stateContainer}>
             <Database size={24} className={styles.emptyIcon} />
-            <p className={styles.stateText}>{emptyLabel}</p>
+            <p className={styles.stateText}>{emptyText}</p>
           </div>
         ) : filteredRowCount === 0 ? (
           <div className={styles.stateContainer}>
             <SearchX size={24} className={styles.emptyIcon} />
-            <p className={styles.stateText}>{noMatchLabel}</p>
+            <p className={styles.stateText}>{noMatchText}</p>
             <p className={styles.stateSubtext}>
-              {rowCount} total rows - clear the search{filterUi && filterUi.chips.length > 0 ? ' or the active filters' : ''} to see them.
+              {rowCount} {t('redzone.totalRows')} — {t('redzone.clearSearch')}{filterUi && filterUi.chips.length > 0 ? ` ${t('redzone.orActiveFilters')}` : ''} {t('redzone.toSeeRows')}
             </p>
           </div>
         ) : (
