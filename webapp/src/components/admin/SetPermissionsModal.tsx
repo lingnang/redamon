@@ -31,6 +31,7 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
   const relations = set ? setRelations(set, all) : null
   const groups = set ? groupByArea(set.permissions.map((permission) => ({ permission }))) : []
   const what = set?.kind === 'admin' ? t('admin.profile') : t('admin.set')
+  const areaLabel = (area: { id: string; title: string }) => ({ administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'), projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'), workspace: t('admin.areaWorkspace'), graph: t('admin.areaGraph'), triage: t('admin.areaTriage'), reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins') }[area.id] ?? area.title)
 
   return (
     <div className={styles.portalHost} onKeyDown={(e) => { if (e.key === 'Escape') e.stopPropagation() }}>
@@ -73,7 +74,7 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
               <div className={styles.areas}>
                 {groups.map(({ area, items }) => (
                   <section key={area.id} className={styles.area} aria-label={area.title}>
-                    <h4 className={styles.areaTitle}>{area.title} <span className={styles.areaCount}>{items.length}</span></h4>
+                    <h4 className={styles.areaTitle}>{areaLabel(area)} <span className={styles.areaCount}>{items.length}</span></h4>
                     <ul className={styles.list}>
                       {items.map(({ permission }) => (
                         <li key={permission} className={styles.item}>
