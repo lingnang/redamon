@@ -397,6 +397,11 @@ export const messages = {
     'admin.loadingInstance': 'Loading the instance settings…',
     'admin.noInstanceSections': 'No section of this page is open to you.',
     'admin.instanceSections': 'Instance sections'
+    'admin.keptForever': 'Kept forever',
+    'admin.deletedAfterDays': 'Deleted after {days} days',
+    'admin.auditRows': 'Audit rows',
+    'admin.fromDate': 'From',
+    'admin.changeAuditRetention': 'Change the audit retention'
     'admin.couldNotReadAuditRow': 'Could not read the audit row',
     'admin.rowId': 'Row id',
     'admin.endedBy': 'Ended by',
@@ -916,6 +921,11 @@ export const messages = {
     'admin.loadingInstance': '正在加载实例设置…',
     'admin.noInstanceSections': '你无权访问此页面中的任何分区。',
     'admin.instanceSections': '实例设置分区'
+    'admin.keptForever': '永久保留',
+    'admin.deletedAfterDays': '{days} 天后删除',
+    'admin.auditRows': '审计记录',
+    'admin.fromDate': '生效日期',
+    'admin.changeAuditRetention': '修改审计日志保留策略'
     'admin.couldNotReadAuditRow': '无法读取审计记录',
     'admin.rowId': '记录 ID',
     'admin.endedBy': '结束操作人',
