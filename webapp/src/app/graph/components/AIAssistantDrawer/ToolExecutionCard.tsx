@@ -14,6 +14,7 @@ import { isHttpUrl } from '@/lib/url-utils'
 import { copyText } from '@/lib/copyText'
 import { parseLibrarianTrail, trailDetail, trailText } from '@/lib/tradecraft/librarianTrail'
 import styles from './ToolExecutionCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { ToolExecutionItem } from './AgentTimeline'
 
 const TOOL_KEY_LABEL: Record<string, string> = {
@@ -41,6 +42,7 @@ interface ToolExecutionCardProps {
 
 export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApiKey, onAddApiKey, onApprove, onReject, onStop }: ToolExecutionCardProps) {
   const [copied, setCopied] = useState(false)
+  const { t } = useI18n()
   const [trailOpen, setTrailOpen] = useState(false)
   // The tool process itself is still going. A finished tool whose card is
   // still 'running' is waiting for the agent's analysis, not for the tool.
@@ -100,13 +102,13 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
   const getStatusText = () => {
     switch (item.status) {
       case 'pending_approval':
-        return item.approving ? 'Starting...' : 'Awaiting approval'
+        return item.approving ? t('assistant.starting') : t('assistant.awaitingApproval')
       case 'running':
-        return item.finished ? `Analyzing output (${duration}s)` : `Running... (${duration}s)`
+        return item.finished ? `${t('assistant.analyzingOutput')} (${duration}s)` : `${t('assistant.running')} (${duration}s)`
       case 'success':
-        return `Completed (${duration}s)`
+        return `${t('assistant.completed')} (${duration}s)`
       case 'error':
-        return item.interrupted ? 'Interrupted' : 'Failed'
+        return item.interrupted ? t('assistant.interrupted') : t('assistant.failed')
     }
   }
 
@@ -160,13 +162,13 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
               <span
                 className={styles.apiKeyMissing}
                 title={onAddApiKey
-                  ? `Set ${TOOL_KEY_LABEL[item.tool_name] || ''} API key`
-                  : `The project owner has not set the ${TOOL_KEY_LABEL[item.tool_name] || ''} API key`}
+                  ? `${t('assistant.setApiKey')} ${TOOL_KEY_LABEL[item.tool_name] || ''} API key`
+                  : `${t('assistant.projectOwnerMissingKey')} ${TOOL_KEY_LABEL[item.tool_name] || ''} API key`}
                 onClick={onAddApiKey ? (e) => { e.stopPropagation(); onAddApiKey() } : undefined}
                 role={onAddApiKey ? 'button' : undefined}
                 tabIndex={onAddApiKey ? 0 : undefined}
               >
-                <AlertTriangle size={10} /> No {TOOL_KEY_LABEL[item.tool_name] || 'API'} key{onAddApiKey ? ' - Add' : ''}
+                <AlertTriangle size={10} /> {t('assistant.noApiKey')} {TOOL_KEY_LABEL[item.tool_name] || 'API'} {t('assistant.key')}{onAddApiKey ? ` - ${t('assistant.add')}` : ''}
               </span>
             )}
           </span>
@@ -178,11 +180,11 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
             {item.status === 'pending_approval' && onApprove && (
               <div className={styles.confirmActions}>
                 {item.approving ? (
-                  <span className={styles.allowedChip}><Check size={11} /> Allowed</span>
+                  <span className={styles.allowedChip}><Check size={11} /> {t('assistant.allowed')}</span>
                 ) : (
                   <>
-                    <button className={styles.allowBtn} onClick={(e) => { e.stopPropagation(); onApprove() }}>Allow</button>
-                    <button className={styles.denyBtn} onClick={(e) => { e.stopPropagation(); onReject?.() }}>Deny</button>
+                    <button className={styles.allowBtn} onClick={(e) => { e.stopPropagation(); onApprove() }}>{t('assistant.allow')}</button>
+                    <button className={styles.denyBtn} onClick={(e) => { e.stopPropagation(); onReject?.() }}>{t('assistant.deny')}</button>
                   </>
                 )}
               </div>
@@ -191,8 +193,8 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
               <button
                 className={styles.stopButton}
                 onClick={(e) => { e.stopPropagation(); onStop() }}
-                title="Stop this tool"
-                aria-label="Stop this tool"
+                title={t('assistant.stopThisTool')}
+                aria-label={t('assistant.stopThisTool')}
               >
                 <Square size={12} fill="currentColor" />
               </button>
@@ -203,7 +205,7 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
                 e.stopPropagation()
                 handleCopy()
               }}
-              title="Copy JSON"
+              title={t('assistant.copyJson')}
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
             </button>
@@ -237,7 +239,7 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
           {/* Tool Arguments (expanded view) */}
           {item.tool_args && Object.keys(item.tool_args).length > 0 && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Arguments</div>
+              <div className={styles.sectionLabel}>{t('assistant.arguments')}</div>
               <div className={styles.sectionContent}>
                 <div className={styles.argsExpanded}>
                   {Object.entries(item.tool_args).map(([key, value]) => {
@@ -262,7 +264,7 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
               <div className={styles.sectionLabel}>
                 Raw Output
                 {toolRunning && (
-                  <span className={styles.streamingLabel}>(streaming)</span>
+                  <span className={styles.streamingLabel}>({t('assistant.streaming')})</span>
                 )}
               </div>
               <div className={styles.sectionContent}>
@@ -281,7 +283,7 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
           {/* Analysis Summary */}
           {item.final_output && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Analysis</div>
+              <div className={styles.sectionLabel}>{t('assistant.analysis')}</div>
               <div className={styles.sectionContent}>
                 <p className={styles.text}>{item.final_output}</p>
               </div>
@@ -291,7 +293,7 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
           {/* Actionable Findings */}
           {item.actionable_findings && item.actionable_findings.length > 0 && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Actionable Findings</div>
+              <div className={styles.sectionLabel}>{t('assistant.actionableFindings')}</div>
               <div className={styles.sectionContent}>
                 <ul className={styles.findingsList}>
                   {item.actionable_findings.map((finding, index) => (
@@ -305,7 +307,7 @@ export function ToolExecutionCard({ item, isExpanded, onToggleExpand, missingApi
           {/* Recommended Next Steps */}
           {item.recommended_next_steps && item.recommended_next_steps.length > 0 && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Recommended Next Steps</div>
+              <div className={styles.sectionLabel}>{t('assistant.recommendedNextSteps')}</div>
               <div className={styles.sectionContent}>
                 <ul className={styles.stepsList}>
                   {item.recommended_next_steps.map((step, index) => (
