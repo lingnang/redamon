@@ -6,6 +6,7 @@ import { useOptionalAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { fetchJson, toApiError } from '@/lib/apiError'
 import { ActionLabel } from './ActionLabel'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface StatusRowUser {
   id: string
@@ -49,13 +50,6 @@ const ENDPOINT: Record<Action, (id: string) => string> = {
   'revoke-all': () => '/api/auth/sessions/revoke-all',
 }
 
-const FAILED: Record<Action, string> = {
-  disable: 'Could not disable the account',
-  enable: 'Could not enable the account',
-  revoke: 'Could not sign the account out',
-  'revoke-all': 'Could not sign out everywhere',
-}
-
 /** The agent parts that did not answer, in words, or null when everything it held was ended. */
 function agentUnconfirmed(answer: StatusAnswer): string | null {
   const parts = [answer.agent?.runs?.error, answer.agent?.sockets?.error].filter(Boolean)
@@ -72,13 +66,10 @@ function agentUnconfirmed(answer: StatusAnswer): string | null {
  * Every action is confirmed first; outside the app shell there is no dialog to ask with, and
  * nothing is done.
  */
-const STEP_UP: Record<Exclude<Action, 'revoke-all'>, { title: string; label: string }> = {
-  disable: { title: 'Disable an admin', label: 'Disable' },
-  enable: { title: 'Enable an admin', label: 'Enable' },
-  revoke: { title: 'Sign an admin out everywhere', label: 'Sign out everywhere' },
-}
-
 export function AccountStatusActions({ user, selfId, identity, manageAdmins = false, allowed, buttonClassName, dangerClassName, onChanged }: Props) {
+  const { t } = useI18n()
+  const failed = (action: Action) => ({ disable: t('admin.couldNotDisableAccount'), enable: t('admin.couldNotEnableAccount'), revoke: t('admin.couldNotSignOutAccount'), 'revoke-all': t('admin.couldNotSignOutEverywhere') })[action]
+  const stepUpWords = { disable: { title: t('admin.disableAdmin'), label: t('admin.disable') }, enable: { title: t('admin.enableAdmin'), label: t('admin.enable') }, revoke: { title: t('admin.signAdminOutEverywhere'), label: t('admin.signOutEverywhere') } }
   const alerts = useOptionalAlertModal()
   const [busy, setBusy] = useState(false)
   const [stepUp, setStepUp] = useState<Exclude<Action, 'revoke-all'> | null>(null)
@@ -91,7 +82,7 @@ export function AccountStatusActions({ user, selfId, identity, manageAdmins = fa
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-    }, FAILED[action])
+    }, failed(action))
   }
 
   async function run(action: Action, confirm: { title: string; message: string; label: string; danger?: boolean }) {
@@ -114,7 +105,7 @@ export function AccountStatusActions({ user, selfId, identity, manageAdmins = fa
         )
       }
     } catch (err) {
-      void alerts?.alertError(toApiError(err, FAILED[action]).message, user.name)
+      void alerts?.alertError(toApiError(err, failed(action)).message, user.name)
     } finally {
       onChanged()
       setBusy(false)
