@@ -17,6 +17,7 @@ import { ToolExecutionCard } from './ToolExecutionCard'
 import { PlanWaveCard } from './PlanWaveCard'
 import { formatTokenCount } from '@/lib/formatTokens'
 import type { FireteamMemberPanel } from './types'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface FireteamMemberCardProps {
   member: FireteamMemberPanel
@@ -49,6 +50,8 @@ function statusIcon(status: FireteamMemberPanel['status']) {
 }
 
 export function FireteamMemberCard({ member, missingApiKeys, onAddApiKey, onToolConfirmation, onToolStop }: FireteamMemberCardProps) {
+  const { t } = useI18n()
+  const statusLabel = ({ running: t('assistant.running'), success: t('assistant.success'), partial: t('assistant.partial'), error: t('assistant.error'), timeout: t('assistant.timeout'), cancelled: t('assistant.cancelled'), needs_confirmation: t('assistant.needsConfirmation') } as Record<string, string>)[member.status] ?? member.status
   const [expanded, setExpanded] = useState(false)
   const [expandedTools, setExpandedTools] = useState<Set<string>>(new Set())
   const [collapsedWaves, setCollapsedWaves] = useState<Set<string>>(new Set())
@@ -82,8 +85,8 @@ export function FireteamMemberCard({ member, missingApiKeys, onAddApiKey, onTool
     ? (member.latest_iteration ?? member.iterations_used ?? 0)
     : (member.iterations_used ?? member.latest_iteration ?? 0)
   const subStepLabel = member.max_iterations
-    ? `sub-step ${subStep} (max ${member.max_iterations})`
-    : `sub-step ${subStep}`
+    ? t('assistant.subStepMax').replace('{step}', String(subStep)).replace('{max}', String(member.max_iterations))
+    : t('assistant.subStep').replace('{step}', String(subStep))
 
   return (
     <div className={cls}>
@@ -91,16 +94,16 @@ export function FireteamMemberCard({ member, missingApiKeys, onAddApiKey, onTool
         {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         <span className={styles.name}>{member.name}</span>
         {statusIcon(member.status)}
-        <span className={styles.status}>{member.status}</span>
+        <span className={styles.status}>{statusLabel}</span>
         <span className={styles.meta}>
           {subStep > 0 && <>{subStepLabel} · </>}
           {(member.input_tokens_used > 0 || member.output_tokens_used > 0) ? (
-            <>in {formatTokenCount(member.input_tokens_used)} · out {formatTokenCount(member.output_tokens_used)} · </>
+            <>{t('assistant.inputShort')} {formatTokenCount(member.input_tokens_used)} · {t('assistant.outputShort')} {formatTokenCount(member.output_tokens_used)} · </>
           ) : member.tokens_used > 0 ? (
-            <>{formatTokenCount(member.tokens_used)} tok · </>
+            <>{formatTokenCount(member.tokens_used)} {t('assistant.tokensShort')} · </>
           ) : null}
-          {toolCount} tools
-          {member.findings_count > 0 && <> · {member.findings_count} findings</>}
+          {t('assistant.toolsCount').replace('{count}', String(toolCount))}
+          {member.findings_count > 0 && <> · {t('assistant.findingsCount').replace('{count}', String(member.findings_count))}</>}
         </span>
       </button>
 
@@ -118,10 +121,10 @@ export function FireteamMemberCard({ member, missingApiKeys, onAddApiKey, onTool
             </div>
           )}
           {member.error_message && (
-            <div className={styles.error}>Error: {member.error_message}</div>
+            <div className={styles.error}>{t('assistant.error')}: {member.error_message}</div>
           )}
           {member.completion_reason && member.status !== 'success' && (
-            <div className={styles.completionReason}>Reason: {member.completion_reason}</div>
+            <div className={styles.completionReason}>{t('assistant.reason')}: {member.completion_reason}</div>
           )}
           {(member.planWaves.length > 0 || member.tools.length > 0) && (
             <div className={styles.timeline}>
@@ -169,7 +172,7 @@ export function FireteamMemberCard({ member, missingApiKeys, onAddApiKey, onTool
             </div>
           )}
           {toolCount === 0 && member.status === 'running' && !member.latest_thought && (
-            <div className={styles.empty}>Deployed, reasoning…</div>
+            <div className={styles.empty}>{t('assistant.deployedReasoning')}</div>
           )}
         </div>
       )}
