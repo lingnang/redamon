@@ -15,22 +15,24 @@ import { ListChecks, ShieldCheck } from 'lucide-react'
 import { priorityBoardHref } from '@/app/graph/deepLinks'
 import type { BoardFindingItem } from './AgentTimeline'
 import styles from './BoardFindingTag.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export function BoardFindingTag({ item }: { item: BoardFindingItem }) {
+  const { t } = useI18n()
   const href = priorityBoardHref(item.projectId, { finding: item.findingId, label: 'Vulnerability' })
   return (
     <div className={styles.tag} data-testid="board-finding-tag">
       {item.proven ? <ShieldCheck size={12} className={styles.icon} /> : <ListChecks size={12} className={styles.icon} />}
       <span className={styles.text}>
-        {item.created ? 'Added to the Priority Board' : 'Seen again on the Priority Board'}
-        {item.proven ? ', demonstrated' : ''}: <span className={styles.title}>{item.title || item.findingId}</span>
+        {item.created ? t('assistant.addedToPriorityBoard') : t('assistant.seenAgainOnPriorityBoard')}
+        {item.proven ? `，${t('assistant.demonstrated')}` : ''}: <span className={styles.title}>{item.title || item.findingId}</span>
         {/* A new finding holds this sighting's severity; a re-sighting's may be lower than the finding's. */}
         <span className={styles.severity}>
-          {' · '}{item.created ? item.sightingSeverity : `this sighting: ${item.sightingSeverity}`}
+          {' · '}{item.created ? item.sightingSeverity : `${t('assistant.thisSighting')}：${item.sightingSeverity}`}
         </span>
       </span>
       {item.projectId && item.findingId && (
-        <Link className={styles.link} href={href}>Open</Link>
+        <Link className={styles.link} href={href}>{t('assistant.open')}</Link>
       )}
     </div>
   )
