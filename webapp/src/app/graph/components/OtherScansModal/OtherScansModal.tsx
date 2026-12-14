@@ -106,12 +106,6 @@ function StatusBadge({ status, error }: { status: string; error?: string | null 
 }
 
 /** What the Supply-Chain card says it would read, per configured source. */
-const SUPPLY_CHAIN_INPUT_LABEL = {
-  upload: 'SBOM / lockfile',
-  github: 'Repository',
-  org: 'Organization',
-} as const
-
 /**
  * Mounted only while open: the cards' hooks read the account's keys (`users/:uid/settings`) and the
  * saved project, which a closed modal, drawn on every /graph and project settings visit, never shows.
@@ -286,14 +280,14 @@ function OpenOtherScansModal({
                 title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? t('scans.githubTokenRequired') : t('scans.resumeGithubHunt')}
               >
                 <Play size={12} />
-                <span>Resume</span>
+                <span>{t('scans.resume')}</span>
               </button>
             ) : (
               <button
                 className={styles.startButton}
                 onClick={onStartGithubHunt}
                 disabled={secretsRefused || !githubTokenSet || isGHRunning || (!hasReconData && !isGHPaused) || scanBlocked}
-                title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? 'GitHub token required' : !hasReconData ? t('scans.runReconFirst') : isGHRunning ? t('scans.inProgress') : t('scans.startGithubHunt')}
+                title={secretsRefused ? secretsText : scanBlocked ? blockedTitle : !githubTokenSet ? t('scans.githubTokenRequired') : !hasReconData ? t('scans.runReconFirst') : isGHRunning ? t('scans.inProgress') : t('scans.startGithubHunt')}
               >
                 {isGHRunning ? (
                   <Loader2 size={12} className={styles.spinner} />
@@ -312,7 +306,7 @@ function OpenOtherScansModal({
                 title={secretsRefused ? secretsText : t('scans.pause')}
               >
                 {isGHPausing ? <Loader2 size={12} className={styles.spinner} /> : <Pause size={12} />}
-                <span>Pause</span>
+                <span>{t('scans.pause')}</span>
               </button>
             )}
 
@@ -324,7 +318,7 @@ function OpenOtherScansModal({
                 title={secretsRefused ? secretsText : t('scans.stop')}
               >
                 <Square size={12} />
-                <span>Stop</span>
+                <span>{t('scans.stop')}</span>
               </button>
             )}
 
@@ -438,10 +432,10 @@ function OpenOtherScansModal({
                     className={styles.startButton}
                     onClick={() => onStartTrufflehog?.(profile.source)}
                     disabled={active || Boolean(blockedReason)}
-                    title={blockedReason || (active ? 'In progress...' : `Start ${profile.source}`)}
+                    title={blockedReason || (active ? t('scans.inProgress') : `${t('scans.start')} ${profile.source}`)}
                   >
                     {busy ? <Loader2 size={12} className={styles.spinner} /> : <Play size={12} />}
-                    <span>{busy ? 'Running...' : stopping ? 'Stopping...' : 'Start'}</span>
+                    <span>{busy ? t('scans.running') : stopping ? t('scans.stopping') : t('scans.start')}</span>
                   </button>
 
                   {active && (
@@ -449,10 +443,10 @@ function OpenOtherScansModal({
                       className={styles.stopButton}
                       onClick={() => onStopTrufflehog?.(profile.source)}
                       disabled={secretsRefused || stopping}
-                      title={secretsRefused ? secretsText : 'Stop this source'}
+                      title={secretsRefused ? secretsText : t('scans.stopThisSource')}
                     >
                       <Square size={12} />
-                      <span>Stop</span>
+                      <span>{t('scans.stop')}</span>
                     </button>
                   )}
 
@@ -463,14 +457,14 @@ function OpenOtherScansModal({
                     title={t('scans.viewLogs')}
                   >
                     <Terminal size={12} />
-                    <span>Logs</span>
+                    <span>{t('scans.logs')}</span>
                   </button>
                 </div>
 
                 {missing.length > 0 && (
                   <span className={styles.missingKeyNote}>
                     <AlertTriangle size={12} />
-                    <span>{missing.map(m => m.label).join(', ')} required</span>
+                    <span>{missing.map(m => m.label).join(', ')} {t('scans.required')}</span>
                   </span>
                 )}
 
@@ -499,10 +493,10 @@ function OpenOtherScansModal({
               className={styles.downloadButton}
               onClick={onDownloadTrufflehogJSON}
               disabled={!hasTrufflehogData || isTHActive || viewingPastVersion}
-              title={viewingPastVersion ? 'Download reflects the active version, not this saved view' : hasTrufflehogData ? 'Download JSON' : trufflehogDataError || 'No data available'}
+              title={viewingPastVersion ? t('scans.downloadActiveVersionOnly') : hasTrufflehogData ? t('scans.downloadJson') : trufflehogDataError || t('scans.noDataAvailable')}
             >
               <Download size={12} />
-              <span>Download</span>
+              <span>{t('scans.download')}</span>
             </button>
 
             {projectId && (
@@ -510,7 +504,7 @@ function OpenOtherScansModal({
                 href={projectSettingsHref(projectId, 'trufflehog-scanner')}
                 {...settingsLinkProps('trufflehog-scanner')}
                 className={styles.settingsButton}
-                title="Configure which sources to scan and their options in project settings"
+                title={t('scans.configureSecretSources')}
                 aria-label={t('scans.configureSecretMultiscanner')}
               >
                 <Settings size={13} />
@@ -555,7 +549,7 @@ function OpenOtherScansModal({
             {isSCPaused ? (
               <button className={styles.resumeButton} onClick={onResumeSupplyChain} disabled={supplyChainRefused || scanBlocked}
                 title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : t('scans.resumeSupplyChain')}>
-                <Play size={12} /><span>Resume</span>
+                <Play size={12} /><span>{t('scans.resume')}</span>
               </button>
             ) : supplyChain.source === 'org' && projectId ? (
               // The org mode queues N scans instead of running this project's
@@ -570,31 +564,31 @@ function OpenOtherScansModal({
             ) : (
               <button className={styles.startButton} onClick={onStartSupplyChain}
                 disabled={supplyChainRefused || !supplyChain.ready || isSCRunning || scanBlocked}
-                title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : !supplyChain.ready ? t('scans.configureScanInputFirst') : isSCRunning ? 'In progress...' : t('scans.startSupplyChain')}>
+                title={supplyChainRefused ? supplyChainText : scanBlocked ? blockedTitle : !supplyChain.ready ? t('scans.configureScanInputFirst') : isSCRunning ? t('scans.inProgress') : t('scans.startSupplyChain')}>
                 {isSCRunning ? <Loader2 size={12} className={styles.spinner} /> : <Play size={12} />}
-                <span>{isSCPausing ? 'Pausing...' : isSCBusy ? 'Running...' : isSCStopping ? 'Stopping...' : 'Start'}</span>
+                <span>{isSCPausing ? t('scans.pausing') : isSCBusy ? t('scans.running') : isSCStopping ? t('scans.stopping') : t('scans.start')}</span>
               </button>
             )}
             {isSCBusy && (
               <button className={styles.pauseButton} onClick={onPauseSupplyChain} disabled={supplyChainRefused || isSCPausing}
-                title={supplyChainRefused ? supplyChainText : 'Pause'}>
-                {isSCPausing ? <Loader2 size={12} className={styles.spinner} /> : <Pause size={12} />}<span>Pause</span>
+                title={supplyChainRefused ? supplyChainText : t('scans.pause')}>
+                {isSCPausing ? <Loader2 size={12} className={styles.spinner} /> : <Pause size={12} />}<span>{t('scans.pause')}</span>
               </button>
             )}
             {isSCActive && (
               <button className={styles.stopButton} onClick={onStopSupplyChain} disabled={supplyChainRefused || isSCStopping}
-                title={supplyChainRefused ? supplyChainText : 'Stop'}>
-                <Square size={12} /><span>Stop</span>
+                title={supplyChainRefused ? supplyChainText : t('scans.stop')}>
+                <Square size={12} /><span>{t('scans.stop')}</span>
               </button>
             )}
             <button className={`${styles.logsButton} ${isSupplyChainLogsOpen ? styles.logsButtonActive : ''}`}
-              onClick={onToggleSupplyChainLogs} disabled={!isSCActive} title="View Logs">
-              <Terminal size={12} /><span>Logs</span>
+              onClick={onToggleSupplyChainLogs} disabled={!isSCActive} title={t('scans.viewLogs')}>
+              <Terminal size={12} /><span>{t('scans.logs')}</span>
             </button>
             <button className={styles.downloadButton} onClick={onDownloadSupplyChainJSON}
               disabled={!hasSupplyChainData || isSCActive || viewingPastVersion}
-              title={viewingPastVersion ? 'Download reflects the active version, not this saved view' : hasSupplyChainData ? 'Download JSON' : supplyChainDataError || 'No data available'}>
-              <Download size={12} /><span>Download</span>
+              title={viewingPastVersion ? t('scans.downloadActiveVersionOnly') : hasSupplyChainData ? t('scans.downloadJson') : supplyChainDataError || t('scans.noDataAvailable')}>
+              <Download size={12} /><span>{t('scans.download')}</span>
             </button>
 
             {projectId && (
