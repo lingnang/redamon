@@ -125,7 +125,7 @@ export default function AdminUserDetailPage() {
               <> <RoleControl user={{ id: user.id, name: user.name, role: user.accountType === 'admin' ? 'admin' : 'standard' }} identity className={pageStyles.select} onChanged={reload} /></>
             )}
           </dd>
-          <dt>Status</dt>
+          <dt>{t('admin.status')}</dt>
           <dd><StatusCell status={user.status} mustChange={user.mustChangePassword} /></dd>
           <dt>{user.accountType === 'admin' ? t('admin.adminProfile') : t('admin.permissionSets')}</dt>
           <dd><SetsCell row={user} /></dd>
@@ -149,7 +149,7 @@ export default function AdminUserDetailPage() {
             <table className={pageStyles.table} aria-label={t('admin.ownedProjects')}>
               <thead>
                 <tr>
-                  <th scope="col" className={pageStyles.th}>Project</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.project')}</th>
                   {owned.some((p) => p.targetLabel !== undefined) && <th scope="col" className={pageStyles.th}>{t('admin.scope')}</th>}
                   <th scope="col" className={pageStyles.th}>Created</th>
                   <th scope="col" className={pageStyles.th}>{t('admin.updated')}</th>
@@ -178,9 +178,9 @@ export default function AdminUserDetailPage() {
             <table className={pageStyles.table} aria-label={t('admin.projectsSharedWithAccount')}>
               <thead>
                 <tr>
-                  <th scope="col" className={pageStyles.th}>Project</th>
-                  <th scope="col" className={pageStyles.th}>Owner</th>
-                  <th scope="col" className={pageStyles.th}>Level</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.project')}</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.owner')}</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.level')}</th>
                   <th scope="col" className={pageStyles.th}>{t('admin.expires')}</th>
                 </tr>
               </thead>
@@ -189,8 +189,8 @@ export default function AdminUserDetailPage() {
                   <tr key={p.id} className={pageStyles.tr}>
                     <td className={pageStyles.td}>{p.name}</td>
                     <td className={pageStyles.td}><IdentityLabel name={p.owner.name} email={p.owner.email} /></td>
-                    <td className={pageStyles.td}>{p.access === 'write' ? 'Write' : 'Read'}</td>
-                    <td className={pageStyles.td}>{p.expiresAt ? day(p.expiresAt) : 'Never'}</td>
+                    <td className={pageStyles.td}>{p.access === 'write' ? t('admin.write') : t('admin.read')}</td>
+                    <td className={pageStyles.td}>{p.expiresAt ? day(p.expiresAt) : t('admin.never')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -305,7 +305,7 @@ function McpTokensSection({ user, tokens, canRevoke }: {
     try {
       await fetchOk(`${base}/${encodeURIComponent(t.id)}`, { method: 'DELETE' }, t('admin.couldNotRevokeToken'))
     } catch (err) {
-      void alerts.alertError(toApiError(err, 'Could not revoke the token').message, 'MCP token')
+      void alerts.alertError(toApiError(err, t('admin.couldNotRevokeToken')).message, t('admin.mcpToken'))
     }
     await queryClient.invalidateQueries({ queryKey: adminKeys.userTokens(user.id) })
   }
@@ -320,7 +320,7 @@ function McpTokensSection({ user, tokens, canRevoke }: {
     return (
       <div className={pageStyles.errorState}>
         <div className={pageStyles.error} role="alert">{failure.message}</div>
-        <button type="button" className={pageStyles.actionButton} onClick={() => void tokens.refetch()}>Retry</button>
+        <button type="button" className={pageStyles.actionButton} onClick={() => void tokens.refetch()}>{t('admin.retry')}</button>
       </div>
     )
   }
@@ -334,7 +334,7 @@ function McpTokensSection({ user, tokens, canRevoke }: {
             <th scope="col" className={pageStyles.th}>{t('admin.prefix')}</th>
             <th scope="col" className={pageStyles.th}>{t('admin.scopes')}</th>
             <th scope="col" className={pageStyles.th}>{t('admin.lastUsed')}</th>
-            <th scope="col" className={pageStyles.th}>Expires</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.expires')}</th>
             <th scope="col" className={pageStyles.th}>{t('admin.state')}</th>
             {canRevoke && <th scope="col" className={pageStyles.th}>{t('admin.actions')}</th>}
           </tr>
