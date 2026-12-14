@@ -99,7 +99,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
       setData(await res.json())
       setError(null)
     } catch (err) {
-      setError(toApiError(err, 'Could not load scan activity.').message)
+      setError(toApiError(err, t('scans.loadActivityFailed')).message)
     }
   }, [t])
 
@@ -140,7 +140,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
         await refresh()
       }
     } catch (err) {
-      setError(toApiError(err, `Could not ${action} the job.`).message)
+      setError(toApiError(err, t('scans.jobActionFailed').replace('{action}', action === 'cancel' ? t('scans.cancel') : t('scans.reconfirm'))).message)
     } finally {
       setBusyId(null)
     }
@@ -204,7 +204,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
                     onClick={() => act(j.id, 'reconfirm')}
                     title={queueRefusal ?? t('scans.reconfirmJobHint')}
                   >
-                    Re-confirm
+                    {t('scans.reconfirm')}
                   </button>
                 )}
                 {j.source === 'queue' && !isRunning(j.status) && (
@@ -214,7 +214,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
                     onClick={() => act(j.id, 'cancel')}
                     title={queueRefusal ?? t('scans.cancelQueuedJob')}
                   >
-                    Cancel
+                    {t('scans.cancel')}
                   </button>
                 )}
                 {j.source !== 'queue' && <span className={styles.muted}>-</span>}
