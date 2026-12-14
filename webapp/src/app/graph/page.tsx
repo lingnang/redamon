@@ -1260,7 +1260,7 @@ export default function GraphPage() {
     }
     setGvmConfirmAttempted(false)
     setIsGvmModalOpen(true)
-  }, [isViewingPastVersion, alertError])
+  }, [isViewingPastVersion, alertError, t])
 
   const handleConfirmGvm = useCallback(async () => {
     if (isViewingPastVersion) {
@@ -1283,7 +1283,7 @@ export default function GraphPage() {
       setIsGvmModalOpen(false)
       await handleStartFailure('gvm', startErr)
     }
-  }, [startGvm, clearScanLogs, toast, isViewingPastVersion, alertError, getGvmStartError, handleStartFailure])
+  }, [startGvm, clearScanLogs, toast, isViewingPastVersion, alertError, getGvmStartError, handleStartFailure, t])
 
   const handleDownloadGvmJSON = useCallback(async () => {
     if (!projectId) return
@@ -1311,7 +1311,7 @@ export default function GraphPage() {
       // Temporary -> Cancel / Add to queue; permanent -> error (Scan Queue Phase 3).
       await handleStartFailure('github_hunt', getGithubStartError?.())
     }
-  }, [startGithubHunt, clearScanLogs, toast, isViewingPastVersion, alertError, getGithubStartError, handleStartFailure])
+  }, [startGithubHunt, clearScanLogs, toast, isViewingPastVersion, alertError, getGithubStartError, handleStartFailure, t])
 
   const handleDownloadGithubHuntJSON = useCallback(async () => {
     if (!projectId) return
@@ -1337,7 +1337,7 @@ export default function GraphPage() {
     } catch {
       await handleStartFailure('trufflehog', getTrufflehogStartError?.(), { source })
     }
-  }, [startTrufflehog, clearScanLogs, toast, isViewingPastVersion, getTrufflehogStartError, handleStartFailure])
+  }, [startTrufflehog, clearScanLogs, toast, isViewingPastVersion, getTrufflehogStartError, handleStartFailure, t])
 
   const handleDownloadTrufflehogJSON = useCallback(async () => {
     if (!projectId) return
