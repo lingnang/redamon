@@ -3,6 +3,7 @@
 import React, { KeyboardEvent, useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Send, Loader2, Square, Play, Zap, X, Download, Upload } from 'lucide-react'
 import { useAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { readApiError, toApiError } from '@/lib/apiError'
 import styles from './AIAssistantDrawer.module.css'
 import type { ActiveSkill } from './hooks/useSendHandlers'
@@ -99,6 +100,7 @@ export function InputArea({
   userResizedRef,
 }: InputAreaProps) {
   const { alert: showAlert, alertError } = useAlertModal()
+  const { t } = useI18n()
   const [skills, setSkills] = useState<ChatSkillSummary[]>([])
   const [skillsFetched, setSkillsFetched] = useState(false)
   // Shown in place of "No Chat Skills yet": a failed read is not an empty list.
@@ -118,7 +120,7 @@ export function InputArea({
     let cancelled = false
     fetch(`/api/users/${userId}/chat-skills`)
       .then(async (res: Response) => {
-        if (!res.ok) throw await readApiError(res, 'Chat Skills could not be loaded')
+        if (!res.ok) throw await readApiError(res, t('assistant.chatSkillsLoadFailed'))
         return res.json()
       })
       .then((data: ChatSkillSummary[]) => {
@@ -130,7 +132,7 @@ export function InputArea({
       })
       .catch((err: unknown) => {
         if (cancelled) return
-        setSkillsError(toApiError(err, 'Chat Skills could not be loaded').message)
+        setSkillsError(toApiError(err, t('assistant.chatSkillsLoadFailed')).message)
         setSkillsFetched(true)
       })
     return () => { cancelled = true }
@@ -201,14 +203,14 @@ export function InputArea({
     setImporting(true)
     try {
       const res = await fetch(`/api/users/${userId}/chat-skills/import-community`, { method: 'POST' })
-      if (!res.ok) throw await readApiError(res, 'Failed to import community chat skills')
+      if (!res.ok) throw await readApiError(res, t('assistant.communityImportFailed'))
       // Skills may have landed even when the answer cannot be read.
       setSkillsFetched(false)
       const data = await res.json().catch(() => null)
       if (data) showAlert(chatImportSummary(data))
       else alertError(`Failed to read the import's answer (invalid_json · HTTP ${res.status}). Check your Chat Skills list.`)
     } catch (err) {
-      alertError(toApiError(err, 'Failed to import community chat skills').message)
+      alertError(toApiError(err, t('assistant.communityImportFailed')).message)
     }
     setImporting(false)
   }, [userId, importing, showAlert, alertError])
@@ -228,10 +230,10 @@ export function InputArea({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, content, category: 'general' }),
         })
-        if (!res.ok) throw await readApiError(res, 'Failed to upload the chat skill')
+        if (!res.ok) throw await readApiError(res, t('assistant.skillUploadFailed'))
         setSkillsFetched(false) // refresh
       } catch (err) {
-        alertError(toApiError(err, 'Failed to upload the chat skill').message)
+        alertError(toApiError(err, t('assistant.skillUploadFailed')).message)
       }
       setUploading(false)
     }
@@ -334,7 +336,7 @@ export function InputArea({
               disabled={importing}
             >
               <Download size={11} />
-              {importing ? 'Importing...' : 'Import from Community'}
+              {importing ? t('assistant.importing') : t('assistant.importCommunity')}
             </button>
             <button
               className={styles.skillDropdownActionBtn}
@@ -345,7 +347,7 @@ export function InputArea({
               disabled={uploading}
             >
               <Upload size={11} />
-              {uploading ? 'Uploading...' : 'Upload .md'}
+              {uploading ? t('assistant.uploading') : t('assistant.uploadMarkdown')}
             </button>
           </div>
         )}
@@ -353,8 +355,8 @@ export function InputArea({
         {flat.length === 0 ? (
           <div className={styles.skillDropdownEmpty}>
             {skills.length === 0
-              ? skillsError ?? 'No Chat Skills yet. Import from community or upload a .md file above.'
-              : 'No matching skills'}
+              ? skillsError ?? t('assistant.noChatSkills')
+              : t('assistant.noMatchingSkills')}
           </div>
         ) : (
           <>
@@ -384,9 +386,9 @@ export function InputArea({
               ))
             })()}
             <div className={styles.skillDropdownHint}>
-              <span><kbd>↑↓</kbd> navigate</span>
-              <span><kbd>Enter</kbd> select</span>
-              <span><kbd>Esc</kbd> close</span>
+              <span><kbd>↑↓</kbd> {t('assistant.navigate')}</span>
+              <span><kbd>Enter</kbd> {t('assistant.select')}</span>
+              <span><kbd>Esc</kbd> {t('assistant.close')}</span>
             </div>
           </>
         )}
@@ -428,8 +430,8 @@ export function InputArea({
             <button
               className={styles.activeSkillRemove}
               onClick={() => setActiveSkill(null)}
-              aria-label="Remove active skill"
-              title="Remove active skill"
+              aria-label={t('assistant.removeActiveSkill')}
+              title={t('assistant.removeActiveSkill')}
               type="button"
             >
               <X size={10} />
@@ -454,16 +456,16 @@ export function InputArea({
             }}
             placeholder={
               !isConnected
-                ? 'Connecting to agent...'
+                ? t('assistant.connectingToAgent')
                 : awaitingApproval
-                ? 'Respond to the approval request above...'
+                ? t('assistant.respondApproval')
                 : awaitingQuestion
-                ? 'Answer the question above...'
+                ? t('assistant.answerQuestion')
                 : isStopped
-                ? 'Agent stopped. Click resume to continue...'
+                ? t('assistant.agentStopped')
                 : isLoading
-                ? 'Send guidance to the agent...'
-                : 'Ask a question or type /skill...'
+                ? t('assistant.sendGuidance')
+                : t('assistant.askOrSkill')
             }
             rows={2}
             disabled={awaitingApproval || awaitingQuestion || awaitingToolConfirmation || !isConnected || isStopped}
@@ -476,8 +478,8 @@ export function InputArea({
                 setShowAutocomplete(false)
                 setSelectedIndex(0)
               }}
-              aria-label="Browse skills"
-              title="Browse Chat Skills"
+              aria-label={t('assistant.browseSkills')}
+              title={t('assistant.browseChatSkills')}
               type="button"
             >
               <Zap size={13} />
@@ -487,8 +489,8 @@ export function InputArea({
                 className={`${styles.stopResumeButton} ${isStopped ? styles.resumeButton : styles.stopButton}`}
                 onClick={isStopped ? handleResume : handleStop}
                 disabled={isStopping}
-                aria-label={isStopping ? 'Stopping...' : isStopped ? 'Resume agent' : 'Stop agent'}
-                title={isStopping ? 'Stopping...' : isStopped ? 'Resume execution' : 'Stop execution'}
+                aria-label={isStopping ? t('assistant.stopping') : isStopped ? t('assistant.resumeAgent') : t('assistant.stopAgent')}
+                title={isStopping ? t('assistant.stopping') : isStopped ? t('assistant.resumeExecution') : t('assistant.stopExecution')}
               >
                 {isStopping ? <Loader2 size={13} className={styles.spinner} /> : isStopped ? <Play size={13} /> : <Square size={13} />}
               </button>
@@ -497,7 +499,7 @@ export function InputArea({
               className={styles.sendButton}
               onClick={handleSend}
               disabled={!inputValue.trim() || awaitingApproval || awaitingQuestion || awaitingToolConfirmation || !isConnected || isStopped}
-              aria-label="Send message"
+              aria-label={t('assistant.sendMessage')}
             >
               <Send size={13} />
             </button>
