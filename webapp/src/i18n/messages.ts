@@ -14,6 +14,10 @@ export const messages = {
     'settings.apiKeys': 'API Keys',
     'settings.userScopedShort': 'User-Scoped',
     'settings.loading': 'Loading...',
+    'assistant.informational': 'Informational',
+    'assistant.exploitation': 'Exploitation',
+    'assistant.postExploitation': 'Post-Exploitation',
+    'assistant.succeeded': 'succeeded'
     'assistant.deleteSession': 'Delete session',
     'assistant.deleting': 'Deleting…',
     'assistant.delete': 'Delete',
@@ -214,6 +218,10 @@ export const messages = {
     'admin.section.instance': 'Instance',
   },
   'zh-CN': {
+    'assistant.informational': '信息收集',
+    'assistant.exploitation': '漏洞利用',
+    'assistant.postExploitation': '后渗透',
+    'assistant.succeeded': '项成功'
     'assistant.deleteSession': '删除会话',
     'assistant.deleting': '正在删除…',
     'assistant.delete': '删除',
