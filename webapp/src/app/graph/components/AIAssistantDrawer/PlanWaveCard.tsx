@@ -10,6 +10,7 @@
 import { useState } from 'react'
 import { Layers, ChevronDown, ChevronRight, Loader2, CheckCircle2, XCircle, AlertTriangle, Check } from 'lucide-react'
 import styles from './PlanWaveCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ToolExecutionCard } from './ToolExecutionCard'
 import type { PlanWaveItem } from './AgentTimeline'
 
@@ -27,6 +28,7 @@ interface PlanWaveCardProps {
 
 export function PlanWaveCard({ item, isExpanded, onToggleExpand, missingApiKeys, onAddApiKey, onApprove, onReject, onToolStop }: PlanWaveCardProps) {
   const [expandedTools, setExpandedTools] = useState<Set<string>>(new Set())
+  const { t } = useI18n()
 
   const toggleToolExpand = (toolId: string) => {
     setExpandedTools(prev => {
@@ -62,15 +64,15 @@ export function PlanWaveCard({ item, isExpanded, onToggleExpand, missingApiKeys,
   const getStatusText = () => {
     switch (item.status) {
       case 'running':
-        return `Running ${completedCount}/${item.tool_count}`
+        return `${t('assistant.running')} ${completedCount}/${item.tool_count}`
       case 'pending_approval':
-        return item.approving ? 'Starting...' : 'Awaiting approval'
+        return item.approving ? t('assistant.starting') : t('assistant.awaitingApproval')
       case 'success':
-        return `${successCount}/${item.tool_count} completed`
+        return `${successCount}/${item.tool_count} ${t('assistant.completed')}`
       case 'partial':
-        return `${successCount}/${item.tool_count} succeeded`
+        return `${successCount}/${item.tool_count} ${t('assistant.succeeded')}`
       case 'error':
-        return 'Failed'
+        return t('assistant.failed')
       default:
         return ''
     }
@@ -118,11 +120,11 @@ export function PlanWaveCard({ item, isExpanded, onToggleExpand, missingApiKeys,
             {item.status === 'pending_approval' && onApprove && (
               <div className={styles.confirmActions}>
                 {item.approving ? (
-                  <span className={styles.allowedChip}><Check size={11} /> Allowed</span>
+                  <span className={styles.allowedChip}><Check size={11} /> {t('assistant.allowed')}</span>
                 ) : (
                   <>
-                    <button className={styles.allowBtn} onClick={(e) => { e.stopPropagation(); onApprove() }}>Allow</button>
-                    <button className={styles.denyBtn} onClick={(e) => { e.stopPropagation(); onReject?.() }}>Deny</button>
+                    <button className={styles.allowBtn} onClick={(e) => { e.stopPropagation(); onApprove() }}>{t('assistant.allow')}</button>
+                    <button className={styles.denyBtn} onClick={(e) => { e.stopPropagation(); onReject?.() }}>{t('assistant.deny')}</button>
                   </>
                 )}
               </div>
@@ -159,7 +161,7 @@ export function PlanWaveCard({ item, isExpanded, onToggleExpand, missingApiKeys,
           {/* Wave Analysis (from think_node) */}
           {item.interpretation && (
             <div className={styles.analysisSection}>
-              <div className={styles.analysisSectionLabel}>Analysis</div>
+              <div className={styles.analysisSectionLabel}>{t('assistant.analysis')}</div>
               <p className={styles.analysisText}>{item.interpretation}</p>
             </div>
           )}
@@ -167,7 +169,7 @@ export function PlanWaveCard({ item, isExpanded, onToggleExpand, missingApiKeys,
           {/* Actionable Findings */}
           {item.actionable_findings && item.actionable_findings.length > 0 && (
             <div className={styles.analysisSection}>
-              <div className={styles.analysisSectionLabel}>Actionable Findings</div>
+              <div className={styles.analysisSectionLabel}>{t('assistant.actionableFindings')}</div>
               <ul className={styles.findingsList}>
                 {item.actionable_findings.map((finding, index) => (
                   <li key={index} className={styles.findingItem}>{finding}</li>
@@ -179,7 +181,7 @@ export function PlanWaveCard({ item, isExpanded, onToggleExpand, missingApiKeys,
           {/* Recommended Next Steps */}
           {item.recommended_next_steps && item.recommended_next_steps.length > 0 && (
             <div className={styles.analysisSection}>
-              <div className={styles.analysisSectionLabel}>Recommended Next Steps</div>
+              <div className={styles.analysisSectionLabel}>{t('assistant.recommendedNextSteps')}</div>
               <ul className={styles.stepsList}>
                 {item.recommended_next_steps.map((step, index) => (
                   <li key={index} className={styles.stepItem}>{step}</li>
