@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { FileText, Download, ExternalLink, Trash2, Loader2, AlertCircle, Sparkles, ChevronDown } from 'lucide-react'
 import { useAllReports, type ReportMeta } from '@/hooks/useReports'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useProjects } from '@/hooks/useProjects'
 import { useProject } from '@/providers/ProjectProvider'
 import { projectTargetLabel } from '@/lib/projectSummary'
@@ -54,6 +55,7 @@ function riskClass(label?: string): string {
 }
 
 export default function ReportsPage() {
+  const { t } = useI18n()
   const { userId } = useProject()
   const toast = useToast()
   const {
@@ -133,7 +135,7 @@ export default function ReportsPage() {
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <FileText size={18} />
-          <h2 className={styles.title}>Pentest Reports</h2>
+          <h2 className={styles.title}>{t('reports.title')}</h2>
           {/* Only the loaded pages are counted, so a list with more to load says so. */}
           <span className={styles.count}>{reports.length}{hasNextPage ? '+' : ''}</span>
           <WikiInfoButton target="reports" title="Open Pentest Reports wiki page" />
@@ -147,7 +149,7 @@ export default function ReportsPage() {
               onChange={(e) => setSelectedProjectId(e.target.value)}
               disabled={isGenerating}
             >
-              <option value="">Select project...</option>
+              <option value="">{t('reports.selectProject')}</option>
               {projects?.map(p => {
                 const target = projectTargetLabel(p)
                 return (
@@ -168,12 +170,12 @@ export default function ReportsPage() {
             {isGenerating ? (
               <>
                 <Loader2 size={13} className={styles.spin} />
-                <span>Generating...</span>
+                <span>{t('reports.generating')}</span>
               </>
             ) : (
               <>
                 <FileText size={13} />
-                <span>Generate Report</span>
+                <span>{t('reports.generate')}</span>
               </>
             )}
           </button>
@@ -207,20 +209,20 @@ export default function ReportsPage() {
       {isLoading ? (
         <div className={styles.empty}>
           <Loader2 size={20} className={styles.spin} />
-          <span>Loading reports...</span>
+          <span>{t('reports.loading')}</span>
         </div>
       ) : listError && reports.length === 0 ? (
         // A failed list is not an empty one: "No reports generated yet" hid it.
         <div className={styles.error} role="alert">
           <AlertCircle size={13} />
-          <span>Failed to load reports: {errorMessage(listError, 'Failed to fetch reports')}</span>
+          <span>{t('reports.failed')} {errorMessage(listError, 'Failed to fetch reports')}</span>
         </div>
       ) : reports.length === 0 ? (
         <div className={styles.empty}>
           <FileText size={32} className={styles.emptyIcon} />
-          <p className={styles.emptyTitle}>No reports generated yet</p>
+          <p className={styles.emptyTitle}>{t('reports.emptyTitle')}</p>
           <p className={styles.emptyHint}>
-            Select a project above and generate a professional pentest report from your graph data, vulnerability findings, and remediations.
+            {t('reports.emptyHint')}
           </p>
         </div>
       ) : (
