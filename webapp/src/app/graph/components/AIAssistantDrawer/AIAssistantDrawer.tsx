@@ -485,11 +485,11 @@ export function AIAssistantDrawer({
     handleApproval(decision)
   }, [handleApproval, toast, t])
   const guardedAnswer = useCallback(() => {
-    if (!isConnectedRef.current) { toast.error(DECISION_NOT_SENT, 'Not connected'); return }
+    if (!isConnectedRef.current) { toast.error(t('assistant.decisionNotSent'), t('assistant.notConnected')); return }
     handleAnswer()
   }, [handleAnswer, toast, t])
   const guardedToolConfirmation = useCallback((itemId: string, decision: 'approve' | 'reject') => {
-    if (!isConnectedRef.current) { toast.error(DECISION_NOT_SENT, 'Not connected'); return }
+    if (!isConnectedRef.current) { toast.error(t('assistant.decisionNotSent'), t('assistant.notConnected')); return }
     handleTimelineToolConfirmation(itemId, decision)
   }, [handleTimelineToolConfirmation, toast, t])
 
@@ -510,7 +510,7 @@ export function AIAssistantDrawer({
       setIsLoading(true)
       sendQueryForRun(query, shown)
     }
-  }, [sendQueryForRun, setChatItems, setIsLoading, toast, cancelPendingRestore])
+  }, [sendQueryForRun, setChatItems, setIsLoading, toast, cancelPendingRestore, t])
 
   // ─── Markdown download ────────────────────────────────────────────────────
   const { handleDownloadMarkdown } = useDownloadMarkdown({
