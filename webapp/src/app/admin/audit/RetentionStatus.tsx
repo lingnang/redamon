@@ -2,7 +2,7 @@
 
 import { History } from 'lucide-react'
 import { GuardedLink } from '@/components/GuardedLink'
-import { keptText, retentionOf, type RetentionView } from '../instance/AuditRetentionPanel'
+import { retentionOf, type RetentionView } from '../instance/AuditRetentionPanel'
 import type { InstanceSettingsView } from '../instance/instanceView'
 import { useInstanceSettings } from '../instance/useInstanceSettings'
 import styles from './audit.module.css'
