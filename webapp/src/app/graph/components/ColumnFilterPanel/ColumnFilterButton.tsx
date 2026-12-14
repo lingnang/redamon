@@ -5,6 +5,7 @@ import { Filter, ChevronDown } from 'lucide-react'
 import { ColumnFilterPanel } from './ColumnFilterPanel'
 import type { CellAccessor, ColumnFilter, ColumnKind, ColumnProfile } from '../../utils/columnFilters'
 import styles from './ColumnFilterButton.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** Icon size is fixed here rather than passed in - it is the thing that drifted. */
 const ICON = 12
@@ -65,10 +66,10 @@ export function ColumnFilterButton<R>({
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title="Filter rows by column"
+        title={t('redzone.filterRowsByColumn')}
       >
         <Filter size={ICON} />
-        <span>Filters</span>
+        <span>{t('redzone.filters')}</span>
         {activeCount > 0 && <span className={styles.count}>{activeCount}</span>}
         <ChevronDown size={ICON} />
       </button>
