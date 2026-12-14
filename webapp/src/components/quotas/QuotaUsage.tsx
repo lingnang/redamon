@@ -23,11 +23,11 @@ type View =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; report: QuotaReportView }
 
-function fromWords(s: Source, own: boolean, t: (key: string) => string): string {
+function fromWords(s: Source, own: boolean, labels: { setForYou: string; setForAccount: string; permissionSet: string; instanceDefault: string }): string {
   switch (s.kind) {
-    case 'user': return own ? t('admin.quotaSetForYou') : t('admin.quotaSetForAccount')
-    case 'set': return `${t('admin.permissionSet')} ${s.setName ?? s.setId}`
-    case 'default': return t('admin.instanceDefault')
+    case 'user': return own ? labels.setForYou : labels.setForAccount
+    case 'set': return `${labels.permissionSet} ${s.setName ?? s.setId}`
+    case 'default': return labels.instanceDefault
     default: return ''
   }
 }
@@ -44,6 +44,7 @@ export function QuotaUsage({ userId, own, classes = {} }: {
   classes?: { section?: string; title?: string }
 }) {
   const { t } = useI18n()
+  const quotaSourceLabels = { setForYou: t('admin.quotaSetForYou'), setForAccount: t('admin.quotaSetForAccount'), permissionSet: t('admin.permissionSet'), instanceDefault: t('admin.instanceDefault') }
   const [view, setView] = useState<View>({ kind: 'loading' })
 
   const load = useCallback(async () => {
@@ -102,7 +103,7 @@ export function QuotaUsage({ userId, own, classes = {} }: {
                   <th scope="row">{({ maxProjects: t('admin.quotaProjectsOwned'), maxConcurrentScans: t('admin.quotaScansAtOnce'), maxConcurrentAgentRuns: t('admin.quotaAgentRunsAtOnce'), maxMcpTokens: t('admin.quotaMcpTokens'), maxMcpTokenExpiryDays: t('admin.quotaMcpTokenLifetime'), llmDailyCalls: t('admin.quotaModelCallsPerDay') } as Record<QuotaField, string>)[spec.field]}</th>
                   <td>{limit === null ? t('admin.unlimited') : `${limit} ${({ projects: t('admin.projectsUnit'), scans: t('admin.scansUnit'), runs: t('admin.runsUnit'), tokens: t('admin.tokensUnit'), days: t('admin.daysUnit'), calls: t('admin.callsUnit') } as Record<string, string>)[spec.unit] ?? spec.unit}`}</td>
                   <td>{used === undefined ? t('admin.countedWhenStarts') : String(used)}</td>
-                  <td>{fromWords(view.report.sources[spec.field], own, t)}</td>
+                  <td>{fromWords(view.report.sources[spec.field], own, quotaSourceLabels)}</td>
                 </tr>
               )
             })}
