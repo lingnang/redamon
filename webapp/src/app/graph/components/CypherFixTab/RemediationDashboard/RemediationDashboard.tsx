@@ -16,6 +16,7 @@ import type {
 } from '@/lib/cypherfix-types'
 import { SEVERITY_ORDER, isAgentVerified } from '@/lib/cypherfix-types'
 import styles from './RemediationDashboard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import { UpdatedAtCell, UpdatedAtTh, sortByUpdatedAt, useUpdatedAtSortDir } from '@/app/graph/components/RedZoneTables/updatedAt'
 
 interface RemediationDashboardProps {
@@ -57,6 +58,7 @@ export function RemediationDashboard({
   projectId,
   userId,
 }: RemediationDashboardProps) {
+  const { t } = useI18n()
   // Summary stats
   const stats = useMemo(() => {
     const bySeverity: Record<string, number> = {}
@@ -95,8 +97,8 @@ export function RemediationDashboard({
   if (error) {
     return (
       <div className={styles.errorState}>
-        <p>Failed to load remediations: {error.message}</p>
-        <button className={styles.retryBtn} onClick={onRefresh}>Retry</button>
+        <p>{t('cypherfix.loadFailed')}: {error.message}</p>
+        <button className={styles.retryBtn} onClick={onRefresh}>{t('cypherfix.retry')}</button>
       </div>
     )
   }
@@ -107,17 +109,17 @@ export function RemediationDashboard({
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <h3 className={styles.title}>
-            Remediations
+            {t('cypherfix.remediations')}
             <span className={styles.count}>{stats.total}</span>
           </h3>
           {stats.bySeverity.critical && (
             <span className={styles.criticalBadge}>
-              {stats.bySeverity.critical} critical
+              {stats.bySeverity.critical} {t('cypherfix.critical')}
             </span>
           )}
         </div>
         <div className={styles.headerRight}>
-          <button className={styles.iconBtn} onClick={onRefresh} title="Refresh">
+          <button className={styles.iconBtn} onClick={onRefresh} title={t('cypherfix.refresh')}>
             <RefreshCw size={14} className={isLoading ? styles.spinning : ''} />
           </button>
           <TriageRunButton
@@ -144,17 +146,17 @@ export function RemediationDashboard({
       {/* Table */}
       <div className={styles.tableWrapper}>
         {isLoading && remediations.length === 0 ? (
-          <div className={styles.loading}>Loading remediations...</div>
+          <div className={styles.loading}>{t('cypherfix.loadingRemediations')}</div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
                 <th className={styles.thPriority}>#</th>
-                <th className={styles.thSeverity}>Severity</th>
-                <th className={styles.thTitle}>Title</th>
-                <th className={styles.thType}>Type</th>
-                <th className={styles.thStatus}>Status</th>
-                <th className={styles.thCve}>CVEs</th>
+                <th className={styles.thSeverity}>{t('cypherfix.severity')}</th>
+                <th className={styles.thTitle}>{t('cypherfix.title')}</th>
+                <th className={styles.thType}>{t('cypherfix.type')}</th>
+                <th className={styles.thStatus}>{t('cypherfix.status')}</th>
+                <th className={styles.thCve}>{t('cypherfix.cves')}</th>
                 <UpdatedAtTh dir={sortDir} onToggle={toggleUpdatedSort} />
                 <th className={styles.thActions}></th>
               </tr>
@@ -173,13 +175,13 @@ export function RemediationDashboard({
                   <td className={styles.tdTitle}>
                     <span className={styles.remTitle}>{rem.title}</span>
                     {rem.exploitAvailable && (
-                      <span className={styles.exploitTag}>exploit</span>
+                      <span className={styles.exploitTag}>{t('cypherfix.exploit')}</span>
                     )}
                     {rem.cisaKev && (
                       <span className={styles.kevTag}>KEV</span>
                     )}
                     {isAgentVerified(rem) && (
-                      <span className={styles.agentTag} title="Fixes findings the RedAmon agent recorded itself">Agent-verified</span>
+                      <span className={styles.agentTag} title={t('cypherfix.agentVerifiedHint')}>{t('cypherfix.agentVerified')}</span>
                     )}
                   </td>
                   <td className={styles.tdType}>
@@ -209,7 +211,7 @@ export function RemediationDashboard({
                       {rem.status === 'pending' && (
                         <button
                           className={styles.actionBtn}
-                          title="Dismiss"
+                          title={t('cypherfix.dismiss')}
                           onClick={() => onDismiss(rem.id)}
                         >
                           <XCircle size={14} />
@@ -217,7 +219,7 @@ export function RemediationDashboard({
                       )}
                       <button
                         className={styles.actionBtn}
-                        title="Delete"
+                        title={t('cypherfix.delete')}
                         onClick={() => onDelete(rem.id)}
                       >
                         <Trash2 size={14} />
