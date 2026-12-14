@@ -55,6 +55,7 @@ export const TriageProgress = memo(function TriageProgress({
   const { t } = useI18n()
   if (!isVisible) return null
 
+  const displayTitle = title === 'Vulnerability Triage' ? t('cypherfix.vulnerabilityTriage') : title
   const isRunning = status === 'running' || status === 'connecting'
   const isCompleted = status === 'completed'
   const isError = status === 'error'
@@ -74,9 +75,9 @@ export const TriageProgress = memo(function TriageProgress({
             {isError && <AlertCircle size={16} className={styles.errorIcon} />}
             {isStopped && <CircleStop size={16} className={styles.stoppedIcon} />}
             <span className={styles.headerTitle}>
-              {isCompleted ? `${title} ${t('cypherfix.complete')}`
-                : isError ? `${title} ${t('cypherfix.failed')}`
-                  : isStopped ? `${title} ${t('cypherfix.stopped')}` : title}
+              {isCompleted ? `${displayTitle} ${t('cypherfix.complete')}`
+                : isError ? `${displayTitle} ${t('cypherfix.failed')}`
+                  : isStopped ? `${displayTitle} ${t('cypherfix.stopped')}` : displayTitle}
             </span>
           </div>
           <div className={styles.headerRight}>
@@ -84,7 +85,7 @@ export const TriageProgress = memo(function TriageProgress({
               // Hiding is not stopping: the run goes on, and the page shows it
               // as its banner.
               <button className={styles.stopBtn} onClick={onClose} title={t('cypherfix.hideRunContinues')}>
-                Hide
+                {t('cypherfix.hide')}
               </button>
             )}
             {isRunning && (
@@ -94,7 +95,7 @@ export const TriageProgress = memo(function TriageProgress({
                 disabled={isPublishing}
                 title={isPublishing ? PUBLISHING_STOP_REFUSAL : t('cypherfix.stopRunNothingPublished')}
               >
-                Stop
+                {t('cypherfix.stop')}
               </button>
             )}
             {(isCompleted || isError || isStopped) && (
