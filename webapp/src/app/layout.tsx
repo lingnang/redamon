@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import '@/styles/index.css'
+import { I18nProvider } from '@/i18n/I18nProvider'
 import { QueryProvider } from '@/providers/QueryProvider'
 import { AuthProvider } from '@/providers/AuthProvider'
 import { ProjectProvider } from '@/providers/ProjectProvider'
@@ -81,27 +82,29 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <QueryProvider>
-          <AuthProvider>
-            <ThemeDbBridge />
-            <ProjectProvider>
-              <ToastProvider>
-                <AlertProvider>
-                  <FeatureModelGateProvider>
-                    <NavigationGuardProvider>
-                      <AppLayout>
-                        {/* Around the page only: a page that suspends leaves the header,
-                            footer and providers up. ProjectProvider reads useSearchParams()
-                            outside it, which holds only while this layout is force-dynamic. */}
-                        <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
-                      </AppLayout>
-                    </NavigationGuardProvider>
-                  </FeatureModelGateProvider>
-                </AlertProvider>
-              </ToastProvider>
-            </ProjectProvider>
-          </AuthProvider>
-        </QueryProvider>
+        <I18nProvider>
+          <QueryProvider>
+            <AuthProvider>
+              <ThemeDbBridge />
+              <ProjectProvider>
+                <ToastProvider>
+                  <AlertProvider>
+                    <FeatureModelGateProvider>
+                      <NavigationGuardProvider>
+                        <AppLayout>
+                          {/* Around the page only: a page that suspends leaves the header,
+                              footer and providers up. ProjectProvider reads useSearchParams()
+                              outside it, which holds only while this layout is force-dynamic. */}
+                          <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+                        </AppLayout>
+                      </NavigationGuardProvider>
+                    </FeatureModelGateProvider>
+                  </AlertProvider>
+                </ToastProvider>
+              </ProjectProvider>
+            </AuthProvider>
+          </QueryProvider>
+        </I18nProvider>
       </body>
     </html>
   )
