@@ -5,6 +5,7 @@ import { useAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { fetchJson } from '@/lib/apiError'
 import pageStyles from '@/app/settings/users/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ForcedActionProps {
   /** The button's text, and its accessible name with the target (`aria-label`). */
@@ -30,11 +31,12 @@ interface ForcedActionProps {
 export function ForcedAction({
   label, ariaLabel, confirmTitle, confirmMessage, stepUpMessage, confirmLabel, url, failure, onDone,
 }: ForcedActionProps) {
+  const { t } = useI18n()
   const alerts = useAlertModal()
   const [asking, setAsking] = useState(false)
 
   async function start() {
-    if (await alerts.dangerConfirm(confirmMessage, confirmTitle, { confirmLabel: 'Continue' })) setAsking(true)
+    if (await alerts.dangerConfirm(confirmMessage, confirmTitle, { confirmLabel: t('admin.continue') })) setAsking(true)
   }
 
   async function run(password: string) {
