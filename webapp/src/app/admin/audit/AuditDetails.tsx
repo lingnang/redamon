@@ -34,7 +34,7 @@ export function AuditDetails({ entry, onClose }: { entry: AuditEntryView | null;
   }, [entry, attempt])
 
   if (!entry) return null
-  const title = entry.kind === 'audit' ? entry.label : entry.kind === 'act_as' ? entry.label : `${entry.field} changed`
+  const title = entry.kind === 'audit' ? entry.label : entry.kind === 'act_as' ? entry.label : `${entry.field} ${t('admin.changed')}`
   return (
     <Modal isOpen onClose={onClose} title={title} size="large">
       <dl className={styles.facts}>
@@ -47,7 +47,7 @@ export function AuditDetails({ entry, onClose }: { entry: AuditEntryView | null;
             <dt>{t('admin.accountActedAs')}</dt><dd><Person person={entry.target} /></dd>
             <dt>{t('admin.event')}</dt><dd><code>{entry.event}</code></dd>
             <dt>{t('admin.reason')}</dt><dd>{entry.reason ?? '—'}</dd>
-            <dt>Duration</dt><dd>{entry.durationMinutes !== null ? `${entry.durationMinutes} ${t('admin.minutes')}` : '—'}</dd>
+            <dt>{t('admin.duration')}</dt><dd>{entry.durationMinutes !== null ? `${entry.durationMinutes} ${t('admin.minutes')}` : '—'}</dd>
             <dt>{t('admin.endedBy')}</dt><dd>{entry.endedBy ?? '—'}</dd>
             <dt>{t('admin.source')}</dt><dd>{entry.source}</dd>
           </>
