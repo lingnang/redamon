@@ -5,6 +5,7 @@ import { readApiError } from '@/lib/apiError'
 import { failureText } from '@/components/settings/failureText'
 import { ForbiddenNotice, forbiddenPermission } from '@/components/auth/ForbiddenNotice'
 import { QUOTA_FIELD_SPECS, type QuotaField } from '@/app/admin/instance/quotaModel'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type Source = { kind: 'user' | 'default' | 'off' | 'root' } | { kind: 'set'; setId: string; setName?: string }
 
@@ -22,13 +23,11 @@ type View =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; report: QuotaReportView }
 
-const LOAD_FAILED = "Couldn't load the quota"
-
-function fromWords(s: Source, own: boolean): string {
+function fromWords(s: Source, own: boolean, t: (key: string) => string): string {
   switch (s.kind) {
-    case 'user': return own ? 'Set for you' : 'Set for this account'
-    case 'set': return `Permission set ${s.setName ?? s.setId}`
-    case 'default': return 'Instance default'
+    case 'user': return own ? t('admin.quotaSetForYou') : t('admin.quotaSetForAccount')
+    case 'set': return `${t('admin.permissionSet')} ${s.setName ?? s.setId}`
+    case 'default': return t('admin.instanceDefault')
     default: return ''
   }
 }
@@ -44,6 +43,7 @@ export function QuotaUsage({ userId, own, classes = {} }: {
   /** The host page's section and heading classes, so the section looks like its neighbours. */
   classes?: { section?: string; title?: string }
 }) {
+  const { t } = useI18n()
   const [view, setView] = useState<View>({ kind: 'loading' })
 
   const load = useCallback(async () => {
