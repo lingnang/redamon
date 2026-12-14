@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { Shield, Target, Zap, ChevronDown } from 'lucide-react'
 import { INFORMATIONAL_GROUPS, EXPLOITATION_GROUPS, POST_EXPLOITATION_GROUPS } from './suggestionData'
 import styles from './AIAssistantDrawer.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SuggestionPanelsProps {
   isConnected: boolean
@@ -11,6 +12,7 @@ interface SuggestionPanelsProps {
 }
 
 export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanelsProps) {
+  const { t } = useI18n()
   const [openTemplateGroup, setOpenTemplateGroup] = useState<string | null>(null)
   const [openInfoSubGroup, setOpenInfoSubGroup] = useState<string | null>(null)
   const [openExploitSubGroup, setOpenExploitSubGroup] = useState<string | null>(null)
@@ -26,7 +28,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
           style={{ '--tg-color': 'var(--text-tertiary)' } as React.CSSProperties}
         >
           <Shield size={14} />
-          <span>Informational</span>
+          <span>{t('assistant.informational')}</span>
           <ChevronDown size={14} className={styles.templateGroupChevron} />
         </button>
         {openTemplateGroup === 'informational' && (
@@ -68,7 +70,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
           style={{ '--tg-color': 'var(--status-warning)' } as React.CSSProperties}
         >
           <Target size={14} />
-          <span>Exploitation</span>
+          <span>{t('assistant.exploitation')}</span>
           <ChevronDown size={14} className={styles.templateGroupChevron} />
         </button>
         {openTemplateGroup === 'exploitation' && (
@@ -110,7 +112,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
           style={{ '--tg-color': 'var(--status-error)' } as React.CSSProperties}
         >
           <Zap size={14} />
-          <span>Post-Exploitation</span>
+          <span>{t('assistant.postExploitation')}</span>
           <ChevronDown size={14} className={styles.templateGroupChevron} />
         </button>
         {openTemplateGroup === 'post_exploitation' && (
