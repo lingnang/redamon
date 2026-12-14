@@ -6,6 +6,7 @@ import { StealthIcon } from '@/components/icons/StealthIcon'
 import { TestingModeChip } from './TestingModeChip'
 import { Tooltip } from '@/components/ui/Tooltip/Tooltip'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import { PluginIcon } from '@/components/plugins/pluginIcons'
 import { usePluginContributions } from '@/hooks/usePluginContributions'
@@ -83,6 +84,7 @@ export function PhaseIndicatorBar({
   conversationId,
   onRunPluginAction,
 }: PhaseIndicatorBarProps) {
+  const { t } = useI18n()
   const PhaseIcon = PHASE_CONFIG[currentPhase].icon
   const { userId } = useProject()
   // On a project the person does not own (step 5.7) the agent runs on the OWNER's MCP servers and
@@ -156,14 +158,14 @@ export function PhaseIndicatorBar({
             interactive
             content={
               <div className={styles.phaseToolsTooltip}>
-                <div className={styles.phaseToolsHeader}>Phase Tools</div>
+                <div className={styles.phaseToolsHeader}>{t('assistant.phaseTools')}</div>
                 {builtInTools.map(t => (
                   <div key={t} className={styles.phaseToolsItem}>{t}</div>
                 ))}
                 {mcpTools.length > 0 && (
                   <>
                     <div className={styles.phaseToolsHeader} style={{ marginTop: 6, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <Server size={10} /> MCP Tool Plugins
+                      <Server size={10} /> {t('assistant.mcpToolPlugins')}
                     </div>
                     {mcpTools.map(t => (
                       <div key={t.name} className={styles.phaseToolsItem}>
@@ -198,7 +200,7 @@ export function PhaseIndicatorBar({
               {skillData && (
                 <>
                   <div className={styles.skillTooltipGroup}>
-                    <div className={styles.skillTooltipGroupLabel}>Built-in</div>
+                    <div className={styles.skillTooltipGroupLabel} >{t('assistant.builtIn')}</div>
                     {skillData.builtIn.map(s => {
                       // The agent's rule: a built-in skill is on only when its key says so.
                       const enabled = skillData.config.builtIn[s.id] === true
@@ -207,7 +209,7 @@ export function PhaseIndicatorBar({
                         <div key={s.id} className={`${styles.skillTooltipItem} ${!enabled ? styles.skillTooltipItemDisabled : ''} ${isActive ? styles.skillTooltipItemActive : ''}`}>
                           <span className={styles.skillTooltipName}>{s.name}</span>
                           {isActive && <Check size={11} className={styles.skillTooltipCheck} />}
-                          {!enabled && <span className={styles.skillTooltipOff}>OFF</span>}
+                          {!enabled && <span className={styles.skillTooltipOff}>{t('assistant.off')}</span>}
                         </div>
                       )
                     })}
@@ -216,7 +218,7 @@ export function PhaseIndicatorBar({
                       agent reads it): a user may have hundreds. */}
                   {skillData.user.some(s => skillData.config.user[s.id] === true) && (
                     <div className={styles.skillTooltipGroup}>
-                      <div className={styles.skillTooltipGroupLabel}>User Skills</div>
+                      <div className={styles.skillTooltipGroupLabel} >{t('assistant.userSkills')}</div>
                       {skillData.user.filter(s => skillData.config.user[s.id] === true).map(s => {
                         const isActive = attackPathType === `user_skill:${s.id}`
                         return (
@@ -248,7 +250,7 @@ export function PhaseIndicatorBar({
       )}
 
       {iterationCount > 0 && (
-        <span className={styles.iterationCount}>Step {iterationCount}</span>
+        <span className={styles.iterationCount}>{t('assistant.stepLabel')} {iterationCount}</span>
       )}
 
       {/* One group, so a narrow drawer moves it to the next line whole instead of squeezing it. */}
@@ -258,14 +260,14 @@ export function PhaseIndicatorBar({
             className={`${styles.stealthToggle} ${stealthMode ? styles.stealthToggleActive : ''}`}
             onClick={() => onToggleStealth(!stealthMode)}
             title={stealthMode
-              ? 'Stealth Mode ON - click to disable'
-              : 'Stealth Mode OFF - click to enable passive-only techniques'
+              ? t('assistant.stealthOnDisable')
+              : t('assistant.stealthOffEnable')
             }
           >
             <StealthIcon size={11} />
           </button>
         ) : stealthMode ? (
-          <span className={styles.stealthBadge} title="Stealth Mode - passive/low-noise techniques only">
+          <span className={styles.stealthBadge} title={t('assistant.stealthPassiveOnly')}>
             <StealthIcon size={11} />
           </span>
         ) : null}
@@ -276,7 +278,7 @@ export function PhaseIndicatorBar({
           <button
             className={styles.settingsButton}
             onClick={() => setShowSettingsDropdown(prev => !prev)}
-            title="Agent settings"
+            title={t('assistant.agentSettings')}
           >
             <Settings size={12} />
           </button>
@@ -298,13 +300,13 @@ export function PhaseIndicatorBar({
                 className={styles.settingsDropdownItem}
                 onClick={() => { setSettingsModal('attack'); setShowSettingsDropdown(false) }}
               >
-                {tradecraft.v2 ? 'Agent Skills & Tradecraft' : 'Agent Skills'}
+                {tradecraft.v2 ? t('assistant.agentSkillsTradecraft') : t('assistant.agentSkills')}
               </button>
 
               {!contributions && contributionsError && (
                 <div className={styles.pluginGroup} role="status" data-testid="plugin-items-error">
                   <div className={styles.pluginGroupLabel}>
-                    <span className={styles.pluginUpdating}>{errorMessage(contributionsError, 'Plugin items could not be loaded')}</span>
+                    <span className={styles.pluginUpdating}>{errorMessage(contributionsError, t('assistant.pluginItemsLoadFailed'))}</span>
                   </div>
                   <button
                     className={`${styles.settingsDropdownItem} ${styles.pluginItem}`}
@@ -319,14 +321,14 @@ export function PhaseIndicatorBar({
                 <div key={plugin.pluginId} className={styles.pluginGroup}>
                   <div className={styles.pluginGroupLabel}>
                     <PluginBadge label={plugin.displayName} />
-                    {plugin.updating && <span className={styles.pluginUpdating}>updating</span>}
+                    {plugin.updating && <span className={styles.pluginUpdating} >{t('assistant.updating')}</span>}
                   </div>
                   {plugin.chatSessionActions.map((item) => (
                     <button
                       key={item.key}
                       className={`${styles.settingsDropdownItem} ${styles.pluginItem}`}
                       disabled={!conversationId}
-                      title={conversationId ? undefined : 'Send a message first'}
+                      title={conversationId ? undefined : t('assistant.sendMessageFirst')}
                       onClick={() => {
                         onRunPluginAction?.(
                           { pluginId: plugin.pluginId, displayName: plugin.displayName },
@@ -386,29 +388,29 @@ export function ActiveCountsBadge({ counts, onOpen, librarianWarning = '' }: { c
       position="bottom"
       content={
         <div className={styles.skillTooltip} data-testid="active-counts-tooltip">
-          <div className={styles.skillTooltipHeader}>Active in this project</div>
+          <div className={styles.skillTooltipHeader}>{t('assistant.activeInProject')}</div>
           <div className={styles.skillTooltipGroup}>
             <div className={styles.skillTooltipGroupLabel}>{builtIn.active} of {builtIn.total} built-in agent skills</div>
             {builtIn.names.length > 0 && <div className={styles.skillTooltipItem}>{nameList(builtIn.names)}</div>}
           </div>
           <div className={styles.skillTooltipGroup}>
-            <div className={styles.skillTooltipGroupLabel}>{plural(user.active, 'user agent skill', 'user agent skills')}</div>
+            <div className={styles.skillTooltipGroupLabel}>{plural(user.active, t('assistant.userAgentSkill'), t('assistant.userAgentSkills'))}</div>
             {user.names.length > 0 && <div className={styles.skillTooltipItem}>{nameList(user.names)}</div>}
           </div>
           <div className={styles.skillTooltipGroup}>
-            <div className={styles.skillTooltipGroupLabel}>{tradecraft.active} of {tradecraft.total} tradecraft resources</div>
+            <div className={styles.skillTooltipGroupLabel}>{tradecraft.active}/{tradecraft.total} {t('assistant.tradecraftResources')}</div>
             {tradecraft.names.length > 0 && <div className={styles.skillTooltipItem}>{nameList(tradecraft.names)}</div>}
             {notActive.length > 0 && <div className={styles.skillTooltipItem}>{notActive.join(' · ')}</div>}
           </div>
           {tradecraft.ownerOnlyHidden > 0 && (
             <div className={styles.skillTooltipItem}>
               {tradecraft.ownerOnlyHidden === 1
-                ? '1 owner-only resource is not used in your chats'
-                : `${tradecraft.ownerOnlyHidden} owner-only resources are not used in your chats`}
+                ? t('assistant.ownerOnlyOne')
+                : `${tradecraft.ownerOnlyHidden} ${t('assistant.ownerOnlyMany')}`}
             </div>
           )}
           {librarianWarning && <div className={styles.skillTooltipItem} data-testid="active-counts-librarian">{librarianWarning}</div>}
-          <div className={styles.skillTooltipItem}>Click to change them</div>
+          <div className={styles.skillTooltipItem}>{t('assistant.clickToChange')}</div>
         </div>
       }
     >
@@ -416,7 +418,7 @@ export function ActiveCountsBadge({ counts, onOpen, librarianWarning = '' }: { c
         type="button"
         className={styles.phaseBadge}
         style={{ cursor: 'pointer', background: 'none', border: '1px solid var(--border-default)', color: 'var(--text-secondary)' }}
-        aria-label={`Active in this project: ${builtIn.active} built-in skills, ${user.active} user skills, ${tradecraft.active} tradecraft resources`}
+        aria-label={`${t('assistant.activeInProject')}: ${builtIn.active} ${t('assistant.builtInSkills')}, ${user.active} ${t('assistant.userSkills')}, ${tradecraft.active} ${t('assistant.tradecraftResources')}`}
         onClick={onOpen}
       >
         <Bug size={11} /> <span data-count="builtIn" style={dim(builtIn.active)}>{builtIn.active}</span>
