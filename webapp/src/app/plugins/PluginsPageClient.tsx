@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ExternalLink, Upload } from 'lucide-react'
 import { useAlertModal, WikiInfoButton } from '@/components/ui'
 import { CatalogStatus } from '@/components/plugins/CatalogStatus'
@@ -48,6 +49,7 @@ type Dialog =
   | null
 
 export function PluginsPageClient() {
+  const { t } = useI18n()
   const { data, isLoading, isError, error, refetch } = usePluginsPage()
   const action = usePluginAction()
   const { confirm, alertError } = useAlertModal()
@@ -113,7 +115,7 @@ export function PluginsPageClient() {
             <div className="alertTitle">The Plugins page could not be loaded.</div>
             {error && <div className="alertMessage">{errorMessage(error, 'The Plugins page could not be loaded')}</div>}
             <button type="button" className="secondaryButton" onClick={() => refetch()}>
-              Try again
+              {t('plugins.tryAgain')}
             </button>
           </div>
         </div>
@@ -135,7 +137,7 @@ export function PluginsPageClient() {
               <WikiInfoButton target="plugins" title="Open Plugins wiki page" size={15} />
             </div>
             <p className={styles.subtitle}>
-              Optional features installed from the RedAmon plugin catalog:{' '}
+              {t('plugins.subtitle')}{' '}
               <a className={styles.catalogLink} href={CATALOG_REPO_URL} target="_blank" rel="noopener noreferrer">
                 github.com/samugit83/redamon-plugins
                 <ExternalLink size={12} />
@@ -145,7 +147,7 @@ export function PluginsPageClient() {
           </div>
           {data.managesPlugins && (
             <button type="button" className="secondaryButton" onClick={() => setDialog({ kind: 'offline' })} disabled={busy}>
-              <Upload size={14} /> Install from file
+              <Upload size={14} /> {t('plugins.installFile')}
             </button>
           )}
         </div>
@@ -165,15 +167,15 @@ export function PluginsPageClient() {
         </div>
       ) : data.plugins.length === 0 && data.catalog.state !== 'ok' ? (
         <div className="emptyState">
-          <div className="emptyStateTitle">No plugins installed</div>
+          <div className="emptyStateTitle">{t('plugins.noneInstalled')}</div>
           <div className="emptyStateDescription">
             The catalog&apos;s plugins appear here once it can be read; until then an admin can use Install from file.
           </div>
         </div>
       ) : data.plugins.length === 0 ? (
         <div className="emptyState">
-          <div className="emptyStateTitle">No plugins available</div>
-          <div className="emptyStateDescription">The catalog lists no plugin for this RedAmon yet.</div>
+          <div className="emptyStateTitle">{t('plugins.noneAvailable')}</div>
+          <div className="emptyStateDescription">{t('plugins.catalogPending')}</div>
         </div>
       ) : (
         <div className={styles.grid}>
