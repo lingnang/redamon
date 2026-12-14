@@ -45,7 +45,7 @@
     'redzone.findColumnToFilter': 'Find a column to filter',
     'redzone.noColumnMatches': 'No column matches that name.',
     'redzone.removeFilter': 'Remove filter',
-    'redzone.clearAll': 'Clear all'
+    'redzone.clearAll': 'Clear all',
     'graph.connecting': 'connecting',
     'graph.failed': 'failed',
     'graph.active': 'active',
@@ -53,7 +53,7 @@
     'graph.postExploitation': 'post-exploitation',
     'graph.exploitation': 'exploitation',
     'graph.informational': 'informational',
-    'graph.step': 'Step'
+    'graph.step': 'Step',
     'graph.openRedZoneWiki': "Open Red Zone wiki page",
     'graph.stealthActive': "Stealth Mode is active - passive/low-noise techniques only",
     'graph.stealth': "Stealth",
@@ -270,7 +270,7 @@
     'redzone.totalRows': 'total rows',
     'redzone.clearSearch': 'clear the search',
     'redzone.orActiveFilters': 'or the active filters',
-    'redzone.toSeeRows': 'to see them.'
+    'redzone.toSeeRows': 'to see them.',
     'users.namePlaceholder': 'John Doe',
     'users.reason': 'Reason',
     'users.confirmAdminResetHint': 'This account is an admin: confirm the reset with your own password.',
@@ -285,7 +285,7 @@
     'users.noSignInRecorded': 'No sign-in recorded since this version',
     'users.notRecorded': 'Not recorded',
     'users.requireChangeFirstSignIn': 'Require a change at first sign-in',
-    'users.requireChangeHint': 'Until then the person can only reach the page that changes it.'
+    'users.requireChangeHint': 'Until then the person can only reach the page that changes it.',
     'users.nameEmailRequired': 'Name and email are required',
     'users.passwordRequiredSharing': 'Enter a password: with sharing on, every new account signs in with its own password',
     'users.passwordMismatch': 'Passwords do not match',
@@ -340,7 +340,7 @@
     'users.deleteUser': 'Delete User',
     'users.deleting': 'Deleting...',
     'users.deleteAdmin': 'Delete an admin',
-    'users.unconfirmed': 'unconfirmed'
+    'users.unconfirmed': 'unconfirmed',
     'settings.userScoped': 'Global Settings (User-Scoped)',
     'settings.selectUser': 'Select a user to configure settings.',
     'settings.personalDescription': 'Personal configuration for the current user. These settings apply across all projects.',
@@ -371,7 +371,7 @@
     'assistant.projectSourceCodeSettings': 'Project Settings > Source Code',
     'assistant.briefStatus': 'Brief',
     'assistant.ready': 'ready',
-    'assistant.modeAppliesNextMessage': 'The agent picks the mode up at your next message.'
+    'assistant.modeAppliesNextMessage': 'The agent picks the mode up at your next message.',
     'assistant.phaseTools': 'Phase Tools',
     'assistant.agentSkills': 'Agent Skills',
     'assistant.mcpToolPlugins': 'MCP Tool Plugins',
@@ -397,11 +397,11 @@
     'assistant.ownerOnlyOne': '1 owner-only resource is not used in your chats',
     'assistant.ownerOnlyMany': 'owner-only resources are not used in your chats',
     'assistant.clickToChange': 'Click to change them',
-    'assistant.builtInSkills': 'built-in skills'
+    'assistant.builtInSkills': 'built-in skills',
     'assistant.informational': 'Informational',
     'assistant.exploitation': 'Exploitation',
     'assistant.postExploitation': 'Post-Exploitation',
-    'assistant.succeeded': 'succeeded'
+    'assistant.succeeded': 'succeeded',
     'assistant.vulnerability': 'vulnerability',
     'assistant.vulnerabilities': 'vulnerabilities',
     'assistant.deleteSession': 'Delete session',
@@ -428,7 +428,7 @@
     'assistant.keptSharedByOtherSession': 'kept: another session also found them.',
     'assistant.keptHumanTouched': 'kept: a person recorded a verdict, a mute or a fix item on them.',
     'assistant.showDeletable': 'Show the',
-    'assistant.andMore': 'and'
+    'assistant.andMore': 'and',
     'assistant.copyCode': 'Copy code',
     'assistant.copyValue': 'Copy value',
     'assistant.guidance': 'Guidance',
@@ -443,7 +443,7 @@
     'assistant.showEarlierMessages': 'Show earlier messages',
     'assistant.earlierItemsNotKept': 'earlier items are no longer kept in this view',
     'assistant.setupAgentLoop': 'Set up Agent in the Loop',
-    'assistant.globalMcpSettings': 'Global Settings → MCP Server'
+    'assistant.globalMcpSettings': 'Global Settings → MCP Server',
     'assistant.starting': 'Starting...',
     'assistant.awaitingApproval': 'Awaiting approval',
     'assistant.analyzingOutput': 'Analyzing output',
@@ -465,7 +465,7 @@
     'assistant.streaming': 'streaming',
     'assistant.analysis': 'Analysis',
     'assistant.actionableFindings': 'Actionable Findings',
-    'assistant.recommendedNextSteps': 'Recommended Next Steps'
+    'assistant.recommendedNextSteps': 'Recommended Next Steps',
     'assistant.deepThink': 'Deep Think',
     'assistant.copyAnalysis': 'Copy analysis',
     'assistant.situation': 'Situation',
@@ -476,7 +476,7 @@
     'assistant.enter': 'Enter',
     'assistant.getApiKey': 'Get API key',
     'assistant.cancel': 'Cancel',
-    'assistant.save': 'Save'
+    'assistant.save': 'Save',
     'assistant.chatSkillsLoadFailed': 'Chat Skills could not be loaded',
     'assistant.communityImportFailed': 'Failed to import community chat skills',
     'assistant.skillUploadFailed': 'Failed to upload the chat skill',
@@ -587,7 +587,7 @@
     'cypherfix.info': 'Info',
     'cypherfix.allSeverities': 'All Severities',
     'cypherfix.allStatuses': 'All Statuses',
-    'cypherfix.clear': 'Clear'
+    'cypherfix.clear': 'Clear',
     'cypherfix.vulnerabilityTriage': 'Vulnerability Triage',
     'cypherfix.starting': 'Starting...',
     'cypherfix.complete': 'complete',
@@ -604,11 +604,11 @@
     'cypherfix.findings': 'Findings',
     'cypherfix.generated': 'Generated',
     'cypherfix.remediationItems': 'remediation items',
-    'cypherfix.viewDashboard': 'View Dashboard'
+    'cypherfix.viewDashboard': 'View Dashboard',
     'cypherfix.reasoning': 'Reasoning',
     'cypherfix.showLess': 'Show less',
     'cypherfix.showMore': 'Show more',
-    'cypherfix.output': 'Output'
+    'cypherfix.output': 'Output',
     'cypherfix.loadFailed': 'Failed to load remediations',
     'cypherfix.retry': 'Retry',
     'cypherfix.refresh': 'Refresh',
@@ -629,7 +629,7 @@
     'cypherfix.prStatus': 'PR status',
     'cypherfix.openRunningCodeFix': 'Open the running CodeFix',
     'cypherfix.fixRunsInBackground': 'The fix keeps running after you close the tab. A change waiting for your review waits up to 30 minutes.',
-    'cypherfix.agentCouldNotFix': 'Agent could not fix this issue:'
+    'cypherfix.agentCouldNotFix': 'Agent could not fix this issue:',
     'cypherfix.noRemediations': 'No Remediations Yet',
     'cypherfix.emptyDescription': 'A triage run scores every finding in the graph, groups the ones that share a fix, and writes one fix item per group. The same run also produces the Priority Board’s order, so both pages agree.',
     'cypherfix.scoreFindings': 'Score every finding from the graph',
@@ -643,7 +643,7 @@
     'cypherfix.attackChainPath': 'Attack Chain Path',
     'cypherfix.suggestedSolution': 'Suggested Solution',
     'cypherfix.complexity': 'Complexity',
-    'cypherfix.estimatedFiles': 'Est. files'
+    'cypherfix.estimatedFiles': 'Est. files',
     'cypher.noProject': 'No Project Selected',
     'cypher.selectProject': 'Select a project from the dropdown in the header or create a new one.',
     'cypher.goProjects': 'Go to Projects',
@@ -665,12 +665,12 @@
     'admin.instanceLead': 'The settings the whole instance shares. Each section is shown to whoever may manage it.',
     'admin.loadingInstance': 'Loading the instance settings…',
     'admin.noInstanceSections': 'No section of this page is open to you.',
-    'admin.instanceSections': 'Instance sections'
+    'admin.instanceSections': 'Instance sections',
     'admin.keptForever': 'Kept forever',
     'admin.deletedAfterDays': 'Deleted after {days} days',
     'admin.auditRows': 'Audit rows',
     'admin.fromDate': 'From',
-    'admin.changeAuditRetention': 'Change the audit retention'
+    'admin.changeAuditRetention': 'Change the audit retention',
     'admin.couldNotReadAuditRow': 'Could not read the audit row',
     'admin.rowId': 'Row id',
     'admin.endedBy': 'Ended by',
@@ -682,7 +682,7 @@
     'admin.recordedActorEmail': 'Recorded actor email:',
     'admin.none': 'none',
     'admin.sensitiveFieldsWithheld': 'Credentials, tokens, hashes and step-up fields are withheld.',
-    'admin.permissionUsed': 'Permission used'
+    'admin.permissionUsed': 'Permission used',
     'admin.details': 'Details',
     'admin.auditLogRows': 'Audit log rows',
     'admin.when': 'When',
@@ -697,7 +697,7 @@
     'admin.setting': 'Setting',
     'admin.change': 'Change',
     'admin.changedBy': 'Changed by',
-    'admin.changed': 'changed'
+    'admin.changed': 'changed',
     'admin.couldNotReadMoreAuditRows': 'Could not read more rows',
     'admin.couldNotReadAudit': 'Could not read the audit log',
     'admin.auditTitle': 'Audit',
@@ -734,7 +734,7 @@
     'admin.noAuditRowMatches': 'No row matches these filters.',
     'admin.noAuditRowsYet': 'No row recorded yet.',
     'admin.showingRows': 'Showing rows',
-    'admin.moreBelow': 'more below'
+    'admin.moreBelow': 'more below',
     'admin.agentNoAnswer': 'the agent did not answer',
     'admin.agentTimeout': 'the agent did not answer in time',
     'admin.agentNotReady': 'the agent is still starting, or its INTERNAL_API_KEY is not configured',
@@ -1068,7 +1068,7 @@
     'admin.section.audit': 'Audit',
     'admin.section.instance': 'Instance',
   },
-  'zh-CN': {
+  'zh-CN': {,
     'assistant.testingModeConfirm': '智能体会保留目前已发现的内容，并使用代码工具读取 {label}。此操作在当前会话中不可撤销；如需切回黑盒模式，请新建会话。已运行过的会话会在报告中标记为灰盒模式。',
     'assistant.switchToWhiteBoxQuestion': '要将此会话切换为白盒模式吗？',
     'assistant.switchToWhiteBox': '切换为白盒模式',
@@ -1087,7 +1087,7 @@
     'assistant.projectSourceCodeSettings': '项目设置 > 源代码',
     'assistant.briefStatus': '代码摘要',
     'assistant.ready': '就绪',
-    'assistant.modeAppliesNextMessage': '智能体将在你发送下一条消息时应用此模式。'
+    'assistant.modeAppliesNextMessage': '智能体将在你发送下一条消息时应用此模式。',
     'assistant.phaseTools': '当前阶段工具',
     'assistant.agentSkills': '智能体技能',
     'assistant.mcpToolPlugins': 'MCP 工具插件',
@@ -1113,11 +1113,11 @@
     'assistant.ownerOnlyOne': '有 1 项仅所有者可见的资源不会用于你的聊天',
     'assistant.ownerOnlyMany': '项仅所有者可见的资源不会用于你的聊天',
     'assistant.clickToChange': '点击可进行更改',
-    'assistant.builtInSkills': '项内置技能'
+    'assistant.builtInSkills': '项内置技能',
     'assistant.informational': '信息收集',
     'assistant.exploitation': '漏洞利用',
     'assistant.postExploitation': '后渗透',
-    'assistant.succeeded': '项成功'
+    'assistant.succeeded': '项成功',
     'assistant.vulnerability': '个漏洞',
     'assistant.vulnerabilities': '个漏洞',
     'assistant.deleteSession': '删除会话',
@@ -1144,7 +1144,7 @@
     'assistant.keptSharedByOtherSession': '条将保留：其他会话也发现了这些漏洞。',
     'assistant.keptHumanTouched': '条将保留：有人已对其记录判定、静默处理或修复项。',
     'assistant.showDeletable': '显示可删除项（',
-    'assistant.andMore': '以及另外'
+    'assistant.andMore': '以及另外',
     'assistant.copyCode': '复制代码',
     'assistant.copyValue': '复制数值',
     'assistant.guidance': '指导信息',
@@ -1159,7 +1159,7 @@
     'assistant.showEarlierMessages': '显示更早的消息',
     'assistant.earlierItemsNotKept': '条更早的内容已不再保留在此视图中',
     'assistant.setupAgentLoop': '配置循环智能体',
-    'assistant.globalMcpSettings': '全局设置 → MCP 服务器'
+    'assistant.globalMcpSettings': '全局设置 → MCP 服务器',
     'assistant.starting': '正在启动…',
     'assistant.awaitingApproval': '等待批准',
     'assistant.analyzingOutput': '正在分析输出',
@@ -1181,7 +1181,7 @@
     'assistant.streaming': '正在流式输出',
     'assistant.analysis': '分析',
     'assistant.actionableFindings': '可执行的发现',
-    'assistant.recommendedNextSteps': '建议的后续步骤'
+    'assistant.recommendedNextSteps': '建议的后续步骤',
     'assistant.deepThink': '深度思考',
     'assistant.copyAnalysis': '复制分析内容',
     'assistant.situation': '当前情况',
@@ -1192,7 +1192,7 @@
     'assistant.enter': '输入',
     'assistant.getApiKey': '获取 API 密钥',
     'assistant.cancel': '取消',
-    'assistant.save': '保存'
+    'assistant.save': '保存',
     'assistant.chatSkillsLoadFailed': '对话技能加载失败',
     'assistant.communityImportFailed': '从社区导入对话技能失败',
     'assistant.skillUploadFailed': '上传对话技能失败',
@@ -1244,7 +1244,7 @@
     'assistant.agentQuestion': '智能体提问',
     'assistant.typeAnswer': '输入你的回答…',
     'assistant.notConnectedAnswer': '尚未连接到智能体：连接恢复前，无法发送你的回答。',
-    'assistant.submitAnswer': '提交回答'
+    'assistant.submitAnswer': '提交回答',
     'redzone.filterRowsByColumn': '按列筛选记录',
     'redzone.filters': '筛选',
     'redzone.searchColumnValues': '搜索 {column} 的值…',
@@ -1291,7 +1291,7 @@
     'redzone.findColumnToFilter': '查找要筛选的列',
     'redzone.noColumnMatches': '没有名称匹配的列。',
     'redzone.removeFilter': '移除筛选条件',
-    'redzone.clearAll': '全部清除'
+    'redzone.clearAll': '全部清除',
     'graph.openRedZoneWiki': "打开 Red Zone 知识库页面",
     'graph.stealthActive': "隐身模式已启用：仅使用被动/低噪声技术",
     'graph.stealth': "隐身模式",
@@ -1502,7 +1502,7 @@
     'graph.postExploitation': '后渗透',
     'graph.exploitation': '漏洞利用',
     'graph.informational': '信息收集',
-    'graph.step': '步骤'
+    'graph.step': '步骤',
     'redzone.search': '搜索…',
     'redzone.emptyDefault': '暂无发现项。运行侦察扫描以填充此表格。',
     'redzone.noMatch': '没有符合搜索条件的记录。',
@@ -1516,7 +1516,7 @@
     'redzone.totalRows': '条记录',
     'redzone.clearSearch': '清除搜索条件',
     'redzone.orActiveFilters': '或当前筛选条件',
-    'redzone.toSeeRows': '以查看全部记录。'
+    'redzone.toSeeRows': '以查看全部记录。',
     'users.namePlaceholder': '例如：张三',
     'users.reason': '原因',
     'users.confirmAdminResetHint': '此账户是管理员：请使用你自己的密码确认重置。',
@@ -1531,7 +1531,7 @@
     'users.noSignInRecorded': '此版本以来没有登录记录',
     'users.notRecorded': '未记录',
     'users.requireChangeFirstSignIn': '首次登录时必须修改密码',
-    'users.requireChangeHint': '在修改密码之前，该用户只能访问修改密码页面。'
+    'users.requireChangeHint': '在修改密码之前，该用户只能访问修改密码页面。',
     'users.nameEmailRequired': '姓名和邮箱为必填项',
     'users.passwordRequiredSharing': '请设置密码：启用共享后，每个新账户都必须使用自己的密码登录',
     'users.passwordMismatch': '两次输入的密码不一致',
@@ -1586,7 +1586,7 @@
     'users.deleteUser': '删除用户',
     'users.deleting': '正在删除…',
     'users.deleteAdmin': '删除管理员',
-    'users.unconfirmed': '未确认'
+    'users.unconfirmed': '未确认',
     'settings.userScoped': '全局设置（用户级）',
     'settings.selectUser': '请选择用户以配置设置。',
     'settings.personalDescription': '当前用户的个人配置。这些设置适用于所有项目。',
@@ -1657,7 +1657,7 @@
     'cypherfix.info': '信息',
     'cypherfix.allSeverities': '所有严重程度',
     'cypherfix.allStatuses': '所有状态',
-    'cypherfix.clear': '清除'
+    'cypherfix.clear': '清除',
     'cypherfix.vulnerabilityTriage': '漏洞分诊',
     'cypherfix.starting': '正在启动…',
     'cypherfix.complete': '已完成',
@@ -1674,11 +1674,11 @@
     'cypherfix.findings': '发现项',
     'cypherfix.generated': '已生成',
     'cypherfix.remediationItems': '个修复项',
-    'cypherfix.viewDashboard': '查看看板'
+    'cypherfix.viewDashboard': '查看看板',
     'cypherfix.reasoning': '推理过程',
     'cypherfix.showLess': '收起',
     'cypherfix.showMore': '展开',
-    'cypherfix.output': '输出'
+    'cypherfix.output': '输出',
     'cypherfix.loadFailed': '修复项加载失败',
     'cypherfix.retry': '重试',
     'cypherfix.refresh': '刷新',
@@ -1699,7 +1699,7 @@
     'cypherfix.prStatus': 'PR 状态',
     'cypherfix.openRunningCodeFix': '打开正在运行的 CodeFix',
     'cypherfix.fixRunsInBackground': '关闭此标签页后，修复任务仍会继续运行。等待你审核的更改最多保留 30 分钟。',
-    'cypherfix.agentCouldNotFix': '智能体无法修复此问题：'
+    'cypherfix.agentCouldNotFix': '智能体无法修复此问题：',
     'cypherfix.noRemediations': '暂无修复项',
     'cypherfix.emptyDescription': '运行一次分诊，对图谱中的所有发现进行评分，将可通过同一方案修复的问题分组，并为每组创建一个修复项。该流程还会生成优先级看板的排序，确保两个页面保持一致。',
     'cypherfix.scoreFindings': '为图谱中的所有发现评分',
@@ -1713,7 +1713,7 @@
     'cypherfix.attackChainPath': '攻击链路径',
     'cypherfix.suggestedSolution': '建议的解决方案',
     'cypherfix.complexity': '复杂度',
-    'cypherfix.estimatedFiles': '预计涉及文件数'
+    'cypherfix.estimatedFiles': '预计涉及文件数',
     'cypher.noProject': '尚未选择项目',
     'cypher.selectProject': '请从顶部导航栏选择一个项目，或创建新项目。',
     'cypher.goProjects': '前往项目',
@@ -1735,12 +1735,12 @@
     'admin.instanceLead': '整个实例共享的设置。每个分区仅向具有相应管理权限的人员显示。',
     'admin.loadingInstance': '正在加载实例设置…',
     'admin.noInstanceSections': '你无权访问此页面中的任何分区。',
-    'admin.instanceSections': '实例设置分区'
+    'admin.instanceSections': '实例设置分区',
     'admin.keptForever': '永久保留',
     'admin.deletedAfterDays': '{days} 天后删除',
     'admin.auditRows': '审计记录',
     'admin.fromDate': '生效日期',
-    'admin.changeAuditRetention': '修改审计日志保留策略'
+    'admin.changeAuditRetention': '修改审计日志保留策略',
     'admin.couldNotReadAuditRow': '无法读取审计记录',
     'admin.rowId': '记录 ID',
     'admin.endedBy': '结束操作人',
@@ -1752,7 +1752,7 @@
     'admin.recordedActorEmail': '记录的操作者邮箱：',
     'admin.none': '无',
     'admin.sensitiveFieldsWithheld': '凭据、令牌、哈希和二次验证字段已隐藏。',
-    'admin.permissionUsed': '使用的权限'
+    'admin.permissionUsed': '使用的权限',
     'admin.details': '详情',
     'admin.auditLogRows': '审计日志记录',
     'admin.when': '时间',
@@ -1767,7 +1767,7 @@
     'admin.setting': '设置项',
     'admin.change': '变更',
     'admin.changedBy': '修改者',
-    'admin.changed': '已变更'
+    'admin.changed': '已变更',
     'admin.couldNotReadMoreAuditRows': '无法读取更多记录',
     'admin.couldNotReadAudit': '无法读取审计日志',
     'admin.auditTitle': '审计日志',
@@ -1804,7 +1804,7 @@
     'admin.noAuditRowMatches': '没有符合这些筛选条件的记录。',
     'admin.noAuditRowsYet': '暂无审计记录。',
     'admin.showingRows': '当前显示记录',
-    'admin.moreBelow': '下方还有更多'
+    'admin.moreBelow': '下方还有更多',
     'admin.agentNoAnswer': '智能体未响应',
     'admin.agentTimeout': '智能体响应超时',
     'admin.agentNotReady': '智能体仍在启动，或尚未配置 INTERNAL_API_KEY',
