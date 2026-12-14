@@ -12,6 +12,7 @@ import { LatsTreeCanvas } from './LatsTreeCanvas'
 import { LatsNodeInspector } from './LatsNodeInspector'
 import { LatsReplayScrubber } from './LatsReplayScrubber'
 import styles from './LatsTree.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { LatsSearchItem } from './AgentTimeline'
 
 interface LatsTreePanelProps {
@@ -21,6 +22,7 @@ interface LatsTreePanelProps {
 }
 
 export function LatsTreePanel({ item, isOpen, onClose }: LatsTreePanelProps) {
+  const { t } = useI18n()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // Scrubber index into history; default to the latest snapshot.
   const [snapIndex, setSnapIndex] = useState<number | null>(null)
@@ -34,7 +36,7 @@ export function LatsTreePanel({ item, isOpen, onClose }: LatsTreePanelProps) {
     [snapshot, selectedId],
   )
 
-  const title = `Exploit-Path Search · ${item.phase}${item.shadow_mode ? ' · observe-only' : ''}`
+  const title = `${t('assistant.exploitPathSearch')} · ${item.phase}${item.shadow_mode ? ` · ${t('assistant.observeOnly')}` : ''}`
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="large" className={styles.treeModal}>
