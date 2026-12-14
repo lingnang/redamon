@@ -8,6 +8,7 @@ import { formatContextLength } from './modelUtils'
 import type { ModelOption } from './modelUtils'
 import { formatModelDisplay } from './phaseConfig'
 import { LOOP_WIKI_URL } from './hooks/loopStatus'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './AIAssistantDrawer.module.css'
 
 interface ModelPickerModalProps {
@@ -38,13 +39,14 @@ export function ModelPickerModal({
   onModelChange,
   handleSelectModel,
 }: ModelPickerModalProps) {
+  const { t } = useI18n()
   if (!showModelModal) return null
 
   return (
     <div className={styles.settingsModalOverlay} onClick={() => setShowModelModal(false)}>
       <div className={`${styles.settingsModal} ${styles.modelModal}`} onClick={e => e.stopPropagation()}>
         <div className={styles.settingsModalHeader}>
-          <h2 className={styles.settingsModalTitle}>Change Model</h2>
+          <h2 className={styles.settingsModalTitle}>{t('assistant.changeModel')}</h2>
           <button className={styles.settingsModalClose} onClick={() => setShowModelModal(false)}>
             <X size={16} />
           </button>
@@ -56,7 +58,7 @@ export function ModelPickerModal({
             type="text"
             value={modelSearch}
             onChange={(e) => setModelSearch(e.target.value)}
-            placeholder="Search models..."
+            placeholder={t('assistant.searchModels')}
             onKeyDown={(e) => {
               if (e.key === 'Escape') setShowModelModal(false)
             }}
@@ -65,11 +67,11 @@ export function ModelPickerModal({
             {modelsLoading ? (
               <div className={styles.modelListEmpty}>
                 <Loader2 size={16} className={styles.spinner} />
-                <span>Loading models...</span>
+                <span>{t('assistant.loadingModels')}</span>
               </div>
             ) : modelsError ? (
               <div className={styles.modelListEmpty}>
-                <span>{typeof modelsError === 'string' ? modelsError : 'Failed to load models'}. Type a model ID manually:</span>
+                <span>{typeof modelsError === 'string' ? modelsError : t('assistant.failedModels')}. {t('assistant.manualModel')}</span>
                 <input
                   className={styles.modelModalManualInput}
                   type="text"
@@ -80,7 +82,7 @@ export function ModelPickerModal({
               </div>
             ) : Object.keys(filteredModels).length === 0 ? (
               <div className={styles.modelListEmpty}>
-                {modelSearch ? `No models matching "${modelSearch}"` : 'No providers configured'}
+                {modelSearch ? `No models matching "${modelSearch}"` : t('assistant.noProviders')}
               </div>
             ) : (
               Object.entries(filteredModels).map(([provider, models]) => (
