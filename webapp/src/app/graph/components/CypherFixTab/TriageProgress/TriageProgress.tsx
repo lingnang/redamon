@@ -11,6 +11,7 @@ import {
   type TriageFindingPayload,
 } from '@/lib/cypherfix-types'
 import styles from './TriageProgress.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const PHASE_LABELS = TRIAGE_PHASE_LABELS
 
@@ -51,6 +52,7 @@ export const TriageProgress = memo(function TriageProgress({
   onClose,
   onStop,
 }: TriageProgressProps) {
+  const { t } = useI18n()
   if (!isVisible) return null
 
   const isRunning = status === 'running' || status === 'connecting'
@@ -58,7 +60,7 @@ export const TriageProgress = memo(function TriageProgress({
   const isError = status === 'error'
   const isStopped = status === 'stopped'
   const isPublishing = phase === 'publishing'
-  const phaseLabel = phase ? triagePhaseLabel(phase) : 'Starting...'
+  const phaseLabel = phase ? triagePhaseLabel(phase) : t('cypherfix.starting')
   const phaseIndex = phase ? TRIAGE_PHASES.indexOf(phase) : -1
 
   return (
@@ -72,16 +74,16 @@ export const TriageProgress = memo(function TriageProgress({
             {isError && <AlertCircle size={16} className={styles.errorIcon} />}
             {isStopped && <CircleStop size={16} className={styles.stoppedIcon} />}
             <span className={styles.headerTitle}>
-              {isCompleted ? `${title} complete`
-                : isError ? `${title} failed`
-                  : isStopped ? `${title} stopped` : title}
+              {isCompleted ? `${title} ${t('cypherfix.complete')}`
+                : isError ? `${title} ${t('cypherfix.failed')}`
+                  : isStopped ? `${title} ${t('cypherfix.stopped')}` : title}
             </span>
           </div>
           <div className={styles.headerRight}>
             {isRunning && (
               // Hiding is not stopping: the run goes on, and the page shows it
               // as its banner.
-              <button className={styles.stopBtn} onClick={onClose} title="Hide this panel; the run keeps going">
+              <button className={styles.stopBtn} onClick={onClose} title={t('cypherfix.hideRunContinues')}>
                 Hide
               </button>
             )}
@@ -90,13 +92,13 @@ export const TriageProgress = memo(function TriageProgress({
                 className={styles.stopBtn}
                 onClick={onStop}
                 disabled={isPublishing}
-                title={isPublishing ? PUBLISHING_STOP_REFUSAL : 'Stop the run; nothing is published'}
+                title={isPublishing ? PUBLISHING_STOP_REFUSAL : t('cypherfix.stopRunNothingPublished')}
               >
                 Stop
               </button>
             )}
             {(isCompleted || isError || isStopped) && (
-              <button className={styles.closeBtn} onClick={onClose} aria-label="Close panel">
+              <button className={styles.closeBtn} onClick={onClose} aria-label={t('cypherfix.closePanel')}>
                 <X size={14} />
               </button>
             )}
@@ -112,7 +114,7 @@ export const TriageProgress = memo(function TriageProgress({
             />
           </div>
           <div className={styles.phaseLabel}>{phaseLabel}</div>
-          <ol className={styles.steps} aria-label="Run phases">
+          <ol className={styles.steps} aria-label={t('cypherfix.runPhases')}>
             {TRIAGE_PHASES.map((step: TriagePhase, i) => {
               const state = isCompleted || i < phaseIndex ? 'done'
                 : i === phaseIndex ? 'current' : 'todo'
@@ -139,10 +141,9 @@ export const TriageProgress = memo(function TriageProgress({
         {isStopped && (
           <div className={styles.stoppedSection}>
             <p>
-              Stopped before publishing, so nothing from this run reached the board or
-              the fix list: both keep the previous run&apos;s results.
+              {t('cypherfix.stoppedBeforePublishing')}
             </p>
-            <button className={styles.stopBtn} onClick={onClose}>Close</button>
+            <button className={styles.stopBtn} onClick={onClose}>{t('cypherfix.close')}</button>
           </div>
         )}
 
@@ -168,7 +169,7 @@ export const TriageProgress = memo(function TriageProgress({
         {findings.length > 0 && (
           <div className={styles.findingsSection}>
             <div className={styles.findingsHeader}>
-              Findings: {findingCount.toLocaleString()}
+              {t('cypherfix.findings')}: {findingCount.toLocaleString()}
             </div>
             <div className={styles.findingsList}>
               {findings.slice(-6).map((f, i) => (
@@ -186,7 +187,7 @@ export const TriageProgress = memo(function TriageProgress({
         {/* Completed summary */}
         {isCompleted && (
           <div className={styles.completedSection}>
-            <p>Generated {(remediationCount ?? findingCount).toLocaleString()} remediation items.</p>
+            <p>{t('cypherfix.generated')} {(remediationCount ?? findingCount).toLocaleString()} {t('cypherfix.remediationItems')}.</p>
             <button className={styles.viewBtn} onClick={onClose}>
               View Dashboard
             </button>
