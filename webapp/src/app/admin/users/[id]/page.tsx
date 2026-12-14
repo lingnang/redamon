@@ -181,7 +181,7 @@ export default function AdminUserDetailPage() {
                   <th scope="col" className={pageStyles.th}>Project</th>
                   <th scope="col" className={pageStyles.th}>Owner</th>
                   <th scope="col" className={pageStyles.th}>Level</th>
-                  <th scope="col" className={pageStyles.th}>Expires</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.expires')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -290,19 +290,20 @@ function McpTokensSection({ user, tokens, canRevoke }: {
   tokens: UseQueryResult<TokenRow[], ApiError>
   canRevoke: boolean
 }) {
+  const { t } = useI18n()
   const alerts = useAlertModal()
   const queryClient = useQueryClient()
   const base = tokensUrl(user.id)
 
   async function revoke(t: TokenRow) {
     const ok = await alerts.dangerConfirm(
-      `Revoke the MCP token "${t.name}" (${t.tokenPrefix}…) of ${user.name}? An agent using it is refused from its next call. This cannot be undone.`,
-      'Revoke MCP token',
-      { confirmLabel: 'Revoke' },
+      t('admin.revokeMcpTokenConfirm').replace('{token}', t.name).replace('{prefix}', t.tokenPrefix).replace('{user}', user.name),
+      t('admin.revokeMcpToken'),
+      { confirmLabel: t('admin.revoke') },
     )
     if (!ok) return
     try {
-      await fetchOk(`${base}/${encodeURIComponent(t.id)}`, { method: 'DELETE' }, 'Could not revoke the token')
+      await fetchOk(`${base}/${encodeURIComponent(t.id)}`, { method: 'DELETE' }, t('admin.couldNotRevokeToken'))
     } catch (err) {
       void alerts.alertError(toApiError(err, 'Could not revoke the token').message, 'MCP token')
     }
@@ -310,8 +311,8 @@ function McpTokensSection({ user, tokens, canRevoke }: {
   }
 
   if (!tokens.data) {
-    const failure = tokens.error ? toApiError(tokens.error, 'Could not list the MCP tokens') : null
-    if (!failure || tokens.isFetching) return <p className={consoleStyles.state} role="status">Loading the tokens…</p>
+    const failure = tokens.error ? toApiError(tokens.error, t('admin.couldNotListMcpTokens')) : null
+    if (!failure || tokens.isFetching) return <p className={consoleStyles.state} role="status">{t('admin.loadingTokens')}</p>
     if (failure.status === 403) {
       const permission = forbiddenPermission(failure)
       return permission ? <ForbiddenNotice permission={permission} /> : <p className={consoleStyles.state} role="alert">{failure.message}</p>
@@ -323,19 +324,19 @@ function McpTokensSection({ user, tokens, canRevoke }: {
       </div>
     )
   }
-  if (tokens.data.length === 0) return <p className={consoleStyles.state}>This account has no MCP token.</p>
+  if (tokens.data.length === 0) return <p className={consoleStyles.state}>{t('admin.noMcpTokens')}</p>
   return (
     <div className={styles.tableWrap}>
-      <table className={pageStyles.table} aria-label="MCP tokens">
+      <table className={pageStyles.table} aria-label={t('admin.mcpTokens')}>
         <thead>
           <tr>
-            <th scope="col" className={pageStyles.th}>Name</th>
-            <th scope="col" className={pageStyles.th}>Prefix</th>
-            <th scope="col" className={pageStyles.th}>Scopes</th>
-            <th scope="col" className={pageStyles.th}>Last used</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.name')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.prefix')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.scopes')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.lastUsed')}</th>
             <th scope="col" className={pageStyles.th}>Expires</th>
-            <th scope="col" className={pageStyles.th}>State</th>
-            {canRevoke && <th scope="col" className={pageStyles.th}>Actions</th>}
+            <th scope="col" className={pageStyles.th}>{t('admin.state')}</th>
+            {canRevoke && <th scope="col" className={pageStyles.th}>{t('admin.actions')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -344,18 +345,18 @@ function McpTokensSection({ user, tokens, canRevoke }: {
               <td className={pageStyles.td}>{t.name}</td>
               <td className={pageStyles.td}><code>{t.tokenPrefix}</code></td>
               <td className={pageStyles.td}>{t.scopes.join(', ')}</td>
-              <td className={pageStyles.td}>{when(t.lastUsedAt) ?? 'Never'}</td>
-              <td className={pageStyles.td}>{t.expiresAt ? day(t.expiresAt) : 'Never'}</td>
-              <td className={pageStyles.td}>{tokenState(t)}</td>
+              <td className={pageStyles.td}>{when(t.lastUsedAt) ?? t('admin.never')}</td>
+              <td className={pageStyles.td}>{t.expiresAt ? day(t.expiresAt) : t('admin.never')}</td>
+              <td className={pageStyles.td}>{tokenState(t, (key) => key === 'admin.revoked' ? t('admin.revoked') : key === 'admin.expired' ? t('admin.expired') : t('admin.active'))}</td>
               {canRevoke && (
                 <td className={pageStyles.td}>
                   <button
                     type="button"
                     className={`${pageStyles.actionButton} ${pageStyles.deleteButton}`}
-                    aria-label={`Revoke the MCP token ${t.name}`}
+                    aria-label={`${t('admin.revokeMcpToken')} ${t.name}`}
                     onClick={() => void revoke(t)}
                   >
-                    Revoke
+                    {t('admin.revoke')}
                   </button>
                 </td>
               )}
