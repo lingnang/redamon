@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Code, GitPullRequest, ExternalLink, AlertTriangle, RefreshCw, Settings } from 'lucide-react'
 import { codefixSupported, remediationTypeLabel, type Remediation } from '@/lib/cypherfix-types'
 import styles from './RemediationDetail.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface CodeFixButtonProps {
   remediation: Remediation
@@ -19,6 +20,7 @@ export const CodeFixButton = memo(function CodeFixButton({
   missingSettings = [],
   projectId,
 }: CodeFixButtonProps) {
+  const { t } = useI18n()
   // If PR already exists, show link instead
   if (remediation.prUrl) {
     return (
@@ -30,11 +32,11 @@ export const CodeFixButton = memo(function CodeFixButton({
           className={styles.prLink}
         >
           <GitPullRequest size={16} />
-          View Pull Request
+          {t('cypherfix.viewPullRequest')}
           <ExternalLink size={12} />
         </a>
         <span className={styles.prStatus}>
-          PR status: {remediation.prStatus}
+{t('cypherfix.prStatus')}: {remediation.prStatus}
         </span>
       </div>
     )
@@ -46,10 +48,10 @@ export const CodeFixButton = memo(function CodeFixButton({
       <div className={styles.codeFixArea}>
         <button className={styles.codeFixBtn} onClick={() => onStartCodeFix(remediation.id)}>
           <Code size={16} />
-          Open the running CodeFix
+          {t('cypherfix.openRunningCodeFix')}
         </button>
         <p className={styles.codeFixHint}>
-          The fix keeps running after you close the tab. A change waiting for your review waits up to 30 minutes.
+          {t('cypherfix.fixRunsInBackground')}
         </p>
       </div>
     )
@@ -63,7 +65,7 @@ export const CodeFixButton = memo(function CodeFixButton({
           <div className={styles.agentNotes}>
             <AlertTriangle size={14} />
             <div>
-              <strong>Agent could not fix this issue:</strong>
+              <strong>{t('cypherfix.agentCouldNotFix')}</strong>
               <p>{remediation.agentNotes}</p>
             </div>
           </div>
