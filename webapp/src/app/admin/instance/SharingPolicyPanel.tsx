@@ -116,7 +116,7 @@ export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
   }
 
   return (
-    <Panel id="sharing" title="Sharing policy" lead={lead}>
+    <Panel id="sharing" title={t('admin.sharingPolicy')} lead={lead}>
       <form onSubmit={submit} noValidate className={styles.page}>
         <Rows>
           {BOOLEANS.map((k) => (
