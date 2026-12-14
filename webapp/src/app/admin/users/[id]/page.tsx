@@ -25,6 +25,7 @@ import { SECTION_ICONS } from '../../consoleIcons'
 import consoleStyles from '../../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from '../users.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null)
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
@@ -37,6 +38,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateS
  * so a section the person may not read says so and the others still show.
  */
 export default function AdminUserDetailPage() {
+  const { t } = useI18n()
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const { user: me } = useAuth()
