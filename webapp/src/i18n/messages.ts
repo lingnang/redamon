@@ -2,6 +2,8 @@ export type Locale = 'en' | 'zh-CN'
 
 export const messages = {
   en: {
+    'redzone.filterRowsByColumn': 'Filter rows by column',
+    'redzone.filters': 'Filters',
     'redzone.searchColumnValues': 'Search {column} values…',
     'redzone.searchValuesFor': 'Search values for',
     'redzone.matchMode': 'Match mode',
@@ -855,6 +857,8 @@ export const messages = {
     'assistant.typeAnswer': '输入你的回答…',
     'assistant.notConnectedAnswer': '尚未连接到智能体：连接恢复前，无法发送你的回答。',
     'assistant.submitAnswer': '提交回答'
+    'redzone.filterRowsByColumn': '按列筛选记录',
+    'redzone.filters': '筛选',
     'redzone.searchColumnValues': '搜索 {column} 的值…',
     'redzone.searchValuesFor': '搜索以下列的值：',
     'redzone.matchMode': '匹配方式',
