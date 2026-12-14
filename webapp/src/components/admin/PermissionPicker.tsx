@@ -5,6 +5,7 @@ import { PERMISSION_AREAS } from '@/lib/authz/permissionAreas'
 import { overrideAllowed } from '@/lib/authz/hierarchy'
 import type { AccountType, OverrideEffect } from './permissionModel'
 import pageStyles from '@/app/settings/users/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface PermissionPickerProps {
   id: string
@@ -30,6 +31,7 @@ export const NOT_HELD_SUFFIX = ' (you do not hold it)'
  * so every listed permission can be denied.
  */
 export function PermissionPicker({ id, label, accountType, effect, givable, exclude, value, onChange }: PermissionPickerProps) {
+  const { t } = useI18n()
   const groups = PERMISSION_AREAS
     .map((area) => ({ area, ids: area.permissions.filter((p) => overrideAllowed(p, accountType) && !exclude?.has(p)) }))
     .filter((g) => g.ids.length > 0)
@@ -45,14 +47,14 @@ export function PermissionPicker({ id, label, accountType, effect, givable, excl
         onChange={(e) => onChange(isPermissionId(e.target.value) ? e.target.value : '')}
         aria-describedby={hintId}
       >
-        <option value="">Choose a permission</option>
+        <option value="">{t('admin.choosePermission')}</option>
         {groups.map(({ area, ids }) => (
           <optgroup key={area.id} label={area.title}>
             {ids.map((p) => {
               const refused = effect === 'grant' && !givable.has(p)
               return (
                 <option key={p} value={p} disabled={refused}>
-                  {p}{refused ? NOT_HELD_SUFFIX : ''}
+                  {p}{refused ? ` (${t('admin.youDoNotHoldIt')})` : ''}
                 </option>
               )
             })}
@@ -61,8 +63,8 @@ export function PermissionPicker({ id, label, accountType, effect, givable, excl
       </select>
       <span id={hintId} className={pageStyles.hint}>
         {value ? PERMISSIONS[value].description : effect === 'grant'
-          ? 'You can grant only permissions you hold yourself; the others are listed disabled.'
-          : 'A deny wins over every set and grant while it lasts.'}
+          ? t('admin.grantOnlyHeldPermissionsHint')
+          : t('admin.denyOverridesAllGrantsHint')}
       </span>
     </div>
   )
