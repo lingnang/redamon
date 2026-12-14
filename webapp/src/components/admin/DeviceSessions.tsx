@@ -84,7 +84,7 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
       setItems(Array.isArray(data.sessions) ? data.sessions : [])
     } catch (err) {
       setItems(null)
-      setLoadError(toApiError(err, 'Could not read the sessions'))
+      setLoadError(toApiError(err, t('admin.couldNotReadSessions')))
     }
   }, [listUrl, t])
 
