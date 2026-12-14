@@ -55,7 +55,7 @@ export default function AdminUserDetailPage() {
   const tokens = useQuery<TokenRow[], ApiError>({
     queryKey: adminKeys.userTokens(id),
     queryFn: async ({ signal }) => (await fetchJson<{ tokens?: TokenRow[] }>(
-      tokensUrl(id), { cache: 'no-store', signal }, 'Could not list the MCP tokens')).tokens ?? [],
+      tokensUrl(id), { cache: 'no-store', signal }, t('admin.couldNotListMcpTokens'))).tokens ?? [],
     staleTime: 0,
   })
 
@@ -68,7 +68,7 @@ export default function AdminUserDetailPage() {
     router.push('/admin/users')
   }
 
-  const failure = detail.error ? toApiError(detail.error, 'Could not read the account') : null
+  const failure = detail.error ? toApiError(detail.error, t('admin.couldNotReadAccount')) : null
   const permission = failure ? forbiddenPermission(failure) : null
   // Gone is gone, even with an older answer cached; any other failed re-read keeps that answer.
   const missing = failure?.status === 404
@@ -79,21 +79,21 @@ export default function AdminUserDetailPage() {
     if (ready && window.location.hash === '#permissions') document.getElementById('permissions')?.scrollIntoView?.()
   }, [ready])
 
-  const back = <Link href="/admin/users" className={styles.back}>← All users</Link>
+  const back = <Link href="/admin/users" className={styles.back}>← {t('admin.allUsers')}</Link>
   if (permission) return <div className={consoleStyles.page}>{back}<ForbiddenNotice permission={permission} /></div>
   if (missing) {
-    return <div className={consoleStyles.page}>{back}<p className={consoleStyles.state} role="alert">This account does not exist; it may have been deleted.</p></div>
+    return <div className={consoleStyles.page}>{back}<p className={consoleStyles.state} role="alert">{t('admin.accountDoesNotExist')}</p></div>
   }
   if (!detail.data) {
     if (!failure || detail.isFetching) {
-      return <div className={consoleStyles.page}>{back}<p className={consoleStyles.state} role="status">Loading the account…</p></div>
+      return <div className={consoleStyles.page}>{back}<p className={consoleStyles.state} role="status">{t('admin.loadingAccount')}</p></div>
     }
     return (
       <div className={consoleStyles.page}>
         {back}
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{failure.message}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void detail.refetch()}>Retry</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void detail.refetch()}>{t('admin.retry')}</button>
         </div>
       </div>
     )
@@ -107,18 +107,18 @@ export default function AdminUserDetailPage() {
       {back}
       <ConsoleHeader
         icon={SECTION_ICONS.users}
-        title={<>{user.name}{user.self && <span className={pageStyles.selfLabel}>(you)</span>}</>}
-        lead="The account's profile, permissions, projects, tokens, quotas, sessions and recent activity."
+        title={<>{user.name}{user.self && <span className={pageStyles.selfLabel}>({t('admin.you')})</span>}</>}
+        lead={t('admin.accountDetailLead')}
         actions={
           <UserRowActions row={user} policy={policy} permissionsLink={false} onChanged={reload} onDeleted={deleted} />
         }
       />
 
       <section className={styles.section} aria-labelledby="user-profile">
-        <h2 id="user-profile" className={styles.sectionTitle}>Profile</h2>
+        <h2 id="user-profile" className={styles.sectionTitle}>{t('admin.profile')}</h2>
         <IdentityLabel name={user.name} email={user.email} accountType={user.accountType} />
         <dl className={styles.facts}>
-          <dt>Type</dt>
+          <dt>{t('admin.type')}</dt>
           <dd>
             <TypeBadge type={user.accountType} />
             {confirmedRoot && !user.self && user.accountType !== 'root' && (
@@ -127,32 +127,32 @@ export default function AdminUserDetailPage() {
           </dd>
           <dt>Status</dt>
           <dd><StatusCell status={user.status} mustChange={user.mustChangePassword} /></dd>
-          <dt>{user.accountType === 'admin' ? 'Admin profile' : 'Permission sets'}</dt>
+          <dt>{user.accountType === 'admin' ? t('admin.adminProfile') : t('admin.permissionSets')}</dt>
           <dd><SetsCell row={user} /></dd>
-          <dt>Last sign-in</dt>
+          <dt>{t('admin.lastSignIn')}</dt>
           <dd><LastLogin at={user.lastLoginAt} /></dd>
-          <dt>Account created</dt>
+          <dt>{t('admin.accountCreated')}</dt>
           <dd>{day(user.createdAt)}</dd>
         </dl>
       </section>
 
       <section id="permissions" className={styles.section} aria-labelledby="user-permissions">
-        <h2 id="user-permissions" className={styles.sectionTitle}>Permissions</h2>
+        <h2 id="user-permissions" className={styles.sectionTitle}>{t('admin.permissions')}</h2>
         <PermissionsSection user={user} selfId={me?.id} onChanged={reload} />
       </section>
 
       <section className={styles.section} aria-labelledby="user-projects">
-        <h2 id="user-projects" className={styles.sectionTitle}>Projects</h2>
-        <h3 className={pageStyles.label}>Owned ({owned.length})</h3>
-        {owned.length === 0 ? <p className={consoleStyles.state}>This account owns no project.</p> : (
+        <h2 id="user-projects" className={styles.sectionTitle}>{t('admin.projects')}</h2>
+        <h3 className={pageStyles.label}>{t('admin.owned')} ({owned.length})</h3>
+        {owned.length === 0 ? <p className={consoleStyles.state}>{t('admin.accountOwnsNoProjects')}</p> : (
           <div className={styles.tableWrap}>
-            <table className={pageStyles.table} aria-label="Owned projects">
+            <table className={pageStyles.table} aria-label={t('admin.ownedProjects')}>
               <thead>
                 <tr>
                   <th scope="col" className={pageStyles.th}>Project</th>
-                  {owned.some((p) => p.targetLabel !== undefined) && <th scope="col" className={pageStyles.th}>Scope</th>}
+                  {owned.some((p) => p.targetLabel !== undefined) && <th scope="col" className={pageStyles.th}>{t('admin.scope')}</th>}
                   <th scope="col" className={pageStyles.th}>Created</th>
-                  <th scope="col" className={pageStyles.th}>Updated</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.updated')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -168,14 +168,14 @@ export default function AdminUserDetailPage() {
             </table>
           </div>
         )}
-        <h3 className={pageStyles.label}>Shared with this account</h3>
-        {shared.state === 'off' && <p className={consoleStyles.state}>Sharing is not in force: no project is shared.</p>}
+        <h3 className={pageStyles.label}>{t('admin.sharedWithThisAccount')}</h3>
+        {shared.state === 'off' && <p className={consoleStyles.state}>{t('admin.sharingOffNoProjectShared')}</p>}
         {shared.state === 'hidden' && (
-          <p className={consoleStyles.state}>Root&apos;s sharing policy does not show administrators the projects shared between accounts.</p>
+          <p className={consoleStyles.state}>{t('admin.rootPolicyHidesSharedProjects')}</p>
         )}
-        {shared.state === 'listed' && (shared.projects.length === 0 ? <p className={consoleStyles.state}>No project is shared with this account.</p> : (
+        {shared.state === 'listed' && (shared.projects.length === 0 ? <p className={consoleStyles.state}>{t('admin.noProjectSharedWithAccount')}</p> : (
           <div className={styles.tableWrap}>
-            <table className={pageStyles.table} aria-label="Projects shared with this account">
+            <table className={pageStyles.table} aria-label={t('admin.projectsSharedWithAccount')}>
               <thead>
                 <tr>
                   <th scope="col" className={pageStyles.th}>Project</th>
@@ -200,19 +200,19 @@ export default function AdminUserDetailPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="user-tokens">
-        <h2 id="user-tokens" className={styles.sectionTitle}>MCP tokens</h2>
+        <h2 id="user-tokens" className={styles.sectionTitle}>{t('admin.mcpTokens')}</h2>
         <McpTokensSection user={user} tokens={tokens} canRevoke={user.self || user.actions.includes('revoke_sessions')} />
       </section>
 
       <QuotaUsage userId={user.id} own={user.self} classes={{ section: styles.section, title: styles.sectionTitle }} />
 
       <section className={styles.section} aria-labelledby="user-devices">
-        <h2 id="user-devices" className={styles.sectionTitle}>Device sessions</h2>
+        <h2 id="user-devices" className={styles.sectionTitle}>{t('admin.deviceSessions')}</h2>
         <DeviceSessionsSection user={user} />
       </section>
 
       <section className={styles.section} aria-labelledby="user-activity">
-        <h2 id="user-activity" className={styles.sectionTitle}>Recent activity</h2>
+        <h2 id="user-activity" className={styles.sectionTitle}>{t('admin.recentActivity')}</h2>
         {'denied' in audit ? <ForbiddenNotice permission={audit.denied} /> : <AuditRows userId={user.id} rows={audit.rows} />}
       </section>
     </div>
