@@ -7,12 +7,14 @@ import { codePlace, codeRoleText, parseCodeLocation } from '@/lib/codeLocations'
 import { capecToUrl, cveToUrl, cweToUrl } from '@/lib/url-utils'
 import { affectedAssetLabels, affectedAssetTotal, type Remediation } from '@/lib/cypherfix-types'
 import styles from './RemediationDetail.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface EvidenceSectionProps {
   remediation: Remediation
 }
 
 export const EvidenceSection = memo(function EvidenceSection({ remediation }: EvidenceSectionProps) {
+  const { t } = useI18n()
   const assets = affectedAssetLabels(remediation.affectedAssets)
   const total = affectedAssetTotal(remediation)
 
@@ -20,7 +22,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
     <div className={styles.section}>
       <h4 className={styles.sectionTitle}>
         <AlertTriangle size={14} />
-        Evidence
+        {t('cypherfix.evidence')}
       </h4>
 
       {/* Affected Assets */}
@@ -29,8 +31,8 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
           <h5 className={styles.subsectionTitle}>
             <Link size={12} />
             {total > assets.length
-              ? `Affected Assets (${total}), showing ${assets.length}`
-              : `Affected Assets (${total})`}
+              ? `${t('cypherfix.affectedAssets')} (${total})，${t('cypherfix.showing')} ${assets.length}`
+              : `${t('cypherfix.affectedAssets')} (${total})`}
           </h5>
           <div className={styles.assetList}>
             {assets.map((asset, i) => (
@@ -45,7 +47,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
       {/* CVE/CWE/CAPEC */}
       {(remediation.cveIds.length > 0 || remediation.cweIds.length > 0) && (
         <div className={styles.subsection}>
-          <h5 className={styles.subsectionTitle}>Identifiers</h5>
+          <h5 className={styles.subsectionTitle}>{t('cypherfix.identifiers')}</h5>
           <div className={styles.identifiers}>
             {remediation.cveIds.map(id => (
               <span key={id} className={styles.cveTag}><ExternalLink href={cveToUrl(id)}>{id}</ExternalLink></span>
@@ -65,7 +67,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
         <div className={styles.subsection} data-testid="remediation-code-locations">
           <h5 className={styles.subsectionTitle}>
             <FileCode2 size={12} />
-            Root cause in code ({remediation.codeLocations!.length})
+            {t('cypherfix.rootCauseInCode')} ({remediation.codeLocations!.length})
           </h5>
           <div className={styles.assetList}>
             {remediation.codeLocations!.map(raw => {
@@ -100,7 +102,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
       {/* Attack Chain Path */}
       {remediation.attackChainPath && (
         <div className={styles.subsection}>
-          <h5 className={styles.subsectionTitle}>Attack Chain Path</h5>
+          <h5 className={styles.subsectionTitle}>{t('cypherfix.attackChainPath')}</h5>
           <pre className={styles.evidenceBlock}>{remediation.attackChainPath}</pre>
         </div>
       )}
