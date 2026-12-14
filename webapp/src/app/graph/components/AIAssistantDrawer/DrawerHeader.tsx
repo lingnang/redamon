@@ -122,7 +122,7 @@ export function DrawerHeader({
     switch (status) {
       case ConnectionStatus.CONNECTING: return t('assistant.connecting')
       case ConnectionStatus.CONNECTED: return t('assistant.connected')
-      case ConnectionStatus.RECONNECTING: return `Reconnecting... (${reconnectAttempt}/5)`
+      case ConnectionStatus.RECONNECTING: return `${t('assistant.reconnecting')} (${reconnectAttempt}/5)`
       case ConnectionStatus.FAILED: return t('assistant.connectionFailed')
       case ConnectionStatus.DISCONNECTED: return t('assistant.disconnected')
     }
@@ -156,7 +156,7 @@ export function DrawerHeader({
                 </Tooltip>
               )}
               {!requireToolConfirmation && (
-                <Tooltip content="{t('assistant.autoExecWarning')}">
+                <Tooltip content={t('assistant.autoExecWarning')}>
                   <div className={styles.dangerBadge}>
                     <AlertTriangle size={12} />
                     <span>{t('assistant.autoExec')}</span>
