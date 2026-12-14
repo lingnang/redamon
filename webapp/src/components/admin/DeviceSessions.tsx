@@ -6,6 +6,7 @@ import { StepUpModal } from '@/components/auth/StepUpModal'
 import { ForbiddenNotice, forbiddenPermission } from '@/components/auth/ForbiddenNotice'
 import { ApiError, fetchJson, readApiError, toApiError } from '@/lib/apiError'
 import styles from './DeviceSessions.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * One account's device sessions (step 6.10, GV-17, UI-09): each browser it signed in from, with its
@@ -43,17 +44,9 @@ interface Props {
   stepUp?: boolean
 }
 
-const STATE_LABEL: Record<DeviceSessionItem['state'], string> = {
-  active: 'Active',
-  revoked: 'Revoked',
-  signed_out: 'Signed out',
-  ended: 'Ended (signed out everywhere)',
-  expired: 'Expired',
-}
-
 /** "Firefox on Linux" from a User-Agent header, or what can be told of it. */
-export function describeUserAgent(ua: string | null): string {
-  if (!ua) return 'Unknown browser'
+export function describeUserAgent(ua: string | null, unknown = 'Unknown browser'): string {
+  if (!ua) return unknown
   const browser = /Edg\//.test(ua) ? 'Edge'
     : /OPR\//.test(ua) ? 'Opera'
       : /Firefox\//.test(ua) ? 'Firefox'
@@ -69,29 +62,31 @@ export function describeUserAgent(ua: string | null): string {
             : /Linux/.test(ua) ? 'Linux'
               : null
   if (browser && os) return `${browser} on ${os}`
-  return browser ?? os ?? 'Unknown browser'
+  return browser ?? os ?? unknown
 }
 
 const when = (iso: string) => new Date(iso).toLocaleString()
 
 export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: Props) {
+  const { t } = useI18n()
   const { dangerConfirm, alertError, alertWarning } = useAlertModal()
   const [items, setItems] = useState<DeviceSessionItem[] | null>(null)
   const [loadError, setLoadError] = useState<ApiError | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [askPassword, setAskPassword] = useState<DeviceSessionItem | null>(null)
   const self = subject === 'self'
+  const stateLabels: Record<DeviceSessionItem['state'], string> = { active: t('admin.active'), revoked: t('admin.revoked'), signed_out: t('admin.signedOut'), ended: t('admin.endedSignedOutEverywhere'), expired: t('admin.expired') }
 
   const load = useCallback(async () => {
     setLoadError(null)
     try {
-      const data = await fetchJson<{ sessions: DeviceSessionItem[] }>(listUrl, { cache: 'no-store' }, 'Could not read the sessions')
+      const data = await fetchJson<{ sessions: DeviceSessionItem[] }>(listUrl, { cache: 'no-store' }, t('admin.couldNotReadSessions'))
       setItems(Array.isArray(data.sessions) ? data.sessions : [])
     } catch (err) {
       setItems(null)
       setLoadError(toApiError(err, 'Could not read the sessions'))
     }
-  }, [listUrl])
+  }, [listUrl, t])
 
   useEffect(() => { void load() }, [load])
 
@@ -101,7 +96,7 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
       method: 'DELETE',
       ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
     })
-    if (!res.ok) throw await readApiError(res, 'Could not revoke the session')
+    if (!res.ok) throw await readApiError(res, t('admin.couldNotRevokeSession'))
     const answer = await res.json().catch(() => ({})) as RevokeAnswer
     await load()
     const unclosed = answer.agent?.sockets?.error
