@@ -13,6 +13,7 @@ import type { ScanVersionSummary } from '../../hooks/useScanVersions'
 import { emergencyPauseTitle, type EmergencyStopScope } from './emergencyStopScope'
 import { tunnelDisplay } from '@/lib/tunnelDisplay'
 import styles from './GraphToolbar.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface GraphToolbarProps {
   projectId: string
@@ -200,6 +201,7 @@ export function GraphToolbar({
   agentActiveCount = 0,
   agentConversations = [],
 }: GraphToolbarProps) {
+  const { t } = useI18n()
   // The person's own tunnels as their `status` says: "Tunnel active" only once one forwards.
   const tunnelBadges = (['ngrok', 'chisel'] as const)
     .map(provider => ({ provider, display: tunnelDisplay(tunnelStatus?.[provider]), info: tunnelStatus?.[provider] }))
@@ -242,7 +244,7 @@ export function GraphToolbar({
 
   return (
     <div className={styles.toolbar}>
-      <WikiInfoButton target="graph" title="Open Red Zone wiki page" />
+      <WikiInfoButton target="graph" title={t('graph.openRedZoneWiki')} />
 
       {targetLabel && (
         <>
@@ -265,9 +267,9 @@ export function GraphToolbar({
       {stealthMode && (
         <>
           <div className={styles.divider} />
-          <div className={styles.stealthBadge} title="Stealth Mode is active - passive/low-noise techniques only">
+          <div className={styles.stealthBadge} title={t('graph.stealthActive')}>
             <StealthIcon size={12} />
-            <span>Stealth</span>
+            <span>{t('graph.stealth')}</span>
           </div>
         </>
       )}
@@ -277,10 +279,10 @@ export function GraphToolbar({
           <div className={styles.divider} />
           <div
             className={styles.roeBadge}
-            title="Engagement limits are active - a rate ceiling, an excluded-host list or a scanning window is set, and each is enforced at scan start"
+            title={t('graph.engagementLimitsActive')}
           >
             <Shield size={12} />
-            <span>Limits</span>
+            <span>{t('graph.limits')}</span>
           </div>
         </>
       )}
@@ -310,7 +312,7 @@ export function GraphToolbar({
         ) : (
           <ShieldAlert size={14} />
         )}
-        <span>{isEmergencyPausing ? 'PAUSING...' : 'PAUSE ALL'}</span>
+        <span>{isEmergencyPausing ? t('graph.pausing').toUpperCase() : t('graph.pauseAll').toUpperCase()}</span>
       </button>
 
       {tunnelBadges.length > 0 && (
@@ -320,8 +322,8 @@ export function GraphToolbar({
               key={provider}
               className={`${styles.tunnelBadge} ${display.state === 'connecting' ? styles.tunnelBadgeConnecting : display.state === 'error' ? styles.tunnelBadgeFailed : ''}`}
               title={display.state === 'on'
-                ? `Tunnel active: ${info?.host}:${info?.port}`
-                : display.state === 'connecting' ? 'Tunnel connecting' : `Tunnel failed: ${display.state === 'error' ? display.reason : ''}`}
+                ? `${t('graph.tunnelActive')}: ${info?.host}:${info?.port}`
+                : display.state === 'connecting' ? t('graph.tunnelConnecting') : `${t('graph.tunnelFailed')}: ${display.state === 'error' ? display.reason : ''}`}
               data-testid={`tunnel-badge-${provider}`}
             >
               <span className={styles.tunnelDot} />
@@ -342,14 +344,14 @@ export function GraphToolbar({
                 className={`${styles.reconButton} ${isReconActive ? styles.reconButtonActive : ''}`}
                 onClick={isReconPaused ? onResumeRecon : onStartRecon}
                 disabled={!!reconRefusal || isReconRunning || hasActivePartialRecons || viewingPastVersion || isActivatingVersion}
-                title={reconRefusal ? reconRefusal.text : viewingPastVersion ? 'You are viewing a saved version -- switch back to the active version to scan' : isActivatingVersion ? 'A version activation is in progress' : hasActivePartialRecons ? 'Partial recon is running -- stop it first' : isReconStopping ? 'Stopping...' : isReconRunning ? 'Recon in progress...' : isReconPaused ? 'Resume Recon' : 'Start Reconnaissance'}
+                title={reconRefusal ? reconRefusal.text : viewingPastVersion ? t('graph.viewingSavedVersionScan') : isActivatingVersion ? t('graph.versionActivationInProgress') : hasActivePartialRecons ? t('graph.partialReconRunningStopFirst') : isReconStopping ? t('graph.stopping') : isReconRunning ? t('graph.reconInProgress') : isReconPaused ? t('graph.resumeRecon') : t('graph.startRecon')}
               >
                 {isReconRunning ? (
                   <Loader2 size={14} className={styles.spinner} />
                 ) : (
                   <Play size={14} />
                 )}
-                <span>{isReconStopping ? 'Stopping...' : isReconPausing ? 'Pausing...' : isReconBusy ? 'Running...' : isReconPaused ? 'Resume' : 'Start Recon Pipeline'}</span>
+                <span>{isReconStopping ? t('graph.stopping') : isReconPausing ? t('graph.pausing') : isReconBusy ? 'Running...' : isReconPaused ? t('graph.resume') : 'Start Recon Pipeline'}</span>
               </button>
 
               {isReconBusy && (
@@ -357,7 +359,7 @@ export function GraphToolbar({
                   className={styles.pauseButton}
                   onClick={onPauseRecon}
                   disabled={!!reconRefusal || isReconPausing}
-                  title={reconRefusal ? reconRefusal.text : isReconPausing ? 'Pausing...' : 'Pause Recon'}
+                  title={reconRefusal ? reconRefusal.text : isReconPausing ? t('graph.pausing') : t('graph.pauseRecon')}
                 >
                   {isReconPausing ? <Loader2 size={14} className={styles.spinner} /> : <Pause size={14} />}
                 </button>
@@ -368,7 +370,7 @@ export function GraphToolbar({
                   className={styles.stopButton}
                   onClick={onStopRecon}
                   disabled={!!reconRefusal || isReconStopping}
-                  title={reconRefusal ? reconRefusal.text : 'Stop Recon'}
+                  title={reconRefusal ? reconRefusal.text : t('graph.stopRecon')}
                 >
                   <Square size={14} />
                 </button>
@@ -378,7 +380,7 @@ export function GraphToolbar({
                 <button
                   className={`${styles.logsButton} ${isLogsOpen ? styles.logsButtonActive : ''}`}
                   onClick={onToggleLogs}
-                  title="View Logs"
+                  title={t('graph.viewLogs')}
                 >
                   <Terminal size={14} />
                 </button>
@@ -388,7 +390,7 @@ export function GraphToolbar({
                 className={styles.downloadButton}
                 onClick={onDownloadJSON}
                 disabled={!hasReconData || isReconActive || viewingPastVersion}
-                title={viewingPastVersion ? 'Download reflects the active version, not this saved view' : hasReconData ? 'Download Recon JSON' : reconDataError || 'No data available'}
+                title={viewingPastVersion ? t('graph.downloadActiveVersionOnly') : hasReconData ? t('graph.downloadReconJson') : reconDataError || t('graph.noDataAvailable')}
               >
                 <Download size={14} />
               </button>
@@ -414,22 +416,22 @@ export function GraphToolbar({
                   gvmRefusal
                     ? gvmRefusal.text
                     : viewingPastVersion
-                    ? 'Viewing a saved version - switch back to the active version to scan'
+                    ? t('graph.viewingSavedVersionScan')
                     : isActivatingVersion
-                    ? 'A version activation is in progress'
+                    ? t('graph.versionActivationInProgress')
                     : !gvmAvailable
                     ? gvmUnavailableReason || GVM_NOT_INSTALLED
                     : stealthMode && !isGvmPaused
-                    ? 'GVM scanning is disabled in Stealth Mode (generates ~50,000 active probes per target)'
+                    ? t('graph.gvmDisabledStealth')
                     : !hasReconData && !isGvmPaused
-                    ? 'Run recon first'
+                    ? t('graph.runReconFirst')
                     : isGvmStopping
-                    ? 'Stopping...'
+                    ? t('graph.stopping')
                     : isGvmRunning
-                    ? 'GVM scan in progress...'
+                    ? t('graph.gvmInProgress')
                     : isGvmPaused
-                    ? 'Resume GVM Scan'
-                    : 'Start GVM Vulnerability Scan'
+                    ? t('graph.resumeGvmScan')
+                    : t('graph.startGvmScan')
                 }
               >
                 {isGvmRunning ? (
@@ -437,7 +439,7 @@ export function GraphToolbar({
                 ) : (
                   <Shield size={14} />
                 )}
-                <span>{isGvmStopping ? 'Stopping...' : isGvmPausing ? 'Pausing...' : isGvmBusy ? 'Scanning...' : isGvmPaused ? 'Resume' : 'GVM Scan'}</span>
+                <span>{isGvmStopping ? t('graph.stopping') : isGvmPausing ? t('graph.pausing') : isGvmBusy ? t('graph.scanning') : isGvmPaused ? t('graph.resume') : t('graph.gvmScan')}</span>
               </button>
 
               {isGvmBusy && (
@@ -445,7 +447,7 @@ export function GraphToolbar({
                   className={styles.pauseButton}
                   onClick={onPauseGvm}
                   disabled={!!gvmRefusal || isGvmPausing}
-                  title={gvmRefusal ? gvmRefusal.text : isGvmPausing ? 'Pausing...' : 'Pause GVM Scan'}
+                  title={gvmRefusal ? gvmRefusal.text : isGvmPausing ? t('graph.pausing') : t('graph.pauseGvmScan')}
                 >
                   {isGvmPausing ? <Loader2 size={14} className={styles.spinner} /> : <Pause size={14} />}
                 </button>
@@ -456,7 +458,7 @@ export function GraphToolbar({
                   className={styles.stopButton}
                   onClick={onStopGvm}
                   disabled={!!gvmRefusal || isGvmStopping}
-                  title={gvmRefusal ? gvmRefusal.text : 'Stop GVM Scan'}
+                  title={gvmRefusal ? gvmRefusal.text : t('graph.stopGvmScan')}
                 >
                   <Square size={14} />
                 </button>
@@ -466,7 +468,7 @@ export function GraphToolbar({
                 <button
                   className={`${styles.logsButton} ${isGvmLogsOpen ? styles.logsButtonActive : ''}`}
                   onClick={onToggleGvmLogs}
-                  title="View GVM Logs"
+                  title={t('graph.viewGvmLogs')}
                 >
                   <Terminal size={14} />
                 </button>
@@ -476,7 +478,7 @@ export function GraphToolbar({
                 className={styles.downloadButton}
                 onClick={onDownloadGvmJSON}
                 disabled={!hasGvmData || isGvmActive || viewingPastVersion}
-                title={viewingPastVersion ? 'Download reflects the active version, not this saved view' : hasGvmData ? 'Download GVM JSON' : gvmDataError || 'No GVM data available'}
+                title={viewingPastVersion ? t('graph.downloadActiveVersionOnly') : hasGvmData ? t('graph.downloadGvmJson') : gvmDataError || 'No GVM data available'}
               >
                 <Download size={14} />
               </button>
@@ -487,14 +489,14 @@ export function GraphToolbar({
               <button
                 className={`${styles.githubHuntButton} ${(isGithubHuntActive || isTrufflehogActive) ? styles.githubHuntButtonActive : ''}`}
                 onClick={onToggleOtherScansModal}
-                title="Other Scans (GitHub Hunt, Secret Multiscanner, Supply Chain)"
+                title={t('graph.otherScansTitle')}
               >
                 {(isGithubHuntRunning || isTrufflehogRunning) ? (
                   <Loader2 size={14} className={styles.spinner} />
                 ) : (
                   <Github size={14} />
                 )}
-                <span>{(isGithubHuntBusy || isTrufflehogBusy) ? 'Scanning...' : 'Other Scans'}</span>
+                <span>{(isGithubHuntBusy || isTrufflehogBusy) ? t('graph.scanning') : t('graph.otherScans')}</span>
               </button>
             </div>
 
@@ -541,20 +543,20 @@ export function GraphToolbar({
             onClick={onToggleAI}
             onPointerEnter={onAIIntent}
             onFocus={onAIIntent}
-            aria-label="Toggle AI Agent"
+            aria-label={t('graph.toggleAiAgent')}
             aria-expanded={isAIOpen}
-            title="AI Agent"
+            title={t('graph.aiAgent')}
           >
             <Bot size={14} />
-            <span>AI Agent</span>
+            <span>{t('graph.aiAgent')}</span>
           </button>
           {onOpenFileSystem && (
             <button
               className={`${styles.aiButton} ${styles.aiButtonGroupEnd} ${isFileSystemOpen ? styles.aiButtonActive : ''}`}
               onClick={onOpenFileSystem}
-              aria-label="Toggle Workspace"
+              aria-label={t('graph.toggleWorkspace')}
               aria-expanded={isFileSystemOpen}
-              title="Workspace files + background jobs"
+              title={t('graph.workspaceFilesJobs')}
             >
               <FolderOpen size={14} />
             </button>
