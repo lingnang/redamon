@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import type { PanelId } from './instanceView'
 import { PANEL_ICONS } from './panelIcons'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * One section of the Instance page: a labelled region whose id is the page anchor (`/admin/instance#retention`).
@@ -91,11 +92,12 @@ export function ValueRow({ label, labelId, hint, children }: {
  * and a Root the boot chose automatically learns what makes it able to.
  */
 export function RootOnlyNote({ unconfirmedRoot }: { unconfirmedRoot: boolean }) {
+  const { t } = useI18n()
   return (
     <p className={styles.note} role="note">
       {unconfirmedRoot
-        ? 'You are Root, chosen automatically: you change these once the host confirms you (./redamon.sh set-root <email>, or ./redamon.sh update).'
-        : 'Only Root changes these settings.'}
+        ? t('admin.rootAutoChosenNote')
+        : t('admin.rootOnlySettingsNote')}
     </p>
   )
 }
