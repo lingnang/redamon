@@ -24,6 +24,7 @@ import { SECTION_ICONS } from '../consoleIcons'
 import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from './users.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Filters {
   q: string
@@ -55,6 +56,7 @@ function queryOf(f: Filters, cursor?: string | null, limit?: number | null): str
  * shows the denied state to anyone without users:read before this page renders.
  */
 export default function AdminUsersPage() {
+  const { t } = useI18n()
   const uid = useId()
   const { user: me } = useAuth()
   const canInvite = useCan('users:create')
@@ -106,14 +108,14 @@ export default function AdminUsersPage() {
     <div className={consoleStyles.page}>
       <ConsoleHeader
         icon={SECTION_ICONS.users}
-        title="Users"
+        title={t('admin.usersTitle')}
         wiki="adminUsers"
-        lead="Every account on this instance: invitations, status, permission sets and sign-ins."
+        lead={t('admin.usersLead')}
         actions={(confirmedRoot && me) || canInvite ? (
           <>
             {confirmedRoot && me && <RootTransfer selfId={me.id} />}
             {canInvite && (
-              <button type="button" className="primaryButton" onClick={() => setInviting(true)}>Invite user</button>
+              <button type="button" className="primaryButton" onClick={() => setInviting(true)}>{t('admin.inviteUser')}</button>
             )}
           </>
         ) : undefined}
@@ -122,9 +124,9 @@ export default function AdminUsersPage() {
       <WhatChangedCard />
       <LegacyAccessCard />
 
-      <form className={styles.filters} onSubmit={submitSearch} role="search" aria-label="Find accounts">
+      <form className={styles.filters} onSubmit={submitSearch} role="search" aria-label={t('admin.findAccounts')}>
         <div className={`${styles.filter} ${styles.search}`}>
-          <label className={pageStyles.label} htmlFor={`${uid}-q`}>Name or email</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-q`}>{t('admin.nameOrEmail')}</label>
           <input
             id={`${uid}-q`}
             type="search"
@@ -135,37 +137,37 @@ export default function AdminUsersPage() {
           />
         </div>
         <div className={styles.filter}>
-          <label className={pageStyles.label} htmlFor={`${uid}-status`}>Status</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-status`}>{t('admin.status')}</label>
           <select id={`${uid}-status`} className={pageStyles.select} value={filters.status} onChange={(e) => apply({ ...filters, status: e.target.value })}>
-            <option value="">Any status</option>
-            <option value="active">Active</option>
-            <option value="invited">Invited</option>
-            <option value="disabled">Disabled</option>
+            <option value="">{t('admin.anyStatus')}</option>
+            <option value="active">{t('admin.active')}</option>
+            <option value="invited">{t('admin.invited')}</option>
+            <option value="disabled">{t('admin.disabled')}</option>
           </select>
         </div>
         <div className={styles.filter}>
-          <label className={pageStyles.label} htmlFor={`${uid}-type`}>Type</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-type`}>{t('admin.type')}</label>
           <select id={`${uid}-type`} className={pageStyles.select} value={filters.type} onChange={(e) => apply({ ...filters, type: e.target.value })}>
-            <option value="">Any type</option>
-            <option value="root">Root</option>
-            <option value="admin">Admin</option>
-            <option value="member">Member</option>
+            <option value="">{t('admin.anyType')}</option>
+            <option value="root">{t('admin.root')}</option>
+            <option value="admin">{t('admin.admin')}</option>
+            <option value="member">{t('admin.member')}</option>
           </select>
         </div>
         <div className={styles.filter}>
-          <label className={pageStyles.label} htmlFor={`${uid}-set`}>Set or profile</label>
+          <label className={pageStyles.label} htmlFor={`${uid}-set`}>{t('admin.setOrProfile')}</label>
           <select id={`${uid}-set`} className={pageStyles.select} value={filters.set} onChange={(e) => apply({ ...filters, set: e.target.value })}>
-            <option value="">Any set</option>
+            <option value="">{t('admin.anySet')}</option>
             {filters.set && !setOptions.some((s) => s.id === filters.set) && <option value={filters.set}>{filters.set}</option>}
-            <optgroup label="Member sets">
+            <optgroup label={t('admin.memberSets')}>
               {setOptions.filter((s) => s.kind === 'member').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </optgroup>
-            <optgroup label="Admin profiles">
+            <optgroup label={t('admin.adminProfiles')}>
               {setOptions.filter((s) => s.kind === 'admin').map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </optgroup>
           </select>
         </div>
-        <button type="submit" className={pageStyles.actionButton}>Search</button>
+        <button type="submit" className={pageStyles.actionButton}>{t('admin.search')}</button>
         {filtered && (
           <button type="button" className={pageStyles.actionButton} onClick={() => { setSearch(''); apply({ q: '', status: '', type: '', set: '' }) }}>
             Clear filters
@@ -176,28 +178,28 @@ export default function AdminUsersPage() {
       {denied ? <ForbiddenNotice permission={denied} /> : !shown && (failure && !list.isFetching ? (
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{failure.message}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void list.refetch()}>Retry</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void list.refetch()}>{t('admin.retry')}</button>
         </div>
-      ) : <p className={consoleStyles.state} role="status">Loading the accounts…</p>)}
+      ) : <p className={consoleStyles.state} role="status">{t('admin.loadingAccounts')}</p>)}
       {shown && !denied && (
         shown.rows.length === 0 ? (
-          <p className={consoleStyles.state}>{filtered ? 'No account matches these filters.' : 'No accounts yet.'}</p>
+          <p className={consoleStyles.state}>{filtered ? t('admin.noAccountMatches') : t('admin.noAccountsYet')}</p>
         ) : (
           <>
             <p className={styles.count} aria-live="polite">
-              Showing {shown.rows.length} of {shown.last.total} account{shown.last.total === 1 ? '' : 's'}
+              {t('admin.showingAccounts')} {shown.rows.length}/{shown.last.total}
             </p>
             <div className={styles.tableWrap}>
-              <table className={pageStyles.table} aria-label="Accounts">
+              <table className={pageStyles.table} aria-label={t('admin.accounts')}>
                 <thead>
                   <tr>
-                    <th scope="col" className={pageStyles.th}>Account</th>
-                    <th scope="col" className={pageStyles.th}>Type</th>
-                    <th scope="col" className={pageStyles.th}>Status</th>
-                    <th scope="col" className={pageStyles.th}>Sets or profile</th>
-                    <th scope="col" className={pageStyles.th}>Last sign-in</th>
-                    <th scope="col" className={pageStyles.th}>Projects</th>
-                    <th scope="col" className={pageStyles.th}>Actions</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.account')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.type')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.status')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.setsOrProfile')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.lastSignIn')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.projects')}</th>
+                    <th scope="col" className={pageStyles.th}>{t('admin.actions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -211,7 +213,7 @@ export default function AdminUsersPage() {
             {list.hasNextPage && (
               <div className={styles.more}>
                 <button type="button" className={pageStyles.actionButton} onClick={() => void list.fetchNextPage()} disabled={list.isFetchingNextPage}>
-                  {list.isFetchingNextPage ? 'Loading…' : 'Load more'}
+                  {list.isFetchingNextPage ? t('admin.loadingMore') : t('admin.loadMore')}
                 </button>
               </div>
             )}
@@ -232,6 +234,7 @@ function DirectoryRowView({ row, sharing, policy, onChanged, onDeleted }: {
   onChanged: (id: string) => void
   onDeleted: (id: string) => void
 }) {
+  const { t } = useI18n()
   return (
     <tr className={pageStyles.tr}>
       <td className={pageStyles.td}>
@@ -241,7 +244,7 @@ function DirectoryRowView({ row, sharing, policy, onChanged, onDeleted }: {
           </Link>
           <span className={pageStyles.email}>
             {row.email}
-            {row.self && <span className={pageStyles.selfLabel}>(you)</span>}
+            {row.self && <span className={pageStyles.selfLabel}>({t('admin.you')})</span>}
           </span>
         </span>
       </td>
@@ -250,8 +253,8 @@ function DirectoryRowView({ row, sharing, policy, onChanged, onDeleted }: {
       <td className={pageStyles.td}><SetsCell row={row} /></td>
       <td className={pageStyles.td}><LastLogin at={row.lastLoginAt} /></td>
       <td className={pageStyles.td}>
-        <span title="Projects owned">{row.projects.owned}</span>
-        {sharing && <span className={styles.muted}> · {row.projects.shared ?? 0} shared</span>}
+        <span title={t('admin.projectsOwned')}>{row.projects.owned}</span>
+        {sharing && <span className={styles.muted}> · {row.projects.shared ?? 0} {t('admin.shared')}</span>}
       </td>
       <td className={pageStyles.td}>
         <UserRowActions row={row} policy={policy} permissionsLink onChanged={() => onChanged(row.id)} onDeleted={() => onDeleted(row.id)} />
