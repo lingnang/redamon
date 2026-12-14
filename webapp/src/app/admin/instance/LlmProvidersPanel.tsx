@@ -91,6 +91,7 @@ export function LlmProvidersPanel() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const { dangerConfirm } = useAlertModal()
+  const kindName = (kind: string) => kind === 'openai_compatible' ? t('admin.openaiCompatibleEndpoint') : KIND_LABELS[kind] ?? kind
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [draft, setDraft] = useState<Draft | null>(null)
   const [pending, setPending] = useState<PendingWrite | null>(null)
@@ -217,7 +218,7 @@ export function LlmProvidersPanel() {
               <div className={styles.itemText}>
                 <span className={styles.rowLabel}>{p.name}</span>
                 <span className={styles.rowHint}>
-                  {KIND_LABELS[p.providerType] ?? p.providerType}
+                  {kindName(p.providerType)}
                   {p.providerType === 'bedrock' ? '' : ` · key ${p.apiKey || t('admin.none')}`}
                   {' · '}
                   {p.setIds.length ? t('admin.offeredToSets').replace('{sets}', p.setIds.map(setName).join(', ')) : t('admin.notAssignedToAnySet')}
@@ -237,7 +238,7 @@ export function LlmProvidersPanel() {
           <Rows>
             <FieldRow id="llm-kind" label={t('admin.kind')} hint={t('admin.llmProviderKindHint')}>
               <select id="llm-kind" className="select" value={draft.providerType} aria-describedby="llm-kind-hint" onChange={(e) => setKind(e.target.value)}>
-                {view.kinds.map((k) => <option key={k} value={k}>{KIND_LABELS[k] ?? k}</option>)}
+                {view.kinds.map((k) => <option key={k} value={k}>{kindName(k)}</option>)}
               </select>
             </FieldRow>
             <FieldRow id="llm-name" label={t('admin.name')} hint={t('admin.llmProviderNameHint')}>
