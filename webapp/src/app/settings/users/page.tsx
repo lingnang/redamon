@@ -306,7 +306,7 @@ export default function UsersPage() {
               {passwordPolicy && <span id="change-own-policy" className={styles.hint}>{passwordPolicy.description}</span>}
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="change-own-confirm">Confirm {t('users.newPassword')}</label>
+              <label className={styles.label} htmlFor="change-own-confirm">{t('users.confirmNewPassword')}</label>
               <input
                 id="change-own-confirm"
                 type="password"
@@ -432,7 +432,7 @@ export default function UsersPage() {
                   <th>{t('users.name')}</th>
                   <th>{t('users.email')}</th>
                   {/* Identity switch on: Root, Admin or Member (ID-31); off, Phase 1's stored role. */}
-                  <th className={styles.fit}>{identity ? 'Type' : 'Role'}</th>
+                  <th className={styles.fit}>{identity ? t('users.type') : t('users.role')}</th>
                   <th className={styles.fit}>{t('users.status')}</th>
                   <th className={styles.fit}>{t('users.password')}</th>
                   <th className={styles.fit}>{t('users.projects')}</th>
@@ -793,7 +793,7 @@ export default function UsersPage() {
               onClick={handleSetPassword}
               disabled={changePasswordMutation.isPending}
             >
-              {changePasswordMutation.isPending ? t('users.saving') : 'Set Password'}
+              {changePasswordMutation.isPending ? t('users.saving') : t('users.setPassword')}
             </button>
           </div>
         </div>
@@ -820,7 +820,7 @@ export default function UsersPage() {
               onClick={handleDeleteUser}
               disabled={deleteUser.isPending}
             >
-              {deleteUser.isPending ? t('users.deleting') : 'Delete User'}
+              {deleteUser.isPending ? t('users.deleting') : t('users.deleteUser')}
             </button>
           </div>
         </div>
