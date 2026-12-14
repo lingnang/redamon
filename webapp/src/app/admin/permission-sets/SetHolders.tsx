@@ -7,7 +7,7 @@ import { ForbiddenNotice, forbiddenPermission } from '@/components/auth/Forbidde
 import { fetchJson, toApiError } from '@/lib/apiError'
 import type { DirectoryPage } from '@/lib/authz/userDirectory'
 import { adminKeys } from '../consoleList'
-import { STATUS_LABEL, TypeBadge } from '../users/UserFacts'
+import { TypeBadge } from '../users/UserFacts'
 import type { SetKind, SetRow } from './setModel'
 import { SET_WORDS } from './setWords'
 import consoleStyles from '../admin.module.css'
