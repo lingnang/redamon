@@ -146,28 +146,28 @@ export function AccountStatusActions({ user, selfId, identity, manageAdmins = fa
           type="button"
           className={buttonClassName}
           disabled={busy}
-          aria-label={`Enable ${user.name}`}
+          aria-label={`${t('admin.enable')} ${user.name}`}
           onClick={() => (needsStepUp('enable') ? setStepUp('enable') : void enable())}
         >
-          <ActionLabel icon={UserCheck}>Enable</ActionLabel>
+          <ActionLabel icon={UserCheck}>{t('admin.enable')}</ActionLabel>
         </button>
       )}
       {showRevoke && (
-        <button type="button" className={buttonClassName} disabled={busy} aria-label={`Sign ${self ? 'your account' : user.name} out everywhere`} onClick={() => (!self && needsStepUp('revoke') ? setStepUp('revoke') : void revoke())}>
-          <ActionLabel icon={LogOut}>Sign out everywhere</ActionLabel>
+        <button type="button" className={buttonClassName} disabled={busy} aria-label={`${t('admin.signOutEverywhere')} ${self ? t('admin.yourAccount') : user.name}`} onClick={() => (!self && needsStepUp('revoke') ? setStepUp('revoke') : void revoke())}>
+          <ActionLabel icon={LogOut}>{t('admin.signOutEverywhere')}</ActionLabel>
         </button>
       )}
       {showDisable && (
-        <button type="button" className={`${buttonClassName} ${dangerClassName}`} disabled={busy} aria-label={`Disable ${user.name}`} onClick={() => (needsStepUp('disable') ? setStepUp('disable') : void disable())}>
-          <ActionLabel icon={Ban}>Disable</ActionLabel>
+        <button type="button" className={`${buttonClassName} ${dangerClassName}`} disabled={busy} aria-label={`${t('admin.disable')} ${user.name}`} onClick={() => (needsStepUp('disable') ? setStepUp('disable') : void disable())}>
+          <ActionLabel icon={Ban}>{t('admin.disable')}</ActionLabel>
         </button>
       )}
       {admin && !self && (
         <StepUpModal
           isOpen={stepUp !== null}
-          title={stepUp ? STEP_UP[stepUp].title : ''}
-          message={`${stepUp === 'disable' ? 'Disable' : stepUp === 'revoke' ? 'Sign out everywhere' : 'Enable'} ${user.name}, an admin account? Confirm with your own password.`}
-          confirmLabel={stepUp ? STEP_UP[stepUp].label : ''}
+          title={stepUp ? stepUpWords[stepUp].title : ''}
+          message={t('admin.adminStatusStepUpConfirm').replace('{action}', stepUp === 'disable' ? t('admin.disable') : stepUp === 'revoke' ? t('admin.signOutEverywhere') : t('admin.enable')).replace('{name}', user.name)}
+          confirmLabel={stepUp ? stepUpWords[stepUp].label : ''}
           onConfirm={async (pw) => {
             if (!stepUp) return
             try {
