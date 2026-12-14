@@ -35,7 +35,7 @@ const ENDPOINT = '/api/admin/legacy-grants'
  */
 export function LegacyAccessCard() {
   const { t } = useI18n()
-  const grantLabel = (grant: LegacyGrant) => ({ shell: t('admin.legacyShell'), kali_terminal: t('admin.legacyKaliTerminal'), cross_user_files: t('admin.legacyCrossUserFiles') } as Record<string, string>)[grant] ?? LEGACY_GRANT_LABELS[grant]
+  const grantLabel = (grant: LegacyGrant) => ({ kali_terminal: t('admin.legacyKaliTerminal'), shell_sessions: t('admin.legacyShellSessions'), tunnels: t('admin.legacyTunnels') } as Record<string, string>)[grant] ?? LEGACY_GRANT_LABELS[grant]
   const notGivenBack = t('admin.legacyGrantCannotBeRestored')
   const alerts = useOptionalAlertModal()
   const [view, setView] = useState<View>({ kind: 'loading' })
