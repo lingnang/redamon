@@ -6,6 +6,7 @@ import { ForcedAction } from '../projects/ForcedAction'
 import { shareLevelLabel, whenLabel } from './shareWords'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from '../projects/overview.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SharesTableProps {
   shares: AdminShareRow[]
@@ -34,18 +35,19 @@ function Person({ person, link }: { person: { id: string; name: string; email: s
  * row on the Projects page.
  */
 export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, caption, onRevoked }: SharesTableProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.tableWrap}>
       <table className={pageStyles.table} aria-label={caption}>
         <thead>
           <tr>
-            {showProject && <th scope="col" className={pageStyles.th}>Project</th>}
-            {showProject && <th scope="col" className={pageStyles.th}>Owner</th>}
-            <th scope="col" className={pageStyles.th}>Shared with</th>
-            <th scope="col" className={pageStyles.th}>Level</th>
-            <th scope="col" className={pageStyles.th}>Expires</th>
-            <th scope="col" className={pageStyles.th}>Shared on</th>
-            {canRevoke && <th scope="col" className={pageStyles.th}>Actions</th>}
+            {showProject && <th scope="col" className={pageStyles.th}>{t('admin.project')}</th>}
+            {showProject && <th scope="col" className={pageStyles.th}>{t('admin.owner')}</th>}
+            <th scope="col" className={pageStyles.th}>{t('admin.sharedWith')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.level')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.expires')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.sharedOn')}</th>
+            {canRevoke && <th scope="col" className={pageStyles.th}>{t('admin.actions')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -59,21 +61,21 @@ export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, 
               </td>
               <td className={pageStyles.td}>{shareLevelLabel(s.access, s.toggles)}</td>
               <td className={pageStyles.td}>
-                {s.expiresAt ? <time dateTime={s.expiresAt}>{whenLabel(s.expiresAt, 'Never')}</time> : 'Never'}
-                {s.expired && <span className={pageStyles.badgeWarn}> Expired</span>}
+                {s.expiresAt ? <time dateTime={s.expiresAt}>{whenLabel(s.expiresAt, t('admin.never'))}</time> : t('admin.never')}
+                {s.expired && <span className={pageStyles.badgeWarn}> {t('admin.expired')}</span>}
               </td>
               <td className={pageStyles.td}><time dateTime={s.createdAt}>{whenLabel(s.createdAt, '')}</time></td>
               {canRevoke && (
                 <td className={pageStyles.td}>
                   <ForcedAction
-                    label="Revoke"
-                    ariaLabel={`Revoke ${s.collaborator.name}'s share of ${s.project.name}`}
-                    confirmTitle="Revoke this share"
-                    confirmMessage={`${s.collaborator.name} (${s.collaborator.email}) loses access to ${s.project.name}, owned by ${s.owner.name}, now. Their open sessions on the project close. The owner can share it again.`}
-                    stepUpMessage="Enter your password to revoke the share. The revoke is recorded in the audit log and in the project's activity."
-                    confirmLabel="Revoke the share"
+                    label={t('admin.revoke')}
+                    ariaLabel={`${t('admin.revoke')} ${s.collaborator.name} ${t('admin.shareOf')} ${s.project.name}`}
+                    confirmTitle={t('admin.revokeThisShare')}
+                    confirmMessage={t('admin.revokeShareConfirm').replace('{person}', s.collaborator.name).replace('{email}', s.collaborator.email).replace('{project}', s.project.name).replace('{owner}', s.owner.name)}
+                    stepUpMessage={t('admin.revokeShareStepUp')}
+                    confirmLabel={t('admin.revokeShare')}
                     url={`/api/admin/shares/${encodeURIComponent(s.project.id)}/${encodeURIComponent(s.collaborator.id)}`}
-                    failure="Could not revoke the share"
+                    failure={t('admin.revokeShareFailed')}
                     onDone={(answer) => onRevoked(s, answer.socketsClosed !== false)}
                   />
                 </td>
