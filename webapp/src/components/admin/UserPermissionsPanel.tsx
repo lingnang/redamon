@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { ListChecks, Undo2 } from 'lucide-react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { ApiError, fetchJson, toApiError } from '@/lib/apiError'
@@ -95,7 +95,7 @@ const overrideText = (o: OverrideView, labels: { grant: string; deny: string; un
  */
 export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermissionsPanelProps) {
   const { t } = useI18n()
-  const errors = { readAccount: t('admin.couldNotReadPermissions'), listSets: t('admin.couldNotListPermissionSets'), listProfiles: t('admin.couldNotListAdminProfiles') }
+  const errors = useMemo(() => ({ readAccount: t('admin.couldNotReadPermissions'), listSets: t('admin.couldNotListPermissionSets'), listProfiles: t('admin.couldNotListAdminProfiles') }), [t])
   const uid = useId()
   const queryClient = useQueryClient()
   useOwnPermissionsSync()
@@ -125,7 +125,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
       const error = toApiError(err, t('admin.couldNotReadPermissions'))
       setState(error.status === 403 ? { kind: 'denied', error } : { kind: 'error', message: error.message })
     }
-  }, [user.id, selfId, queryClient, t])
+  }, [user.id, selfId, queryClient, t, errors])
 
   useEffect(() => {
     void reload()
