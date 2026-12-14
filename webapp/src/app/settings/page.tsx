@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { Plus, Pencil, Trash2, Loader2, Eye, EyeOff, Upload, Download, Swords, RotateCw, Copy, Check, ExternalLink, ChevronDown, ChevronRight, Info, BookOpen, Server, KeyRound } from 'lucide-react'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useVersionCheck } from '@/hooks/useVersionCheck'
 // Shared with the inline shortcuts the scan sections render, so a key cannot be
 // described one way here and another way on the card that asks for it.
@@ -337,6 +338,7 @@ export default function SettingsPage() {
 }
 
 function GlobalSettings() {
+  const { t } = useI18n()
   const { userId } = useProject()
   const { alertError, alert: showAlert, confirm: showConfirm } = useAlertModal()
   const toast = useToast()
@@ -974,45 +976,45 @@ function GlobalSettings() {
     return (
       <div className={styles.page}>
         <h1 className={styles.pageTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-          <span>Global Settings <span style={{ fontSize: '0.55em', fontWeight: 400, opacity: 0.5 }}>(User-Scoped)</span></span>
+          <span>{t('settings.globalTitle')} <span style={{ fontSize: '0.55em', fontWeight: 400, opacity: 0.5 }}>({t('settings.userScopedShort')})</span></span>
           <WikiInfoButton target="settings" title="Open Global Settings wiki page" />
         </h1>
-        <div className={styles.emptyState}>Select a user to configure settings.</div>
+        <div className={styles.emptyState}>{t('settings.selectUser')}</div>
       </div>
     )
   }
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.pageTitle}>Global Settings <span style={{ fontSize: '0.55em', fontWeight: 400, opacity: 0.5 }}>(User-Scoped)</span></h1>
+      <h1 className={styles.pageTitle}>{t('settings.globalTitle')} <span style={{ fontSize: '0.55em', fontWeight: 400, opacity: 0.5 }}>({t('settings.userScopedShort')})</span></h1>
       <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '0 0 var(--space-4)' }}>
-        Personal configuration for the current user. These settings apply across all projects.
+        {t('settings.personalDescription')}
       </p>
 
       <div className={styles.tabBar}>
         <button className={`${styles.tab} ${activeTab === 'providers' ? styles.tabActive : ''}`} onClick={() => switchTab('providers')}>
-          LLM Providers
+          {t('settings.llmProviders')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'skills' ? styles.tabActive : ''}`} onClick={() => switchTab('skills')}>
-          <Swords size={14} /> Agent Skills
+          <Swords size={14} /> {t('settings.agentSkills')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'chat-skills' ? styles.tabActive : ''}`} onClick={() => switchTab('chat-skills')}>
-          <BookOpen size={14} /> Chat Skills
+          <BookOpen size={14} /> {t('settings.chatSkills')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'tradecraft' ? styles.tabActive : ''}`} onClick={() => switchTab('tradecraft')}>
-          <BookOpen size={14} /> Tradecraft
+          <BookOpen size={14} /> {t('settings.tradecraft')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'keys' ? styles.tabActive : ''}`} onClick={() => switchTab('keys')}>
-          API Keys & Tunneling
+          {t('settings.apiKeysTunneling')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'mcp' ? styles.tabActive : ''}`} onClick={() => switchTab('mcp')}>
-          <Server size={14} /> MCP Tool Plugins
+          <Server size={14} /> {t('settings.mcpToolPlugins')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'mcp-tokens' ? styles.tabActive : ''}`} onClick={() => switchTab('mcp-tokens')}>
-          <KeyRound size={14} /> MCP Server
+          <KeyRound size={14} /> {t('settings.mcpTokens')}
         </button>
         <button className={`${styles.tab} ${activeTab === 'system' ? styles.tabActive : ''}`} onClick={() => switchTab('system')}>
-          <Info size={14} /> System
+          <Info size={14} /> {t('settings.system')}
         </button>
       </div>
 
@@ -1020,7 +1022,7 @@ function GlobalSettings() {
       {activeTab === 'providers' && <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <span>LLM Providers</span>
+            <span>{t('settings.llmProviders')}</span>
             <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/AI-Model-Providers" title="Open AI Model Providers wiki page" />
           </h2>
           <div className={styles.sectionHeaderActions}>
@@ -1233,7 +1235,7 @@ function GlobalSettings() {
             and this Save also covers the Reverse Shells section below. */}
         <div className={`${styles.sectionHeader} ${styles.stickyHeader} ${styles.cardHeader}`}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <span>API Keys</span>
+            <span>{t('settings.apiKeys')}</span>
             <WikiInfoButton target="settings" title="Open Global Settings wiki page" />
           </h2>
           <div className={styles.sectionHeaderActions}>
