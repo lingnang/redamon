@@ -49,6 +49,14 @@ export const messages = {
     'redzone.noColumnMatches': 'No column matches that name.',
     'redzone.removeFilter': 'Remove filter',
     'redzone.clearAll': 'Clear all'
+    'graph.connecting': 'connecting',
+    'graph.failed': 'failed',
+    'graph.active': 'active',
+    'graph.chats': 'chats',
+    'graph.postExploitation': 'post-exploitation',
+    'graph.exploitation': 'exploitation',
+    'graph.informational': 'informational',
+    'graph.step': 'Step'
     'graph.openRedZoneWiki': "Open Red Zone wiki page",
     'graph.stealthActive': "Stealth Mode is active - passive/low-noise techniques only",
     'graph.stealth': "Stealth",
