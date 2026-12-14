@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useConsoleSections } from './AdminConsole'
 import styles from './admin.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * /admin, where the header's Admin link lands: it opens the first section the person may open, the
@@ -11,11 +12,12 @@ import styles from './admin.module.css'
  * of rendering this page.
  */
 export default function AdminIndexPage() {
+  const { t } = useI18n()
   const sections = useConsoleSections()
   const router = useRouter()
   const first = sections[0]?.href
   useEffect(() => {
     if (first) router.replace(first)
   }, [first, router])
-  return <p className={styles.state} role="status">Opening the IAM console…</p>
+  return <p className={styles.state} role="status">{t('admin.openingIamConsole')}</p>
 }
