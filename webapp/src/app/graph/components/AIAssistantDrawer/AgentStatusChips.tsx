@@ -23,6 +23,7 @@ import {
   LOOP_UNATTENDED_TOOLTIP,
 } from './hooks/loopStatus'
 import styles from './AgentStatusChips.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface AgentStatusChipsProps {
   score?: number | null
@@ -51,6 +52,7 @@ export function AgentStatusChips({
   loopActive = false,
   loopUnattended = false,
 }: AgentStatusChipsProps) {
+  const { t } = useI18n()
   const hasScore = typeof score === 'number' && !Number.isNaN(score)
   const tierClass = tier ? styles[`tier_${tier}`] || '' : ''
   const stallClass =
@@ -63,8 +65,8 @@ export function AgentStatusChips({
         className={`${styles.chip} ${tierClass}`}
         title={
           hasScore
-            ? `Loop risk ${score!.toFixed(1)}${tier ? ` (${tier})` : ''} - higher is worse`
-            : 'Loop risk - waiting for first score'
+            ? t('assistant.loopRiskScore').replace('{score}', score!.toFixed(1)).replace('{tier}', tier ? ` (${tier})` : '')
+            : t('assistant.loopRiskWaiting')
         }
       >
         <Zap size={12} className={styles.icon} />
@@ -76,8 +78,8 @@ export function AgentStatusChips({
         className={`${styles.chip} ${stallClass}`}
         title={
           typeof stall === 'number'
-            ? `${stall} think turn${stall === 1 ? '' : 's'} since a new finding`
-            : 'Turns since a new finding'
+            ? t('assistant.turnsSinceFinding').replace('{count}', String(stall))
+            : t('assistant.turnsSinceFindingLabel')
         }
       >
         <Radar size={12} className={styles.icon} />
@@ -89,29 +91,29 @@ export function AgentStatusChips({
         className={`${styles.chip} ${latsActive ? styles.latsActive : styles.latsIdle}`}
         title={
           latsActive
-            ? `LATS tree search active - ${latsRollouts ?? 0}/${latsBudget ?? 0} rollouts`
-            : 'LATS idle (normal ReAct)'
+            ? t('assistant.latsSearchActive').replace('{done}', String(latsRollouts ?? 0)).replace('{total}', String(latsBudget ?? 0))
+            : t('assistant.latsIdle')
         }
       >
         <Network size={12} className={styles.icon} />
         <span className={styles.value}>
-          {latsActive ? `${latsRollouts ?? 0}/${latsBudget ?? 0}` : 'idle'}
+          {latsActive ? `${latsRollouts ?? 0}/${latsBudget ?? 0}` : t('assistant.idle')}
         </span>
       </span>
 
       {/* 4. Agent in the Loop */}
       {loopActive && (
-        <span className={`${styles.chip} ${styles.latsActive}`} title={LOOP_CHIP_TOOLTIP}>
+        <span className={`${styles.chip} ${styles.latsActive}`} title={t('assistant.loopChipTooltip')}>
           <Cable size={12} className={styles.icon} />
-          <span className={styles.value}>{LOOP_CHIP_LABEL}</span>
+          <span className={styles.value}>{t('assistant.loopChipLabel')}</span>
         </span>
       )}
       {loopActive && loopUnattended && (
         <span
           className={styles.unattended}
           role="img"
-          aria-label={LOOP_UNATTENDED_LABEL}
-          title={LOOP_UNATTENDED_TOOLTIP}
+          aria-label={t('assistant.loopUnattendedLabel')}
+          title={t('assistant.loopUnattendedTooltip')}
         >
           <ShieldAlert size={14} />
         </span>
