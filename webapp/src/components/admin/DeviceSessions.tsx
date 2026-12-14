@@ -160,14 +160,14 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
                   <span className={styles.device}>
                     <span title={item.userAgent ?? undefined}>{label}</span>
                     {item.current && live
-                      ? <span className={`${styles.badge} ${styles.current}`}>This device</span>
-                      : <span className={styles.badge}>{STATE_LABEL[item.state]}</span>}
+                      ? <span className={`${styles.badge} ${styles.current}`}>{t('admin.thisDevice')}</span>
+                      : <span className={styles.badge}>{stateLabels[item.state]}</span>}
                   </span>
                   <span className={styles.meta}>
-                    {item.ip ? `${item.ip}${item.ipTrusted ? '' : ' (address not verified)'}` : 'Address unknown'}
-                    {' · '}Signed in {when(item.createdAt)}
-                    {' · '}Last active {when(item.lastSeenAt)}
-                    {item.revokedAt ? ` · Ended ${when(item.revokedAt)}` : ''}
+                    {item.ip ? `${item.ip}${item.ipTrusted ? '' : ` (${t('admin.addressNotVerified')})`}` : t('admin.addressUnknown')}
+                    {' · '}{t('admin.signedIn')} {when(item.createdAt)}
+                    {' · '}{t('admin.lastActive')} {when(item.lastSeenAt)}
+                    {item.revokedAt ? ` · ${t('admin.ended')} ${when(item.revokedAt)}` : ''}
                   </span>
                 </div>
                 {live && !item.current && (
@@ -175,10 +175,10 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
                     type="button"
                     className={styles.revoke}
                     disabled={busy !== null}
-                    aria-label={`Revoke the session of ${label}, last active ${when(item.lastSeenAt)}`}
+                    aria-label={`${t('admin.revokeSessionOf')} ${label}, ${t('admin.lastActive')} ${when(item.lastSeenAt)}`}
                     onClick={() => void revoke(item)}
                   >
-                    {busy === item.id ? 'Revoking…' : 'Revoke'}
+                    {busy === item.id ? t('admin.revoking') : t('admin.revoke')}
                   </button>
                 )}
               </li>
@@ -189,9 +189,9 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
       {stepUp && (
         <StepUpModal
           isOpen={askPassword !== null}
-          title="Revoke an admin's session"
-          message={`Sign ${self ? 'this' : (subject as { name: string }).name} out of ${askPassword ? describeUserAgent(askPassword.userAgent) : 'this browser'}? Confirm with your own password.`}
-          confirmLabel="Revoke"
+          title={t('admin.revokeAdminSession')}
+          message={t('admin.revokeAdminSessionConfirm').replace('{subject}', self ? t('admin.thisBrowser') : (subject as { name: string }).name).replace('{browser}', askPassword ? describeUserAgent(askPassword.userAgent, t('admin.unknownBrowser')) : t('admin.thisBrowser'))}
+          confirmLabel={t('admin.revoke')}
           onConfirm={async (password) => {
             if (askPassword) await send(askPassword, { stepUpPassword: password })
           }}
