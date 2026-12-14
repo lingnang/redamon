@@ -9,7 +9,6 @@ import type { DirectoryPage } from '@/lib/authz/userDirectory'
 import { adminKeys } from '../consoleList'
 import { TypeBadge } from '../users/UserFacts'
 import type { SetKind, SetRow } from './setModel'
-import { SET_WORDS } from './setWords'
 import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from './sets.module.css'
@@ -34,7 +33,6 @@ interface SetHoldersProps {
 export function SetHolders({ kind, set, refusal, onClose }: SetHoldersProps) {
   const headingId = useId()
   const { t } = useI18n()
-  const words = SET_WORDS[kind]
   const one = kind === 'admin' ? t('admin.adminProfile') : t('admin.permissionSet')
   const short = kind === 'admin' ? t('admin.profile') : t('admin.set')
   const directoryHref = `/admin/users?set=${encodeURIComponent(set.id)}`
