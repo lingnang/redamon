@@ -132,7 +132,7 @@ export function QuestionDialog({
           onClick={handleAnswer}
           disabled={isLoading || !isConnected || (questionRequest.format === 'text' ? !answerText.trim() : selectedOptions.length === 0)}
         >
-          Submit Answer
+          {t('assistant.submitAnswer')}
         </button>
       </div>
     </div>
