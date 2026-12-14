@@ -20,6 +20,7 @@ import { groupChatItems, type GroupedChatItem, type TimelineGroupItem } from './
 import styles from './AIAssistantDrawer.module.css'
 import type { TodoItem } from '@/lib/websocket-types'
 import { LOOP_SETTINGS_URL, LOOP_WIKI_URL, type LoopDisplay } from './hooks/loopStatus'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The production groups carry a key; a caller that builds its own may leave it out. */
 type GroupedItem = Omit<GroupedChatItem, 'key'> & { key?: string }
@@ -98,12 +99,13 @@ function CodeBlock({ language, code, className, children, codeProps }: {
   codeProps: Record<string, unknown>
 }) {
   const [copied, copy] = useCopied()
+  const { t } = useI18n()
   return (
     <div className={styles.codeBlockWrapper}>
       <button
         className={`${styles.codeBlockCopyButton} ${copied ? styles.codeBlockCopyButtonCopied : ''}`}
         onClick={() => copy(code)}
-        title="Copy code"
+        title={t('assistant.copyCode')}
       >
         {copied ? <Check size={11} /> : <Copy size={11} />}
       </button>
@@ -118,6 +120,7 @@ function CodeBlock({ language, code, className, children, codeProps }: {
 
 function CopyableCell({ text, children, cellProps }: { text: string; children: React.ReactNode; cellProps: Record<string, unknown> }) {
   const [copied, copy] = useCopied()
+  const { t } = useI18n()
   return (
     <td {...cellProps}>
       <span className={styles.tableCellContent}>
@@ -125,7 +128,7 @@ function CopyableCell({ text, children, cellProps }: { text: string; children: R
         <button
           className={`${styles.tableCellCopyButton} ${copied ? styles.tableCellCopyButtonCopied : ''}`}
           onClick={() => copy(text)}
-          title="Copy value"
+          title={t('assistant.copyValue')}
         >
           {copied ? <Check size={10} /> : <Copy size={10} />}
         </button>
@@ -164,6 +167,7 @@ const PlainMarkdown = memo(function PlainMarkdown({ content }: { content: string
 
 const MessageItem = memo(function MessageItem({ item }: { item: Message }) {
   const [copied, copy] = useCopied()
+  const { t } = useI18n()
   // A node-scoped first message carries the whole node context inline. Show
   // the operator's actual request as the bubble and tuck the context behind
   // a disclosure so the chat stays readable (live and on restore alike).
@@ -179,7 +183,7 @@ const MessageItem = memo(function MessageItem({ item }: { item: Message }) {
       </div>
       <div className={styles.messageContent}>
         {item.isGuidance && (
-          <span className={styles.guidanceBadge}>Guidance</span>
+          <span className={styles.guidanceBadge}>{t('assistant.guidance')}</span>
         )}
         {nodeCtx ? (
           <>
@@ -188,7 +192,7 @@ const MessageItem = memo(function MessageItem({ item }: { item: Message }) {
               <PlainMarkdown content={nodeCtx.request} />
             </div>
             <details className={styles.nodeContextDetails}>
-              <summary>Node context sent to the agent</summary>
+              <summary>{t('assistant.nodeContextSent')}</summary>
               <pre className={styles.nodeContextPre}>{nodeCtx.context}</pre>
             </details>
           </>
@@ -196,12 +200,12 @@ const MessageItem = memo(function MessageItem({ item }: { item: Message }) {
           <>
             {item.responseTier === 'full_report' && (
               <div className={styles.reportHeader}>
-                <span className={styles.reportBadge}>Report</span>
+                <span className={styles.reportBadge}>{t('assistant.report')}</span>
               </div>
             )}
             {item.responseTier === 'summary' && (
               <div className={styles.reportHeader}>
-                <span className={styles.summaryBadge}>Summary</span>
+                <span className={styles.summaryBadge}>{t('assistant.summary')}</span>
               </div>
             )}
             <div
@@ -215,9 +219,9 @@ const MessageItem = memo(function MessageItem({ item }: { item: Message }) {
               <button
                 className={`${styles.copyButton} ${copied ? styles.copyButtonCopied : ''}`}
                 onClick={() => copy(item.content)}
-                title="Copy to clipboard"
+                title={t('assistant.copyToClipboard')}
               >
-                {copied ? <><Check size={12} /> Copied</> : <><Copy size={12} /> Copy</>}
+                {copied ? <><Check size={12} /> {t('assistant.copied')}</> : <><Copy size={12} /> {t('assistant.copy')}</>}
               </button>
             )}
           </>
@@ -311,6 +315,7 @@ export function ChatArea({
   rateLimitWord,
   sandboxWord,
 }: ChatAreaProps) {
+  const { t } = useI18n()
   // Live KPI chips for the Todos bar, derived from data already in chatItems
   // (see agentStatus.ts). Single reverse scan, no extra state.
   const agentStatus = useMemo(() => deriveAgentStatus(chatItems), [chatItems])
@@ -400,9 +405,9 @@ export function ChatArea({
             <div className={styles.emptyIcon}>
               <img src="/logo.png" alt="RedAmon" width={72} height={72} style={{ objectFit: 'contain' }} />
             </div>
-            <h3 className={styles.emptyTitle}>How can I help you?</h3>
+            <h3 className={styles.emptyTitle}>{t('assistant.howCanIHelp')}</h3>
             <p className={styles.emptyDescription}>
-              Ask me about recon data, vulnerabilities, exploitation, or post-exploitation activities.
+              {t('assistant.emptyDescription')}
             </p>
             <SuggestionPanels isConnected={isConnected} setInputValue={setInputValue} />
           </div>
@@ -411,12 +416,12 @@ export function ChatArea({
         {hiddenAbove > 0 && (
           <div ref={sentinelRef} className={styles.earlierItems}>
             <button type="button" className={styles.earlierItemsButton} onClick={showMore}>
-              Show earlier messages ({hiddenAbove.toLocaleString()} more)
+              {t('assistant.showEarlierMessages')}（{hiddenAbove.toLocaleString()}）
             </button>
           </div>
         )}
         {droppedAbove > 0 && (
-          <div className={styles.earlierItems}>{droppedAbove.toLocaleString()} earlier items are no longer kept in this view</div>
+          <div className={styles.earlierItems}>{droppedAbove.toLocaleString()} {t('assistant.earlierItemsNotKept')}</div>
         )}
 
         {shownGroups.map((groupItem, index) => {
@@ -453,8 +458,8 @@ export function ChatArea({
                 <span>{n.text}</span>
                 {n.links && (
                   <span className={styles.loopNoticeLinks}>
-                    <a href={LOOP_WIKI_URL} target="_blank" rel="noopener noreferrer">Set up Agent in the Loop</a>
-                    <a href={LOOP_SETTINGS_URL}>Global Settings → MCP Server</a>
+                    <a href={LOOP_WIKI_URL} target="_blank" rel="noopener noreferrer" >{t('assistant.setupAgentLoop')}</a>
+                    <a href={LOOP_SETTINGS_URL} >{t('assistant.globalMcpSettings')}</a>
                   </span>
                 )}
               </div>
