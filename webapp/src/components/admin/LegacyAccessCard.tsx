@@ -50,7 +50,7 @@ export function LegacyAccessCard() {
       const keepDays = answer.overrides ? answer.keepDays ?? null : null
       setView(holders.length === 0 ? { kind: 'hidden' } : { kind: 'loaded', holders, pending: answer.pending ?? 0, keepDays })
     } catch (err) {
-      const e = toApiError(err, 'Could not load the legacy access review')
+      const e = toApiError(err, t('admin.couldNotLoadLegacyAccessReview'))
       setView(e instanceof ApiError && e.status === 403 ? { kind: 'hidden' } : { kind: 'error', message: e.message })
     }
   }, [t])
@@ -86,13 +86,13 @@ export function LegacyAccessCard() {
     try {
       reportUnclosed(await send(decision))
     } catch (err) {
-      const e = toApiError(err, 'Could not save the decision')
+      const e = toApiError(err, t('admin.couldNotSaveLegacyAccessDecision'))
       if (e instanceof ApiError && e.code === 'step_up_required') {
         setStepUp(decision)
         setBusy(false)
         return
       }
-      void alerts?.alertError(e.message, 'Legacy access')
+      void alerts?.alertError(e.message, t('admin.legacyAccess'))
     }
     await settled()
     setBusy(false)
@@ -110,8 +110,8 @@ export function LegacyAccessCard() {
   if (view.kind === 'error') {
     return (
       <p role="status" className={styles.error}>
-        Could not load the legacy access review: {view.message}{' '}
-        <button type="button" className="textButton" onClick={() => { setView({ kind: 'loading' }); void load() }}>Retry</button>
+        {t('admin.couldNotLoadLegacyAccessReview')}: {view.message}{' '}
+        <button type="button" className="textButton" onClick={() => { setView({ kind: 'loading' }); void load() }}>{t('admin.retry')}</button>
       </p>
     )
   }
