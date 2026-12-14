@@ -60,9 +60,10 @@ function projectName(project: OpsProject | null, noProject: string, deletedProje
 }
 
 function ProjectCells({ project, linkUsers }: { project: OpsProject | null; linkUsers: boolean }) {
+  const { t } = useI18n()
   return (
     <>
-      <td className={pageStyles.td}>{project?.name ?? <span className={overviewStyles.muted}>{projectName(project)}</span>}</td>
+      <td className={pageStyles.td}>{project?.name ?? <span className={overviewStyles.muted}>{projectName(project, t('admin.noProjectKnown'), t('admin.deletedProject'))}</span>}</td>
       <td className={pageStyles.td}><Person person={project?.owner ?? null} linkUsers={linkUsers} /></td>
     </>
   )
@@ -170,7 +171,7 @@ export default function AdminOperationsPage() {
       inFlight.current = false
       setRefreshing(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | null = null
@@ -217,12 +218,12 @@ export default function AdminOperationsPage() {
         ? `${t('admin.emergencyStop')}: ${t('admin.stopped')} ${runs}.`
         : `${t('admin.cannotStopOthers')}: ${t('admin.stopped')} ${runs} ${t('admin.ofYourOwn')}.`,
       sandboxes?.ok ? sandboxes.text : null].filter(Boolean).join(' '))
-      if (sandboxes && !sandboxes.ok) await alerts.alertError(`${sandboxes.text} Press "Stop every run" again to retry.`, t('admin.kaliSandboxesNotStopped'))
+      if (sandboxes && !sandboxes.ok) await alerts.alertError(`${sandboxes.text} ${t('admin.pressStopEveryRunAgain')}`, t('admin.kaliSandboxesNotStopped'))
     } catch (err) {
       const error = toApiError(err, t('admin.emergencyStopFailed'))
       // A failed agent call still names what happened to the sandboxes.
       const sandboxes = sandboxStopSummary(error.body, undefined)
-      await alerts.alertError([error.message, sandboxes?.text].filter(Boolean).join(' '), 'Emergency stop failed')
+      await alerts.alertError([error.message, sandboxes?.text].filter(Boolean).join(' '), t('admin.emergencyStopFailed'))
     } finally {
       setStopping(null)
       void load()
