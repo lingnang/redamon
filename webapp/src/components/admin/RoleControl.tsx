@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useOptionalAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { fetchJson, toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface RoleRowUser {
   id: string
@@ -22,8 +23,6 @@ interface Props {
 
 type Role = 'admin' | 'standard'
 
-const FAILED = 'Could not change the role'
-
 /**
  * The Member / Admin control of a Users page row (step 2.6, PE-08, ID-25). The page shows it
  * only where the viewer may change the role: with the identity switch off any admin on another
@@ -34,6 +33,8 @@ const FAILED = 'Could not change the role'
  * server decides: a refusal is shown with its code.
  */
 export function RoleControl({ user, identity, className, onChanged }: Props) {
+  const { t } = useI18n()
+  const failed = t('admin.couldNotChangeRole')
   const alerts = useOptionalAlertModal()
   const [stepUpTo, setStepUpTo] = useState<Role | null>(null)
   const [busy, setBusy] = useState(false)
@@ -44,13 +45,13 @@ export function RoleControl({ user, identity, className, onChanged }: Props) {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(stepUpPassword ? { role, stepUpPassword } : { role }),
-    }, FAILED)
+    }, failed)
   }
 
   function describe(role: Role): string {
     const what = role === 'admin'
-      ? `Make ${user.name} an admin? Admins manage members, the shared settings and every member's projects.`
-      : `Make ${user.name} a member? They lose the admin role.`
+      ? t('admin.makeUserAdminConfirm').replace('{name}', user.name)
+      : t('admin.makeUserMemberConfirm').replace('{name}', user.name)
     return identity ? `${what} They sign in again.` : what
   }
 
@@ -60,12 +61,12 @@ export function RoleControl({ user, identity, className, onChanged }: Props) {
       setStepUpTo(role)
       return
     }
-    if (!(await alerts?.confirm(describe(role), 'Change the role', { confirmLabel: 'Make admin' }))) return
+    if (!(await alerts?.confirm(describe(role), t('admin.changeRole'), { confirmLabel: t('admin.makeAdmin') }))) return
     setBusy(true)
     try {
       await send(role)
     } catch (err) {
-      void alerts?.alertError(toApiError(err, FAILED).message, user.name)
+      void alerts?.alertError(toApiError(err, failed).message, user.name)
     } finally {
       onChanged()
       setBusy(false)
@@ -76,19 +77,19 @@ export function RoleControl({ user, identity, className, onChanged }: Props) {
     <>
       <select
         className={className}
-        aria-label={`Role of ${user.name}`}
+        aria-label={`${t('admin.roleOf')} ${user.name}`}
         value={current}
         disabled={busy}
         onChange={(e) => void choose(e.target.value as Role)}
       >
-        <option value="standard">Member</option>
-        <option value="admin">Admin</option>
+        <option value="standard">{t('admin.member')}</option>
+        <option value="admin">{t('admin.admin')}</option>
       </select>
       <StepUpModal
         isOpen={stepUpTo !== null}
-        title={stepUpTo === 'admin' ? 'Make an admin' : 'Remove the admin role'}
-        message={stepUpTo ? `${describe(stepUpTo)} Confirm with your own password.` : ''}
-        confirmLabel={stepUpTo === 'admin' ? 'Make admin' : 'Make member'}
+        title={stepUpTo === 'admin' ? t('admin.makeAnAdmin') : t('admin.removeAdminRole')}
+        message={stepUpTo ? `${describe(stepUpTo)} {t('admin.confirmWithOwnPassword')}` : ''}
+        confirmLabel={stepUpTo === 'admin' ? t('admin.makeAdmin') : t('admin.makeMember')}
         onConfirm={async (pw) => {
           if (!stepUpTo) return
           await send(stepUpTo, pw)
