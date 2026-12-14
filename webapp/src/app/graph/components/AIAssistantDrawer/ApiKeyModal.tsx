@@ -66,7 +66,7 @@ export function ApiKeyModal({
             {info.hint}
             {' - '}
             <a href={info.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)' }}>
-              Get API key
+              {t('assistant.getApiKey')}
             </a>
           </span>
         </div>
@@ -78,7 +78,7 @@ export function ApiKeyModal({
             onClick={saveApiKey}
           >
             {apiKeySaving ? <Loader2 size={14} className={styles.spinner} /> : null}
-            Save
+            {t('assistant.save')}
           </button>
         </div>
       </div>
