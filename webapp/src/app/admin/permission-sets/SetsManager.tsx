@@ -258,6 +258,7 @@ interface SetTableProps {
 }
 
 function SetTable({ kind, label, rows, defaultId, canWrite, onClone, onEdit, onDelete, onHolders }: SetTableProps) {
+  const { t } = useI18n()
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>{label}</h2>
@@ -265,10 +266,10 @@ function SetTable({ kind, label, rows, defaultId, canWrite, onClone, onEdit, onD
         <table className={pageStyles.table} aria-label={label}>
           <thead>
             <tr>
-              <th scope="col" className={pageStyles.th}>Name</th>
-              <th scope="col" className={pageStyles.th}>Permissions</th>
-              <th scope="col" className={pageStyles.th}>Holders</th>
-              <th scope="col" className={pageStyles.th}>Actions</th>
+              <th scope="col" className={pageStyles.th}>{t('admin.name')}</th>
+              <th scope="col" className={pageStyles.th}>{t('admin.permissions')}</th>
+              <th scope="col" className={pageStyles.th}>{t('admin.holders')}</th>
+              <th scope="col" className={pageStyles.th}>{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -278,40 +279,40 @@ function SetTable({ kind, label, rows, defaultId, canWrite, onClone, onEdit, onD
                   <span className={pageStyles.cellStack}>
                     <span className={styles.setName}>
                       {s.name}
-                      {s.id === defaultId && <span className={choiceStyles.tag}>Default for new members</span>}
+                      {s.id === defaultId && <span className={choiceStyles.tag}>{t('admin.defaultForNewMembers')}</span>}
                     </span>
                     {s.description && <span className={choiceStyles.description}>{s.description}</span>}
                     {kind === 'admin' && s.id === FULL_ADMIN_PROFILE && (
-                      <span className={styles.muted}>Also held by every admin with no profile recorded.</span>
+                      <span className={styles.muted}>{t('admin.heldByAdminsWithoutProfile')}</span>
                     )}
                   </span>
                 </th>
                 <td className={pageStyles.td}><PermissionList permissions={s.permissions} /></td>
                 <td className={pageStyles.td}>
-                  <button type="button" className={styles.linkButton} aria-label={`Show who holds ${s.name}`} onClick={() => onHolders(s)}>
-                    {s.holders} holder{s.holders === 1 ? '' : 's'}
+                  <button type="button" className={styles.linkButton} aria-label={`${t('admin.showWhoHolds')} ${s.name}`} onClick={() => onHolders(s)}>
+                    {s.holders} {t('admin.holdersCount')}
                   </button>
                 </td>
                 <td className={pageStyles.td}>
                   {canWrite ? (
                     <div className={pageStyles.actions}>
                       {onEdit && (
-                        <button type="button" className={pageStyles.actionButton} aria-label={`Edit ${s.name}`} onClick={() => onEdit(s)}>Edit</button>
+                        <button type="button" className={pageStyles.actionButton} aria-label={`${t('admin.edit')} ${s.name}`} onClick={() => onEdit(s)}>{t('admin.edit')}</button>
                       )}
-                      <button type="button" className={pageStyles.actionButton} aria-label={`Clone ${s.name}`} onClick={() => onClone(s)}>Clone</button>
+                      <button type="button" className={pageStyles.actionButton} aria-label={`${t('admin.clone')} ${s.name}`} onClick={() => onClone(s)}>{t('admin.clone')}</button>
                       {onDelete && (
                         <button
                           type="button"
                           className={`${pageStyles.actionButton} ${pageStyles.deleteButton}`}
-                          aria-label={`Delete ${s.name}`}
+                          aria-label={`${t('admin.delete')} ${s.name}`}
                           onClick={() => onDelete(s)}
                         >
-                          Delete
+                          {t('admin.delete')}
                         </button>
                       )}
                     </div>
                   ) : (
-                    <span className={styles.muted}>{s.builtin ? 'Built-in, read-only' : 'Read-only'}</span>
+                    <span className={styles.muted}>{s.builtin ? t('admin.builtInReadOnly') : t('admin.readOnly')}</span>
                   )}
                 </td>
               </tr>
@@ -324,10 +325,11 @@ function SetTable({ kind, label, rows, defaultId, canWrite, onClone, onEdit, onD
 }
 
 function PermissionList({ permissions }: { permissions: readonly PermissionId[] }) {
-  if (permissions.length === 0) return <span className={styles.muted}>No permissions</span>
+  const { t } = useI18n()
+  if (permissions.length === 0) return <span className={styles.muted}>{t('admin.noPermissions')}</span>
   return (
     <details className={styles.permissions}>
-      <summary>{permissions.length} permission{permissions.length === 1 ? '' : 's'}</summary>
+      <summary>{permissions.length} {t('admin.permissionCount')}</summary>
       <div className={styles.permissionGroups}>
         {groupByArea(permissions.map((permission) => ({ permission }))).map(({ area, items }) => (
           <div key={area.id}>
