@@ -5,10 +5,11 @@ import { useOptionalAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { ApiError, fetchJson, toApiError } from '@/lib/apiError'
 import {
-  LEGACY_GRANT_LABELS, LEGACY_GRANTS_CHANGED_EVENT, LEGACY_REVIEW_ANCHOR, plural,
+  LEGACY_GRANT_LABELS, LEGACY_GRANTS_CHANGED_EVENT, LEGACY_REVIEW_ANCHOR,
   type LegacyDecisionAnswer, type LegacyGrant, type LegacyGrantsAnswer, type LegacyHolderView,
 } from './updateNotes'
 import styles from './AdminNotices.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type View =
   | { kind: 'loading' }
@@ -21,7 +22,6 @@ type Decision =
   | { action: 'keep_all' | 'remove_all' }
 
 const ENDPOINT = '/api/admin/legacy-grants'
-const NOT_GIVEN_BACK = 'A removed grant cannot be given back in this version.'
 
 /**
  * The review of the shared tools members kept at the upgrade (HD-29, the feature document's
@@ -34,6 +34,9 @@ const NOT_GIVEN_BACK = 'A removed grant cannot be given back in this version.'
  * the admin's own password (`step_up_required`), and the card asks for it and sends it once.
  */
 export function LegacyAccessCard() {
+  const { t } = useI18n()
+  const grantLabel = (grant: LegacyGrant) => ({ shell: t('admin.legacyShell'), kali_terminal: t('admin.legacyKaliTerminal'), cross_user_files: t('admin.legacyCrossUserFiles') } as Record<string, string>)[grant] ?? LEGACY_GRANT_LABELS[grant]
+  const notGivenBack = t('admin.legacyGrantCannotBeRestored')
   const alerts = useOptionalAlertModal()
   const [view, setView] = useState<View>({ kind: 'loading' })
   const [busy, setBusy] = useState(false)
@@ -42,7 +45,7 @@ export function LegacyAccessCard() {
 
   const load = useCallback(async () => {
     try {
-      const answer = await fetchJson<LegacyGrantsAnswer>(ENDPOINT, { cache: 'no-store' }, 'Could not load the legacy access review')
+      const answer = await fetchJson<LegacyGrantsAnswer>(ENDPOINT, { cache: 'no-store' }, t('admin.couldNotLoadLegacyAccessReview'))
       const holders = Array.isArray(answer.holders) ? answer.holders.filter(h => h.grants.length > 0) : []
       const keepDays = answer.overrides ? answer.keepDays ?? null : null
       setView(holders.length === 0 ? { kind: 'hidden' } : { kind: 'loaded', holders, pending: answer.pending ?? 0, keepDays })
@@ -50,7 +53,7 @@ export function LegacyAccessCard() {
       const e = toApiError(err, 'Could not load the legacy access review')
       setView(e instanceof ApiError && e.status === 403 ? { kind: 'hidden' } : { kind: 'error', message: e.message })
     }
-  }, [])
+  }, [t])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch in an effect: load() sets the view only once the read answers
   useEffect(() => { void load() }, [load])
@@ -59,15 +62,14 @@ export function LegacyAccessCard() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(stepUpPassword ? { ...decision, stepUpPassword } : decision),
-  }, 'Could not save the decision')
+  }, t('admin.couldNotSaveLegacyAccessDecision'))
 
   function reportUnclosed(answer: LegacyDecisionAnswer) {
     const unclosed = answer.terminal?.error ?? (answer.terminals?.failed ? `${answer.terminals.failed} not confirmed` : null)
     if (unclosed) {
       void alerts?.alertWarning(
-        `The grant was removed, but the agent did not confirm that the open Kali terminal was closed (${unclosed}). `
-        + 'No new terminal can be opened with it.',
-        'Terminal close not confirmed',
+        t('admin.legacyTerminalCloseNotConfirmed').replace('{error}', unclosed),
+        t('admin.terminalCloseNotConfirmedTitle'),
       )
     }
   }
@@ -118,16 +120,15 @@ export function LegacyAccessCard() {
   const grantCount = holders.reduce((n, h) => n + h.grants.length, 0)
 
   const removeOne = (h: LegacyHolderView, grant: LegacyGrant) => decide({ action: 'remove', userId: h.id, grant }, {
-    title: 'Remove legacy access',
-    label: 'Remove',
-    message: `Remove ${LEGACY_GRANT_LABELS[grant]} from ${h.name}? ${h.name} loses it at once`
-      + `${grant === 'kali_terminal' ? ', and an open Kali terminal is closed' : ''}. ${NOT_GIVEN_BACK}`,
+    title: t('admin.removeLegacyAccess'),
+    label: t('admin.remove'),
+    message: t('admin.removeLegacyGrantConfirm').replace('{grant}', grantLabel(grant)).replace('{name}', h.name).replace('{terminal}', grant === 'kali_terminal' ? `，${t('admin.openKaliTerminalClosed')}` : '').replace('{restore}', notGivenBack),
   })
 
   const table = (
     <table className={styles.holders}>
       <thead>
-        <tr><th scope="col">Account</th><th scope="col">Kept from the previous version</th></tr>
+        <tr><th scope="col" >{t('admin.account')}</th><th scope="col">{t('admin.keptFromPreviousVersion')}</th></tr>
       </thead>
       <tbody>
         {holders.map(h => (
@@ -136,21 +137,21 @@ export function LegacyAccessCard() {
             <td>
               {h.grants.map(({ grant, state, expiresAt }) => (
                 <div key={grant} className={styles.grant}>
-                  <span className={styles.grantLabel}>{LEGACY_GRANT_LABELS[grant]}</span>
+                  <span className={styles.grantLabel}>{grantLabel(grant)}</span>
                   {state === 'kept' ? (
-                    <span className={styles.kept}>{expiresAt ? `Kept until ${new Date(expiresAt).toLocaleDateString()}` : 'Kept'}</span>
+                    <span className={styles.kept}>{expiresAt ? t('admin.keptUntil').replace('{date}', new Date(expiresAt).toLocaleDateString()) : t('admin.kept')}</span>
                   ) : (
                     <button
                       type="button" className={styles.small} disabled={busy}
-                      aria-label={`Keep ${LEGACY_GRANT_LABELS[grant]} for ${h.name}`}
+                      aria-label={`${t('admin.keep')} ${grantLabel(grant)} ${t('admin.for')} ${h.name}`}
                       onClick={() => decide({ action: 'keep', userId: h.id, grant })}
-                    >Keep</button>
+                    >{t('admin.keep')}</button>
                   )}
                   <button
                     type="button" className={`${styles.small} ${styles.danger}`} disabled={busy}
-                    aria-label={`Remove ${LEGACY_GRANT_LABELS[grant]} from ${h.name}`}
+                    aria-label={`${t('admin.remove')} ${grantLabel(grant)} ${t('admin.from')} ${h.name}`}
                     onClick={() => removeOne(h, grant)}
-                  >Remove</button>
+                  >{t('admin.remove')}</button>
                 </div>
               ))}
             </td>
@@ -163,9 +164,9 @@ export function LegacyAccessCard() {
   const stepUpDialog = stepUp && (
     <StepUpModal
       isOpen
-      title="Keep legacy access"
-      message={`A kept grant gives a tool that reaches other users' files and shells, for ${keepDays ?? 0} days. Enter your password to confirm.`}
-      confirmLabel={stepUp.action === 'keep_all' ? 'Keep all' : 'Keep'}
+      title={t('admin.keepLegacyAccess')}
+      message={t('admin.keepLegacyAccessConfirm').replace('{days}', String(keepDays ?? 0))}
+      confirmLabel={stepUp.action === 'keep_all' ? t('admin.keepAll') : t('admin.keep')}
       onConfirm={confirmWithPassword}
       onClose={() => setStepUp(null)}
     />
@@ -175,10 +176,10 @@ export function LegacyAccessCard() {
     return (
       <details id={LEGACY_REVIEW_ANCHOR} className={styles.card} aria-busy={busy}>
         <summary className={styles.summary}>
-          {plural(holders.length, 'person keeps', 'people keep')} access to shared tools from the previous version.
+          {t('admin.legacyKeptSummary').replace('{count}', String(holders.length))}
         </summary>
         <p className={styles.cardText} style={{ marginTop: 'var(--space-3)' }}>
-          You chose to keep these grants. You can still remove one. {NOT_GIVEN_BACK}
+          {t('admin.legacyKeepExplanation')} {notGivenBack}
         </p>
         {table}
         {stepUpDialog}
@@ -189,13 +190,13 @@ export function LegacyAccessCard() {
   if (later) {
     return (
       <div id={LEGACY_REVIEW_ANCHOR} className={`${styles.card} ${styles.cardWarning}`}>
-        {plural(pending, 'legacy grant waits', 'legacy grants wait')} for your review.{' '}
-        <button type="button" className="textButton" onClick={() => setLater(false)}>Review now</button>
+        {t('admin.legacyPendingSummary').replace('{count}', String(pending))}{' '}
+        <button type="button" className="textButton" onClick={() => setLater(false)}>{t('admin.reviewNow')}</button>
       </div>
     )
   }
 
-  const title = `${plural(holders.length, 'person', 'people')} kept access to shared tools from the previous version.`
+  const title = t('admin.legacyReviewTitle').replace('{count}', String(holders.length))
   return (
     <section
       id={LEGACY_REVIEW_ANCHOR} aria-labelledby="legacy-access-title" aria-busy={busy}
@@ -203,13 +204,11 @@ export function LegacyAccessCard() {
     >
       <h2 id="legacy-access-title" className={styles.cardTitle}>{title}</h2>
       <p className={styles.cardText}>
-        These tools let them reach other users&apos; files and shells. Remove them on a server shared by people who
-        should not see each other&apos;s work. Accounts created from now on get none.
+        {t('admin.legacyReviewDescription')}
       </p>
       {keepDays !== null && (
         <p className={styles.cardText}>
-          Permissions are on: a grant nobody kept has lapsed, and a kept one is an override that ends after {keepDays} days.
-          Keeping one asks for your password.
+          {t('admin.legacyOverrideExpiryHint').replace('{days}', String(keepDays))}
         </p>
       )}
       {table}
@@ -217,16 +216,15 @@ export function LegacyAccessCard() {
         <button
           type="button" className="secondaryButton" disabled={busy}
           onClick={() => decide({ action: 'remove_all' }, {
-            title: 'Remove all legacy access',
-            label: 'Remove all',
-            message: `Remove all ${grantCount} legacy grants of ${plural(holders.length, 'person', 'people')}? `
-              + `They lose these tools at once, and open Kali terminals are closed. ${NOT_GIVEN_BACK}`,
+            title: t('admin.removeAllLegacyAccess'),
+            label: t('admin.removeAll'),
+            message: t('admin.removeAllLegacyAccessConfirm').replace('{grants}', String(grantCount)).replace('{people}', String(holders.length)).replace('{restore}', notGivenBack),
           })}
-        >Remove all (recommended for shared servers)</button>
+        >{t('admin.removeAllRecommended')}</button>
         <button type="button" className="secondaryButton" disabled={busy} onClick={() => decide({ action: 'keep_all' })}>
           Keep all
         </button>
-        <button type="button" className="textButton" disabled={busy} onClick={() => setLater(true)}>Decide later</button>
+        <button type="button" className="textButton" disabled={busy} onClick={() => setLater(true)}>{t('admin.decideLater')}</button>
       </div>
       {stepUpDialog}
     </section>
