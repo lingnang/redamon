@@ -25,6 +25,10 @@ export const messages = {
     'cypher.noProject': 'No Project Selected',
     'cypher.selectProject': 'Select a project from the dropdown in the header or create a new one.',
     'cypher.goProjects': 'Go to Projects',
+    'projects.title': 'Projects', 'projects.refresh': 'Refresh', 'projects.import': 'Import Project',
+    'projects.new': 'New Project', 'projects.user': 'User:', 'projects.selectUser': 'Select a user',
+    'projects.filterAll': 'All', 'projects.filterMine': 'My projects', 'projects.filterShared': 'Shared with me',
+    'projects.filterOversight': 'All projects (oversight)',
   },
   'zh-CN': {
     'language.label': '语言', 'language.english': 'English', 'language.chinese': '简体中文',
@@ -50,6 +54,10 @@ export const messages = {
     'cypher.noProject': '尚未选择项目',
     'cypher.selectProject': '请从顶部导航栏选择一个项目，或创建新项目。',
     'cypher.goProjects': '前往项目',
+    'projects.title': '项目管理', 'projects.refresh': '刷新', 'projects.import': '导入项目',
+    'projects.new': '新建项目', 'projects.user': '用户：', 'projects.selectUser': '选择用户',
+    'projects.filterAll': '全部', 'projects.filterMine': '我的项目', 'projects.filterShared': '与我共享',
+    'projects.filterOversight': '全部项目（监管视图）',
   },
 } as const
 
