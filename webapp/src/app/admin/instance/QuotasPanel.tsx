@@ -227,7 +227,7 @@ function EntryFields({ legend, link, prefix, errorPrefix, cells, allowInherit, e
                   id={`${id}-value`}
                   className="textInput"
                   inputMode="numeric"
-                  aria-label={`${t(`admin.securityField.${spec.field}` as never)}：${t('admin.limit')} ${legend}`}
+                  aria-label={`${({ maxProjects: t('admin.quotaProjectsOwned'), maxConcurrentScans: t('admin.quotaScansAtOnce'), maxConcurrentAgentRuns: t('admin.quotaAgentRunsAtOnce'), maxMcpTokens: t('admin.quotaMcpTokens'), maxMcpTokenExpiryDays: t('admin.quotaMcpTokenLifetime'), llmDailyCalls: t('admin.quotaModelCallsPerDay') } as Record<QuotaFieldSpec['field'], string>)[spec.field]}：${t('admin.limit')} ${legend}`}
                   aria-invalid={!!error}
                   value={cell.value}
                   onChange={(e) => onChange(spec.field, { mode: 'limit', value: e.target.value })}
