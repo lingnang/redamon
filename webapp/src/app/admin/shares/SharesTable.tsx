@@ -59,7 +59,7 @@ export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, 
                 <Person person={s.collaborator} link={linkUsers} />
                 {s.collaborator.status !== 'active' && <span className={styles.muted}> ({s.collaborator.status})</span>}
               </td>
-              <td className={pageStyles.td}>{shareLevelLabel(s.access, s.toggles)}</td>
+              <td className={pageStyles.td}>{shareLevelLabel(s.access, s.toggles, { read: t('admin.read'), readWrite: t('admin.readWrite'), rawData: t('admin.rawData'), runScans: t('admin.runScans'), useAgent: t('admin.useAgent'), exploitationShells: t('admin.exploitationShells'), manage: t('admin.manageCoOwner') })}</td>
               <td className={pageStyles.td}>
                 {s.expiresAt ? <time dateTime={s.expiresAt}>{whenLabel(s.expiresAt, t('admin.never'))}</time> : t('admin.never')}
                 {s.expired && <span className={pageStyles.badgeWarn}> {t('admin.expired')}</span>}
