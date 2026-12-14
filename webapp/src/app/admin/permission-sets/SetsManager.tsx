@@ -21,6 +21,7 @@ import consoleStyles from '../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import choiceStyles from '@/components/admin/UserPermissions.module.css'
 import styles from './sets.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type View =
   | { kind: 'loading' }
@@ -40,7 +41,16 @@ const IN_USE = new Set(['set_in_use', 'profile_in_use'])
  * without the section's permission before it renders.
  */
 export function SetsManager({ kind }: { kind: SetKind }) {
+  const { t } = useI18n()
   const words = SET_WORDS[kind]
+  const one = kind === 'admin' ? t('admin.adminProfile') : t('admin.permissionSet')
+  const title = kind === 'admin' ? t('admin.profilesTitle') : t('admin.permissionSetsTitle')
+  const newLabel = kind === 'admin' ? t('admin.newProfile') : t('admin.newSet')
+  const builtinLabel = kind === 'admin' ? t('admin.builtInProfiles') : t('admin.builtInSets')
+  const customLabel = kind === 'admin' ? t('admin.customProfiles') : t('admin.customSets')
+  const lead = kind === 'admin' ? t('admin.profilesLead') : t('admin.permissionSetsLead')
+  const pickHint = kind === 'admin' ? t('admin.profilePickHint') : t('admin.permissionSetPickHint')
+  const emptyCustom = kind === 'admin' ? t('admin.noCustomProfiles') : t('admin.noCustomSets')
   const alerts = useAlertModal()
   const { user: me, capabilities } = useAuth()
   const [view, setView] = useState<View>({ kind: 'loading' })
@@ -56,7 +66,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
   const selfId = me?.id
 
   const readList = useCallback(
-    () => fetchJson<SetListAnswer>(words.listUrl, { cache: 'no-store' }, `Could not list the ${words.title.toLowerCase()}`),
+    () => fetchJson<SetListAnswer>(words.listUrl, { cache: 'no-store' }, t('admin.couldNotListSets').replace('{kind}', one)),
     [words],
   )
 
@@ -94,7 +104,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
   }
 
   function deleted(set: SetRow) {
-    setNotice(`Deleted ${set.name}.`)
+    setNotice(t('admin.deletedSet').replace('{name}', set.name))
     if (holders?.set.id === set.id) setHolders(null)
     void refresh()
   }
@@ -105,7 +115,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
       void refresh()
       return
     }
-    void alerts.alertError(error.message, `Delete ${set.name}`)
+    void alerts.alertError(error.message, `${t('admin.delete')} ${set.name}`)
   }
 
   async function removeSet(set: SetRow) {
@@ -115,13 +125,13 @@ export function SetsManager({ kind }: { kind: SetKind }) {
       return
     }
     const ok = await alerts.dangerConfirm(
-      `Delete the ${words.one} ${set.name}? This cannot be undone. The server refuses while anyone holds it.`,
-      `Delete ${words.one}`,
-      { confirmLabel: 'Delete' },
+      t('admin.deleteSetConfirm').replace('{kind}', one).replace('{name}', set.name),
+      `${t('admin.delete')} ${one}`,
+      { confirmLabel: t('admin.delete') },
     )
     if (!ok) return
     try {
-      await fetchOk(words.itemUrl(set.id), { method: 'DELETE' }, `Could not delete the ${words.one}`)
+      await fetchOk(words.itemUrl(set.id), { method: 'DELETE' }, t('admin.couldNotDeleteSet').replace('{kind}', one))
       deleted(set)
     } catch (err) {
       deleteRefused(set, toApiError(err, `Could not delete the ${words.one}`))
@@ -150,22 +160,22 @@ export function SetsManager({ kind }: { kind: SetKind }) {
     <div className={consoleStyles.page}>
       <ConsoleHeader
         icon={SECTION_ICONS[kind === 'admin' ? 'admin-profiles' : 'permission-sets']}
-        title={words.title}
-        lead={words.lead}
+        title={title}
+        lead={lead}
         actions={canWrite && view.kind === 'ready' ? (
           <button type="button" className="primaryButton" onClick={() => { setNotice(''); setEditing({ kind: 'create' }) }}>
-            {words.newLabel}
+            {newLabel}
           </button>
         ) : undefined}
       />
       {notice && <div className={pageStyles.success} role="status">{notice}</div>}
 
-      {view.kind === 'loading' && <p className={consoleStyles.state} role="status">Loading the {words.title.toLowerCase()}…</p>}
+      {view.kind === 'loading' && <p className={consoleStyles.state} role="status">{t('admin.loadingSets').replace('{kind}', title.toLowerCase())}</p>}
       {view.kind === 'denied' && <ForbiddenNotice permission={view.permission} />}
       {view.kind === 'error' && (
         <div className={pageStyles.errorState}>
           <div className={pageStyles.error} role="alert">{view.message}</div>
-          <button type="button" className={pageStyles.actionButton} onClick={() => void load()}>Retry</button>
+          <button type="button" className={pageStyles.actionButton} onClick={() => void load()}>{t('admin.retry')}</button>
         </div>
       )}
       {view.kind === 'ready' && (
@@ -181,7 +191,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
           )}
           <SetTable
             kind={kind}
-            label={words.builtinLabel}
+            label={builtinLabel}
             rows={view.list.sets.filter((s) => s.builtin)}
             defaultId={kind === 'member' ? defaultSetId(view.list) : null}
             canWrite={canWrite}
@@ -191,7 +201,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
           {view.list.sets.some((s) => !s.builtin) ? (
             <SetTable
               kind={kind}
-              label={words.customLabel}
+              label={customLabel}
               rows={view.list.sets.filter((s) => !s.builtin)}
               defaultId={kind === 'member' ? defaultSetId(view.list) : null}
               canWrite={canWrite}
@@ -201,9 +211,9 @@ export function SetsManager({ kind }: { kind: SetKind }) {
               onHolders={(s) => showHolders(s)}
             />
           ) : (
-            <section className={styles.section} aria-label={words.customLabel}>
-              <h2 className={styles.sectionTitle}>{words.customLabel}</h2>
-              <p className={consoleStyles.state}>{words.emptyCustom}</p>
+            <section className={styles.section} aria-label={customLabel}>
+              <h2 className={styles.sectionTitle}>{customLabel}</h2>
+              <p className={consoleStyles.state}>{emptyCustom}</p>
             </section>
           )}
         </>
@@ -221,11 +231,11 @@ export function SetsManager({ kind }: { kind: SetKind }) {
       {kind === 'admin' && (
         <StepUpModal
           isOpen={deletingProfile !== null}
-          title="Delete admin profile"
+          title={t('admin.deleteAdminProfile')}
           message={deletingProfile
-            ? `Delete the admin profile ${deletingProfile.name}? This cannot be undone. The server refuses while any admin holds it. Confirm with your password.`
+            ? t('admin.deleteAdminProfileConfirm').replace('{name}', deletingProfile.name)
             : ''}
-          confirmLabel="Delete"
+          confirmLabel={t('admin.delete')}
           onConfirm={async (password) => { if (deletingProfile) await removeProfile(deletingProfile, password) }}
           onClose={() => setDeletingProfile(null)}
         />
