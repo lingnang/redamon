@@ -43,6 +43,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
     reasonInstanceDisabled: t('admin.reasonInstanceDisabled'), MCP_SERVER_ENABLED: t('admin.reasonMcpDisabled'), AGENT_IN_THE_LOOP_ENABLED: t('admin.reasonAgentLoopDisabled'),
     reasonInactive: t('admin.reasonInactive'), reasonNoSetHolds: t('admin.reasonNoSetHolds'), reasonNoSetHoldsSimple: t('admin.reasonNoSetHoldsSimple'),
   }
+  const permissionDescription = (id: string) => t(`admin.permissionDescription.${id}` as never)
   const toggleId = useId()
   const [showAll, setShowAll] = useState(false)
   const held = explain.filter((e) => e.held)
@@ -73,7 +74,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
                     {changes?.lost.has(e.permission) && <span className={`${styles.tag} ${styles.tagLost}`}>{t('admin.removed')}</span>}
                     {!e.held && !changes?.lost.has(e.permission) && <span className={styles.tag}>{t('admin.notHeld')}</span>}
                   </span>
-                  <span className={styles.description}>{PERMISSIONS[e.permission].description}</span>
+                  <span className={styles.description}>{permissionDescription(e.permission)}</span>
                   {e.reasons.length > 0 && (
                     <ul className={styles.because}>
                       {e.reasons.map((r, i) => (
