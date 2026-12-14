@@ -9,12 +9,9 @@ import { readApiError, type ApiError } from '@/lib/apiError'
 import { failureText } from '@/components/settings/failureText'
 import { CheckField, FieldRow, Panel, Rows } from './Panel'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const LLM_PROVIDERS_URL = '/api/admin/llm-providers'
-const LOAD_FAILED = "Couldn't load the instance LLM providers"
-const SAVE_FAILED = 'The instance LLM provider was not saved'
-const DELETE_FAILED = 'The instance LLM provider was not deleted'
-const POLICY_FAILED = 'The policy was not changed'
 
 const KIND_LABELS: Record<string, string> = {
   openai: 'OpenAI', anthropic: 'Anthropic', openrouter: 'OpenRouter', deepseek: 'DeepSeek', gemini: 'Google Gemini',
@@ -90,6 +87,7 @@ type PendingWrite = { title: string; message: string; confirmLabel: string; run:
  * masked and go back masked, which keeps the stored value; a new endpoint needs the key typed again.
  */
 export function LlmProvidersPanel() {
+  const { t } = useI18n()
   const toast = useToast()
   const queryClient = useQueryClient()
   const { dangerConfirm } = useAlertModal()
@@ -103,7 +101,7 @@ export function LlmProvidersPanel() {
     try {
       const res = await fetch(LLM_PROVIDERS_URL, { cache: 'no-store' })
       if (!res.ok) {
-        const err = await readApiError(res, LOAD_FAILED)
+        const err = await readApiError(res, t('admin.llmProvidersLoadFailed'))
         setState(res.status === 403 ? { kind: 'denied', message: err.reason } : { kind: 'error', message: err.message })
         return
       }
@@ -111,17 +109,17 @@ export function LlmProvidersPanel() {
       setState({ kind: 'ready', view })
       setByoDraft(view.byoLlmForbidden)
     } catch (err) {
-      setState({ kind: 'error', message: failureText(LOAD_FAILED, err) })
+      setState({ kind: 'error', message: failureText(t('admin.llmProvidersLoadFailed'), err) })
     }
-  }, [])
+  }, [t])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch in an effect: load() also serves Retry, so it starts from the loading state
   useEffect(() => { load() }, [load])
 
-  const title = 'Instance LLM providers'
-  const lead = 'LLM providers the whole instance shares. Assign each to permission sets: whoever holds one of them may pick its models; their keys are never shown to anyone.'
+  const title = t('admin.instanceLlmProviders')
+  const lead = t('admin.instanceLlmProvidersLead')
   if (state.kind === 'loading') {
-    return <Panel id="llm-providers" title={title} lead={lead}><p className={styles.state} role="status">Loading the instance LLM providers…</p></Panel>
+    return <Panel id="llm-providers" title={title} lead={lead}><p className={styles.state} role="status">{t('admin.loadingInstanceLlmProviders')}</p></Panel>
   }
   if (state.kind === 'denied') {
     return <Panel id="llm-providers" title={title} lead={lead}><p className={styles.note} role="note">{state.message}</p></Panel>
@@ -131,14 +129,14 @@ export function LlmProvidersPanel() {
       <Panel id="llm-providers" title={title} lead={lead}>
         <div className={styles.error} role="alert">
           {state.message}.{' '}
-          <button type="button" className="textButton" onClick={load}>Retry</button>
+          <button type="button" className="textButton" onClick={load}>{t('admin.retry')}</button>
         </div>
       </Panel>
     )
   }
 
   const { view } = state
-  const setName = (id: string) => view.sets.find((s) => s.id === id)?.name ?? id
+  const setName = (id: string) => { const s = view.sets.find((x) => x.id === id); return s ? `${s.name}${s.kind === 'admin' ? ` (${t('admin.adminProfile')})` : ''}` : id }
   const send = async (url: string, method: string, body: Record<string, unknown>, failed: string) => {
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     if (!res.ok) throw await readApiError(res, failed) as ApiError
