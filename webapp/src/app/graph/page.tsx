@@ -110,9 +110,6 @@ const PageBottomBar = memo(PageBottomBarView)
 /** The RoE viewer's row before the project row is read: one object, so its memo holds. */
 const NO_PROJECT_ROW = {}
 
-const PAST_VERSION_SCAN_MSG =
-  t('graph.savedVersionReadOnlyScan')
-
 export default function GraphPage() {
   const { t } = useI18n()
   const router = useRouter()
@@ -343,7 +340,7 @@ export default function GraphPage() {
       toast.error(scanVersionsErrorText, t('graph.scanVersionsUnavailable'))
     }
     scanVersionsErrorShownRef.current = scanVersionsErrorText
-  }, [scanVersionsErrorText, toast])
+  }, [scanVersionsErrorText, toast, t])
   // A selection is dropped when the project changes or that version disappears
   // (deleted, or it just became the active one after an activation).
   useEffect(() => { setSelectedVersionId(null) }, [projectId])
@@ -907,7 +904,7 @@ export default function GraphPage() {
     if (data?.nodes) {
       const nodesByType: Record<string, number> = {}
       data.nodes.forEach(node => {
-        const type = node.type || 'Unknown'
+        const type = node.type || t('graph.unknown')
         nodesByType[type] = (nodesByType[type] || 0) + 1
       })
       setGraphStats({
@@ -1007,11 +1004,11 @@ export default function GraphPage() {
       if (message) toast.error(message)
       seen[key] = status ?? undefined
     }
-    check('gvm', 'GVM scan', statusOf(gvmState, projectId), gvmState?.error)
-    check('githubHunt', 'GitHub Secret Hunt', statusOf(githubHuntState, projectId), githubHuntState?.error)
-    check('supplyChain', 'Supply-Chain scan', statusOf(supplyChainState, projectId), supplyChainState?.error)
+    check('gvm', t('graph.gvmScan'), statusOf(gvmState, projectId), gvmState?.error)
+    check('githubHunt', t('graph.githubSecretHunt'), statusOf(githubHuntState, projectId), githubHuntState?.error)
+    check('supplyChain', t('graph.supplyChainScan'), statusOf(supplyChainState, projectId), supplyChainState?.error)
     for (const run of trufflehogRuns) {
-      if (run.source) check(`trufflehog:${run.source}`, `Secret Multiscanner ${run.source} scan`, statusOf(run, projectId), run.error)
+      if (run.source) check(`trufflehog:${run.source}`, t('graph.secretMultiscannerScan').replace('{source}', run.source), statusOf(run, projectId), run.error)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, gvmState?.status, githubHuntState?.status, supplyChainState?.status, trufflehogFailureKey, toast])
@@ -1258,7 +1255,7 @@ export default function GraphPage() {
 
   const handleStartGvm = useCallback(() => {
     if (isViewingPastVersion) {
-      alertError(PAST_VERSION_SCAN_MSG, t('graph.readOnlyVersion'))
+      alertError(t('graph.savedVersionReadOnlyScan'), t('graph.readOnlyVersion'))
       return
     }
     setGvmConfirmAttempted(false)
@@ -1267,7 +1264,7 @@ export default function GraphPage() {
 
   const handleConfirmGvm = useCallback(async () => {
     if (isViewingPastVersion) {
-      alertError(PAST_VERSION_SCAN_MSG, t('graph.readOnlyVersion'))
+      alertError(t('graph.savedVersionReadOnlyScan'), t('graph.readOnlyVersion'))
       return
     }
     clearScanLogs('gvm')
@@ -1299,7 +1296,7 @@ export default function GraphPage() {
 
   const handleStartGithubHunt = useCallback(async () => {
     if (isViewingPastVersion) {
-      alertError(PAST_VERSION_SCAN_MSG, t('graph.readOnlyVersion'))
+      alertError(t('graph.savedVersionReadOnlyScan'), t('graph.readOnlyVersion'))
       return
     }
     try {
