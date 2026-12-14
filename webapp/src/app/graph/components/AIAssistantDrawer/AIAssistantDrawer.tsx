@@ -12,6 +12,7 @@ import dynamic from 'next/dynamic'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ActiveSkill } from './hooks/useSendHandlers'
 import styles from './AIAssistantDrawer.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 // Hooks
 import { useChatState } from './hooks/useChatState'
@@ -38,7 +39,7 @@ import { useOptionalAuth } from '@/providers/AuthProvider'
 import { useOptionalProject } from '@/providers/ProjectProvider'
 import { loopDisplay, stampLoopStatus, type LoopStatusView } from './hooks/loopStatus'
 import { useRateLimitWait } from './hooks/rateLimitWait'
-import { SANDBOX_RETRY_NOT_SENT, useSandboxStatus } from './hooks/sandboxStatus'
+import { useSandboxStatus } from './hooks/sandboxStatus'
 import { useSandboxUnavailable } from '@/hooks/useSandboxUnavailable'
 import { useConversationHistoryPoll, useConversationPolicy, useConversationRunSync, useConversations, type Conversation } from '@/hooks/useConversations'
 import { useProjectAccess, useRefusal } from '@/hooks/useRefusal'
@@ -48,7 +49,7 @@ import type { ConversationSharingControls } from './ConversationHistory'
 import { ReadOnlyConversationNotice } from './ReadOnlyConversationNotice'
 import { useChatPersistence } from '@/hooks/useChatPersistence'
 import { useToast } from '@/components/ui'
-import { CONVERSATION_FAILURE_TITLE, DECISION_NOT_SENT, agentVulnerabilitiesDeletedText, deleteWarningsText } from './drawerNotices'
+import { agentVulnerabilitiesDeletedText, deleteWarningsText } from './drawerNotices'
 
 // Sub-components
 import { DrawerHeader } from './DrawerHeader'
@@ -104,6 +105,7 @@ export function AIAssistantDrawer({
   pendingChatOpen,
   onPendingChatOpenConsumed,
 }: AIAssistantDrawerProps) {
+  const { t } = useI18n()
   // ─── State hooks ─────────────────────────────────────────────────────────────
   const [activeSkill, setActiveSkill] = useState<ActiveSkill | null>(null)
   // Agent in the Loop: the live status of this session's run (null otherwise).
@@ -237,10 +239,10 @@ export function AIAssistantDrawer({
   } = useConversations(projectId, userId, {
     // The list is polled while the history is open: its failure is shown there, not toasted every 5s.
     onError: (action, err) => {
-      if (action !== 'list') toast.error(err.message, CONVERSATION_FAILURE_TITLE[action])
+      if (action !== 'list') toast.error(err.message, t('assistant.sessionActionFailed'))
     },
-    onDeleteWarnings: (warnings) => toast.warning(deleteWarningsText(warnings), 'Session deleted with warnings'),
-    onAgentVulnerabilitiesDeleted: (result) => toast.success(agentVulnerabilitiesDeletedText(result), 'Session deleted'),
+    onDeleteWarnings: (warnings) => toast.warning(deleteWarningsText(warnings), t('assistant.sessionDeletedWithWarnings')),
+    onAgentVulnerabilitiesDeleted: (result) => toast.success(agentVulnerabilitiesDeletedText(result), t('assistant.sessionDeleted')),
   })
 
   // ─── handleNewChat (cross-cutting - touches state from multiple hooks) ─────
@@ -353,7 +355,7 @@ export function AIAssistantDrawer({
   const ownCredentials = spendsOwnCredentials(myAccess, sessionUser?.flags?.sharing)
   useLayoutEffect(() => { ownCredentialsRef.current = ownCredentials }, [ownCredentials])
   const { managersSeeAll, setManagersSeeAll } = useConversationPolicy(projectId, conversationSharing && showHistory, (err) =>
-    toast.error(err.message, 'Could not change who reads the sessions'))
+    toast.error(err.message, t('assistant.sessionSharingChangeFailed')))
   const historySharing = useMemo<ConversationSharingControls | null>(() => {
     if (!conversationSharing) return null
     return {
@@ -479,23 +481,23 @@ export function AIAssistantDrawer({
   const isConnectedRef = useRef(isConnected)
   useLayoutEffect(() => { isConnectedRef.current = isConnected }, [isConnected])
   const guardedApproval = useCallback((decision: 'approve' | 'modify' | 'abort') => {
-    if (!isConnectedRef.current) { toast.error(DECISION_NOT_SENT, 'Not connected'); return }
+    if (!isConnectedRef.current) { toast.error(t('assistant.decisionNotSent'), t('assistant.notConnected')); return }
     handleApproval(decision)
-  }, [handleApproval, toast])
+  }, [handleApproval, toast, t])
   const guardedAnswer = useCallback(() => {
     if (!isConnectedRef.current) { toast.error(DECISION_NOT_SENT, 'Not connected'); return }
     handleAnswer()
-  }, [handleAnswer, toast])
+  }, [handleAnswer, toast, t])
   const guardedToolConfirmation = useCallback((itemId: string, decision: 'approve' | 'reject') => {
     if (!isConnectedRef.current) { toast.error(DECISION_NOT_SENT, 'Not connected'); return }
     handleTimelineToolConfirmation(itemId, decision)
-  }, [handleTimelineToolConfirmation, toast])
+  }, [handleTimelineToolConfirmation, toast, t])
 
   // Retry from the sandbox modal: the run's query again, as a new run, under the
   // text the chat showed when the run started (a chat skill's context is sent, not shown).
   useEffect(() => {
     resendRunRef.current = (query: string, shown: string) => {
-      if (!isConnectedRef.current) { toast.error(SANDBOX_RETRY_NOT_SENT, 'Not connected'); return }
+      if (!isConnectedRef.current) { toast.error(t('assistant.sandboxRetryNotSent'), t('assistant.notConnected')); return }
       cancelPendingRestore()
       const message: Message = {
         type: 'message',
@@ -641,7 +643,7 @@ export function AIAssistantDrawer({
           onMouseDown={handleResizeStart}
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize drawer"
+          aria-label={t('assistant.resizeDrawer')}
         />
       )}
       <DrawerHeader
