@@ -1048,15 +1048,13 @@ export default function GraphPage() {
     // a past-version view, so the user is never confused about what it sees.
     if (!isAIOpen && isViewingPastVersion) {
       const proceed = await confirmModal(
-        `The graph is showing an older version (${viewedVersion?.label ?? 'a saved snapshot'}). ` +
-        `The agent will run against the active version${activeVersion ? ` (${activeVersion.label})` : ''}. ` +
-        'To have the agent work on this older version, activate it first.',
-        'Agent runs on the active version'
+        t('graph.agentActiveVersionConfirm').replace('{version}', viewedVersion?.label ?? t('graph.savedSnapshot')).replace('{active}', activeVersion ? ` (${activeVersion.label})` : '') ,
+        t('graph.agentRunsOnActiveVersion')
       )
       if (!proceed) return
     }
     setIsAIOpen((prev) => !prev)
-  }, [isAIOpen, isViewingPastVersion, viewedVersion, activeVersion, confirmModal])
+  }, [isAIOpen, isViewingPastVersion, viewedVersion, activeVersion, confirmModal, t])
 
   const handleCloseAI = useCallback(() => {
     setIsAIOpen(false)
@@ -1187,7 +1185,7 @@ export default function GraphPage() {
     if (node) handleNodeClick(node)
     else toast.info(t('graph.linkedNodeNoLongerInGraph'))
     setNodeDeepLink(null)
-  }, [nodeDeepLink, data, isLoading, graphRenderOff, handleNodeClick, toast])
+  }, [nodeDeepLink, data, isLoading, graphRenderOff, handleNodeClick, toast, t])
 
   const handleConfirmRecon = useCallback(async (mode: ScanMode = 'new') => {
     clearScanLogs('recon')
@@ -1196,9 +1194,7 @@ export default function GraphPage() {
       refreshScanVersions()
       setIsReconModalOpen(false)
       setActiveLogsDrawer('recon')
-      toast.info(mode === 'new'
-        ? 'Previous graph saved as a version - recon scan started'
-        : 'Recon scan started (previous graph discarded)')
+      toast.info(mode === 'new' ? t('graph.reconStartedPreviousSaved') : t('graph.reconStartedPreviousDiscarded'))
       return
     }
     // Failed to start. On a temporary failure (RAM/hard limit, activation, 409)
@@ -1209,13 +1205,13 @@ export default function GraphPage() {
       setIsReconModalOpen(false)
       await handleStartFailure('full_recon', startErr, { mode })
     }
-  }, [startRecon, clearScanLogs, toast, getLastStartError, handleStartFailure, refreshScanVersions])
+  }, [startRecon, clearScanLogs, toast, getLastStartError, handleStartFailure, refreshScanVersions, t])
 
   const handleDownloadJSON = useCallback(async () => {
     if (!projectId) return
     const error = await downloadScanFile(`/api/recon/${projectId}/download`, `recon_${projectId}.json`)
     if (error) toast.error(error, t('graph.reconJsonNotDownloaded'))
-  }, [projectId, toast])
+  }, [projectId, toast, t])
 
   const handleDeleteNode = useCallback(async (nodeId: string) => {
     if (!projectId) return
@@ -1245,7 +1241,7 @@ export default function GraphPage() {
     if (notice.kind === 'warning') toast.warning(notice.message, t('graph.nodeDeleted'))
     else toast.success(t('graph.nodeDeleted'))
     refetchGraphAndTables()
-  }, [projectId, refetchGraphAndTables, toast, isViewingPastVersion, alertError])
+  }, [projectId, refetchGraphAndTables, toast, isViewingPastVersion, alertError, t])
 
   // "View muted" on the mute toast, which the drawer raises from the graph view.
   const viewMutedNodes = useCallback((focus?: MutedNodesFocus) => {
@@ -1393,7 +1389,7 @@ export default function GraphPage() {
       toast.error(reason || t('graph.noReasonGiven'), failed.title)
     }
     setFailedReconActions([])
-  }, [failedReconActions, reconError, partialReconError, toast])
+  }, [failedReconActions, reconError, partialReconError, toast, t])
 
   // The other scan hooks keep the reason of a failed action synchronously.
   const reportAction = useCallback((result: unknown, lastError: () => string | null, fallback: string) => {
@@ -1405,47 +1401,47 @@ export default function GraphPage() {
   // Pause/Resume/Stop handlers
   const handlePauseRecon = useCallback(async () => {
     if (!await pauseRecon()) reportReconFailure(t('graph.reconDidNotPause'), 'recon')
-  }, [pauseRecon, reportReconFailure])
+  }, [pauseRecon, reportReconFailure, t])
   // A resume outside the RoE time window is refused and the scan stays paused;
   // say so, or the button just does nothing. An outage is not a refusal, so the
   // wording leaves the reason (with its code and status) to say which it was.
   const handleResumeRecon = useCallback(async () => {
     if (await resumeRecon()) return
     toast.error(t('graph.reconResumeFailed').replace('{error}', getLastResumeError() ?? t('graph.scanCouldNotResume')))
-  }, [resumeRecon, getLastResumeError, toast])
+  }, [resumeRecon, getLastResumeError, toast, t])
   const handleStopRecon = useCallback(async () => {
     if (!await stopRecon()) reportReconFailure(t('graph.reconDidNotStop'), 'recon')
-  }, [stopRecon, reportReconFailure])
+  }, [stopRecon, reportReconFailure, t])
   const handlePauseGvm = useCallback(async () => {
     if (reportAction(await pauseGvm(), getGvmActionError, t('graph.failedToPauseGvm'))) toast.info(t('graph.gvmScanPaused'))
-  }, [pauseGvm, getGvmActionError, reportAction, toast])
+  }, [pauseGvm, getGvmActionError, reportAction, toast, t])
   const handleResumeGvm = useCallback(async () => {
     if (reportAction(await resumeGvm(), getGvmActionError, t('graph.failedToResumeGvm'))) toast.info(t('graph.gvmScanResumed'))
-  }, [resumeGvm, getGvmActionError, reportAction, toast])
+  }, [resumeGvm, getGvmActionError, reportAction, toast, t])
   const handleStopGvm = useCallback(async () => {
     if (reportAction(await stopGvm(), getGvmActionError, t('graph.failedToStopGvm'))) toast.info(t('graph.gvmScanStopped'))
-  }, [stopGvm, getGvmActionError, reportAction, toast])
+  }, [stopGvm, getGvmActionError, reportAction, toast, t])
   const handlePauseGithubHunt = useCallback(async () => {
     reportAction(await pauseGithubHunt(), getGithubActionError, t('graph.failedToPauseGithubHunt'))
-  }, [pauseGithubHunt, getGithubActionError, reportAction])
+  }, [pauseGithubHunt, getGithubActionError, reportAction, t])
   const handleResumeGithubHunt = useCallback(async () => {
     reportAction(await resumeGithubHunt(), getGithubActionError, t('graph.failedToResumeGithubHunt'))
-  }, [resumeGithubHunt, getGithubActionError, reportAction])
+  }, [resumeGithubHunt, getGithubActionError, reportAction, t])
   const handleStopGithubHunt = useCallback(async () => {
     reportAction(await stopGithubHunt(), getGithubActionError, t('graph.failedToStopGithubHunt'))
-  }, [stopGithubHunt, getGithubActionError, reportAction])
+  }, [stopGithubHunt, getGithubActionError, reportAction, t])
   const handleStopTrufflehog = useCallback(async (source: string) => {
     reportAction(await stopTrufflehog(source), getTrufflehogActionError, t('graph.failedToStopSecretMultiscanner'))
-  }, [stopTrufflehog, getTrufflehogActionError, reportAction])
+  }, [stopTrufflehog, getTrufflehogActionError, reportAction, t])
   const handlePauseSupplyChain = useCallback(async () => {
     reportAction(await pauseSupplyChain(), getSupplyActionError, t('graph.failedToPauseSupplyChain'))
-  }, [pauseSupplyChain, getSupplyActionError, reportAction])
+  }, [pauseSupplyChain, getSupplyActionError, reportAction, t])
   const handleResumeSupplyChain = useCallback(async () => {
     reportAction(await resumeSupplyChain(), getSupplyActionError, t('graph.failedToResumeSupplyChain'))
-  }, [resumeSupplyChain, getSupplyActionError, reportAction])
+  }, [resumeSupplyChain, getSupplyActionError, reportAction, t])
   const handleStopSupplyChain = useCallback(async () => {
     reportAction(await stopSupplyChain(), getSupplyActionError, t('graph.failedToStopSupplyChain'))
-  }, [stopSupplyChain, getSupplyActionError, reportAction])
+  }, [stopSupplyChain, getSupplyActionError, reportAction, t])
 
   // Partial Recon handlers
   const handleStopPartialRecon = useCallback(async (runId: string) => {
@@ -1551,7 +1547,7 @@ export default function GraphPage() {
     // The recon hooks keep their reason for the next render (see reportReconFailure).
     if (reconFailed) reportReconFailure(t('graph.emergencyPauseReconNotPaused'), 'recon')
     if (partialFailed) reportReconFailure(t('graph.emergencyPausePartialReconNotStopped'), 'partial')
-  }, [reconState?.status, gvmState?.status, githubHuntState?.status, trufflehogRuns, activePartialRecons, pauseRecon, pauseGvm, pauseGithubHunt, stopTrufflehog, stopPartialRecon, getGvmActionError, getGithubActionError, getTrufflehogActionError, reportReconFailure, toast, emergencyStopScope])
+  }, [reconState?.status, gvmState?.status, githubHuntState?.status, trufflehogRuns, activePartialRecons, pauseRecon, pauseGvm, pauseGithubHunt, stopTrufflehog, stopPartialRecon, getGvmActionError, getGithubActionError, getTrufflehogActionError, reportReconFailure, toast, emergencyStopScope, t])
   useEffect(() => { emergencyPauseRef.current = handleEmergencyPauseAll }, [handleEmergencyPauseAll])
 
   // Stable props for the memoized toolbar, drawers and modals.
@@ -1835,13 +1831,10 @@ export default function GraphPage() {
               <div className={styles.nodeCap}>
                 <h2>{t('graph.graphRenderingOff')}</h2>
                 <p>
-                  Rendering is usually switched off once a graph has grown large enough that
-                  laying it out makes the tab sluggish.
+                  {t('graph.renderingUsuallyOff')}
                 </p>
                 <p>
-                  Your data is untouched: open the Node inspector section to browse every
-                  node and its properties, or turn rendering back on with the Render switch
-                  at the top right.
+                  {t('graph.graphRenderingOffExplanation')}
                 </p>
                 <button className="primaryButton" onClick={() => setGraphRenderEnabled(true)}>
                   Turn rendering on
@@ -1851,8 +1844,7 @@ export default function GraphPage() {
               <div className={styles.nodeCap}>
                 <h2>{t('graph.graphTooLarge')}</h2>
                 <p>
-                  This graph has more than 100,000 nodes. Rendering is disabled to keep your
-                  browser responsive. To review the recon data, consult the Node inspector section instead.
+                  {t('graph.graphTooLargeExplanation')}
                 </p>
               </div>
             ) : emptyGraphState ? (
