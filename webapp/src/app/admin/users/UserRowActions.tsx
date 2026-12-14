@@ -13,6 +13,7 @@ import type { DirectoryRow } from '@/lib/authz/userDirectory'
 import type { PasswordPolicyView } from '@/hooks/usePasswordPolicy'
 import { EditAccountModal } from './EditAccountModal'
 import pageStyles from '@/app/settings/users/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Props {
   row: DirectoryRow
@@ -34,6 +35,7 @@ interface Props {
  * own password, as the server does.
  */
 export function UserRowActions({ row, policy, permissionsLink, onChanged, onDeleted }: Props) {
+  const { t } = useI18n()
   const alerts = useAlertModal()
   const { setUserId } = useProject()
   const [editing, setEditing] = useState(false)
@@ -47,18 +49,18 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
     const refusal = await setUserId(row.id, {
       target: { id: row.id, name: row.name, email: row.email, accountType: row.accountType },
     })
-    if (refusal) void alerts.alertError(refusal.message, `Act as ${row.name}`)
+    if (refusal) void alerts.alertError(refusal.message, `${t('admin.actAs')} ${row.name}`)
   }
 
   async function removeMember() {
     const ok = await alerts.dangerConfirm(
-      `Delete ${row.name} (${row.email})? Their projects, conversations and settings are deleted too. This cannot be undone.`,
-      'Delete account',
-      { confirmLabel: 'Delete' },
+      t('admin.deleteMemberConfirm').replace('{name}', row.name).replace('{email}', row.email),
+      t('admin.deleteAccount'),
+      { confirmLabel: t('admin.delete') },
     )
     if (!ok) return
     try {
-      await fetchOk(url, { method: 'DELETE' }, 'Could not delete the account')
+      await fetchOk(url, { method: 'DELETE' }, t('admin.couldNotDeleteAccount'))
       onDeleted()
     } catch (err) {
       void alerts.alertError(toApiError(err, 'Could not delete the account').message, row.name)
@@ -78,27 +80,27 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
         />
       )}
       {can.has('edit') && (
-        <button type="button" className={pageStyles.actionButton} aria-label={label('Edit')} onClick={() => setEditing(true)}>
-          Edit
+        <button type="button" className={pageStyles.actionButton} aria-label={label(t('admin.edit'))} onClick={() => setEditing(true)}>
+          {t('admin.edit')}
         </button>
       )}
       {permissionsLink && can.has('assign_permissions') && (
         <Link
           href={`/admin/users/${encodeURIComponent(row.id)}#permissions`}
           className={pageStyles.actionButton}
-          aria-label={`Permissions of ${row.name}`}
+          aria-label={`${t('admin.permissions')} ${t('admin.of')} ${row.name}`}
         >
-          Permissions
+          {t('admin.permissions')}
         </Link>
       )}
       {can.has('reset_credentials') && (
-        <button type="button" className={pageStyles.actionButton} aria-label={`Reset the credentials of ${row.name}`} onClick={() => setResetting(true)}>
-          Reset credentials
+        <button type="button" className={pageStyles.actionButton} aria-label={`${t('admin.resetCredentials')} ${t('admin.of')} ${row.name}`} onClick={() => setResetting(true)}>
+          {t('admin.resetCredentials')}
         </button>
       )}
       {can.has('impersonate') && (
-        <button type="button" className={pageStyles.actionButton} aria-label={label('Act as')} onClick={() => void actAs()}>
-          Act as
+        <button type="button" className={pageStyles.actionButton} aria-label={label(t('admin.actAs'))} onClick={() => void actAs()}>
+          {t('admin.actAs')}
         </button>
       )}
       {(row.self || can.has('disable') || can.has('enable') || can.has('revoke_sessions')) && (
@@ -138,9 +140,9 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
       {admin && (
         <StepUpModal
           isOpen={deletingAdmin}
-          title="Delete an admin"
-          message={`Delete ${row.name} (${row.email}), an admin account? Their projects, conversations and settings are deleted too. Confirm with your own password.`}
-          confirmLabel="Delete"
+          title={t('admin.deleteAdmin')}
+          message={t('admin.deleteAdminConfirm').replace('{name}', row.name).replace('{email}', row.email)}
+          confirmLabel={t('admin.delete')}
           onConfirm={async (stepUpPassword) => {
             await fetchOk(url, {
               method: 'DELETE',
