@@ -8,6 +8,7 @@ import type { InstanceSettingsView } from './instanceView'
 import { putInstanceSettings } from './instanceSettingsClient'
 import { CheckField, FieldRow, Panel, RootOnlyNote, Rows } from './Panel'
 import styles from './instance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * Root's instance sharing policy (step 4.2, SH-21 UI). The instance settings carry it only to
@@ -46,12 +47,12 @@ interface Draft {
 
 const draftOf = (p: SharingPolicy): Draft => ({ ...p, defaultExpiryDays: p.defaultExpiryDays === null ? '' : String(p.defaultExpiryDays) })
 
-function expiryProblem(text: string): string | null {
+function expiryProblem(text: string, message = 'Empty, or a whole number of days from {min} to {max}.'): string | null {
   const v = text.trim()
   if (!v) return null
   const [min, max] = EXPIRY_DAYS_BOUNDS
   const n = Number(v)
-  return /^\d+$/.test(v) && n >= min && n <= max ? null : `Empty, or a whole number of days from ${min} to ${max}.`
+  return /^\d+$/.test(v) && n >= min && n <= max ? null : message.replace('{min}', String(min)).replace('{max}', String(max))
 }
 
 /** The settings that differ from the policy in force, typed as the route takes them. */
@@ -65,18 +66,17 @@ export function sharingPatch(current: SharingPolicy, draft: Draft): Partial<Shar
 }
 
 const LABELS: Record<(typeof BOOLEANS)[number], { label: string; hint: string }> = {
-  enabled: { label: 'Sharing is on', hint: 'Off: no project can be shared, and existing shares give no access until sharing is on again.' },
-  membersMayGrantExploit: { label: 'Members may grant Exploitation & shells', hint: 'Off: only administrators grant it.' },
-  adminsSeeAllShares: { label: 'Administrators see every share', hint: 'Lists every share in the console for administrators holding users:read.' },
+  enabled: { label: 'admin.sharingEnabledLabel', hint: 'admin.sharingEnabledHint' },
+  membersMayGrantExploit: { label: 'admin.membersMayGrantExploitLabel', hint: 'admin.membersMayGrantExploitHint' },
+  adminsSeeAllShares: { label: 'admin.adminsSeeAllSharesLabel', hint: 'admin.adminsSeeAllSharesHint' },
 }
-
-const SAVE_FAILED = 'The sharing policy was not saved'
 
 export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
   settings: InstanceSettingsView
   unconfirmedRoot: boolean
   onSaved: (settings: InstanceSettingsView) => void
 }) {
+  const { t } = useI18n()
   const toast = useToast()
   const policy = useMemo(() => sharingPolicyOf(settings), [settings])
   const canEdit = settings.canManageSharingPolicy === true
@@ -91,23 +91,23 @@ export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
   }
   if (!policy || !draft || !saved) return null
 
-  const lead = 'Whether accounts share projects with each other, up to which level, and what administrators see.'
+  const lead = t('admin.sharingPolicyLead')
   if (!canEdit) {
     return (
-      <Panel id="sharing" title="Sharing policy" lead={lead}>
+      <Panel id="sharing" title={t('admin.sharingPolicy')} lead={lead}>
         <dl className={styles.readList}>
           {BOOLEANS.map((k) => (
-            <div key={k} style={{ display: 'contents' }}><dt>{LABELS[k].label}</dt><dd>{policy[k] ? 'Yes' : 'No'}</dd></div>
+            <div key={k} style={{ display: 'contents' }}><dt>{t(LABELS[k].label as never)}</dt><dd>{policy[k] ? t('admin.yes') : t('admin.no')}</dd></div>
           ))}
-          <dt>Highest level a share may have</dt><dd>{policy.maxLevel === 'read' ? 'Read' : 'Write'}</dd>
-          <dt>Default share expiry</dt><dd>{policy.defaultExpiryDays === null ? 'None' : `${policy.defaultExpiryDays} days`}</dd>
+          <dt>{t('admin.highestShareLevel')}</dt><dd>{policy.maxLevel === 'read' ? t('admin.read') : t('admin.write')}</dd>
+          <dt>{t('admin.defaultShareExpiry')}</dt><dd>{policy.defaultExpiryDays === null ? t('admin.none') : `${policy.defaultExpiryDays} ${t('admin.daysUnit')}`}</dd>
         </dl>
         <RootOnlyNote unconfirmedRoot={unconfirmedRoot} />
       </Panel>
     )
   }
 
-  const problem = expiryProblem(draft.defaultExpiryDays)
+  const problem = expiryProblem(draft.defaultExpiryDays, t('admin.sharingExpiryProblem'))
   const patch = sharingPatch(policy, draft)
   const dirty = Object.keys(patch).length > 0
   const submit = (e: FormEvent) => {
@@ -123,13 +123,13 @@ export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
             <CheckField
               key={k}
               id={`sharing-${k}`}
-              label={LABELS[k].label}
-              hint={LABELS[k].hint}
+              label={t(LABELS[k].label as never)}
+              hint={t(LABELS[k].hint as never)}
               checked={draft[k]}
               onChange={(checked) => setDraft((d) => (d ? { ...d, [k]: checked } : d))}
             />
           ))}
-          <FieldRow id="sharing-maxLevel" label="Highest level a share may have" hint="The highest level a member may grant.">
+          <FieldRow id="sharing-maxLevel" label={t('admin.highestShareLevel')} hint={t('admin.highestShareLevelHint')}>
             <select
               id="sharing-maxLevel"
               className="select"
@@ -137,14 +137,14 @@ export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
               aria-describedby="sharing-maxLevel-hint"
               onChange={(e) => setDraft((d) => (d ? { ...d, maxLevel: e.target.value === 'read' ? 'read' : 'write' } : d))}
             >
-              <option value="read">Read</option>
-              <option value="write">Write</option>
+              <option value="read">{t('admin.read')}</option>
+              <option value="write">{t('admin.write')}</option>
             </select>
           </FieldRow>
           <FieldRow
             id="sharing-defaultExpiryDays"
-            label="Default share expiry (days)"
-            hint="The expiry a new share gets when the person sharing sets none. Empty: none."
+            label={t('admin.defaultShareExpiryDays')}
+            hint={t('admin.defaultShareExpiryHint')}
             error={problem}
           >
             <input
@@ -152,7 +152,7 @@ export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
               className="textInput"
               inputMode="numeric"
               value={draft.defaultExpiryDays}
-              placeholder="None"
+              placeholder={t('admin.none')}
               aria-invalid={problem ? true : undefined}
               aria-describedby="sharing-defaultExpiryDays-hint"
               onChange={(e) => setDraft((d) => (d ? { ...d, defaultExpiryDays: e.target.value } : d))}
@@ -160,20 +160,20 @@ export function SharingPolicyPanel({ settings, unconfirmedRoot, onSaved }: {
           </FieldRow>
         </Rows>
         <div className={styles.actions}>
-          <button type="submit" className="primaryButton" disabled={!dirty || !!problem}>Save the sharing policy</button>
-          {dirty && <button type="button" className="secondaryButton" onClick={() => setDraft(saved)}>Revert</button>}
-          <span className={styles.hint}>Saving asks for your password.</span>
+          <button type="submit" className="primaryButton" disabled={!dirty || !!problem}>{t('admin.saveSharingPolicy')}</button>
+          {dirty && <button type="button" className="secondaryButton" onClick={() => setDraft(saved)}>{t('admin.revert')}</button>}
+          <span className={styles.hint}>{t('admin.savingNeedsPassword')}</span>
         </div>
       </form>
       <StepUpModal
         isOpen={confirming}
-        title="Change the sharing policy"
-        message="This changes who may share projects on the whole instance. Enter your password to confirm."
-        confirmLabel="Save the sharing policy"
+        title={t('admin.changeSharingPolicy')}
+        message={t('admin.changeSharingPolicyConfirm')}
+        confirmLabel={t('admin.saveSharingPolicy')}
         onConfirm={async (password) => {
-          const answer = await putInstanceSettings({ sharingPolicy: patch, stepUpPassword: password }, SAVE_FAILED)
+          const answer = await putInstanceSettings({ sharingPolicy: patch, stepUpPassword: password }, t('admin.sharingPolicySaveFailed'))
           onSaved(answer)
-          toast.success('Sharing policy saved')
+          toast.success(t('admin.sharingPolicySaved'))
         }}
         onClose={() => setConfirming(false)}
       />
