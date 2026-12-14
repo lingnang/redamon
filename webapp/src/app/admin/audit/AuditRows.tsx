@@ -9,6 +9,7 @@ import { formatDateTime } from '@/lib/format/intl'
 import pageStyles from '@/app/settings/users/page.module.css'
 import usersStyles from '../users/users.module.css'
 import styles from './audit.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const when = (iso: string) => formatDateTime(iso)
 
@@ -26,6 +27,7 @@ function Time({ at }: { at: string }) {
 }
 
 function DetailsButton({ entry, what, onOpen }: { entry: AuditEntryView; what: string; onOpen: (e: AuditEntryView) => void }) {
+  const { t } = useI18n()
   return (
     <button type="button" className={pageStyles.actionButton} onClick={() => onOpen(entry)} aria-label={`Details: ${what}, ${when(entry.at)}`}>
       Details
@@ -45,9 +47,10 @@ function Head({ columns }: { columns: string[] }) {
 }
 
 function LogRows({ entries, onOpen }: { entries: AuditLogEntry[]; onOpen: (e: AuditEntryView) => void }) {
+  const { t } = useI18n()
   return (
-    <table className={pageStyles.table} aria-label="Audit log rows">
-      <Head columns={['When', 'Action', 'Actor', 'On behalf of', 'Target', 'Project']} />
+    <table className={pageStyles.table} aria-label={t('admin.auditLogRows')}>
+      <Head columns={[t('admin.when'), t('admin.action'), t('admin.actor'), t('admin.onBehalfOf'), t('admin.target'), t('admin.project')]} />
       <tbody>
         {entries.map((e) => (
           <tr key={e.id} className={pageStyles.tr}>
@@ -78,9 +81,10 @@ function LogRows({ entries, onOpen }: { entries: AuditLogEntry[]; onOpen: (e: Au
 }
 
 function ActAsRows({ entries, onOpen }: { entries: ActAsEntry[]; onOpen: (e: AuditEntryView) => void }) {
+  const { t } = useI18n()
   return (
-    <table className={pageStyles.table} aria-label="Act-as rows">
-      <Head columns={['When', 'Event', 'Admin', 'Account acted as', 'Reason', 'Duration']} />
+    <table className={pageStyles.table} aria-label={t('admin.actAsRows')}>
+      <Head columns={[t('admin.when'), t('admin.event'), t('admin.admin'), t('admin.accountActedAs'), t('admin.reason'), t('admin.duration')]} />
       <tbody>
         {entries.map((e) => (
           <tr key={e.id} className={pageStyles.tr}>
@@ -89,7 +93,7 @@ function ActAsRows({ entries, onOpen }: { entries: ActAsEntry[]; onOpen: (e: Aud
             <td className={pageStyles.td}><Person person={e.admin} /></td>
             <td className={pageStyles.td}><Person person={e.target} /></td>
             <td className={pageStyles.td}>{e.reason ?? <span className={usersStyles.muted}>—</span>}</td>
-            <td className={pageStyles.td}>{e.durationMinutes !== null ? `${e.durationMinutes} min` : <span className={usersStyles.muted}>—</span>}</td>
+            <td className={pageStyles.td}>{e.durationMinutes !== null ? `${e.durationMinutes} ${t('admin.minutes')}` : <span className={usersStyles.muted}>—</span>}</td>
             <td className={pageStyles.td}><DetailsButton entry={e} what={e.label} onOpen={onOpen} /></td>
           </tr>
         ))}
@@ -99,9 +103,10 @@ function ActAsRows({ entries, onOpen }: { entries: ActAsEntry[]; onOpen: (e: Aud
 }
 
 function FireteamRows({ entries, onOpen }: { entries: FireteamEntry[]; onOpen: (e: AuditEntryView) => void }) {
+  const { t } = useI18n()
   return (
-    <table className={pageStyles.table} aria-label="Fireteam settings rows">
-      <Head columns={['When', 'Project', 'Setting', 'Change', 'Changed by']} />
+    <table className={pageStyles.table} aria-label={t('admin.fireteamRows')}>
+      <Head columns={[t('admin.when'), t('admin.project'), t('admin.setting'), t('admin.change'), t('admin.changedBy')]} />
       <tbody>
         {entries.map((e) => (
           <tr key={e.id} className={pageStyles.tr}>
@@ -110,7 +115,7 @@ function FireteamRows({ entries, onOpen }: { entries: FireteamEntry[]; onOpen: (
             <td className={pageStyles.td}><code>{e.field}</code></td>
             <td className={pageStyles.td}>{valueText(e.oldValue)} → {valueText(e.newValue)}</td>
             <td className={pageStyles.td}><Person person={e.user} /></td>
-            <td className={pageStyles.td}><DetailsButton entry={e} what={`${e.field} changed`} onOpen={onOpen} /></td>
+            <td className={pageStyles.td}><DetailsButton entry={e} what={`${e.field} ${t('admin.changed')}`} onOpen={onOpen} /></td>
           </tr>
         ))}
       </tbody>
