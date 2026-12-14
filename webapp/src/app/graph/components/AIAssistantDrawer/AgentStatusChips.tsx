@@ -16,12 +16,6 @@
 'use client'
 
 import { Zap, Radar, Network, Cable, ShieldAlert } from 'lucide-react'
-import {
-  LOOP_CHIP_LABEL,
-  LOOP_CHIP_TOOLTIP,
-  LOOP_UNATTENDED_LABEL,
-  LOOP_UNATTENDED_TOOLTIP,
-} from './hooks/loopStatus'
 import styles from './AgentStatusChips.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
