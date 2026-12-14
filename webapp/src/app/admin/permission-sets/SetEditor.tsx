@@ -13,6 +13,7 @@ import { SET_WORDS } from './setWords'
 import pageStyles from '@/app/settings/users/page.module.css'
 import choiceStyles from '@/components/admin/UserPermissions.module.css'
 import styles from './sets.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export type EditorMode = { kind: 'create'; source?: SetRow } | { kind: 'edit'; set: SetRow }
 
@@ -46,12 +47,10 @@ function startOf(mode: EditorMode, givable: ReadonlySet<PermissionId>): { draft:
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
-function savedLine(name: string, answer: PutAnswer): string {
-  if (answer.changed === false) return `Nothing changed in ${name}.`
+function savedLine(name: string, answer: PutAnswer, t: (key: string) => string): string {
+  if (answer.changed === false) return t('admin.nothingChanged').replace('{name}', name)
   const signedOut = answer.signedOut ?? 0
-  return `Saved ${name}: ${answer.added?.length ?? 0} added, ${answer.removed?.length ?? 0} removed.${signedOut
-    ? ` ${plural(signedOut, 'holder')} lost a permission and ${signedOut === 1 ? 'was' : 'were'} signed out.`
-    : ''}`
+  return t('admin.savedSetSummary').replace('{name}', name).replace('{added}', String(answer.added?.length ?? 0)).replace('{removed}', String(answer.removed?.length ?? 0)).replace('{signedOut}', signedOut ? ` ${t('admin.holdersLostPermission').replace('{count}', String(signedOut))}` : '')
 }
 
 /**
@@ -63,7 +62,10 @@ function savedLine(name: string, answer: PutAnswer): string {
  */
 export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorProps) {
   const uid = useId()
+  const { t } = useI18n()
   const words = SET_WORDS[kind]
+  const one = kind === 'admin' ? t('admin.adminProfile') : t('admin.permissionSet')
+  const pickHint = kind === 'admin' ? t('admin.profilePickHint') : t('admin.permissionSetPickHint')
   const [start] = useState(() => startOf(mode, givable))
   const [draft, setDraft] = useState<Draft>(start.draft)
   const [password, setPassword] = useState('')
@@ -87,11 +89,11 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
     e.preventDefault()
     if (pending || !body) return
     if (!draft.name.trim()) {
-      setError(`Give the ${words.short} a name.`)
+      setError(t('admin.giveSetName').replace('{kind}', one))
       return
     }
     if (askPassword && !password) {
-      setError('Enter your password to confirm this change.')
+      setError(t('admin.enterPasswordConfirmChange'))
       return
     }
     setError('')
@@ -102,18 +104,18 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
         method: edit ? 'PUT' : 'POST',
         headers: JSON_HEADERS,
         body: JSON.stringify(askPassword ? { ...body, stepUpPassword: password } : body),
-      }, edit ? `Could not change the ${words.one}` : `Could not create the ${words.one}`)
-      onSaved(edit ? savedLine(mode.set.name, answer) : `Created ${draft.name.trim()}.`)
+      }, edit ? t('admin.couldNotChangeSet').replace('{kind}', one) : t('admin.couldNotCreateSet').replace('{kind}', one))
+      onSaved(edit ? savedLine(mode.set.name, answer, t) : t('admin.createdSet').replace('{name}', draft.name.trim()))
       onClose()
     } catch (err) {
-      const refusal = toApiError(err, `The ${words.one} was not saved`)
+      const refusal = toApiError(err, t('admin.setNotSaved').replace('{kind}', one))
       if (refusal.code === 'step_up_required') setAskedByServer(true)
       setError(refusal.message)
       setPending(false)
     }
   }
 
-  const title = mode.kind === 'edit' ? `Edit ${mode.set.name}` : mode.source ? `Clone ${mode.source.name}` : `New ${words.one}`
+  const title = mode.kind === 'edit' ? `${t('admin.edit')} ${mode.set.name}` : mode.source ? `${t('admin.clone')} ${mode.source.name}` : `${t('admin.new')} ${one}`
   const ids = { name: `${uid}-name`, description: `${uid}-description`, password: `${uid}-password` }
 
   return (
@@ -121,7 +123,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
       <form className={styles.editor} onSubmit={submit} noValidate>
         {error && <div className={pageStyles.error} role="alert">{error}</div>}
         <div className={pageStyles.field}>
-          <label className={pageStyles.label} htmlFor={ids.name}>Name</label>
+          <label className={pageStyles.label} htmlFor={ids.name}>{t('admin.name')}</label>
           <input
             id={ids.name}
             className={pageStyles.input}
@@ -133,7 +135,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
           />
         </div>
         <div className={pageStyles.field}>
-          <label className={pageStyles.label} htmlFor={ids.description}>Description</label>
+          <label className={pageStyles.label} htmlFor={ids.description}>{t('admin.description')}</label>
           <textarea
             id={ids.description}
             className={`${pageStyles.input} ${styles.textarea}`}
@@ -145,10 +147,10 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
         </div>
 
         <fieldset className={choiceStyles.section}>
-          <legend className={choiceStyles.sectionTitle}>Permissions</legend>
-          <span className={pageStyles.hint}>{words.pickHint}</span>
+          <legend className={choiceStyles.sectionTitle}>{t('admin.permissions')}</legend>
+          <span className={pageStyles.hint}>{pickHint}</span>
           {start.leftOut.length > 0 && (
-            <span className={choiceStyles.refusal}>Left out because you do not hold them: {start.leftOut.join(', ')}.</span>
+            <span className={choiceStyles.refusal}>{t('admin.leftOutPermissions')} {start.leftOut.join(', ')}.</span>
           )}
           <div className={styles.permissionChoices}>
             {groups.map(({ area, permissions }) => (
@@ -181,7 +183,7 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
 
         {askPassword && (
           <div className={pageStyles.field}>
-            <label className={pageStyles.label} htmlFor={ids.password}>Your password</label>
+            <label className={pageStyles.label} htmlFor={ids.password}>{t('admin.yourPassword')}</label>
             <input
               id={ids.password}
               type="password"
@@ -194,18 +196,18 @@ export function SetEditor({ kind, mode, givable, onClose, onSaved }: SetEditorPr
             />
             <span id={`${ids.password}-why`} className={pageStyles.hint}>
               {needed === 'root'
-                ? 'Every change to an admin profile is Root\'s and takes your password.'
+                ? t('admin.adminProfilePasswordReason')
                 : needed
-                  ? `This change adds ${needed.join(', ')}. Adding a cross-tenant tool, an exploitation approval, shell sessions or Kali commands takes your own password.`
-                  : 'Confirm this change with your own password.'}
+                  ? t('admin.dangerousPermissionPasswordReason').replace('{permissions}', needed.join(', '))
+                  : t('admin.confirmWithOwnPassword')}
             </span>
           </div>
         )}
 
         <div className={pageStyles.modalActions}>
-          <button type="button" className={pageStyles.actionButton} onClick={onClose} disabled={pending}>Cancel</button>
+          <button type="button" className={pageStyles.actionButton} onClick={onClose} disabled={pending}>{t('admin.cancel')}</button>
           <button type="submit" className="primaryButton" disabled={pending || !body}>
-            {pending ? 'Saving…' : mode.kind === 'edit' ? 'Save' : 'Create'}
+            {pending ? t('admin.saving') : mode.kind === 'edit' ? t('admin.save') : t('admin.create')}
           </button>
         </div>
       </form>
