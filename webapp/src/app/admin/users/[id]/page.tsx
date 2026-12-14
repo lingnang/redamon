@@ -274,10 +274,10 @@ interface TokenRow {
 
 const tokensUrl = (id: string) => `/api/users/${encodeURIComponent(id)}/mcp-tokens`
 
-function tokenState(token: TokenRow, t: (key: string) => string): string {
-  if (token.revokedAt) return t('admin.revoked')
-  if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return t('admin.expired')
-  return t('admin.active')
+function tokenState(token: TokenRow, labels: { revoked: string; expired: string; active: string }): string {
+  if (token.revokedAt) return labels.revoked
+  if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return labels.expired
+  return labels.active
 }
 
 /**
@@ -347,7 +347,7 @@ function McpTokensSection({ user, tokens, canRevoke }: {
               <td className={pageStyles.td}>{t.scopes.join(', ')}</td>
               <td className={pageStyles.td}>{when(t.lastUsedAt) ?? t('admin.never')}</td>
               <td className={pageStyles.td}>{t.expiresAt ? day(t.expiresAt) : t('admin.never')}</td>
-              <td className={pageStyles.td}>{tokenState(t, (key) => key === 'admin.revoked' ? t('admin.revoked') : key === 'admin.expired' ? t('admin.expired') : t('admin.active'))}</td>
+              <td className={pageStyles.td}>{tokenState(t, { revoked: t('admin.revoked'), expired: t('admin.expired'), active: t('admin.active') })}</td>
               {canRevoke && (
                 <td className={pageStyles.td}>
                   <button
