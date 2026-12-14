@@ -225,9 +225,10 @@ export default function AdminUserDetailPage() {
  * Revoking an admin's asks for the person's own password.
  */
 function DeviceSessionsSection({ user }: { user: DirectoryRow }) {
-  if (user.self) return <p className={consoleStyles.state}>Your own browsers are under <Link href="/account">My account</Link>.</p>
+  const { t } = useI18n()
+  if (user.self) return <p className={consoleStyles.state}>{t('admin.ownBrowsersIn')} <Link href="/account">{t('admin.myAccount')}</Link>.</p>
   if (!user.actions.includes('revoke_sessions')) {
-    return <p className={consoleStyles.state}>Only whoever may sign this account out sees its device sessions.</p>
+    return <p className={consoleStyles.state}>{t('admin.onlySessionRevokersSeeDevices')}</p>
   }
   const id = encodeURIComponent(user.id)
   return (
@@ -242,9 +243,10 @@ function DeviceSessionsSection({ user }: { user: DirectoryRow }) {
 
 /** The account's sets, overrides and effective permissions, for whoever may assign them (the Users page's panel). */
 function PermissionsSection({ user, selfId, onChanged }: { user: DirectoryRow; selfId: string | undefined; onChanged: () => void }) {
-  if (user.accountType === 'root') return <p className={consoleStyles.state}>Root holds every permission; nobody changes Root&apos;s permissions.</p>
+  const { t } = useI18n()
+  if (user.accountType === 'root') return <p className={consoleStyles.state}>{t('admin.rootHasEveryPermission')}</p>
   if (user.self) {
-    return <p className={consoleStyles.state}>Nobody changes their own permissions. Yours, with the reason for each, are on <Link href="/account">My account</Link>.</p>
+    return <p className={consoleStyles.state}>{t('admin.cannotChangeOwnPermissions')} <Link href="/account">{t('admin.myAccount')}</Link>.</p>
   }
   if (user.actions.includes('assign_permissions') && selfId) {
     return <UserPermissionsPanel user={{ id: user.id, name: user.name, email: user.email }} selfId={selfId} onChanged={onChanged} />
@@ -252,7 +254,7 @@ function PermissionsSection({ user, selfId, onChanged }: { user: DirectoryRow; s
   if (user.accountType === 'admin') {
     return (
       <p className={consoleStyles.state}>
-        Another admin&apos;s permissions are Root&apos;s to change, or those of an admin holding admins:manage over a narrower profile.
+        {t('admin.otherAdminPermissionsRule')}
       </p>
     )
   }
@@ -272,10 +274,10 @@ interface TokenRow {
 
 const tokensUrl = (id: string) => `/api/users/${encodeURIComponent(id)}/mcp-tokens`
 
-function tokenState(t: TokenRow): string {
-  if (t.revokedAt) return 'Revoked'
-  if (t.expiresAt && new Date(t.expiresAt).getTime() <= Date.now()) return 'Expired'
-  return 'Active'
+function tokenState(token: TokenRow, t: (key: string) => string): string {
+  if (token.revokedAt) return t('admin.revoked')
+  if (token.expiresAt && new Date(token.expiresAt).getTime() <= Date.now()) return t('admin.expired')
+  return t('admin.active')
 }
 
 /**
