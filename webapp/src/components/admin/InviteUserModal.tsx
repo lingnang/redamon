@@ -170,6 +170,7 @@ interface RowProps {
  * dialog first (outside it nothing is sent); a refusal shows the server's message.
  */
 export function InviteRowActions({ user, buttonClassName, dangerClassName, onChanged }: RowProps) {
+  const { t } = useI18n()
   const alerts = useOptionalAlertModal()
   const [busy, setBusy] = useState(false)
   const [resent, setResent] = useState<InviteLink | null>(null)
@@ -185,14 +186,14 @@ export function InviteRowActions({ user, buttonClassName, dangerClassName, onCha
 
   async function resend() {
     const ok = await alerts?.confirm(
-      `Make a new invite link for ${user.name}? The link sent before stops working.`,
-      'Resend the invite',
-      { confirmLabel: 'Resend' },
+      t('admin.resendInviteConfirm').replace('{name}', user.name),
+      t('admin.resendInvite'),
+      { confirmLabel: t('admin.resend') },
     )
     if (!ok) return
     setBusy(true)
     try {
-      setResent(await post<InviteLink>('resend', 'Could not resend the invite'))
+      setResent(await post<InviteLink>('resend', t('admin.couldNotResendInvite')))
     } catch (err) {
       void alerts?.alertError(toApiError(err, 'Could not resend the invite').message, user.name)
     } finally {
@@ -202,14 +203,14 @@ export function InviteRowActions({ user, buttonClassName, dangerClassName, onCha
 
   async function cancel() {
     const ok = await alerts?.dangerConfirm(
-      `Cancel the invite of ${user.name}? The account is removed and its link stops working.`,
-      'Cancel the invite',
-      { confirmLabel: 'Cancel invite', cancelLabel: 'Keep the invite' },
+      t('admin.cancelInviteConfirm').replace('{name}', user.name),
+      t('admin.cancelInvite'),
+      { confirmLabel: t('admin.cancelInvite'), cancelLabel: t('admin.keepInvite') },
     )
     if (!ok) return
     setBusy(true)
     try {
-      await post('cancel', 'Could not cancel the invite')
+      await post('cancel', t('admin.couldNotCancelInvite'))
     } catch (err) {
       void alerts?.alertError(toApiError(err, 'Could not cancel the invite').message, user.name)
     } finally {
@@ -220,24 +221,24 @@ export function InviteRowActions({ user, buttonClassName, dangerClassName, onCha
 
   return (
     <>
-      <button type="button" className={buttonClassName} disabled={busy} aria-label={`Resend the invite to ${user.name}`} onClick={() => void resend()}>
-        <ActionLabel icon={Send}>Resend</ActionLabel>
+      <button type="button" className={buttonClassName} disabled={busy} aria-label={`${t('admin.resendInvite')} ${user.name}`} onClick={() => void resend()}>
+        <ActionLabel icon={Send}>{t('admin.resend')}</ActionLabel>
       </button>
       <button
         type="button"
         className={`${buttonClassName} ${dangerClassName}`}
         disabled={busy}
-        aria-label={`Cancel the invite of ${user.name}`}
+        aria-label={`${t('admin.cancelInvite')} ${user.name}`}
         onClick={() => void cancel()}
       >
-        <ActionLabel icon={MailX}>Cancel invite</ActionLabel>
+        <ActionLabel icon={MailX}>{t('admin.cancelInvite')}</ActionLabel>
       </button>
-      <Modal isOpen={resent !== null} onClose={() => setResent(null)} title={`Invite link for ${user.name}`}>
+      <Modal isOpen={resent !== null} onClose={() => setResent(null)} title={`${t('admin.inviteLinkFor')} ${user.name}`}>
         {resent && (
           <div className={styles.form}>
             <InviteLinkPanel result={resent} id={`invite-link-${user.id}`} />
             <div className={styles.modalActions}>
-              <button type="button" className="primaryButton" onClick={() => setResent(null)}>Done</button>
+              <button type="button" className="primaryButton" onClick={() => setResent(null)}>{t('admin.done')}</button>
             </div>
           </div>
         )}
