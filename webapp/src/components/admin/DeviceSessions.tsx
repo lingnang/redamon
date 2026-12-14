@@ -102,9 +102,8 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
     const unclosed = answer.agent?.sockets?.error
     if (unclosed) {
       await alertWarning(
-        `The session was revoked, but the agent did not confirm that its open agent and terminal connections closed (${unclosed}). `
-        + 'They end when the agent is reachable again and closes them, or when the browser leaves the page.',
-        'Session revoked',
+        t('admin.sessionRevokedConnectionsWarning').replace('{error}', unclosed),
+        t('admin.sessionRevoked'),
       )
     }
   }
@@ -115,17 +114,16 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
       return
     }
     const ok = await dangerConfirm(
-      `${self ? 'Sign this browser out' : `Sign ${(subject as { name: string }).name} out of this browser`} (${describeUserAgent(item.userAgent)}${item.ip ? `, ${item.ip}` : ''})? `
-      + 'It is refused from its next request on; the other browsers stay signed in. Open agent and terminal connections of the account close too, and reconnect on the browsers still signed in.',
-      'Revoke a session',
-      { confirmLabel: 'Revoke' },
+      t('admin.revokeSessionConfirm').replace('{subject}', self ? t('admin.thisBrowser') : (subject as { name: string }).name).replace('{browser}', describeUserAgent(item.userAgent, t('admin.unknownBrowser'))).replace('{ip}', item.ip ? `, ${item.ip}` : ''),
+      t('admin.revokeSession'),
+      { confirmLabel: t('admin.revoke') },
     )
     if (!ok) return
     setBusy(item.id)
     try {
       await send(item)
     } catch (err) {
-      await alertError(toApiError(err, 'Could not revoke the session').message, 'Session not revoked')
+      await alertError(toApiError(err, t('admin.couldNotRevokeSession')).message, t('admin.sessionNotRevoked'))
     } finally {
       setBusy(null)
     }
@@ -137,25 +135,24 @@ export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: 
     return (
       <div className={styles.wrap}>
         <div className={styles.error} role="alert">{loadError.message}</div>
-        <button type="button" className={`secondaryButton ${styles.retry}`} onClick={() => void load()}>Retry</button>
+        <button type="button" className={`secondaryButton ${styles.retry}`} onClick={() => void load()}>{t('admin.retry')}</button>
       </div>
     )
   }
-  if (!items) return <p className={styles.state} role="status">Loading sessions…</p>
+  if (!items) return <p className={styles.state} role="status">{t('admin.loadingSessions')}</p>
 
   return (
     <div className={styles.wrap}>
       <p className={styles.hint}>
         {self
-          ? 'Each browser you signed in from. Revoking one signs that browser out at its next request; your other browsers stay signed in. A browser signed in before device sessions were turned on is not listed: Sign out everywhere ends it.'
-          : 'Each browser this account signed in from. Revoking one signs that browser out at its next request; its other browsers stay signed in. A browser signed in before device sessions were turned on is not listed: signing the account out everywhere ends it.'}
+          ? t('admin.ownSessionsHint') : t('admin.otherSessionsHint')}
       </p>
       {items.length === 0 ? (
-        <p className={styles.state}>No device session is recorded{self ? ' for your account' : ' for this account'} yet.</p>
+        <p className={styles.state}>{t('admin.noDeviceSessions').replace('{account}', self ? t('admin.yourAccount') : t('admin.thisAccount'))}</p>
       ) : (
-        <ul className={styles.list} aria-label={self ? 'Your device sessions' : `Device sessions of ${(subject as { name: string }).name}`}>
+        <ul className={styles.list} aria-label={self ? t('admin.yourDeviceSessions') : `${t('admin.deviceSessionsOf')} ${(subject as { name: string }).name}`}>
           {items.map((item) => {
-            const label = describeUserAgent(item.userAgent)
+            const label = describeUserAgent(item.userAgent, t('admin.unknownBrowser'))
             const live = item.state === 'active'
             return (
               <li key={item.id} className={live ? styles.item : `${styles.item} ${styles.ended}`}>
