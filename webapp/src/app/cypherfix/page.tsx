@@ -6,11 +6,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { CypherFixTab } from '@/app/graph/components/CypherFixTab/CypherFixTab'
 import { useCypherFixTriageWS } from '@/hooks'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { projectKeys } from '@/lib/queryKeys'
 import { WikiInfoButton } from '@/components/ui'
 import styles from './page.module.css'
 
 export default function CypherFixPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const { projectId, userId, isLoading: projectLoading } = useProject()
 
@@ -59,10 +61,10 @@ export default function CypherFixPage() {
     return (
       <div className={styles.page}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '12px' }}>
-          <h2>No Project Selected</h2>
-          <p>Select a project from the dropdown in the header or create a new one.</p>
+          <h2>{t('cypher.noProject')}</h2>
+          <p>{t('cypher.selectProject')}</p>
           <button className="primaryButton" onClick={() => router.push('/projects')}>
-            Go to Projects
+            {t('cypher.goProjects')}
           </button>
         </div>
       </div>
