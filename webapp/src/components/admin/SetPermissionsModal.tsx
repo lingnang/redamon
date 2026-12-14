@@ -30,6 +30,7 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
   const { t } = useI18n()
   const relations = set ? setRelations(set, all) : null
   const groups = set ? groupByArea(set.permissions.map((permission) => ({ permission }))) : []
+  const permissionDescription = (id: string) => t(`admin.permissionDescription.${id}` as never)
   const what = set?.kind === 'admin' ? t('admin.profile') : t('admin.set')
   const areaLabel = (area: { id: string; title: string }) => ({ administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'), projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'), workspace: t('admin.areaWorkspace'), graph: t('admin.areaGraph'), triage: t('admin.areaTriage'), reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins') }[area.id] ?? area.title)
 
@@ -83,7 +84,7 @@ export function SetPermissionsModal({ set, all, onClose }: SetPermissionsModalPr
                             {PERMISSIONS[permission].level === 'W+X' && <span className={`${styles.tag} ${styles.tagDanger}`}>{t('admin.exploitation')}</span>}
                             {PERMISSIONS[permission].crossTenant && <span className={`${styles.tag} ${styles.tagDanger}`}>{t('admin.platformTool')}</span>}
                           </span>
-                          <span className={styles.description}>{PERMISSIONS[permission].description}</span>
+                          <span className={styles.description}>{permissionDescription(permission)}</span>
                         </li>
                       ))}
                     </ul>
