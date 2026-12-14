@@ -869,9 +869,6 @@
     'admin.shares': "Shares",
     'admin.created': "Created",
     'admin.delete': "Delete",
-    'admin.shares': "共享",
-    'admin.created': "创建时间",
-    'admin.delete': "删除",    'admin.sharedWith': "Shared with",
     'admin.level': "Level",
     'admin.expires': "Expires",
     'admin.sharedOn': "Shared on",
@@ -1938,7 +1935,8 @@
     'admin.loadingShares': "正在加载共享…",
     'admin.projectNotShared': "项目 {project} 尚未与任何人共享。",
     'admin.sharesOf': "项目共享列表：",
-    'admin.seeAllShares': "查看项目 {project} 的全部 {total} 条共享记录",    'admin.sharedWith': "共享对象",
+    'admin.seeAllShares': "查看项目 {project} 的全部 {total} 条共享记录",
+    'admin.sharedWith': "共享对象",
     'admin.level': "权限级别",
     'admin.expires': "过期时间",
     'admin.sharedOn': "共享时间",
@@ -2079,6 +2077,9 @@
 
 
 
+    'admin.shares': '共享',
+    'admin.created': '创建时间',
+    'admin.delete': '删除',
     'admin.usersTitle': '用户',
     'admin.usersLead': '此实例中的所有账户：包括邀请、状态、权限集和登录记录。',
     'admin.inviteUser': '邀请用户',
