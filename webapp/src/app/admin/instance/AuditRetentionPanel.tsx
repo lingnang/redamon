@@ -36,12 +36,12 @@ export const keptText = (days: number | null) => (days === null ? 'Kept forever'
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
 
 /** The draft's problem, or null: whole days from the floor to the bound. */
-export function retentionProblem(text: string, minDays: number): string | null {
+export function retentionProblem(text: string, minDays: number, message = 'A whole number of days from {min} (the shortest retention allowed) to {max}.'): string | null {
   const v = text.trim()
   const n = Number(v)
   return /^\d+$/.test(v) && n >= minDays && n <= RETENTION_MAX_DAYS
     ? null
-    : `A whole number of days from ${minDays} (the shortest retention allowed) to ${RETENTION_MAX_DAYS}.`
+    : message.replace('{min}', String(minDays)).replace('{max}', String(RETENTION_MAX_DAYS))
 }
 
 /**
@@ -98,7 +98,7 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
     )
   }
 
-  const problem = forever ? null : retentionProblem(daysText, retention.minDays)
+  const problem = forever ? null : retentionProblem(daysText, retention.minDays, t('admin.auditRetentionDaysProblem'))
   const asked = forever ? null : Number(daysText.trim())
   const target = retention.pending ? retention.pending.days : retention.days
   const dirty = !problem && asked !== target
