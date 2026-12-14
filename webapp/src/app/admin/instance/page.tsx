@@ -20,28 +20,13 @@ import { ConsoleHeader } from '../ConsoleHeader'
 import { SECTION_ICONS } from '../consoleIcons'
 import consoleStyles from '../admin.module.css'
 import styles from './instance.module.css'
-
-const LEAD = 'The settings the whole instance shares. Each section is shown to whoever may manage it.'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type State =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
   /** `settings` null: the route refused them (someone holding only platform:nuclei_templates). */
   | { kind: 'ready'; settings: InstanceSettingsView | null }
-
-const LOAD_FAILED = "Couldn't load the instance settings"
-
-const TITLES: Record<PanelId, string> = {
-  security: 'Security policy',
-  'public-url': 'Public address',
-  sharing: 'Sharing policy',
-  retention: 'Audit retention',
-  navigator: 'AI Navigator',
-  'default-set': 'Defaults for new members',
-  'llm-providers': 'Instance LLM providers',
-  quotas: 'Quotas',
-  nuclei: 'Nuclei templates',
-}
 
 /**
  * /admin/instance (step 6.7, GV-08, UI-04, SH-21 UI): what the instance shares, one panel per
@@ -50,6 +35,12 @@ const TITLES: Record<PanelId, string> = {
  * shows the panels each route answers for, and writes through those routes only.
  */
 export default function InstancePage() {
+  const { t } = useI18n()
+  const titles: Record<PanelId, string> = {
+    security: t('admin.securityPolicy'), 'public-url': t('admin.publicAddress'), sharing: t('admin.sharingPolicy'),
+    retention: t('admin.auditRetention'), navigator: t('admin.aiNavigator'), 'default-set': t('admin.defaultsNewMembers'),
+    'llm-providers': t('admin.instanceLlmProviders'), quotas: t('admin.quotas'), nuclei: t('admin.nucleiTemplates'),
+  }
   const { user, capabilities } = useAuth()
   const holds: Holds = (p) => capabilities.has(p)
   const queryClient = useQueryClient()
@@ -59,7 +50,7 @@ export default function InstancePage() {
   const state: State = read.isPending || (read.isError && read.isFetching) ? { kind: 'loading' }
     : read.isSuccess ? { kind: 'ready', settings: read.data }
       : (read.error as { status?: unknown } | null)?.status === 403 ? { kind: 'ready', settings: null }
-        : { kind: 'error', message: failureText(LOAD_FAILED, read.error) }
+        : { kind: 'error', message: failureText(t('admin.loadInstanceFailed'), read.error) }
 
   const ready = state.kind === 'ready'
   // A link to a panel (/admin/instance#retention, from the Audit page) lands once the panels exist.
@@ -68,16 +59,16 @@ export default function InstancePage() {
     document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView?.()
   }, [ready])
 
-  const header = <ConsoleHeader icon={SECTION_ICONS.instance} title="Instance" lead={LEAD} />
+  const header = <ConsoleHeader icon={SECTION_ICONS.instance} title={t('admin.instanceTitle')} lead={t('admin.instanceLead')} />
   if (state.kind === 'loading') {
-    return <div className={consoleStyles.page}>{header}<p className={styles.state} role="status">Loading the instance settings…</p></div>
+    return <div className={consoleStyles.page}>{header}<p className={styles.state} role="status">{t('admin.loadingInstance')}</p></div>
   }
   if (state.kind === 'error') {
     return (
       <div className={consoleStyles.page}>
         {header}
         <div className={styles.error} role="alert">{state.message}</div>
-        <div><button type="button" className="primaryButton" onClick={() => load()}>Retry</button></div>
+        <div><button type="button" className="primaryButton" onClick={() => load()}>{t('admin.retry')}</button></div>
       </div>
     )
   }
@@ -118,11 +109,11 @@ export default function InstancePage() {
     <div className={consoleStyles.page}>
       {header}
       {panels.length === 0 ? (
-        <p className={styles.state}>No section of this page is open to you.</p>
+        <p className={styles.state}>{t('admin.noInstanceSections')}</p>
       ) : (
         <>
           {panels.length > 1 && (
-            <nav aria-label="Instance sections" className={styles.jumpBar}>
+            <nav aria-label={t('admin.instanceSections')} className={styles.jumpBar}>
               <ul className={styles.jumpList}>
                 {panels.map((id) => {
                   const Icon = PANEL_ICONS[id]
@@ -130,7 +121,7 @@ export default function InstancePage() {
                     <li key={id}>
                       <a href={`#${id}`} className={styles.jumpLink}>
                         <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
-                        {TITLES[id]}
+                        {titles[id]}
                       </a>
                     </li>
                   )
