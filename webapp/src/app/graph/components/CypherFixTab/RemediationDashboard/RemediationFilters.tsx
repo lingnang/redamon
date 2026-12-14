@@ -4,19 +4,10 @@ import { memo } from 'react'
 import { Filter, X } from 'lucide-react'
 import type { RemediationSeverity, RemediationStatus } from '@/lib/cypherfix-types'
 import styles from './RemediationDashboard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const SEVERITIES: RemediationSeverity[] = ['critical', 'high', 'medium', 'low', 'info']
 const STATUSES: RemediationStatus[] = ['pending', 'in_progress', 'no_fix', 'code_review', 'pr_created', 'resolved', 'dismissed']
-
-const STATUS_LABELS: Record<RemediationStatus, string> = {
-  pending: 'Pending',
-  in_progress: 'In Progress',
-  no_fix: 'No Fix',
-  code_review: 'Code Review',
-  pr_created: 'PR Created',
-  resolved: 'Resolved',
-  dismissed: 'Dismissed',
-}
 
 interface RemediationFiltersProps {
   severityFilter?: RemediationSeverity
@@ -31,6 +22,14 @@ export const RemediationFilters = memo(function RemediationFilters({
   onSeverityChange,
   onStatusChange,
 }: RemediationFiltersProps) {
+  const { t } = useI18n()
+  const statusLabels: Record<RemediationStatus, string> = {
+    pending: t('cypherfix.pending'), in_progress: t('cypherfix.inProgress'), no_fix: t('cypherfix.noFix'),
+    code_review: t('cypherfix.codeReview'), pr_created: t('cypherfix.prCreated'), resolved: t('cypherfix.resolved'), dismissed: t('cypherfix.dismissed'),
+  }
+  const severityLabels: Record<RemediationSeverity, string> = {
+    critical: t('cypherfix.criticalSeverity'), high: t('cypherfix.high'), medium: t('cypherfix.medium'), low: t('cypherfix.low'), info: t('cypherfix.info'),
+  }
   const hasFilters = !!severityFilter || !!statusFilter
 
   return (
@@ -42,9 +41,9 @@ export const RemediationFilters = memo(function RemediationFilters({
         value={severityFilter || ''}
         onChange={e => onSeverityChange((e.target.value || undefined) as RemediationSeverity | undefined)}
       >
-        <option value="">All Severities</option>
+        <option value="" >{t('cypherfix.allSeverities')}</option>
         {SEVERITIES.map(s => (
-          <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+          <option key={s} value={s}>{severityLabels[s]}</option>
         ))}
       </select>
 
@@ -53,9 +52,9 @@ export const RemediationFilters = memo(function RemediationFilters({
         value={statusFilter || ''}
         onChange={e => onStatusChange((e.target.value || undefined) as RemediationStatus | undefined)}
       >
-        <option value="">All Statuses</option>
+        <option value="" >{t('cypherfix.allStatuses')}</option>
         {STATUSES.map(s => (
-          <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+          <option key={s} value={s}>{statusLabels[s]}</option>
         ))}
       </select>
 
@@ -68,7 +67,7 @@ export const RemediationFilters = memo(function RemediationFilters({
           }}
         >
           <X size={12} />
-          Clear
+          {t('cypherfix.clear')}
         </button>
       )}
     </div>
