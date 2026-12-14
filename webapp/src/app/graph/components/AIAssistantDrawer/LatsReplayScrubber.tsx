@@ -7,6 +7,7 @@
 'use client'
 
 import styles from './LatsTree.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface LatsReplayScrubberProps {
   count: number        // number of snapshots in history
@@ -15,21 +16,22 @@ interface LatsReplayScrubberProps {
 }
 
 export function LatsReplayScrubber({ count, index, onChange }: LatsReplayScrubberProps) {
+  const { t } = useI18n()
   const isLatest = index >= count - 1
   return (
     <div className={styles.scrubber} data-testid="lats-scrubber">
-      <span className={styles.scrubberLabel}>replay</span>
+      <span className={styles.scrubberLabel}>{t('assistant.replay')}</span>
       <input
         type="range"
         min={0}
         max={count - 1}
         step={1}
         value={index}
-        aria-label="Replay search rollouts"
+        aria-label={t('assistant.replaySearchRollouts')}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
       />
       <span className={styles.scrubberLabel}>
-        {index + 1}/{count}{isLatest ? ' (live)' : ''}
+        {index + 1}/{count}{isLatest ? ` (${t('assistant.live')})` : ''}
       </span>
     </div>
   )
