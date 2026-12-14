@@ -2,6 +2,21 @@ export type Locale = 'en' | 'zh-CN'
 
 export const messages = {
   en: {
+    'users.namePlaceholder': 'John Doe',
+    'users.reason': 'Reason',
+    'users.confirmAdminResetHint': 'This account is an admin: confirm the reset with your own password.',
+    'users.deleteConfirm': 'Are you sure you want to delete {name}? This will also delete all their projects, conversations, and settings.',
+    'users.deleteAdminConfirm': 'Delete {name}, an admin account? This also deletes their projects, conversations and settings. Confirm with your own password.',
+    'users.root': 'Root',
+    'users.member': 'Member',
+    'users.active': 'Active',
+    'users.invited': 'Invited',
+    'users.disabled': 'Disabled',
+    'users.mustChangePassword': 'Must change password',
+    'users.noSignInRecorded': 'No sign-in recorded since this version',
+    'users.notRecorded': 'Not recorded',
+    'users.requireChangeFirstSignIn': 'Require a change at first sign-in',
+    'users.requireChangeHint': 'Until then the person can only reach the page that changes it.'
     'users.nameEmailRequired': 'Name and email are required',
     'users.passwordRequiredSharing': 'Enter a password: with sharing on, every new account signs in with its own password',
     'users.passwordMismatch': 'Passwords do not match',
@@ -567,6 +582,21 @@ export const messages = {
     'assistant.typeAnswer': '输入你的回答…',
     'assistant.notConnectedAnswer': '尚未连接到智能体：连接恢复前，无法发送你的回答。',
     'assistant.submitAnswer': '提交回答'
+    'users.namePlaceholder': '例如：张三',
+    'users.reason': '原因',
+    'users.confirmAdminResetHint': '此账户是管理员：请使用你自己的密码确认重置。',
+    'users.deleteConfirm': '确定要删除 {name} 吗？此操作还会删除该用户的所有项目、会话和设置。',
+    'users.deleteAdminConfirm': '确定要删除管理员账户 {name} 吗？此操作还会删除其项目、会话和设置。请使用你自己的密码确认。',
+    'users.root': 'Root',
+    'users.member': '成员',
+    'users.active': '正常',
+    'users.invited': '已邀请',
+    'users.disabled': '已停用',
+    'users.mustChangePassword': '必须修改密码',
+    'users.noSignInRecorded': '此版本以来没有登录记录',
+    'users.notRecorded': '未记录',
+    'users.requireChangeFirstSignIn': '首次登录时必须修改密码',
+    'users.requireChangeHint': '在修改密码之前，该用户只能访问修改密码页面。'
     'users.nameEmailRequired': '姓名和邮箱为必填项',
     'users.passwordRequiredSharing': '请设置密码：启用共享后，每个新账户都必须使用自己的密码登录',
     'users.passwordMismatch': '两次输入的密码不一致',
