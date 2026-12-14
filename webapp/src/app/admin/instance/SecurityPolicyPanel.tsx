@@ -174,7 +174,7 @@ export function PublicUrlPanel({ settings, unconfirmedRoot, onSaved }: Props) {
   }
 
   return (
-    <Panel id="public-url" title="Public address" lead={lead}>
+    <Panel id="public-url" title={t('admin.publicAddress')} lead={lead}>
       <form
         onSubmit={(e) => { e.preventDefault(); if (dirty && !problem) setConfirming(true) }}
         noValidate
