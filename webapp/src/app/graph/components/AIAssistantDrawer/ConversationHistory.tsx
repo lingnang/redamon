@@ -6,6 +6,7 @@ import type { Conversation } from '@/hooks/useConversations'
 import type { AgentVulnerabilityMode } from '@/lib/agentVulnerabilities/types'
 import { CONVERSATION_LIST_LIMIT, isWholeConversationList } from '@/lib/conversationList'
 import { DeleteSessionModal } from './DeleteSessionModal'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ConversationHistory.module.css'
 
 const PHASE_COLORS: Record<string, { color: string; bg: string }> = {
@@ -70,6 +71,7 @@ export function ConversationHistory({
   error = null,
   sharing = null,
 }: ConversationHistoryProps) {
+  const { t } = useI18n()
   const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null)
 
   const handleDeleteClick = (e: React.MouseEvent, conv: Conversation) => {
@@ -88,13 +90,13 @@ export function ConversationHistory({
   return (
     <div className={styles.overlay}>
       <div className={styles.header}>
-        <button className={styles.backButton} onClick={onBack} title="Back to chat">
+        <button className={styles.backButton} onClick={onBack} title={t('assistant.backToChat')}>
           <ArrowLeft size={14} />
         </button>
-        <span className={styles.headerTitle}>Sessions</span>
+        <span className={styles.headerTitle}>{t('assistant.sessions')}</span>
         <button className={styles.newChatButton} onClick={onNewChat}>
           <Plus size={12} />
-          New Session
+          {t('assistant.newSession')}
         </button>
       </div>
 
