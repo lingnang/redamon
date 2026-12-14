@@ -60,11 +60,11 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
     return <Panel id="default-set" title={t('admin.defaultsForNewMembers')} lead={lead}><p className={styles.state} role="status">{t('admin.loadingPermissionSets')}</p></Panel>
   }
   if (view.kind === 'denied') {
-    return <Panel id="default-set" title="Defaults for new members" lead={lead}><ForbiddenNotice permission={view.permission} /></Panel>
+    return <Panel id="default-set" title={t('admin.defaultsForNewMembers')} lead={lead}><ForbiddenNotice permission={view.permission} /></Panel>
   }
   if (view.kind === 'error') {
     return (
-      <Panel id="default-set" title="Defaults for new members" lead={lead}>
+      <Panel id="default-set" title={t('admin.defaultsForNewMembers')} lead={lead}>
         <div className={styles.error} role="alert">
           {view.message}.{' '}
           <button type="button" className="textButton" onClick={load}>{t('admin.retry')}</button>
@@ -76,7 +76,7 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
   const nameOf = (id: string) => view.sets.find((s) => s.id === id)?.name ?? id
   if (!canEdit) {
     return (
-      <Panel id="default-set" title="Defaults for new members" lead={lead}>
+      <Panel id="default-set" title={t('admin.defaultsForNewMembers')} lead={lead}>
         <dl className={styles.readList}>
           <dt>{t('admin.defaultMemberSet')}</dt>
           <dd>{nameOf(view.current)}</dd>
@@ -92,7 +92,7 @@ export function DefaultSetPanel({ canEdit, unconfirmedRoot }: { canEdit: boolean
   }
 
   return (
-    <Panel id="default-set" title="Defaults for new members" lead={lead}>
+    <Panel id="default-set" title={t('admin.defaultsForNewMembers')} lead={lead}>
       <form onSubmit={submit} className={styles.page}>
         <Rows>
           <FieldRow
