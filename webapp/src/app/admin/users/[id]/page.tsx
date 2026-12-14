@@ -370,18 +370,19 @@ function McpTokensSection({ user, tokens, canRevoke }: {
 
 /** The latest audit rows about the account: who, what and when; the details are the audit viewer's. */
 function AuditRows({ userId, rows }: { userId: string; rows: AuditRowView[] }) {
-  if (rows.length === 0) return <p className={consoleStyles.state}>No audit row names this account yet.</p>
-  const who = (r: AuditRowView) => (r.actorId === userId ? 'This account' : r.actorEmail ?? (r.actorId ? 'Another account' : 'The system'))
-  const target = (r: AuditRowView) => (r.targetType === 'user' && r.targetId === userId ? 'This account' : r.targetType)
+  const { t } = useI18n()
+  if (rows.length === 0) return <p className={consoleStyles.state}>{t('admin.noAuditRowsForAccount')}</p>
+  const who = (r: AuditRowView) => (r.actorId === userId ? t('admin.thisAccount') : r.actorEmail ?? (r.actorId ? t('admin.anotherAccount') : t('admin.theSystem')))
+  const target = (r: AuditRowView) => (r.targetType === 'user' && r.targetId === userId ? t('admin.thisAccount') : r.targetType)
   return (
     <div className={styles.tableWrap}>
-      <table className={pageStyles.table} aria-label="Recent audit rows">
+      <table className={pageStyles.table} aria-label={t('admin.recentAuditRows')}>
         <thead>
           <tr>
-            <th scope="col" className={pageStyles.th}>When</th>
-            <th scope="col" className={pageStyles.th}>Action</th>
-            <th scope="col" className={pageStyles.th}>By</th>
-            <th scope="col" className={pageStyles.th}>On</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.when')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.action')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.by')}</th>
+            <th scope="col" className={pageStyles.th}>{t('admin.on')}</th>
           </tr>
         </thead>
         <tbody>
@@ -391,7 +392,7 @@ function AuditRows({ userId, rows }: { userId: string; rows: AuditRowView[] }) {
               <td className={pageStyles.td}><code>{r.action}</code></td>
               <td className={pageStyles.td}>
                 {who(r)}
-                {r.onBehalfOfUserId && <span className={styles.muted}> (while acting as an account)</span>}
+                {r.onBehalfOfUserId && <span className={styles.muted}> ({t('admin.whileActingAsAccount')})</span>}
               </td>
               <td className={pageStyles.td}>{target(r)}</td>
             </tr>
