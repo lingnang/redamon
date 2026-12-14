@@ -11,7 +11,6 @@ import {
   type ColumnKind,
   type CellAccessor,
   type ColumnProfile,
-  type Presence,
   type TextMode,
 } from '../../utils/columnFilters'
 import styles from './ColumnFilterPanel.module.css'
