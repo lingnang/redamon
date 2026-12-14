@@ -45,6 +45,7 @@ export function ColumnFilterButton<R>({
   onChange, onClearColumn, onClearAll, onArm,
   disabled = false, align = 'right',
 }: Props<R>) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
