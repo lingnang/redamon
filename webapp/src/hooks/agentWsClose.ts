@@ -12,11 +12,11 @@ import type { MessageKey } from '@/i18n/messages'
 const REASON_MAX = 123
 
 /** "close 1013: Server busy (low memory) - retry shortly". */
-export function describeWsClose(code: number, reason: string | undefined | null, t: (key: MessageKey) => string): string {
+export function describeWsClose(code: number, reason: string | undefined | null, t?: (key: MessageKey) => string): string {
   const clean = (reason ?? '').replace(/\s+/g, ' ').trim().slice(0, REASON_MAX)
-  if (clean) return t('assistant.connectionCloseWithReason').replace('{code}', String(code)).replace('{reason}', clean)
-  if (code === 1006) return t('assistant.connectionCloseNoAnswer')
-  return t('assistant.connectionCloseCode').replace('{code}', String(code))
+  if (clean) return t ? t('assistant.connectionCloseWithReason').replace('{code}', String(code)).replace('{reason}', clean) : `close ${code}: ${clean}`
+  if (code === 1006) return t ? t('assistant.connectionCloseNoAnswer') : 'close 1006: no answer from the agent (down, restarting, or the handshake was refused)'
+  return t ? t('assistant.connectionCloseCode').replace('{code}', String(code)) : `close ${code}`
 }
 
 /** The socket URL as it may be shown: scheme, host and path, never the query (it can hold a ticket). */
