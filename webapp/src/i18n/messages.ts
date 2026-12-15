@@ -1913,6 +1913,9 @@
     'settings.mcpTokens.reExportTitle': "Re-export after changes.",
     'settings.mcpTokens.reExportBody': "A downloaded pack is a snapshot. Export again after editing the token, changing its profile, or upgrading RedAmon.",
     'settings.mcpTokens.loopTokenWarning': 'A token that drives Agent in the Loop must not also hold {scopes}: the loop tools will refuse it. Mint a separate token.',
+    'settings.mcpTokens.and': 'and',
+    'settings.mcpTokens.learnMoreMute': 'Hiding and revealing findings over MCP',
+    'settings.mcpTokens.learnMoreKali': 'What the sandbox carries'
     'settings.mcpTokens.loadFailed': "Could not load tokens",
     'settings.mcpTokens.saveFailed': "Could not save the token",
     'settings.mcpTokens.createFailed': "Could not create the token",
@@ -5277,6 +5280,10 @@
   },
 
   'zh-CN': {
+    'settings.mcpTokens.and': '和',
+    'settings.mcpTokens.learnMoreMute': '通过 MCP 隐藏和恢复发现',
+    'settings.mcpTokens.learnMoreKali': '沙盒中包含的工具'
+
     'settings.mcpTokens.loopTokenWarning': '驱动“人在回路中的 Agent”的令牌不能同时持有以下权限：{scopes}，否则循环工具会拒绝该令牌。请单独创建一个令牌。',
 
     'settings.mcpTokens.warningNoRead': "没有 `recon:read` 时，Agent 无法列出项目，也就无法发现可供其他工具使用的项目 ID。该令牌实际上无法发挥作用。",
