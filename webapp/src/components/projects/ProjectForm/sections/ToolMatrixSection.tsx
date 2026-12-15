@@ -400,7 +400,7 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
               </p>
             ) : userMcpServers.length === 0 ? (
               <p className={styles.itemEmpty}>
-                {ownerForm ? 'The project owner has no {t('projects.mcpToolPlugins')}.' : 'No {t('projects.mcpToolPlugins')} configured for this user yet.'}
+                {ownerForm ? t('projects.ownerHasNoMcpToolPlugins') : t('projects.noMcpToolPluginsConfigured')}
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
