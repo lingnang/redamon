@@ -30,7 +30,7 @@ function warnings(m: UserSkillReviewModel, t: (key: MessageKey) => string): { to
       out.push({ tone: 'warn', text: t('userSkillReview.sourceRenamed').replace('{old}', m.source.nameAtProposal).replace('{new}', m.source.name) })
     }
     if (m.source.changedSinceProposal) {
-      out.push({ tone: 'warn', text: t('userSkillReview.sourceEdited').replace('{name}', m.source.name) })
+      out.push({ tone: 'warn', text: t('userSkillReview.sourceEdited').replace('{name}', m.source.name ?? m.source.nameAtProposal) })
     }
   }
   if (m.sessionPredatesActive) {
