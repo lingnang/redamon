@@ -1014,44 +1014,44 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     /** The LLM | Jev engine switch. Absent where Jev must not decide: the
                         Nuclei false-positive filter deletes findings from target-controlled bytes. */
                     engineField?: 'ffufAiUseJev' | 'nucleiTagsAiUseJev' | 'wafAiUseJev' | 'takeoverAiUseJev'
-                    label: string
+                    label: tr('projects.aiHook.ffufAiExtensions.label'),
                     /** One line under the label; the full text stays in the info tooltip. */
-                    summary: string
-                    description: string
+                    summary: tr('projects.aiHook.ffufAiExtensions.summary'),
+                    description: tr('projects.aiHook.ffufAiExtensions.description'),
                   }> = [
                     {
                       field: 'ffufAiExtensions',
                       engineField: 'ffufAiUseJev',
-                      label: 'FFuf: Use AI for Extensions',
-                      summary: 'Picks file extensions per target from its response headers.',
-                      description: 'For each fuzz target, FFuf first sends a single HEAD request and asks the configured model to suggest the most likely file extensions based on the response headers (Server, X-Powered-By, X-AspNet-Version). The static FFuf extensions list in the FFuf module is ignored when this is on. Same toggle as in the FFuf module: flipping it here flips it there. A per-fingerprint cache means N hosts behind the same stack collapse to one LLM call.',
+                      label: tr('projects.aiHook.ffufAiExtensions.label'),
+                      summary: tr('projects.aiHook.ffufAiExtensions.summary'),
+                      description: tr('projects.aiHook.ffufAiExtensions.description'),
                     },
                     {
                       field: 'nucleiAiTags',
                       engineField: 'nucleiTagsAiUseJev',
-                      label: 'Nuclei: Use AI for Tag Selection',
-                      summary: 'Prunes the tag list to the detected tech stack, once per scan.',
-                      description: 'Once per scan, Nuclei aggregates the detected tech stack from http_probe (Wappalyzer + Server headers) and asks the configured model to prune its include-tags list to ones matching the stack. Drops irrelevant tags like wordpress on Node sites, adds tech-specific ones like apache or wp-plugin when detected. The static Include Tags list in the Nuclei module is ignored when this is on. Same toggle as in the Nuclei module: flipping it here flips it there. Candidate tag pool is built from the live nuclei-templates volume (count >= 50, ~125 broad-category tags).',
+                      label: tr('projects.aiHook.nucleiAiTags.label'),
+                      summary: tr('projects.aiHook.nucleiAiTags.summary'),
+                      description: tr('projects.aiHook.nucleiAiTags.description'),
                     },
                     {
                       field: 'wafAiClassifier',
                       engineField: 'wafAiUseJev',
-                      label: 'Security Checks: Use AI for WAF Classification',
-                      summary: 'Scores WAF/CDN presence when the header check misses it.',
-                      description: 'Augments the static WAF/CDN header-token check used by the Direct IP and WAF Bypass checks. When the static list misses (modern WAFs strip or rebrand their headers), the response gets a second pass through the configured model, which scores WAF presence 0-100 from headers, body fingerprints, cookies, and latency. Same toggle as in the Security Checks module: flipping it here flips it there. A per-response fingerprint cache collapses identical responses to one LLM call.',
+                      label: tr('projects.aiHook.wafAiClassifier.label'),
+                      summary: tr('projects.aiHook.wafAiClassifier.summary'),
+                      description: tr('projects.aiHook.wafAiClassifier.description'),
                     },
                     {
                       field: 'nucleiAiResponseFilter',
-                      label: 'Nuclei: Use AI to Filter False-Positive Block Pages',
-                      summary: 'Tells a WAF block page from a real hit on suspicious findings.',
-                      description: "Augments the keyword-based WAF/rate-limit detection inside Nuclei's false-positive filter. When the static list misses (rebranded WAF blocks, AWS WAF JSON errors, custom Fortinet pages) but the response still looks like a block (suspicious status code on an injection finding), the LLM classifies the body as block-page or real hit. Suppresses fake findings and exposes real ones the keyword filter wrongly hides. Same toggle as in the Nuclei module: flipping it here flips it there. Per-response fingerprint cache keeps cost bounded.",
+                      label: tr('projects.aiHook.nucleiAiResponseFilter.label'),
+                      summary: tr('projects.aiHook.nucleiAiResponseFilter.summary'),
+                      description: tr('projects.aiHook.nucleiAiResponseFilter.description'),
                     },
                     {
                       field: 'takeoverAiClassifier',
                       engineField: 'takeoverAiUseJev',
-                      label: 'Takeover: Use AI to Disambiguate WAF "No-Host" Pages',
-                      summary: 'Tells a real unclaimed-service page from a WAF block page.',
-                      description: "Subjack/Nuclei takeover fingerprints can collide with WAF block pages that say \"not found\" for a hostname the WAF doesn't recognize. When AI is on, each takeover candidate is probed; if the response carries no third-party vendor token (Heroku-Request-Id, x-amz-bucket-region, etc.), the LLM classifies the body as a real unclaimed-service page or a WAF block. AI-flagged collisions get a -40 score penalty so they land in manual_review instead of being shipped as criticals. Same toggle as in the Subdomain Takeover module: flipping it here flips it there.",
+                      label: tr('projects.aiHook.takeoverAiClassifier.label'),
+                      summary: tr('projects.aiHook.takeoverAiClassifier.summary'),
+                      description: tr('projects.aiHook.takeoverAiClassifier.description'),
                     },
                   ]
                   // Jev-only hooks: no LLM twin and no per-hook AI flag, so the card
@@ -1061,57 +1061,57 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     field: 'ffufJevBasePaths' | 'httpxJevPageType' | 'resourceEnumJevToolHealth' | 'hakrawlerJevSeedOrder'
                       | 'serializedScanJevRank' | 'routeExposureJevRank' | 'routeExposureJevWallCheck'
                       | 'routeExposureJevAssess'
-                    label: string
-                    summary: string
-                    description: string
+                    label: tr('projects.aiHook.ffufJevBasePaths.label'),
+                    summary: tr('projects.aiHook.ffufJevBasePaths.summary'),
+                    description: tr('projects.aiHook.ffufJevBasePaths.description'),
                   }> = [
                     {
                       field: 'httpxJevPageType',
-                      label: 'HTTP Probe: Label Page Types with Jev',
-                      summary: 'Labels each probed page: app, login wall, parked, default, placeholder or error.',
-                      description: 'After httpx probes each URL, Jev labels every page with one yes/no question per class. A deterministic pre-filter (default install titles, parking CNAMEs, error statuses, login paths) supplies the label only where Jev gives no answer. An unsure answer is "app", so nothing is hidden. The label is written onto the Endpoint in the graph (page_class) and kept in the recon output; what gets scanned does not change. At most 300 distinct pages per scan, within 60 seconds. Same switch as in the httpx module.',
+                      label: tr('projects.aiHook.httpxJevPageType.label'),
+                      summary: tr('projects.aiHook.httpxJevPageType.summary'),
+                      description: tr('projects.aiHook.httpxJevPageType.description'),
                     },
                     {
                       field: 'ffufJevBasePaths',
-                      label: 'FFuf: Rank Smart-Fuzz Directories with Jev',
-                      summary: 'Picks which discovered directories FFuf smart-fuzzes under its cap.',
-                      description: 'When smart fuzz has more discovered base directories than its cap, Jev is asked, per directory, whether it is likely to hold sensitive, administrative or application content, and its best ones fill the cap. The same number of directories is fuzzed either way, and the random pick is the fallback when Jev is unavailable. Same switch as in the FFuf module.',
+                      label: tr('projects.aiHook.ffufJevBasePaths.label'),
+                      summary: tr('projects.aiHook.ffufJevBasePaths.summary'),
+                      description: tr('projects.aiHook.ffufJevBasePaths.description'),
                     },
                     {
                       field: 'hakrawlerJevSeedOrder',
-                      label: 'Hakrawler: Order Seeds with Jev',
-                      summary: 'Orders hosts so a capped crawl reaches the promising ones first.',
-                      description: 'Hakrawler crawls its seeds in list order and stops once its URL cap is reached, so with a tight cap hosts late in the alphabet are never crawled. Jev is asked, per probed host, whether it has a rich web application surface, and Hakrawler crawls host by host in that order (alphabetical when Jev is unavailable). Ordering only: every seed stays in the list. Partial recon keeps the alphabetical order. Same switch as in the Hakrawler module.',
+                      label: tr('projects.aiHook.hakrawlerJevSeedOrder.label'),
+                      summary: tr('projects.aiHook.hakrawlerJevSeedOrder.summary'),
+                      description: tr('projects.aiHook.hakrawlerJevSeedOrder.description'),
                     },
                     {
                       field: 'resourceEnumJevToolHealth',
-                      label: 'Resource Enum: Read Tool Errors with Jev',
-                      summary: 'Asks whether an empty result with odd error output was a transient failure.',
-                      description: 'Every empty result from a crawler or collector is classified from its exit code and error output, and one that looks like a failure is recorded as a coverage gap, with or without this switch. When the error output fits neither a routine line nor a known failure, Jev is asked whether it describes a transient failure a second run could fix. At most 20 questions per run, header values redacted. The verdict is kept in the recon output next to the coverage gap; no tool is re-run. Same switch as in the Resource Enum AI module.',
+                      label: tr('projects.aiHook.resourceEnumJevToolHealth.label'),
+                      summary: tr('projects.aiHook.resourceEnumJevToolHealth.summary'),
+                      description: tr('projects.aiHook.resourceEnumJevToolHealth.description'),
                     },
                     {
                       field: 'serializedScanJevRank',
-                      label: 'Serialized Objects: Rank Candidates with Jev',
-                      summary: 'Asks which format each flagged blob is and how likely it is to be a reachable sink.',
-                      description: 'When the Serialized Object Scan flags candidates, Jev is asked, per distinct blob, which serialization format it is (one of the scanner\'s 13, or none) and whether it is likely to be an attacker-reachable deserialization sink. Jev is not told which format the signatures matched, so its answer is a second opinion. Both answers are written onto the candidate, and the agent\'s deserialization skill confirms the most reachable first. It never drops a candidate and never changes the matched format; without a Jev provider selected, or for a blob Jev cannot answer, the candidates stay exactly as the signatures flagged them. Needs the Serialized Object Scan on. At most 200 distinct blobs per scan, within a 60-second budget. Same switch as in the Serialized Object Scan module.',
+                      label: tr('projects.aiHook.serializedScanJevRank.label'),
+                      summary: tr('projects.aiHook.serializedScanJevRank.summary'),
+                      description: tr('projects.aiHook.serializedScanJevRank.description'),
                     },
                     {
                       field: 'routeExposureJevRank',
-                      label: 'Route Exposure: Rank Routes with Jev',
-                      summary: 'Requests the routes Jev reads as logged-in, internal or admin only first.',
-                      description: 'Jev is asked, per route, whether it is meant only for logged-in, internal or administrative callers, from its path, method, category and four flags. Its answer fills the request budget after the always-requested routes, so the routes it reads as private are requested first, and it is saved on each lead (route_jev_privacy). It never cuts an always-requested route; without a Jev provider selected, or when Jev cannot answer, the order is the built-in one. Needs Route Exposure on. At most 400 routes per scan. Same switch as in the Route Exposure module.',
+                      label: tr('projects.aiHook.routeExposureJevRank.label'),
+                      summary: tr('projects.aiHook.routeExposureJevRank.summary'),
+                      description: tr('projects.aiHook.routeExposureJevRank.description'),
                     },
                     {
                       field: 'routeExposureJevWallCheck',
-                      label: 'Route Exposure: Spot Disguised Login Walls with Jev',
-                      summary: 'Moves an HTML lead that is really a login form or error page to the end.',
-                      description: 'For the HTML pages the deterministic page check kept as leads, Jev is asked which page class each is. The body reaches Jev masked and capped. The page class is saved on the lead in the graph (anon_page_class), and a lead Jev places as a login wall, error page or placeholder at confidence 70 or more moves to the end of the list the agent confirms. No lead is ever dropped. Needs Route Exposure on. At most 100 pages per scan, within a 60-second budget. Same switch as in the Route Exposure module.',
+                      label: tr('projects.aiHook.routeExposureJevWallCheck.label'),
+                      summary: tr('projects.aiHook.routeExposureJevWallCheck.summary'),
+                      description: tr('projects.aiHook.routeExposureJevWallCheck.description'),
                     },
                     {
                       field: 'routeExposureJevAssess',
-                      label: 'Route Exposure: Assess Leads with Jev',
-                      summary: 'Orders the leads the agent confirms by how sensitive Jev reads each one.',
-                      description: 'Jev is asked, per lead, which kind of route it is and how sensitive what it returns is, from the evidence alone: statuses, content class, masked key names and closed hints. It is never told the route class or a value. Both answers are saved on the lead in the graph (route_jev_kind, route_jev_sensitivity), and the agent confirms the most sensitive leads first; a lead Jev reads as public content at confidence 70 or more goes last. No lead is ever dropped and the route class is never rewritten. Needs Route Exposure on. At most 200 leads per scan, within a 60-second budget. Same switch as in the Route Exposure module.',
+                      label: tr('projects.aiHook.routeExposureJevAssess.label'),
+                      summary: tr('projects.aiHook.routeExposureJevAssess.summary'),
+                      description: tr('projects.aiHook.routeExposureJevAssess.description'),
                     },
                   ]
                   return (
