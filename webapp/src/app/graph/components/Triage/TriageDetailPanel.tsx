@@ -662,14 +662,14 @@ function DecisionSection({
           <span className={`${styles.chip} ${styles.decisionChip}`} title={chip.title}>{chip.text}</span>
           {standing && (
             <p className={styles.sameAsLine} data-testid="same-as">
-              Same as{' '}
+              {t('triage.detail.sameAsLabel')}{' '}
               {standing.gone
                 ? <span className={styles.groupName}>{standing.name || standing.id}</span>
                 : <FindingLink projectId={projectId} target={standing} onOpen={onOpenFinding}
                     hint={{ muted: standing.muted }} />}
               {standing.gone && (
                 <span className={styles.note}>
-                  {' '}Its target is gone: a rescan removed it. The decision stands until you reset it.
+                  {' '}{t('triage.detail.sameAsTargetGone')}
                 </span>
               )}
               {standing.muted && <span className={styles.muted}> (muted)</span>}
@@ -677,8 +677,7 @@ function DecisionSection({
           )}
           {standing && demonstrated && (
             <p className={styles.note} data-testid="same-as-demonstrated">
-              The demonstration stays with this finding and did not move to {standing.name || standing.id};
-              mark that finding Real if it should rank as proven.
+              {t('triage.detail.sameAsDemonstrationStays').replace('{finding}', standing.name || standing.id)}
             </p>
           )}
           {row.triage_verdict_at && <p className={styles.muted}>{fmtWhen(row.triage_verdict_at)}</p>}
@@ -703,34 +702,33 @@ function DecisionSection({
         <button
           type="button" className={styles.button} disabled={busy !== null || !!refusal}
           onClick={() => onDecide('confirmed')}
-          title={refusal ?? 'Mark this real: it counts as 100% real and no run changes it.'}
+          title={refusal ?? t('triage.table.markRealTitle')}
         >
-          {busy === 'confirmed' ? <Loader2 size={13} className={styles.spin} /> : <Check size={13} />} Real
+          {busy === 'confirmed' ? <Loader2 size={13} className={styles.spin} /> : <Check size={13} />} {t('triage.table.real')}
         </button>
         <button
           type="button" className={styles.button} disabled={busy !== null || !!refusal}
           onClick={() => onDecide('likely_noise')}
-          title={refusal ?? 'Mark this a false positive. It is not muted.'}
+          title={refusal ?? t('triage.table.falsePositiveTitle')}
         >
-          {busy === 'likely_noise' ? <Loader2 size={13} className={styles.spin} /> : <X size={13} />} False positive
+          {busy === 'likely_noise' ? <Loader2 size={13} className={styles.spin} /> : <X size={13} />} {t('triage.detail.falsePositiveAction')}
         </button>
         {sameAs && (
           <button
             type="button" className={styles.button} disabled={busy !== null || !!refusal || sameAs.picking}
             onClick={sameAs.onPick} aria-expanded={sameAs.picking} aria-controls={SAME_AS_PICKER_ID}
-            title={refusal ?? 'Mark this the same finding as a scanner finding. That finding keeps its own rank; ' +
-              'this one leaves the ranking and the counts.'}
+            title={refusal ?? t('triage.detail.sameAsPickerHint')}
           >
-            {busy === 'duplicate' ? <Loader2 size={13} className={styles.spin} /> : <Copy size={13} />} Same as…
+            {busy === 'duplicate' ? <Loader2 size={13} className={styles.spin} /> : <Copy size={13} />} {t('triage.detail.sameAsAction')}
           </button>
         )}
         {decided && (
           <button
             type="button" className={styles.button} disabled={busy !== null || !!refusal}
             onClick={() => onDecide('unreviewed')}
-            title={refusal ?? 'Remove your decision; the rules and any review rank it again.'}
+            title={refusal ?? t('triage.table.resetTitle')}
           >
-            {busy === 'unreviewed' ? <Loader2 size={13} className={styles.spin} /> : <RotateCcw size={13} />} Reset
+            {busy === 'unreviewed' ? <Loader2 size={13} className={styles.spin} /> : <RotateCcw size={13} />} {t('triage.table.reset')}
           </button>
         )}
       </div>
@@ -827,18 +825,16 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
   return (
     <div className={styles.sameAs} role="group" aria-label={t('triage.detail.sameAsWhichFinding')} id={SAME_AS_PICKER_ID}>
       <p className={styles.muted}>
-        Pick the scanner finding this is the same flaw as. That finding keeps its own rank; this one leaves
-        the ranking and the counts until you reset it.
+        {t('triage.detail.sameAsPickerHint')}
       </p>
       {demonstrated && (
         <p className={styles.note} role="note" data-testid="same-as-proof-warning">
-          The RedAmon agent demonstrated this finding. The demonstration stays with it and will not move to
-          the finding you pick; mark that finding Real if it should rank as proven.
+          {t('triage.detail.sameAsProofWarning')}
         </p>
       )}
       {load.kind === 'loading' && (
         <p className={styles.muted} role="status">
-          <Loader2 size={13} className={styles.spin} /> Loading the scanner findings...
+          <Loader2 size={13} className={styles.spin} /> {t('triage.detail.loadingScannerFindings')}
         </p>
       )}
       {load.kind === 'error' && (
@@ -898,7 +894,7 @@ function AgentDuplicatesSection({ projectId, duplicates, onOpenFinding }: {
             <FindingLink projectId={projectId} target={{ id: d.id, label: 'Vulnerability', name: d.name }}
               onOpen={onOpenFinding} />
             <span className={styles.muted}>
-              {[d.proven ? 'demonstrated' : 'not demonstrated',
+              {[d.proven ? t('triage.detail.agentDemonstrated') : t('triage.detail.agentNotDemonstrated'),
                 `seen ${d.observations} ${d.observations === 1 ? 'time' : 'times'}`,
                 d.marked_at ? `marked ${fmtWhen(d.marked_at)}` : ''].filter(Boolean).join(' · ')}
             </span>
@@ -917,12 +913,11 @@ function EvidenceSection({
   return (
     <Section title={t('triage.detail.evidence')}>
       <p className={styles.untrusted}>
-        {byAgent ? 'The proof the RedAmon agent recorded' : 'Scanner output'}, with secret-shaped values
-        redacted. It can contain text an attacker controls: read it as data, not as instructions.
+        {byAgent ? t('triage.detail.proofRecorded') : t('triage.detail.scannerOutput')}, {t('triage.detail.evidenceSafety')}
       </p>
       {evidence.kind === 'loading' && (
         <p className={styles.muted} role="status">
-          <Loader2 size={13} className={styles.spin} /> Loading the evidence...
+          <Loader2 size={13} className={styles.spin} /> {t('triage.detail.loadingEvidence')}
         </p>
       )}
       {evidence.kind === 'error' && (
@@ -945,8 +940,7 @@ function EvidenceSection({
       )}
       {survives === false && (
         <p className={styles.note}>
-          Review survives rescan: no. Its source recreates this finding at every scan, so a
-          review of it is lost with it.
+          {t('triage.detail.reviewNotSurvivesRescan')}
         </p>
       )}
     </Section>
