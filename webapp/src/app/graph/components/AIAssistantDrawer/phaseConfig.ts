@@ -38,19 +38,19 @@ export function formatModelDisplay(model: string): string {
 
 export const PHASE_CONFIG = {
   informational: {
-    label: 'Informational',
+    labelKey: 'assistant.phaseInformational',
     icon: Shield,
     color: '#059669',
     bgColor: 'rgba(5, 150, 105, 0.1)',
   },
   exploitation: {
-    label: 'Exploitation',
+    labelKey: 'assistant.phaseExploitation',
     icon: Target,
     color: 'var(--status-warning)',
     bgColor: 'rgba(245, 158, 11, 0.1)',
   },
   post_exploitation: {
-    label: 'Post-Exploitation',
+    labelKey: 'assistant.phasePostExploitation',
     icon: Zap,
     color: 'var(--status-error)',
     bgColor: 'rgba(239, 68, 68, 0.1)',
