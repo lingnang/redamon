@@ -180,6 +180,17 @@
     'graph.fs.alreadyExistsIn': 'already exists in',
     'graph.fs.replaceIt': 'Replace it?',
 
+    'graph.empty.startTitle': 'No graph yet',
+    'graph.empty.startDescription': 'This project has no recon data. Start the recon pipeline to map its attack surface: subdomains, IPs, ports, services, technologies and vulnerabilities appear here as they are discovered.',
+    'graph.empty.pausedTitle': 'Recon paused',
+    'graph.empty.pausedDescription': 'The pipeline was paused before it wrote anything to the graph. Resume it to keep mapping the attack surface.',
+    'graph.empty.runningTitle': 'Recon in progress',
+    'graph.empty.runningDescription': 'Nothing has been written to the graph yet. Nodes appear here as soon as the first results come in.',
+    'graph.empty.readOnlyTitle': 'This version is empty',
+    'graph.empty.readOnlyDescription': 'The saved version you are viewing has no nodes. Switch back to the active version to run a scan.',
+    'graph.empty.startPipeline': 'Start Recon Pipeline',
+    'graph.empty.resumeRecon': 'Resume Recon',
+    'graph.empty.scanRunning': 'Scan running',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4197,6 +4208,18 @@
   },
 
   'zh-CN': {
+    'graph.empty.startTitle': '尚无图谱',
+    'graph.empty.startDescription': '此项目尚无侦察数据。启动侦察流程以绘制攻击面：发现的子域名、IP、端口、服务、技术和漏洞会显示在此处。',
+    'graph.empty.pausedTitle': '侦察已暂停',
+    'graph.empty.pausedDescription': '流程在向图谱写入任何数据前已暂停。恢复流程以继续绘制攻击面。',
+    'graph.empty.runningTitle': '侦察进行中',
+    'graph.empty.runningDescription': '图谱尚无数据。首批结果到达后，节点会立即显示在此处。',
+    'graph.empty.readOnlyTitle': '此版本为空',
+    'graph.empty.readOnlyDescription': '当前查看的保存版本没有节点。切换回活动版本即可运行扫描。',
+    'graph.empty.startPipeline': '启动侦察流程',
+    'graph.empty.resumeRecon': '恢复侦察',
+    'graph.empty.scanRunning': '扫描正在运行',
+
 
 
     'graph.fs.truncated': '已截断',
