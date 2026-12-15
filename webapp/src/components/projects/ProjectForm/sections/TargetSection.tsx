@@ -127,6 +127,20 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
   const batchMode = data.domainBatchMode || false
   const targetMode: TargetMode = ipMode ? 'ip' : batchMode ? 'batch' : 'domain'
 
+  const localizedScanSummary = (target: string, prefixCount: number, includeRoot: boolean, discoveryOn: boolean): string => {
+    const notRoot = tr('projects.scanSummary.targetNotScanned').replace('{target}', target)
+    if (prefixCount === 0) {
+      if (!discoveryOn) return tr('projects.scanSummary.targetOnly').replace('{target}', target)
+      return includeRoot
+        ? tr('projects.scanSummary.targetAndDiscovered').replace('{target}', target)
+        : tr('projects.scanSummary.discoveredOnly').replace('{target}', target).replace('{notRoot}', notRoot)
+    }
+    const listed = prefixCount === 1 ? tr('projects.scanSummary.oneListed') : tr('projects.scanSummary.manyListed').replace('{count}', String(prefixCount))
+    return includeRoot
+      ? tr('projects.scanSummary.targetAndListed').replace('{target}', target).replace('{listed}', listed)
+      : tr('projects.scanSummary.listedOfTarget').replace('{listed}', listed).replace('{target}', target).replace('{notRoot}', notRoot)
+  }
+
   // Whether the engagement's limits are live, DERIVED from whether any is set.
   // Computed for display only and never written into the form's data: a derived
   // value in `formData` would make the form permanently dirty and fire the
@@ -446,51 +460,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               })}
             </div>
 
-            <p className={styles.toggleDescription} style={{ marginTop: 'var(--space-3)' }}>
-              {batchMode ? (
-                <>
-                  Paste or upload a list of hostnames. Each belongs to its{' '}
-                  <strong>registrable domain</strong>, read from the Public Suffix List (so
-                  a.b.example.com belongs to example.com and www.acme.co.uk to acme.co.uk),
-                  and the list is split into <strong>scope groups</strong> that a{' '}
-                  <strong>single</strong> recon run scans in turn, writing to the graph as it
-                  finishes each one. A plain line is scanned exactly as written &mdash;{' '}
-                  <strong>except under a wildcard</strong>. Write <code>*.example.com</code>{' '}
-                  (or <code>*example.com</code>) to run the full subdomain enumeration under
-                  that name, exactly as a Single Domain project does
-                  {NESTED_WILDCARDS_ENABLED
-                    ? <>, at any depth (<code>*.api.example.com</code> works too)</>
-                    : <>; for now a wildcard names a registrable domain</>}
-                  . A plain line under a wildcard is seeded into its group. Tick{' '}
-                  <strong>Root</strong> on a wildcard row to also scan the wildcard&apos;s own name.
-                </>
-              ) : ipMode ? (
-                <>
-                  Targets are IP addresses or CIDR ranges, <strong>public or private</strong>.
-                  What happens to the hostnames found on these IPs is set below, in{' '}
-                  <strong>Hostnames on target IPs</strong> (by default none is looked up). For a private/internal
-                  range or Active Directory, pick the{' '}
-                  <strong>Internal Network &amp; Active Directory</strong> recon preset, which
-                  turns off the public-only tools (OSINT, subdomain enumeration, WHOIS) that
-                  cannot see a LAN.
-                </>
-              ) : (
-                <>
-                  Targets are a domain or hostname, <strong>public or internal</strong>. A
-                  public domain gets full OSINT and subdomain discovery; for an internal
-                  hostname (e.g. myinternal.com) turn Subdomain Discovery off and
-                  make sure this host can resolve the name. Choose <strong>IP / CIDR</strong>{' '}
-                  instead when you only have addresses.
-                </>
-              )}
-              {isLocked && (
-                <>
-                  {' '}
-                  <strong>The targeting mode is locked after project creation.</strong> Create
-                  a new project to change it.
-                </>
-              )}
-            </p>
+            <p className={styles.toggleDescription} style={{ marginTop: 'var(--space-3)' }}>{batchMode ? tr('projects.batchTargetDescription') : ipMode ? tr('projects.ipTargetDescription') : tr('projects.domainTargetDescription')}{isLocked && <span> {tr('projects.targetModeLockedAfterCreation')}</span>}</p>
           </div>
 
           <div className={styles.fieldRow}>
@@ -969,7 +939,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   {singleGroup && !targetInvalid && (
                     <p className={styles.toggleDescription} data-testid="single-domain-scan-summary">
                       <strong>
-                        {singleDomainScanSummary(
+                        {localizedScanSummary(
                           singleGroup.scanRoot,
                           data.subdomainList.filter(s => s !== '.').length,
                           includesRootDomain,
