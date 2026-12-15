@@ -575,8 +575,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         <div className={styles.noticeBanner}>
           <GraduationCap size={14} />
           <span>
-            You changed what <strong>{reExport.name}</strong> can do, so any onboarding pack you
-            already gave that agent is out of date.
+            {tr('settings.mcpTokens.onboardingOutOfDate').replace('{name}', reExport.name)}
           </span>
           <button
             className={styles.linkBtn}
@@ -617,8 +616,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
           {mintedShape && (
             <>
               <p className={styles.muted}>
-                Now teach your agent how to use RedAmon. This is a second, separate install from the
-                config above.
+                {tr('settings.mcpTokens.teachAgent')}
               </p>
               <button
                 className={styles.secondaryBtn}
@@ -628,7 +626,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                   name: mintedShape.name,
                 })}
               >
-                <GraduationCap size={14} /> Export onboarding
+                <GraduationCap size={14} /> {tr('settings.mcpTokens.exportOnboarding')}
               </button>
             </>
           )}
@@ -642,7 +640,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             <div>
               <h4 className={styles.formTitle}>{tr('settings.mcpTokens.newAccessToken')}</h4>
               <p className={styles.formSubtitle}>
-                Name it after the agent that will use it, so a revoke later is an obvious choice.
+                {tr('settings.mcpTokens.nameHint')}
               </p>
             </div>
             <div className={styles.formHeaderActions}>
@@ -651,10 +649,10 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                 onClick={() => { setShowForm(false); resetForm() }}
                 disabled={creating}
               >
-                Cancel
+                {tr('settings.mcpTokens.cancel')}
               </button>
               <button className={styles.primaryBtn} onClick={() => void create()} disabled={creating}>
-                {creating ? <Loader2 className={styles.spin} size={14} /> : <Plus size={14} />} Create token
+                {creating ? <Loader2 className={styles.spin} size={14} /> : <Plus size={14} />} {tr('settings.mcpTokens.createToken')}
               </button>
             </div>
           </div>
@@ -687,8 +685,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                 ))}
               </select>
               <span className="formHint">
-                {PROFILES[profile].blurb} Choosing a job ticks the permissions it needs; you can
-                still change them.
+                {PROFILES[profile].blurb} {tr('settings.mcpTokens.profileHint')}
               </span>
             </div>
 
@@ -708,9 +705,9 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               {tokenQuota && (
                 <span id="mcpTokenQuotaHint" className="formHint">
                   {maxExpiryDays !== null && (mintOptions.length
-                    ? `Your administrator limits MCP tokens to ${maxExpiryDays} days. `
-                    : `Your administrator limits MCP tokens to ${maxExpiryDays} days, shorter than any choice here: ask them to raise it. `)}
-                  {tokenQuota.maxMcpTokens !== null && `${tokenQuota.active} of ${tokenQuota.maxMcpTokens} tokens in use.`}
+                    ? tr('settings.mcpTokens.expiryLimit').replace('{days}', String(maxExpiryDays)) + ' '
+                    : tr('settings.mcpTokens.expiryLimitTooShort').replace('{days}', String(maxExpiryDays)) + ' ')}
+                  {tokenQuota.maxMcpTokens !== null && tr('settings.mcpTokens.tokensInUse').replace('{active}', String(tokenQuota.active)).replace('{maximum}', String(tokenQuota.maxMcpTokens))}
                 </span>
               )}
             </div>
@@ -737,7 +734,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                 onChange={e => setPassword(e.target.value)}
               />
               <span className="formHint">
-                Creating a long-lived credential asks for your password again.
+                {tr('settings.mcpTokens.createPasswordHint')}
               </span>
             </div>
           </div>
@@ -750,13 +747,12 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             <div>
               <h4 className={styles.formTitle}>{tr('settings.mcpTokens.editToken')}</h4>
               <p className={styles.formSubtitle}>
-                <code className={styles.prefix}>{editing.tokenPrefix}…</code> Changes apply to the
-                agent&apos;s very next call.
+                <code className={styles.prefix}>{editing.tokenPrefix}…</code> {tr('settings.mcpTokens.changesApplyNextCall')}
               </p>
             </div>
             <div className={styles.formHeaderActions}>
               <button className={styles.secondaryBtn} onClick={closeEdit} disabled={saving}>
-                Cancel
+                {tr('settings.mcpTokens.cancel')}
               </button>
               <button
                 className={styles.primaryBtn}
@@ -767,7 +763,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                   (editNeedsPassword && !canMint)
                 }
               >
-                {saving ? <Loader2 className={styles.spin} size={14} /> : <Check size={14} />} Save changes
+                {saving ? <Loader2 className={styles.spin} size={14} /> : <Check size={14} />} {tr('settings.mcpTokens.saveChanges')}
               </button>
             </div>
           </div>
@@ -820,8 +816,8 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               >
                 <option value="keep">
                   {editing.expiresAt
-                    ? `Keep current (${tokenState(editing) === 'expired' ? 'expired ' : ''}${fmtDate(editing.expiresAt)})`
-                    : 'Keep current (no expiry)'}
+                    ? tr('settings.mcpTokens.keepCurrentDate').replace('{state}', tokenState(editing) === 'expired' ? tr('settings.mcpTokens.expired') + ' ' : '').replace('{date}', fmtDate(editing.expiresAt) ?? '')
+                    : tr('settings.mcpTokens.keepCurrentNoExpiry')}
                 </option>
                 {editExpiryPresets(maxExpiryDays).map(o => (
                   <option key={o.value} value={o.value}>{o.label}</option>
@@ -829,7 +825,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               </select>
               {editExpiry === 'now' && (
                 <span className="formHint">
-                  The agent&apos;s next call fails. Unlike revoking, you can extend it again later.
+                  {tr('settings.mcpTokens.expireNowHint')}
                   {muteReviewLine(editing) && <> {muteReviewLine(editing)}</>}
                 </span>
               )}
@@ -848,8 +844,8 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                   onChange={e => setEditDate(e.target.value)}
                 />
                 <span className="formHint">
-                  The token works until the end of that day (UTC).
-                  {maxExpiryDays !== null && ` Your administrator limits MCP tokens to ${maxExpiryDays} days.`}
+                  {tr('settings.mcpTokens.expiryDateHint')}
+                  {maxExpiryDays !== null && ` ${tr('settings.mcpTokens.expiryLimit').replace('{days}', String(maxExpiryDays))}`}
                 </span>
               </div>
             )}
@@ -884,10 +880,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               <div className={styles.noticeBanner}>
                 <ShieldAlert size={14} />
                 <span>
-                  These permissions no longer match the <strong>{PROFILES[editProfile].label}</strong>{' '}
-                  profile. That is allowed: the profile is a starting point and a label, never a
-                  permission. Switch the profile above if you want it to match, or leave it, and the
-                  onboarding pack will still describe only what this token can actually call.
+                  {tr('settings.mcpTokens.profileMismatch').replace('{profile}', PROFILES[editProfile].label)}
                 </span>
               </div>
             )}
@@ -896,8 +889,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               <div className={styles.noticeBanner}>
                 <ShieldAlert size={14} />
                 <span>
-                  Only the token&apos;s own user can add a permission, extend the expiry or open it to
-                  more shared projects. You can still remove permissions, shorten the expiry or revoke it.
+                  {tr('settings.mcpTokens.editPermissionNotice')}
                 </span>
               </div>
             )}
@@ -914,8 +906,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                   onChange={e => setEditPassword(e.target.value)}
                 />
                 <span className="formHint">
-                  Adding a permission, extending the expiry or opening it to more shared projects gives
-                  this token more power, so it asks for your password again.
+                  {tr('settings.mcpTokens.passwordStepUpHint')}
                 </span>
               </div>
             )}
@@ -941,8 +932,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         <div className={styles.empty}>
           <p>{tr('settings.mcpTokens.noTokens')}</p>
           <p className={styles.muted}>
-            A token lets an external AI agent start recon scans, read your attack-surface graph and
-            adjust recon tuning, scoped to your own projects and to the permissions you tick.
+            {tr('settings.mcpTokens.noTokensHint')}
           </p>
         </div>
       )}
@@ -980,7 +970,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                     <td className={styles.nameCell}>
                       <span className={styles.cellTitle}>{t.name}</span>
                       {state !== 'active' && (
-                        <span className={styles.deadTag}>{state}</span>
+                        <span className={styles.deadTag}>{tr(`settings.mcpTokens.state.${state}`)}</span>
                       )}
                     </td>
                     <td><code className={styles.prefix}>{t.tokenPrefix}…</code></td>
@@ -995,7 +985,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                     <td className={styles.actionsCell}>
                       <Menu
                         align="right"
-                        ariaLabel={`Actions for ${t.name}`}
+                        ariaLabel={tr('settings.mcpTokens.actionsFor').replace('{name}', t.name)}
                         trigger={<span className={styles.rowMenuBtn}><MoreVertical size={16} /></span>}
                       >
                         <MenuItem
