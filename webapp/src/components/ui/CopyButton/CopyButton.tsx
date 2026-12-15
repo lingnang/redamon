@@ -52,7 +52,7 @@ export function CopyButton({ text, title, className }: CopyButtonProps) {
       className={className ? `${styles.copyButton} ${className}` : styles.copyButton}
       onClick={copy}
       title={shown ? (shown.ok ? t('ui.copied') : t('ui.copyFailed')) : buttonTitle}
-      aria-label={shown ? (shown.ok ? 'Copied' : 'Copy failed') : title}
+      aria-label={shown ? (shown.ok ? t('ui.copied') : t('ui.copyFailed')) : buttonTitle}
       data-copy-state={shown ? (shown.ok ? 'copied' : 'failed') : 'idle'}
     >
       {shown ? (shown.ok ? <Check size={12} /> : <X size={12} />) : <Copy size={12} />}
