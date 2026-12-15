@@ -3887,6 +3887,12 @@
     'assetPath.dedicatedShared': "{dedicated} dedicated · {shared} shared edge",
     'assetPath.httpProbedServices': "HTTP-probed services",
     'assetPath.declaredQuarantined': "{declared} declared-only · {quarantined} quarantined",
+    'insights.portfolioT1Description': "ranked T1, counted findings only",
+    'insights.someProjectsHideBoardData': "some projects hide board data",
+    'insights.project': "Project",
+    'insights.noProjectToShow': "No project to show.",
+    'insights.complete': "complete",
+    'insights.unknownBlocksCount': "{count} validation blocker(s) unknown",
     'admin.navLabel': 'Identity and Access Management',
     'admin.section.users': 'Users',
     'admin.section.permissionSets': 'Permission sets',
@@ -3899,6 +3905,13 @@
   },
 
   'zh-CN': {
+    'insights.portfolioT1Description': "仅统计已排名的 T1 级发现项",
+    'insights.someProjectsHideBoardData': "部分项目隐藏了看板数据",
+    'insights.project': "项目",
+    'insights.noProjectToShow': "没有可显示的项目。",
+    'insights.complete': "已完成",
+    'insights.unknownBlocksCount': "{count} 个验证阻塞项状态未知",
+
     'assetPath.targetIps': "目标 IP",
     'assetPath.openPorts': "开放端口",
     'assetPath.services': "服务",
