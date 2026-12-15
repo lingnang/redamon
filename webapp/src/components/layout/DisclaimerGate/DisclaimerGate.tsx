@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   ShieldAlert, ExternalLink, Star, Github,
   Rocket, UserPlus, FolderPlus,
@@ -59,6 +60,7 @@ const CHECKBOXES = [
 ] as const
 
 export function DisclaimerGate({ children }: DisclaimerGateProps) {
+  const { t } = useI18n()
   const [isLoading, setIsLoading] = useState(true)
   const [isAccepted, setIsAccepted] = useState(false)
   const [step, setStep] = useState<'welcome' | 'disclaimer' | 'guide'>('welcome')
@@ -121,31 +123,25 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
           <div className={styles.welcomeHeader}>
             <Image src="/logo.png" alt="RedAmon" width={36} height={36} style={{ objectFit: 'contain' }} />
             <h1 className={styles.welcomeTitle}>
-              Welcome to <span className={styles.logoAccent}>Red</span>Amon
+              {t('disclaimer.welcomeTo')} <span className={styles.logoAccent}>Red</span>Amon
             </h1>
           </div>
 
           <div className={styles.body}>
             <p className={styles.welcomeThank}>
-              Thank you for downloading and installing <strong>RedAmon</strong>!
+              {t('disclaimer.thankYou')} <strong>RedAmon</strong>!
             </p>
 
             <p className={styles.welcomeDesc}>
-              <strong>RedAmon</strong> is an open-source, AI-powered
-              penetration testing platform that combines autonomous
-              reconnaissance, graph-based attack surface mapping, and an
-              intelligent agent to help security professionals work faster and
-              smarter, from initial footprinting to full engagement reporting.
+              <strong>RedAmon</strong> {t('disclaimer.welcomeDescription')}
             </p>
 
             <div className={styles.missionBox}>
               <p className={styles.missionText}>
-                Our commitment is to keep RedAmon always up-to-date and make it
-                the <strong>#1 open-source pentesting platform</strong> in the
-                world. To get there, we need the community&apos;s help.
+                {t('disclaimer.mission')}
               </p>
               <p className={styles.missionText}>
-                We&apos;re not asking for money, just a ⭐ GitHub star to help us grow, gain visibility, and attract contributors. If you&apos;d like to go further, feel free to open a pull request or reach out to our maintainers directly.<br />Every contribution matters.
+                {t('disclaimer.starRequest')}<br />{t('disclaimer.everyContribution')}
               </p>
               <p className={styles.footerSignature}>
                 Happy hunting!<br />Samuele &amp; Ritesh
@@ -160,14 +156,14 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
             >
               <Github size={20} />
               <Star size={18} className={styles.starIcon} />
-              <span>Star RedAmon on GitHub</span>
+              <span>{t('disclaimer.starOnGithub')}</span>
               <ExternalLink size={13} className={styles.starExternal} />
             </a>
           </div>
 
           <div className={styles.footer}>
             <p className={styles.footerQuote}>
-              &ldquo;Open source is humanity&apos;s greatest collaborative experiment.&rdquo;
+              {t('disclaimer.openSourceQuote')}
             </p>
             <button
               className={styles.acceptButton}
@@ -188,7 +184,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
           <div className={styles.header}>
             <div className={styles.headerLeft}>
               <Rocket size={20} className={styles.headerIcon} />
-              <h1 className={styles.title}>Getting Started - Your First Steps</h1>
+              <h1 className={styles.title}>{t('disclaimer.gettingStarted')}</h1>
             </div>
           </div>
 
@@ -196,7 +192,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
             <div className={styles.guideGroups}>
               {/* Setup group */}
               <div className={styles.guideGroup}>
-                <p className={styles.guideGroupLabel}>Setup</p>
+                <p className={styles.guideGroupLabel}>{t('disclaimer.setup')}</p>
                 <div className={styles.guideSteps}>
                   <div className={styles.guideStep}>
                     <div className={styles.guideStepLeft}>
@@ -204,8 +200,8 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
                       <UserPlus size={18} className={styles.guideStepIcon} />
                     </div>
                     <div>
-                      <p className={styles.guideStepTitle}>Create a User</p>
-                      <p className={styles.guideStepDesc}>Go to the Users panel and create your profile. Each user can manage multiple independent projects.</p>
+                      <p className={styles.guideStepTitle}>{t('disclaimer.createUser')}</p>
+                      <p className={styles.guideStepDesc}>{t('disclaimer.createUserDescription')}</p>
                     </div>
                   </div>
                   <div className={styles.guideStep}>
@@ -214,8 +210,8 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
                       <FolderPlus size={18} className={styles.guideStepIcon} />
                     </div>
                     <div>
-                      <p className={styles.guideStepTitle}>Create a Project</p>
-                      <p className={styles.guideStepDesc}>Set up a project to group all recon data, settings, and agent sessions for a single engagement.</p>
+                      <p className={styles.guideStepTitle}>{t('disclaimer.createProject')}</p>
+                      <p className={styles.guideStepDesc}>{t('disclaimer.createProjectDescription')}</p>
                     </div>
                   </div>
 
@@ -224,7 +220,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
 
               {/* Run group */}
               <div className={styles.guideGroup}>
-                <p className={styles.guideGroupLabel}>Run</p>
+                <p className={styles.guideGroupLabel}>{t('disclaimer.run')}</p>
                 <div className={styles.guideSteps}>
                   <div className={styles.guideStep}>
                     <div className={styles.guideStepLeft}>
@@ -232,8 +228,8 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
                       <Play size={18} className={styles.guideStepIcon} />
                     </div>
                     <div>
-                      <p className={styles.guideStepTitle}>Launch the Recon Pipeline</p>
-                      <p className={styles.guideStepDesc}>From the <strong>Red Zone</strong> press <strong>Start Recon</strong>. Wait for the pipeline to fully complete before starting the AI agent.</p>
+                      <p className={styles.guideStepTitle}>{t('disclaimer.launchRecon')}</p>
+                      <p className={styles.guideStepDesc}>{t('disclaimer.launchReconDescription')}</p>
                     </div>
                   </div>
                   <div className={styles.guideStep}>
@@ -242,8 +238,8 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
                       <Bot size={18} className={styles.guideStepIcon} />
                     </div>
                     <div>
-                      <p className={styles.guideStepTitle}>Start the AI Agent</p>
-                      <p className={styles.guideStepDesc}>Once recon is done, switch to <strong>Agent AI</strong> to interrogate findings, plan attack paths, and generate reports.</p>
+                      <p className={styles.guideStepTitle}>{t('disclaimer.startAgent')}</p>
+                      <p className={styles.guideStepDesc}>{t('disclaimer.startAgentDescription')}</p>
                     </div>
                   </div>
                 </div>
@@ -259,7 +255,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
               className={styles.fullDisclaimerLink}
             >
               <BookOpen size={14} />
-              Read the complete manual on the Wiki
+              {t('disclaimer.readManual')}
               <ExternalLink size={12} />
             </a>
             <button className={styles.acceptButton} onClick={handleAccept}>
@@ -277,18 +273,13 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <ShieldAlert size={22} className={styles.headerIcon} />
-            <h1 className={styles.title}>Legal Disclaimer & Terms of Use</h1>
+            <h1 className={styles.title}>{t('disclaimer.legalTitle')}</h1>
           </div>
         </div>
 
         <div className={styles.body}>
           <p className={styles.intro}>
-            <strong>RedAmon</strong> is an AI-powered penetration testing
-            platform intended exclusively for{' '}
-            <strong>authorized security testing</strong>,{' '}
-            <strong>educational purposes</strong>, and{' '}
-            <strong>research</strong>. Before using this tool, you must read and
-            accept the following terms.
+            <strong>RedAmon</strong> {t('disclaimer.legalIntro')}
           </p>
 
           <div className={styles.linkWrapper}>
@@ -298,7 +289,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
               rel="noopener noreferrer"
               className={styles.fullDisclaimerLink}
             >
-              Read the full legal disclaimer
+              {t('disclaimer.readFullDisclaimer')}
               <ExternalLink size={13} />
             </a>
           </div>
@@ -312,7 +303,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
                   onChange={() => handleToggle(index)}
                   className={styles.checkbox}
                 />
-                <span className={styles.checkboxLabel}>{item.label}</span>
+                <span className={styles.checkboxLabel}>{t(`disclaimer.checkbox.${item.id}` as any)}</span>
               </label>
             ))}
           </div>
