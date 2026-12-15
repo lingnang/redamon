@@ -3,6 +3,7 @@ import type { ChatItem, FireteamItem } from '../types'
 import type { PlanWaveItem, LatsSearchItem } from '../AgentTimeline'
 import type { TodoItem, LatsNodeView } from '@/lib/websocket-types'
 import { PHASE_CONFIG, formatModelDisplay } from '../phaseConfig'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { Phase } from '../types'
 import { downloadStreaming } from '../../../utils/exportHelpers'
 import { chatTokenTotals } from './useChatState'
@@ -42,6 +43,7 @@ function formatWallClock(totalSeconds: number): string {
 }
 
 export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
+  const { t } = useI18n()
   const { chatItems, history, currentPhase, iterationCount, modelName, todoList, sessionId } = deps
 
   const handleDownloadMarkdown = useCallback(async () => {
@@ -75,7 +77,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
     lines.push('')
     lines.push(`**Date:** ${new Date().toLocaleString()}  `)
     if (sessionId) lines.push(`**Session:** ${sessionId}  `)
-    lines.push(`**Phase:** ${PHASE_CONFIG[currentPhase].label}  `)
+    lines.push(`**Phase:** ${t(PHASE_CONFIG[currentPhase].labelKey)}  `)
     if (iterationCount > 0) lines.push(`**Step:** ${iterationCount}  `)
     if (modelName) lines.push(`**Model:** ${formatModelDisplay(modelName)}  `)
     if (wallSeconds !== null) {
