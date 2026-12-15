@@ -32,7 +32,7 @@ export function WhatChangedCard() {
         ? { kind: 'hidden' }
         : { kind: 'shown', stdioMembers: Array.isArray(answer.stdioMembers) ? answer.stdioMembers : [] })
     } catch (err) {
-      const e = toApiError(err, 'Could not load the update notes')
+      const e = toApiError(err, t('admin.couldNotLoadUpdateNotes'))
       setView(e instanceof ApiError && e.status === 403 ? { kind: 'hidden' } : { kind: 'error', message: e.message })
     }
   }, [t])
@@ -50,7 +50,7 @@ export function WhatChangedCard() {
       }, t('admin.couldNotDismissUpdateNotes'))
       setView({ kind: 'hidden' })
     } catch (err) {
-      setDismissError(toApiError(err, 'Could not dismiss the update notes').message)
+      setDismissError(toApiError(err, t('admin.couldNotDismissUpdateNotes')).message)
     } finally {
       setDismissing(false)
     }
