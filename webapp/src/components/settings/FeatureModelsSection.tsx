@@ -77,7 +77,7 @@ const NOTHING_SAVED: Record<string, string> = {}
 export function FeatureModelsSection({ userId, providersCount, providersLoading }: FeatureModelsSectionProps) {
   const { t } = useI18n()
   const toast = useToast()
-  const saveModel = useSaveFeatureModel()
+  const saveModel = useSaveFeatureModel(t('settings.featureModelSaveFailed'))
   const savedRead = useUserSettings(userId, { select: selectFeatureModels })
   const saved = savedRead.data ?? NOTHING_SAVED
   const savedState: LoadState = savedRead.isPending ? 'loading' : savedRead.isError ? 'error' : 'ready'
