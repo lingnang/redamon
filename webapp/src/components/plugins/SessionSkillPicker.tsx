@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader2, RotateCw } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
+import { useI18n } from '@/i18n/I18nProvider'
 import { formatApiError, readApiError, toApiError } from '@/lib/apiError'
 import type { ActionContext } from './host/actionClient'
 import styles from './SessionSkillPicker.module.css'
@@ -30,11 +31,6 @@ export interface SessionPick {
 
 const PLUGIN_GONE = new Set(['plugin_not_found', 'plugin_unavailable', 'plugin_updating'])
 
-const REASON: Record<NonNullable<PickerSkill['reason']>, string> = {
-  deleted: 'deleted',
-  credentials: 'holds a key or token',
-  quarantined: 'quarantined',
-}
 
 /** Why the agent could not say whether it is running here (the route's `agentCheck`). */
 interface AgentCheck {
@@ -49,7 +45,6 @@ type Load =
   | { state: 'unavailable' }
   | { state: 'ready'; running: boolean | 'unverified'; agentCheck?: AgentCheck; skills: PickerSkill[]; suggested: string | null }
 
-const READ_FAILED = 'The skills of this session could not be read'
 
 /** "agent_unreachable · ECONNREFUSED", "agent_error · agent HTTP 500": what to check, in a few words. */
 function agentCheckText(check: AgentCheck | undefined): string {
@@ -95,7 +90,7 @@ export function SessionSkillPicker({
     fetch(`/api/plugins/${encodeURIComponent(pluginId)}/session-skills?${qs}`)
       .then(async (res) => {
         if (!res.ok) {
-          const err = await readApiError(res, READ_FAILED)
+          const err = await readApiError(res, t('plugins.sessionSkill.readFailed'))
           if (cancelled) return
           if (PLUGIN_GONE.has(err.code ?? '')) {
             // The gear menu's list is cached; this plugin should leave it now.
@@ -123,7 +118,7 @@ export function SessionSkillPicker({
           return
         }
         if (!body || !Array.isArray(body.skills)) {
-          setLoad({ state: 'failed', message: formatApiError({ reason: READ_FAILED, code: 'invalid_answer', status: res.status }) })
+          setLoad({ state: 'failed', message: formatApiError({ reason: t('plugins.sessionSkill.readFailed'), code: 'invalid_answer', status: res.status }) })
           return
         }
         const skills = body.skills as PickerSkill[]
@@ -132,10 +127,10 @@ export function SessionSkillPicker({
         setChosen(suggested)
       })
       .catch((e) => {
-        if (!cancelled) setLoad({ state: 'failed', message: toApiError(e, READ_FAILED).message })
+        if (!cancelled) setLoad({ state: 'failed', message: toApiError(e, t('plugins.sessionSkill.readFailed')).message })
       })
     return () => { cancelled = true }
-  }, [pluginId, context.sessionId, context.projectId, generation, queryClient])
+  }, [pluginId, context.sessionId, context.projectId, generation, queryClient, t])
 
   const ready = load.state === 'ready' ? load : null
   // 'unverified': a run is marked but the agent could not be asked, so its end is not known either.
@@ -147,50 +142,50 @@ export function SessionSkillPicker({
     <Modal
       isOpen
       onClose={onCancel}
-      title="Choose a skill"
+      title={t('plugins.sessionSkill.choose')}
       className={styles.sheet}
       footer={
         <div className={styles.footer}>
-          <button type="button" className="secondaryButton" onClick={onCancel}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={onCancel} >{t('plugins.sessionSkill.cancel')}</button>
           <button
             type="button"
             className="primaryButton"
             disabled={!pick || running || unverified}
             onClick={() => pick && onStart({ kind: 'session.skill', ref: pick.ref, name: pick.name, skillKind: pick.kind })}
           >
-            Start
+            {t('plugins.sessionSkill.start')}
           </button>
         </div>
       }
     >
-      <p className={styles.intro}>{pluginName} works on one skill the agent used in this session.</p>
+      <p className={styles.intro}>{t('plugins.sessionSkill.intro').replace('{plugin}', pluginName)}</p>
       {load.state === 'loading' && (
-        <div className={styles.state} role="status"><Loader2 size={14} className={styles.spin} /> Reading the session…</div>
+        <div className={styles.state} role="status"><Loader2 size={14} className={styles.spin} /> {t('plugins.sessionSkill.reading')}</div>
       )}
       {load.state === 'failed' && (
         <div className={styles.state} role="alert">
           {load.message}
-          <button type="button" className="secondaryButton" onClick={retry}><RotateCw size={13} /> Retry</button>
+          <button type="button" className="secondaryButton" onClick={retry}><RotateCw size={13} /> {t('plugins.sessionSkill.retry')}</button>
         </div>
       )}
       {load.state === 'unavailable' && (
-        <div className={styles.state} role="alert">{pluginName} is not available right now.</div>
+        <div className={styles.state} role="alert">{t('plugins.sessionSkill.unavailable').replace('{plugin}', pluginName)}</div>
       )}
       {ready && ready.skills.length === 0 && (
-        <div className={styles.state}>This session used no skill {pluginName} can work on.</div>
+        <div className={styles.state}>{t('plugins.sessionSkill.noSkill').replace('{plugin}', pluginName)}</div>
       )}
       {ready && ready.skills.length > 0 && (
         <>
           {running && (
-            <div className={styles.notice} role="status">The agent is still working in this session. Wait until it stops, then start.</div>
+            <div className={styles.notice} role="status">{t('plugins.sessionSkill.running')}</div>
           )}
           {unverified && (
             <div className={styles.notice} role="status">
-              RedAmon could not confirm that the agent has stopped in this session{agentCheckText(ready.agentCheck)}.
-              <button type="button" className="secondaryButton" onClick={retry}><RotateCw size={13} /> Check again</button>
+              {t('plugins.sessionSkill.unverified').replace('{detail}', agentCheckText(ready.agentCheck))}
+              <button type="button" className="secondaryButton" onClick={retry}><RotateCw size={13} /> {t('plugins.sessionSkill.checkAgain')}</button>
             </div>
           )}
-          <div className={styles.list} role="radiogroup" aria-label="Skills used in this session">
+          <div className={styles.list} role="radiogroup" aria-label={t('plugins.sessionSkill.skillsUsed')}>
             {ready.skills.map((s) => (
               <label key={s.ref} className={`${styles.row} ${s.selectable ? '' : styles.disabled}`} data-testid={`pick-${s.ref}`}>
                 <input
@@ -201,14 +196,14 @@ export function SessionSkillPicker({
                   disabled={!s.selectable}
                   onChange={() => setChosen(s.ref)}
                 />
-                <span className={styles.name}>{s.name ?? 'A deleted skill'}</span>
+                <span className={styles.name}>{s.name ?? t('plugins.sessionSkill.deletedSkill')}</span>
                 <span className={styles.meta}>
                   <span className={s.kind === 'builtin' ? styles.badgeBuiltin : styles.badgeUser}>
-                    {s.kind === 'builtin' ? 'Built-in' : 'Your skill'}
+                    {s.kind === 'builtin' ? t('plugins.sessionSkill.builtIn') : t('plugins.sessionSkill.yourSkill')}
                   </span>
-                  {` · ${s.turns} turn${s.turns === 1 ? '' : 's'}`}
+                  {` · ${s.turns} ${t('plugins.sessionSkill.turns')}`}
                   {s.kind === 'builtin' && s.revision ? ` · v${s.revision}` : ''}
-                  {s.reason ? ` · ${REASON[s.reason]}` : ''}
+                  {s.reason ? ` · ${t((`plugins.sessionSkill.reason.${s.reason}`) as import('@/i18n/messages').MessageKey)}` : ''}
                 </span>
               </label>
             ))}
