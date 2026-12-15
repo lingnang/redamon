@@ -3,6 +3,7 @@
 import { useCallback } from 'react'
 import { useOptionalAlertModal } from '@/components/ui'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 /** A notice as the sign-in answers it (lib/authz/accountNotices.ts NoticeView). */
 export type AccountNoticeView =
@@ -66,7 +67,7 @@ export type AccountNoticeView =
 
 type Alerts = ReturnType<typeof useOptionalAlertModal>
 
-const TITLE_KEYS: Record<AccountNoticeView['type'], string> = {
+const TITLE_KEYS: Record<AccountNoticeView['type'], MessageKey> = {
   credentials_reset: 'auth.notice.title.credentialsReset',
   email_changed: 'auth.notice.title.emailChanged',
   acted_as: 'auth.notice.title.actedAs',
@@ -117,8 +118,8 @@ export function readNoticeViews(value: unknown): AccountNoticeView[] {
  * What the person reads. Whoever resets a password can sign in with it first, so the notice
  * names who did it and when, and says what to do if it was not expected (feature document §7.1).
  */
-export function noticeMessage(n: AccountNoticeView, translate?: (key: string) => string): string {
-  const t = (key: string, fallback: string, values: Record<string, string> = {}) => {
+export function noticeMessage(n: AccountNoticeView, translate?: (key: MessageKey) => string): string {
+  const t = (key: MessageKey, fallback: string, values: Record<string, string> = {}) => {
     let result = translate ? translate(key) : fallback
     for (const [name, value] of Object.entries(values)) result = result.replace(`{${name}}`, value)
     return result
@@ -182,7 +183,7 @@ export function noticeMessage(n: AccountNoticeView, translate?: (key: string) =>
  * has closed them all. Outside the dialog provider it resolves at once: a notice never blocks a
  * sign-in (the account's activity list keeps it).
  */
-export async function showPendingNotices(alerts: Alerts, value: unknown, translate?: (key: string) => string): Promise<void> {
+export async function showPendingNotices(alerts: Alerts, value: unknown, translate?: (key: MessageKey) => string): Promise<void> {
   if (!alerts) return
   for (const n of readNoticeViews(value)) await alerts.alertWarning(noticeMessage(n, translate), translate ? translate(TITLE_KEYS[n.type]) : ({ credentials_reset: 'Your password was reset', email_changed: 'Your sign-in email was changed', acted_as: 'An administrator acted as you', break_glass: 'Root opened break-glass access to your project', schedule_paused: 'A scan schedule on your project paused', project_transfer: 'A project changed owner' }[n.type]))
 }
