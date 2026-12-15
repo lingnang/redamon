@@ -375,7 +375,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
     if (diverged) {
       const ok = await confirm(
         tr('settings.mcpTokens.profileChangeEditConfirm').replace('{profile}', profileLabel(next)),
-        'Change Agent Profile',
+        tr('settings.mcpTokens.changeProfileTitle'),
         { confirmLabel: tr('settings.mcpTokens.useProfilePermissions'), cancelLabel: tr('settings.mcpTokens.keepCurrent') }
       )
       setEditProfile(next)
@@ -1000,21 +1000,21 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                             name: t.name,
                           })}
                         >
-                          Onboard
+                          {tr('settings.mcpTokens.onboard')}
                         </MenuItem>
                         <MenuItem
                           icon={<Pencil size={14} />}
                           onClick={() => openEdit(t)}
                           disabled={editing?.id === t.id}
                         >
-                          Edit
+                          {tr('settings.mcpTokens.edit')}
                         </MenuItem>
                         <MenuItem
                           icon={<Trash2 size={14} />}
                           destructive
                           onClick={() => void remove(t)}
                         >
-                          Delete
+                          {tr('settings.mcpTokens.delete')}
                         </MenuItem>
                       </Menu>
                     </td>
