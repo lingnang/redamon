@@ -16,6 +16,7 @@ import { fetchJson, readApiError, toApiError, type ApiError } from '@/lib/apiErr
 import type { ReasoningEffort } from '@/lib/llmReasoning'
 import styles from './Settings.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface LlmProviderFormProps {
   userId: string
@@ -91,6 +92,7 @@ const EMPTY_PROVIDER: ProviderData = {
 }
 
 export function LlmProviderForm({ userId, provider, existingProviderTypes = [], onSave, onCancel, onDirtyChange, lockedType, embedded = false }: LlmProviderFormProps) {
+  const { t } = useI18n()
   const { t } = useI18n()
   const isEditing = !!provider?.id
   const toast = useToast()
@@ -288,7 +290,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
   if (step === 'type') {
     return (
       <div className={styles.formSection}>
-        <h3 className={styles.formTitle}>Choose Provider Type</h3>
+        <h3 className={styles.formTitle}>{t('settings.providerChooseType')}</h3>
         <div className={styles.providerTypeGrid}>
           {PROVIDER_TYPES.filter(pt => !NON_CHAT_PROVIDER_TYPES.has(pt.id)).map(pt => {
             const alreadyAdded = pt.id !== 'openai_compatible' && existingProviderTypes.includes(pt.id)
@@ -313,7 +315,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           })}
         </div>
         <div className={styles.formActions}>
-          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)}>{t('settings.cancel')}</button>
         </div>
       </div>
     )
@@ -355,7 +357,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           </h3>
           <div className={styles.sectionHeaderActions}>
             {!isEditing && !lockedType && (
-              <button type="button" className="textButton" onClick={() => setStep('type')}>Change type</button>
+              <button type="button" className="textButton" onClick={() => setStep('type')}>{t('settings.providerChangeType')}</button>
             )}
             <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)}>Cancel</button>
             {saveButton}
@@ -375,7 +377,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
 
       {isJev && (
         <div className="formGroup">
-          <label className="formLabel" htmlFor="jev-backend">Jev backend</label>
+          <label className="formLabel" htmlFor="jev-backend">{t('settings.providerJevBackend')}</label>
           <select id="jev-backend" className="select" value={ptype} disabled={isEditing}
             onChange={e => {
               const type = e.target.value as 'jev' | 'jev_openrouter'
@@ -404,7 +406,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       {/* Key-based providers: just API key */}
       {(isKeyBased || isJev) && (
         <div className="formGroup">
-          <label className="formLabel formLabelRequired">API Key</label>
+          <label className="formLabel formLabelRequired">{t('settings.providerApiKey')}</label>
           <div className={styles.secretInputWrapper}>
             <input
               ref={secretRef('apiKey')}
@@ -431,7 +433,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
 
       {isJev && !embedded && (
         <div className="formGroup">
-          <label className="formLabel">Model</label>
+          <label className="formLabel">{t('settings.providerModel')}</label>
           <div className={styles.readonlyValue} data-testid="jev-model">{JEV_BACKENDS[ptype as 'jev' | 'jev_openrouter'].modelIdentifier}</div>
           <span className="formHint">
             Pinned: the recon AI hooks are calibrated against this version.
@@ -443,16 +445,16 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       {isBedrock && (
         <>
           <div className="formGroup">
-            <label className="formLabel formLabelRequired">AWS Region</label>
+            <label className="formLabel formLabelRequired">{t('settings.providerAwsRegion')}</label>
             <input
               className="textInput"
               value={form.awsRegion}
               onChange={e => updateForm('awsRegion', e.target.value)}
-              placeholder="us-east-1"
+              placeholder={t('settings.providerRegionPlaceholder')}
             />
           </div>
           <div className="formGroup">
-            <label className="formLabel">Authentication Method</label>
+            <label className="formLabel">{t('settings.providerAuthMethod')}</label>
             <div className={styles.segmentedControl} role="tablist">
               <button
                 type="button"
@@ -489,7 +491,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           {bedrockAuth === 'iam' && (
             <>
               <div className="formGroup">
-                <label className="formLabel formLabelRequired">AWS Access Key ID</label>
+                <label className="formLabel formLabelRequired">{t('settings.providerAwsAccessKeyId')}</label>
                 <input
                   ref={secretRef('awsAccessKeyId')}
                   className="textInput"
@@ -500,7 +502,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 {reentryHint('awsAccessKeyId')}
               </div>
               <div className="formGroup">
-                <label className="formLabel formLabelRequired">AWS Secret Access Key</label>
+                <label className="formLabel formLabelRequired">{t('settings.providerAwsSecretAccessKey')}</label>
                 <input
                   ref={secretRef('awsSecretKey')}
                   className="textInput"
@@ -514,14 +516,14 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           )}
           {bedrockAuth === 'bearer' && (
             <div className="formGroup">
-              <label className="formLabel formLabelRequired">Bedrock API Key</label>
+              <label className="formLabel formLabelRequired">{t('settings.providerBedrockApiKey')}</label>
               <input
                 ref={secretRef('awsBearerToken')}
                 className="textInput"
                 type="password"
                 value={form.awsBearerToken}
                 onChange={e => updateForm('awsBearerToken', e.target.value)}
-                placeholder="bedrock-api-key-..."
+                placeholder={t('settings.providerBedrockKeyPlaceholder')}
               />
               {reentryHint('awsBearerToken')}
               <span className="formHint">Generate in AWS Bedrock console: API keys -&gt; Long-term API keys.</span>
@@ -534,7 +536,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       {isCompat && (
         <>
           <div className="formGroup">
-            <label className="formLabel">Base URL Preset</label>
+            <label className="formLabel">{t('settings.providerBaseUrlPreset')}</label>
             <select
               className="select"
               value={OPENAI_COMPAT_PRESETS.find(p => p.baseUrl === form.baseUrl)?.name || 'Custom'}
@@ -552,22 +554,22 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           </div>
 
           <div className="formGroup">
-            <label className="formLabel formLabelRequired">Base URL</label>
+            <label className="formLabel formLabelRequired">{t('settings.providerBaseUrl')}</label>
             <input
               className="textInput"
               value={form.baseUrl}
               onChange={e => updateForm('baseUrl', e.target.value)}
-              placeholder="http://host.docker.internal:11434/v1"
+              placeholder={t('settings.providerBaseUrlPlaceholder')}
             />
           </div>
 
           <div className="formGroup">
-            <label className="formLabel formLabelRequired">Model Identifier</label>
+            <label className="formLabel formLabelRequired">{t('settings.providerModelIdentifier')}</label>
             <input
               className="textInput"
               value={form.modelIdentifier}
               onChange={e => updateForm('modelIdentifier', e.target.value)}
-              placeholder="e.g., llama3.1:8b"
+              placeholder={t('settings.providerModelPlaceholder')}
             />
           </div>
 
@@ -579,7 +581,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
               type="password"
               value={form.apiKey}
               onChange={e => updateForm('apiKey', e.target.value)}
-              placeholder="Optional (leave empty for Ollama)"
+              placeholder="{t('settings.providerOptionalOllamaKey')}"
               aria-label={t('settings.providerApiKey')}
             />
             {reentryHint('apiKey') || (
@@ -656,7 +658,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           {/* Advanced params */}
           <div className={styles.advancedGrid}>
             <div className="formGroup">
-              <label className="formLabel">Timeout (s)</label>
+              <label className="formLabel">{t('settings.providerTimeout')}</label>
               <input
                 className="textInput"
                 type="number"
@@ -665,7 +667,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
               />
             </div>
             <div className="formGroup">
-              <label className="formLabel">Temperature</label>
+              <label className="formLabel">{t('settings.providerTemperature')}</label>
               <input
                 className="textInput"
                 type="number"
@@ -677,7 +679,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
               />
             </div>
             <div className="formGroup">
-              <label className="formLabel">Max Tokens</label>
+              <label className="formLabel">{t('settings.providerMaxTokens')}</label>
               <input
                 className="textInput"
                 type="number"
@@ -695,14 +697,14 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 checked={!form.sslVerify}
                 onChange={e => updateForm('sslVerify', !e.target.checked)}
               />
-              <span>Skip SSL certificate verification</span>
+              <span>{t('settings.providerSkipSsl')}</span>
             </label>
-            <span className="formHint">Enable for internal endpoints with self-signed certificates</span>
+            <span className="formHint">{t('settings.providerInternalSslHint')}</span>
           </div>
         </>
       )}
 
-      {isJev && <p className="formHint">Free key/model metadata check only. It does not prove billed Jev decision access or available credit.</p>}
+      {isJev && <p className="formHint">{t('settings.providerJevCheckHint')}</p>}
       {/* Test connection */}
       {agentHealth.status === 'offline' && (
         <div className={styles.agentOfflineBanner} role="status">
