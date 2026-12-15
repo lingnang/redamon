@@ -12,6 +12,7 @@
 import { useId, useState } from 'react'
 import { AlertTriangle, HelpCircle } from 'lucide-react'
 import { IpHostnameModeInfoModal } from './IpHostnameModeInfoModal'
+import { useI18n } from '@/i18n/I18nProvider'
 import { IP_HOSTNAME_MODES, type IpHostnameMode } from './ipHostnameModes'
 import styles from './IpHostnameModeCards.module.css'
 
@@ -33,16 +34,21 @@ export interface IpHostnameModeCardsProps {
 export function IpHostnameModeCards({
   value, onModeChange, labelledBy, thirdParty = false, disabled = false,
 }: IpHostnameModeCardsProps) {
+  const { t } = useI18n()
   const [infoMode, setInfoMode] = useState<IpHostnameMode | null>(null)
   const idBase = useId()
   const disabledReasons: Partial<Record<IpHostnameMode, string>> =
-    thirdParty ? { scan_all: SCAN_ALL_THIRD_PARTY_REASON } : {}
+    thirdParty ? { scan_all: t('projects.ipHostname.thirdPartyReason') } : {}
 
   return (
     <>
       <div className={styles.cards} role="radiogroup" aria-labelledby={labelledBy}>
         {IP_HOSTNAME_MODES.map(m => {
           const checked = value === m.mode
+          const suffix = ({ ip_only: 'ipOnly', record_only: 'recordOnly', record_filter: 'recordFilter', scan_all: 'scanAll' } as const)[m.mode]
+          const label = t(`projects.ipHostname.mode.${suffix}.label` as never)
+          const summary = t(`projects.ipHostname.mode.${suffix}.summary` as never)
+          const badge = m.badge === 'DEFAULT' ? t('projects.ipHostname.badge.default') : m.badge === 'NEEDS CONFIRM' ? t('projects.ipHostname.badge.needsConfirm') : null
           const reason = disabledReasons[m.mode]
           const summaryId = `${idBase}-${m.mode}-summary`
           return (
@@ -64,16 +70,16 @@ export function IpHostnameModeCards({
                 />
                 <span className={styles.text}>
                   <span className={styles.head}>
-                    <span className={styles.title}>{m.label}</span>
-                    {m.badge && (
+                    <span className={styles.title}>{label}</span>
+                    {badge && (
                       <span className={`${styles.badge} ${m.badge === 'NEEDS CONFIRM' ? styles.badgeWarn : ''}`}>
                         {m.badge === 'NEEDS CONFIRM' && <AlertTriangle size={11} aria-hidden="true" />}
-                        {m.badge}
+                        {badge}
                       </span>
                     )}
                   </span>
                   <span id={summaryId} className={styles.summary}>
-                    {m.summary}
+                    {summary}
                     {reason && <span className={styles.reason}> {reason}</span>}
                   </span>
                 </span>
@@ -81,12 +87,12 @@ export function IpHostnameModeCards({
               <button
                 type="button"
                 className={styles.helpButton}
-                aria-label={`How '${m.label}' works`}
+                aria-label={t('projects.ipHostname.how').replace('{mode}', label)}
                 aria-haspopup="dialog"
                 onClick={() => setInfoMode(m.mode)}
               >
                 <HelpCircle size={14} aria-hidden="true" />
-                <span className={styles.helpText}>How</span>
+                <span className={styles.helpText}>{t('projects.ipHostname.help')}</span>
               </button>
             </div>
           )
