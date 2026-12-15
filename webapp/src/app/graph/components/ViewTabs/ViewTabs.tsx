@@ -120,9 +120,10 @@ export function parseTableViewMode(raw: string | null | undefined): TableViewMod
  * cannot push the dropdown wider than the menu.
  */
 function UnseenBadge({ count }: { count?: number }) {
+  const { t } = useI18n()
   if (!count || count < 1) return null
   return (
-    <span className={styles.unseenBadge} title={`${count.toLocaleString()} new or updated since you last looked`}>
+    <span className={styles.unseenBadge} title={t('graph.viewTabs.unseenBadgeTitle').replace('{count}', count.toLocaleString())}>
       {count > 999 ? '999+' : count}
     </span>
   )
@@ -157,12 +158,15 @@ export interface NodeFilterStatus {
  * something new to look at.
  */
 function ArmedBadge({ status }: { status?: NodeFilterStatus | null }) {
+  const { t } = useI18n()
   if (!status?.armed) return null
   const rules = status.activeRules
   const kinds = status.activeKinds
-  const title =
-    `${rules} rule${rules === 1 ? '' : 's'} in ${kinds} kind${kinds === 1 ? '' : 's'} ` +
-    `will be applied to the next recon scan (${status.mode})`
+  const mode = t(status.mode === 'denylist' ? 'graph.viewTabs.denylist' : 'graph.viewTabs.allowlist')
+  const title = t('graph.viewTabs.armedBadgeTitle')
+    .replace('{rules}', String(rules))
+    .replace('{kinds}', String(kinds))
+    .replace('{mode}', mode)
   return (
     <span className={styles.armedBadge} title={title} aria-label={title}>
       {rules > 999 ? '999+' : rules}
