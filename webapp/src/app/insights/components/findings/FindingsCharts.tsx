@@ -86,19 +86,19 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
         foot={t('insights.chartBarFilters')}>
         {d.blockers === null ? <Unreadable /> : blockers.length ? <HBars c={c} data={blockers} cat="blocker" val="count" color={dispColor(c, 'candidate')} catWidth={196} barSize={11} name="Candidates"
           onClick={r => filter({ disp: 'candidate', blocker: String(r.blocker) })} />
-          : <div className={cx('empty')}>No candidate is waiting on a gate.</div>}
+          : <div className={cx('empty')}{t('insights.chartNoCandidateWaiting')}</div>}
       </ChartCard>
       <ChartCard span={4} source="Priority Board" q={t('insights.chartWhoRank')} id="chart-decided-by"
         sub={t('insights.chartLayerSetValues')}
         table={{ cols: [t('insights.chartLayerVerdict'), t('insights.chartFindings')], rows: [...decParts.map(p => [p.label, p.value]), ...aiParts.map(p => [t('insights.chartReviewPrefix').replace('{label}', p.label), p.value])], onRow: i => { if (i < 3) filter({ decided: decParts[i].key }) } }}
         foot={t('insights.chartPersonOutranks')}>
-        {d.decidedBy === null ? <Unreadable /> : !decParts.some(p => p.value) ? <div className={cx('empty')}>No final values yet: nothing was scored or decided.</div> : (
+        {d.decidedBy === null ? <Unreadable /> : !decParts.some(p => p.value) ? <div className={cx('empty')}{t('insights.chartNoFinalDecision')}</div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 2 }}>
-            <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>Decided by</div><SegBar parts={decParts} tall /><div style={{ marginTop: 8 }}><Legend items={decParts} /></div></div>
-            <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>Review verdicts · {reviewed} reviewed</div><SegBar parts={aiParts} /><div style={{ marginTop: 8 }}><Legend items={aiParts} /></div></div>
+            <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}{t('insights.chartDecidedBy')}</div><SegBar parts={decParts} tall /><div style={{ marginTop: 8 }}><Legend items={decParts} /></div></div>
+            <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>{t('insights.chartReviewVerdicts').replace('{count}', String(reviewed))}</div><SegBar parts={aiParts} /><div style={{ marginTop: 8 }}><Legend items={aiParts} /></div></div>
             <p className={cx('para')} style={{ fontSize: 11, margin: 0 }}>
-              An AI false positive stays a counted candidate.
-              {d.aiFlagged !== null && ai.false_positive > d.aiFlagged ? ` ${ai.false_positive - d.aiFlagged} of its ${ai.false_positive} verdicts no longer apply (resolved, proven or decided).` : ''}
+              {t('insights.chartAiFalsePositive')}
+              {d.aiFlagged !== null && ai.false_positive > d.aiFlagged ? ` ${t('insights.chartVerdictsNoLongerApply').replace('{count}', String(ai.false_positive - d.aiFlagged)).replace('{total}', String(ai.false_positive))}` : ''}
             </p>
           </div>
         )}
@@ -124,10 +124,10 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
   const scatter = d.scatter ?? []
   return (
     <>
-      <section className={cx('chart-group')} aria-label="How the board scored them">
-        <div className={cx('chart-group-h')}><h3>How the board scored them</h3><p>The four factors behind each ranked finding, and where the scores fall</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.chartBoardScoreAria')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.chartBoardScoreTitle')}</h3><p>{t('insights.chartBoardScoreDesc')}</p></div>
         <div className={cx('chart-grid')}>
-          <ChartCard span={7} source="Priority Board" q="How likely, how damaging?" id="chart-scatter"
+          <ChartCard span={7} source="Priority Board" q={t('insights.chartHowLikelyDamaging')} id="chart-scatter"
             sub="Each ranked finding (top 400 by score) by exploit likelihood (L) and impact (I); dot size is reach (R), colour its tier."
             legend={d.ranked ? tiers : undefined}
             table={{ cols: ['Finding', 'L', 'I', 'R', 'Tier'], rows: scatter.slice(0, 40).map(p => [p.name, p.L, p.I, p.R, p.tier]), onRow: i => open(scatter[i].id) }}
@@ -142,7 +142,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
                     <div className={cx('tt-row')}><b>{Number(p.L).toFixed(2)}</b><span>L</span><b>{Number(p.I).toFixed(2)}</b><span>I</span><b>{Number(p.R).toFixed(2)}</b><span>R</span></div>
                   </>)} />}
           </ChartCard>
-          <ChartCard span={5} source="Priority Board" q="How are scores distributed?" id="chart-histogram"
+          <ChartCard span={5} source="Priority Board" q={t('insights.chartScoreDistribution')} id="chart-histogram"
             sub="Final priority score of ranked findings in steps of 5, coloured by tier band (25 × tier + 25 × risk: each band is 25 points wide)."
             legend={d.ranked ? tiers : undefined}
             table={{ cols: ['Score', 'Findings'], rows: hist.map(h => [h.bucket, h.count]), onRow: i => filter({ tier: bucketTier(hist[i].lo) }) }}
@@ -156,50 +156,50 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
         </div>
       </section>
 
-      <section className={cx('chart-group')} aria-label="Where they come from">
-        <div className={cx('chart-group-h')}><h3>Where they come from</h3><p>Finding types, the tools behind them, and whether leaked secrets still work · a bar filters the worklist above</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.chartWhereFromAria')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.chartWhereFromTitle')}</h3><p>{t('insights.chartWhereFromDesc')}</p></div>
         <div className={cx('chart-grid')}>
-          <ChartCard span={4} source="Priority Board" q="Which finding types make up the board?" sub="The eight finding labels, split by disposition." legend={disp} id="chart-types"
+          <ChartCard span={4} source="Priority Board" q={t('insights.chartFindingTypes')} sub="The eight finding labels, split by disposition." legend={disp} id="chart-types"
             table={{ cols: ['Type', ...disp.map(x => x.label)], rows: byLabel.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ label: byLabel[i].label }) }}
             foot="A segment filters the worklist">
             {d.byLabel === null ? <Unreadable /> : byLabel.length ? <HStack c={c} data={byLabel} cat="name" series={disp} catWidth={128} onClick={(r, key) => filter({ label: String(r.label), disp: key as Disposition })} />
-              : <div className={cx('empty')}>No counted finding.</div>}
+              : <div className={cx('empty')}{t('insights.chartNoCountedFinding')}</div>}
           </ChartCard>
-          <ChartCard span={4} source="Priority Board" q="Which tools found them?" sub="Top sources (finding.source), split by disposition." legend={disp} id="chart-sources"
+          <ChartCard span={4} source="Priority Board" q={t('insights.chartToolsFound')} sub="Top sources (finding.source), split by disposition." legend={disp} id="chart-sources"
             table={{ cols: ['Source', ...disp.map(x => x.label)], rows: sources.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ source: sources[i].source }) }}
             foot="A segment filters the worklist">
             {d.sources === null ? <Unreadable /> : sources.length ? <HStack c={c} data={sources} cat="name" series={disp} catWidth={112} onClick={(r, key) => filter({ source: String(r.source), disp: key as Disposition })} />
               : <div className={cx('empty')}>No counted finding.</div>}
           </ChartCard>
-          <ChartCard span={4} source="Graph" q="Are leaked secrets live?" sub="validation_status, read per label: the two value sets differ. Never checked is not “not live”." id="chart-secrets"
+          <ChartCard span={4} source="Graph" q={t('insights.chartSecretsLive')} sub="validation_status, read per label: the two value sets differ. Never checked is not “not live”." id="chart-secrets"
             legend={secKeys}
             table={{ cols: ['Type', ...secKeys.map(k => k.label)], rows: secretRows.map(r => [r.name, ...SECRET_BUCKETS.map(k => r[k])]), onRow: i => filter({ label: secretRows[i].label }) }}
             foot="Rejected credentials are resolved (inactive) on the board">
             {d.secretRows === null ? <Unreadable /> : secretRows.some(r => sum(r, SECRET_BUCKETS) > 0)
               ? <HStack c={c} data={secretRows} cat="name" series={secKeys} catWidth={86} barSize={28} height={150} onClick={r => filter({ label: String(r.label) })} />
-              : <div className={cx('empty')}>No secret with a validation status.</div>}
+              : <div className={cx('empty')}{t('insights.chartNoSecretValidation')}</div>}
           </ChartCard>
         </div>
       </section>
 
-      <section className={cx('chart-group')} aria-label="What to fix first">
-        <div className={cx('chart-group-h')}><h3>What to fix first</h3><p>The fixes worth the most, and the hosts carrying the most open work</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.chartFixFirstAria')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.chartFixFirstTitle')}</h3><p>{t('insights.chartFixFirstDesc')}</p></div>
         <div className={cx('chart-grid')}>
-          <ChartCard span={7} source="Priority Board" q="Which fixes close the most findings?" id="chart-fixes"
+          <ChartCard span={7} source="Priority Board" q={t('insights.chartFixesClose')} id="chart-fixes"
             sub="Open findings grouped by triage_group_key: one problem, one fix. The longest bars are the fixes worth the most."
             legend={openDisp}
             table={{ cols: ['Fix', 'Reportable', 'Candidate', 'Info', 'Hosts'], rows: fixes.map(g => [g.fix ?? g.key, g.reportable, g.candidate, g.info, g.hosts]), onRow: i => open(fixes[i].best) }}
             foot="A bar opens the fix's most urgent finding · Group by fix lists them all">
             {d.fixes === null ? <Unreadable /> : fixes.length ? <HStack c={c} data={fixes} cat="name" series={openDisp} catWidth={268} barSize={12} onClick={r => open(String(r.best))} />
-              : <div className={cx('empty')}>No fix groups yet: a triage run writes them.</div>}
+              : <div className={cx('empty')}{t('insights.chartNoFixGroups')}</div>}
           </ChartCard>
-          <ChartCard span={5} source="Priority Board" q="Which hosts carry the most open findings?" id="chart-hosts"
+          <ChartCard span={5} source="Priority Board" q={t('insights.chartHostsCarry')} id="chart-hosts"
             sub="Counted findings that are not excluded, by the host the board row names (triage_host, else the finding's parent)."
             legend={openDisp}
             table={{ cols: ['Host', 'Reportable', 'Candidate', 'Info', 'Total'], rows: hosts.map(h => [h.host || '(no host)', h.reportable, h.candidate, h.info, h.total]), onRow: i => filter({ host: hosts[i].host }) }}
             foot="A bar filters the worklist to the host">
             {d.hosts === null ? <Unreadable /> : hosts.length ? <HStack c={c} data={hosts} cat="name" series={openDisp} catWidth={180} barSize={12} onClick={r => filter({ host: String(r.host) })} />
-              : <div className={cx('empty')}>No open finding.</div>}
+              : <div className={cx('empty')}{t('insights.chartNoOpenFinding')}</div>}
           </ChartCard>
         </div>
       </section>
