@@ -639,7 +639,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>{t('settings.name')}</th>
+                <th>{t('settings.mcpName')}</th>
                 <th>{t('settings.transport')}</th>
                 <th>{t('settings.tools')}</th>
                 <th>{t('settings.enabled')}</th>
