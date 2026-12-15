@@ -114,29 +114,40 @@ export function fixGroups(rows: WorkRow[]): FixGroup[] {
     .sort((a, b) => (b.best.f.triage_priority_score ?? -1) - (a.best.f.triage_priority_score ?? -1) || a.key.localeCompare(b.key))
 }
 
-const PROOF_LINE: Record<string, string> = {
-  'GVM active check': 'Proven by a GVM active check',
-  [AGENT_PROOF_KIND]: 'Demonstrated by the RedAmon agent',
-  'Agent exploit': 'Proven by the agent (exploit)',
-  'Agent confirmed': 'Proven by the agent (CONFIRMS)',
-  'Provider validated': 'Proven: the provider accepted it',
-  'Malicious verdict': 'Proven: listed as malware',
-  'Proven CVE': 'Proven: its CVE was exploited',
+const PROOF_LINE: Record<string, { key: import('@/i18n/messages').MessageKey; fallback: string }> = {
+  'GVM active check': { key: 'insights.proofGvmActiveCheck', fallback: 'Proven by a GVM active check' },
+  [AGENT_PROOF_KIND]: { key: 'insights.proofDemonstratedAgent', fallback: 'Demonstrated by the RedAmon agent' },
+  'Agent exploit': { key: 'insights.proofAgentExploit', fallback: 'Proven by the agent (exploit)' },
+  'Agent confirmed': { key: 'insights.proofAgentConfirmed', fallback: 'Proven by the agent (CONFIRMS)' },
+  'Provider validated': { key: 'insights.proofProviderValidated', fallback: 'Proven: the provider accepted it' },
+  'Malicious verdict': { key: 'insights.proofMaliciousVerdict', fallback: 'Proven: listed as malware' },
+  'Proven CVE': { key: 'insights.proofCveExploited', fallback: 'Proven: its CVE was exploited' },
 }
 
 /** The line under a disposition chip: why it sits in that column, in the board's words. */
-export function dispositionLine(r: WorkRow, proofKind?: string | null): string {
+export function dispositionLine(
+  r: WorkRow,
+  proofKind?: string | null,
+  translate?: (key: import('@/i18n/messages').MessageKey) => string,
+): string {
   const f = r.f
+  const tr = (key: import('@/i18n/messages').MessageKey, fallback: string) => translate ? translate(key) : fallback
   if (r.disposition === 'reportable') {
-    if (f.triage_tier_rule === 'proven') return (proofKind && PROOF_LINE[proofKind]) || 'Proven (stored rule “proven”)'
-    return `Confirmed by a person${f.decided_via === 'mcp' ? ' (MCP)' : ''}`
+    if (f.triage_tier_rule === 'proven') {
+      const proof = proofKind ? PROOF_LINE[proofKind] : undefined
+      return proof ? tr(proof.key, proof.fallback) : tr('insights.provenStoredRule', 'Proven (stored rule “proven”)')
+    }
+    return `${tr('insights.confirmedByPerson', 'Confirmed by a person')}${f.decided_via === 'mcp' ? ' (MCP)' : ''}`
   }
   if (r.disposition === 'candidate') return r.blocker ?? BLOCKER_NOT_TRIAGED
-  if (r.disposition === 'info') return f.public_client_key ? 'public by design' : 'no impact, even if real'
-  // Before the tier rule: a Same as on a finding no run scored has none.
-  if (personDuplicate(f)) return `Same as ${duplicateTargetText(f)}`
+  if (r.disposition === 'info') return f.public_client_key
+    ? tr('insights.publicByDesign', 'public by design')
+    : tr('insights.noImpact', 'no impact, even if real')
+  if (personDuplicate(f)) return tr('insights.sameAs', 'Same as {target}').replace('{target}', duplicateTargetText(f))
   if (f.triage_tier_rule) return f.triage_tier_rule
-  return personDecided(f) ? 'marked a false positive by a person' : `resolved (${f.triage_state ?? 'closed'})`
+  return personDecided(f)
+    ? tr('insights.markedFalsePositive', 'marked a false positive by a person')
+    : tr('insights.resolvedState', 'resolved ({state})').replace('{state}', f.triage_state ?? 'closed')
 }
 
 type Filters = Pick<InsightsState, 'disp' | 'tier' | 'label' | 'source' | 'decided' | 'host' | 'blocker' | 'q'>
