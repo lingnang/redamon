@@ -151,7 +151,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) },
         `logs_${projectId}.zip`, t('graph.logs.archiveFailed'), signal,
       )
-      if (failure) void alertError(failure, 'Download failed')
+      if (failure) void alertError(failure, t('graph.logs.downloadFailedTitle'))
     } finally {
       setBusy(null)
     }
@@ -160,8 +160,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
   const remove = async (targets: LogEntry[]) => {
     if (targets.length === 0) return
     const ok = await dangerConfirm(
-      `Delete ${plural(targets.length, 'log', 'logs')}? Their files are removed from the server's logs folder, `
-        + 'and the record of who ran what goes with them. This cannot be undone.',
+      t('graph.logs.deleteConfirm').replace('{count}', String(targets.length)),
       t('graph.logs.deleteLogs'),
       { confirmLabel: t('graph.logs.delete') },
     )
@@ -178,11 +177,11 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
         return
       }
       const result = await res.json() as LogsDeleteResult
-      if (result.deleted.length > 0) toast.success(`Deleted ${plural(result.deleted.length, 'log', 'logs')}.`)
+      if (result.deleted.length > 0) toast.success(t('graph.logs.deletedCount').replace('{count}', String(result.deleted.length)))
       if (result.refused.length > 0) void alertWarning(refusalSummary(result.refused), t('graph.logs.someNotDeleted'))
       if (viewingId && result.deleted.includes(viewingId)) setViewingId(null)
     } catch (err) {
-      void alertError(toApiError(err, 'Could not delete the logs').message, 'Delete failed')
+      void alertError(toApiError(err, t('graph.logs.deleteFailed')).message, t('graph.logs.deleteFailedTitle'))
     } finally {
       setBusy(null)
       void refresh()
