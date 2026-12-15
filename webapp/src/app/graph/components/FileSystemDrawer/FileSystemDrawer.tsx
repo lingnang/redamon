@@ -26,6 +26,7 @@ import {
   Globe,
 } from 'lucide-react'
 import { Drawer } from '@/components/ui/Drawer'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useAlertModal, WikiInfoButton } from '@/components/ui'
 import { ApiError, errorMessage, fetchJson, readApiError, toApiError } from '@/lib/apiError'
 import { buildTarBlob } from '@/lib/workspaceUpload/tar'
@@ -186,6 +187,7 @@ export function FileSystemDrawer({
   initialPath = '.',
   initialTab = 'files',
 }: FileSystemDrawerProps) {
+  const { t } = useI18n()
   // RedAmon-styled modal dialogs (replaces browser-native alert/confirm).
   // Provider is mounted in app/layout.tsx.
   const { alertError, alertWarning, dangerConfirm } = useAlertModal()
@@ -1019,7 +1021,7 @@ export function FileSystemDrawer({
             <button
               className={styles.actionBtn}
               onClick={closePreview}
-              title="Back to files"
+              title={t('graph.fs.backToFiles')}
             >
               <ArrowLeft size={14} />
             </button>
@@ -1034,13 +1036,13 @@ export function FileSystemDrawer({
               <span className={styles.previewTruncated}>· truncated</span>
             )}
           </div>
-          {previewLoading && <div className={styles.loading}>Loading…</div>}
+          {previewLoading && <div className={styles.loading}>{t('graph.fs.loading')}</div>}
           {previewError && <div className={styles.error}>Error: {previewError}</div>}
           {!previewLoading && !previewError && previewing.isBinary && (
             <div className={styles.previewBinary}>
               <AlertTriangle size={16} />
               <div>Binary file ({formatSize(previewing.size)}).</div>
-              <div>Use Download to inspect locally.</div>
+              <div>{t('graph.fs.downloadToInspect')}</div>
             </div>
           )}
           {!previewLoading && !previewError && !previewing.isBinary && (
@@ -1057,7 +1059,7 @@ export function FileSystemDrawer({
               <button
                 className={styles.crumb}
                 onClick={() => setCurrentPath('.')}
-                title="Project root"
+                title={t('graph.fs.projectRoot')}
               >
                 /workspace
               </button>
@@ -1092,7 +1094,7 @@ export function FileSystemDrawer({
             <button
               className={styles.actionBtn}
               onClick={() => fetchEntries(currentPath)}
-              title="Refresh"
+              title={t('graph.fs.refresh')}
             >
               <RefreshCw size={12} />
             </button>
@@ -1151,16 +1153,16 @@ export function FileSystemDrawer({
             <input
               className={styles.filterInput}
               type="text"
-              placeholder="Filter files…"
+              placeholder={t('graph.fs.filterFiles')}
               value={filterText}
               onChange={(ev) => setFilterText(ev.target.value)}
-              aria-label="Filter files"
+              aria-label={t('graph.fs.filterFiles')}
             />
             {filterText && (
               <button
                 className={styles.actionBtn}
                 onClick={() => setFilterText('')}
-                title="Clear filter"
+                title={t('graph.fs.clearFilter')}
               >
                 <XCircle size={12} />
               </button>
@@ -1369,7 +1371,7 @@ export function FileSystemDrawer({
       {tab === 'jobs' && (
         <>
           <div className={styles.breadcrumb}>
-            <span style={{ flex: 1 }}>Background jobs</span>
+            <span style={{ flex: 1 }}>{t('graph.fs.backgroundJobs')}</span>
             <button
               className={styles.actionBtn}
               onClick={() => fetchJobs()}
@@ -1383,7 +1385,7 @@ export function FileSystemDrawer({
           {!jobsError && (
             <div className={styles.jobList}>
               {jobs.length === 0 ? (
-                <div className={styles.empty}>No background jobs.</div>
+                <div className={styles.empty}>{t('graph.fs.noBackgroundJobs')}</div>
               ) : (
                 jobs.map((j) => (
                   <div key={j.job_id} className={styles.job}>
@@ -1404,7 +1406,7 @@ export function FileSystemDrawer({
                       <button
                         className={styles.actionBtn}
                         onClick={() => handleViewJobLog(j)}
-                        title="View log in Files tab"
+                        title={t('graph.fs.viewLog')}
                       >
                         <Eye size={12} />
                       </button>
@@ -1412,7 +1414,7 @@ export function FileSystemDrawer({
                         <button
                           className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                           onClick={() => handleCancelJob(j)}
-                          title="Cancel job"
+                          title={t('graph.fs.cancelJob')}
                         >
                           <XCircle size={12} />
                         </button>
@@ -1531,7 +1533,7 @@ export function FileSystemDrawer({
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <Info size={18} />
-              <span>Properties</span>
+              <span>{t('graph.fs.properties')}</span>
             </div>
             <div className={styles.modalBody}>
               {propertiesLoading && <div>Loading…</div>}
@@ -1542,15 +1544,15 @@ export function FileSystemDrawer({
                 <table className={styles.propertiesTable}>
                   <tbody>
                     <tr>
-                      <th>Path</th>
+                      <th>{t('graph.fs.path')}</th>
                       <td><code>{propertiesFor.path}</code></td>
                     </tr>
-                    <tr><th>Type</th><td>{propertiesFor.type}</td></tr>
+                    <tr><th>{t('graph.fs.type')}</th><td>{propertiesFor.type}</td></tr>
                     {propertiesFor.type !== 'dir' && (
-                      <tr><th>Size</th><td>{formatSize(propertiesFor.size)} ({propertiesFor.size} B)</td></tr>
+                      <tr><th>{t('graph.fs.size')}</th><td>{formatSize(propertiesFor.size)} ({propertiesFor.size} B)</td></tr>
                     )}
-                    <tr><th>Modified</th><td>{formatMtime(propertiesFor.mtime)}</td></tr>
-                    <tr><th>Mode</th><td><code>{propertiesFor.mode}</code></td></tr>
+                    <tr><th>{t('graph.fs.modified')}</th><td>{formatMtime(propertiesFor.mtime)}</td></tr>
+                    <tr><th>{t('graph.fs.mode')}</th><td><code>{propertiesFor.mode}</code></td></tr>
                     {propertiesFor.sha256 && (
                       <tr>
                         <th>SHA-256</th>
@@ -1559,20 +1561,20 @@ export function FileSystemDrawer({
                     )}
                     {propertiesFor.target && (
                       <tr>
-                        <th>Symlink target</th>
+                        <th>{t('graph.fs.symlinkTarget')}</th>
                         <td><code>{propertiesFor.target}</code></td>
                       </tr>
                     )}
                     {propertiesFor.import && (
                       <>
                         <tr>
-                          <th>Imported from</th>
+                          <th>{t('graph.fs.importedFrom')}</th>
                           <td><code>{propertiesFor.import.host}{propertiesFor.import.sourcePath}</code></td>
                         </tr>
-                        <tr><th>Source</th><td>{importKindLabel(propertiesFor.import.kind)}</td></tr>
+                        <tr><th>{t('graph.fs.source')}</th><td>{importKindLabel(propertiesFor.import.kind)}</td></tr>
                         {propertiesFor.import.ref && (
                           <tr>
-                            <th>Ref</th>
+                            <th>{t('graph.fs.ref')}</th>
                             <td>
                               {propertiesFor.import.ref}
                               {propertiesFor.import.commit7 && <> · <code>{propertiesFor.import.commit7}</code></>}
@@ -1581,16 +1583,16 @@ export function FileSystemDrawer({
                         )}
                         {propertiesFor.import.fetchedAt && (
                           <tr>
-                            <th>Fetched</th>
+                            <th>{t('graph.fs.fetched')}</th>
                             <td title={propertiesFor.import.fetchedAt}>{formatMtime(propertiesFor.import.fetchedAt)}</td>
                           </tr>
                         )}
                         <tr>
-                          <th>Re-sync</th>
+                          <th>{t('graph.fs.resync')}</th>
                           <td>
                             {propertiesFor.import.resyncable
-                              ? 'Available'
-                              : 'Not available: its link had a query string, which is not stored'}
+                              ? t('graph.fs.available')
+                              : t('graph.fs.resyncUnavailable')}
                           </td>
                         </tr>
                       </>
@@ -1623,7 +1625,7 @@ export function FileSystemDrawer({
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <AlertTriangle size={18} />
-              <span>File already exists</span>
+              <span>{t('graph.fs.fileExists')}</span>
             </div>
             <div className={styles.modalBody}>
               <code>{overwritePending.file.name}</code> already exists in{' '}
@@ -1657,11 +1659,11 @@ export function FileSystemDrawer({
       position="left"
       mode="overlay"
       width={`${drawerWidth}px`}
-      title="Agent Workspace"
+      title={t('graph.fs.agentWorkspace')}
       headerActions={
         <WikiInfoButton
           target="https://github.com/samugit83/redamon/wiki/Agent-Workspace"
-          title="Open Agent Workspace wiki page"
+          title={t('graph.fs.openWiki')}
         />
       }
       resizable
