@@ -462,7 +462,7 @@ export const JsReconTable = memo(function JsReconTable({
       const fresh = client.getQueryState(queryKey)?.isInvalidated === true
       try {
         return await fetchJson<JsReconData>(
-          `/api/js-recon/${projectId}/download${fresh ? '?fresh=1' : ''}`, { signal }, LOAD_FAILED)
+          `/api/js-recon/${projectId}/download${fresh ? '?fresh=1' : ''}`, { signal }, t('graph.jsRecon.loadFailed'))
       } catch (e) {
         if (e instanceof ApiError && e.status === 404) return null
         throw e
