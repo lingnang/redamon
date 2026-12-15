@@ -51,10 +51,6 @@ export async function readPickedFiles(files: File[]): Promise<PickedFile[]> {
 
 const PREVIEW_LINES = 60
 
-const SOURCE_TAG: Partial<Record<NonNullable<DraftRow['nameSource']>, string>> = {
-  frontmatter: 'frontmatter', heading: 'heading', file: 'file name', ai: 'AI',
-}
-
 export const CREDENTIALS_TEXT = 'This file holds a key or token, so it was not sent to the model. Type the name and description.'
 export const AI_FAILED_TEXT = 'The AI could not write this one. Type it, or try again.'
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -186,7 +182,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     if (!list.length) return
     const picked = await readPickedFiles(list)
     // Read from the rows as they are now: the reducer itself runs later, during render.
-    if (appendFiles(rowsRef.current, picked, { existingCount, nextKey: () => '' }).cut) setBanner(CUT_TEXT)
+    if (appendFiles(rowsRef.current, picked, { existingCount, nextKey: () => '' }).cut) setBanner(t('settings.skillUpload.cutBatch'))
     dispatch((all) => appendFiles(all, picked, { existingCount, nextKey }).rows)
   }, [existingCount, nextKey])
 
@@ -510,8 +506,8 @@ function RowView({
     description: `${row.key}-description-status`,
   }
   const kb = Math.max(1, Math.round(row.chars / 1024))
-  const nameTag = row.nameSource ? SOURCE_TAG[row.nameSource] : undefined
-  const descriptionTag = row.descriptionSource ? SOURCE_TAG[row.descriptionSource] : undefined
+  const nameTag = row.nameSource ? t(`settings.skillUpload.source.${row.nameSource}` as Parameters<typeof t>[0]) : undefined
+  const descriptionTag = row.descriptionSource ? t(`settings.skillUpload.source.${row.descriptionSource}` as Parameters<typeof t>[0]) : undefined
   const suggestion = row.serverError?.suggestion ?? (row.nameCheck.state === 'taken' || row.nameCheck.state === 'duplicate'
     ? row.nameCheck.suggestion : null)
   const counted = cleanSkillText(row.description).length
