@@ -69,7 +69,7 @@ export function CredentialDrawer({
   onToggleVisibility,
   onChange,
 }: CredentialDrawerProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const fields = useMemo(() => groups.flatMap(g => g.fields), [groups])
 
   const setCount = fields.filter(f => isSet(f.name)).length
@@ -168,8 +168,9 @@ export function CredentialDrawer({
                     <KeyRow
                       key={field.name}
                       field={field}
-                      label={solo ? (t(`settings.credentialField.${field.name}.label` as Parameters<typeof t>[0]) || shortCredentialLabel(field.label))
-                        : labelUnder(groupLabel, t(`settings.credentialField.${field.name}.label` as Parameters<typeof t>[0]) || shortCredentialLabel(field.label))}
+                      label={locale === 'zh-CN'
+                        ? (field.name.startsWith('trufflehog') && solo ? `${groupLabel} ${t(`settings.credentialField.${field.name}.label` as Parameters<typeof t>[0]) || shortCredentialLabel(field.label)}` : t(`settings.credentialField.${field.name}.label` as Parameters<typeof t>[0]) || shortCredentialLabel(field.label))
+                        : solo ? shortCredentialLabel(field.label) : labelUnder(group.label, shortCredentialLabel(field.label))}
                       hint={t(`settings.credentialField.${field.name}.hint` as Parameters<typeof t>[0]) || field.hint}
                       note={solo ? alsoUsedBy.join(', ') : ''}
                       // Under a card head the requirement is already stated; a
