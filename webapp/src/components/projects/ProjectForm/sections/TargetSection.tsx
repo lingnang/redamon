@@ -1014,10 +1014,10 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     /** The LLM | Jev engine switch. Absent where Jev must not decide: the
                         Nuclei false-positive filter deletes findings from target-controlled bytes. */
                     engineField?: 'ffufAiUseJev' | 'nucleiTagsAiUseJev' | 'wafAiUseJev' | 'takeoverAiUseJev'
-                    label: tr('projects.aiHook.ffufAiExtensions.label'),
+                    label: string
                     /** One line under the label; the full text stays in the info tooltip. */
-                    summary: tr('projects.aiHook.ffufAiExtensions.summary'),
-                    description: tr('projects.aiHook.ffufAiExtensions.description'),
+                    summary: string
+                    description: string
                   }> = [
                     {
                       field: 'ffufAiExtensions',
@@ -1061,9 +1061,9 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     field: 'ffufJevBasePaths' | 'httpxJevPageType' | 'resourceEnumJevToolHealth' | 'hakrawlerJevSeedOrder'
                       | 'serializedScanJevRank' | 'routeExposureJevRank' | 'routeExposureJevWallCheck'
                       | 'routeExposureJevAssess'
-                    label: tr('projects.aiHook.ffufJevBasePaths.label'),
-                    summary: tr('projects.aiHook.ffufJevBasePaths.summary'),
-                    description: tr('projects.aiHook.ffufJevBasePaths.description'),
+                    label: string
+                    summary: string
+                    description: string
                   }> = [
                     {
                       field: 'httpxJevPageType',
