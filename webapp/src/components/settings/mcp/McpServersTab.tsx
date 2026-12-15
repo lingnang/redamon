@@ -435,7 +435,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       }
       await saved(r)
     } catch (e) {
-      setTopLevelError(toApiError(e, isNew ? 'Failed to add the MCP Tool Plugin' : 'Failed to update the MCP Tool Plugin').message)
+      setTopLevelError(toApiError(e, isNew ? tr('settings.addMcpPluginFailed') : tr('settings.updateMcpPluginFailed')).message)
     } finally {
       setSaving(false)
     }
