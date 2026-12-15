@@ -2,13 +2,16 @@
 
 import { memo } from 'react'
 import { SEVERITY_COLORS, type RemediationSeverity } from '@/lib/cypherfix-types'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SeverityBadgeProps {
   severity: RemediationSeverity
 }
 
 export const SeverityBadge = memo(function SeverityBadge({ severity }: SeverityBadgeProps) {
+  const { t } = useI18n()
   const color = SEVERITY_COLORS[severity] || SEVERITY_COLORS.medium
+  const label = t(({ critical: 'cypherfix.criticalSeverity', high: 'cypherfix.high', medium: 'cypherfix.medium', low: 'cypherfix.low', info: 'cypherfix.info' } as const)[severity])
 
   return (
     <span
@@ -35,7 +38,7 @@ export const SeverityBadge = memo(function SeverityBadge({ severity }: SeverityB
           background: color,
         }}
       />
-      {severity}
+      {label}
     </span>
   )
 })
