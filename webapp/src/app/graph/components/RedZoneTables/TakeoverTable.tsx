@@ -24,6 +24,7 @@ import {
 } from './formatters'
 import { normalizeSeverity } from './types'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface TakeoverRow {
   nodeId: string | null
@@ -85,6 +86,7 @@ function VerdictChip({ verdict }: { verdict: string }) {
 interface Props { projectId: string | null }
 
 export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<TakeoverRow>('takeover', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -116,11 +118,11 @@ export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
 
   return (
     <RedZoneTableShell
-      title="Subdomain Takeover Watchlist"
+      title={t('graph.redZone.takeover.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search hostname, provider, CNAME target..."
+      searchPlaceholder={t('graph.redZone.takeover.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -128,23 +130,23 @@ export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No takeover findings yet. Enable Subdomain Takeover in project settings and run recon."
+      emptyLabel={t('graph.redZone.takeover.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Hostname</th>
-            <th>Found by</th>
-            <th>CNAME Target</th>
-            <th>Provider</th>
-            <th>Method</th>
-            <th>Verdict</th>
-            <th>Conf.</th>
-            <th>Severity</th>
-            <th>Sources</th>
+            <th>{t('graph.redZone.takeover.header1')}</th>
+            <th>{t('graph.redZone.takeover.header2')}</th>
+            <th>{t('graph.redZone.takeover.header3')}</th>
+            <th>{t('graph.redZone.takeover.header4')}</th>
+            <th>{t('graph.redZone.takeover.header5')}</th>
+            <th>{t('graph.redZone.takeover.header6')}</th>
+            <th>{t('graph.redZone.takeover.header7')}</th>
+            <th>{t('graph.redZone.takeover.header8')}</th>
+            <th>{t('graph.redZone.takeover.header9')}</th>
             <th>#</th>
-            <th>Evidence</th>
+            <th>{t('graph.redZone.takeover.header10')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
