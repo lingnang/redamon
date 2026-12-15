@@ -263,9 +263,9 @@ export default function AiAttackSurfacePage() {
                   {card.name}
                   {isRunning && <Loader2 size={15} className={styles.spin} />}
                 </span>
-                <span className={styles.cardStyle}>{card.style}</span>
+                <span className={styles.cardStyle}>{({ 'single-shot': tr('gauntlet.style.singleShot'), 'multi-turn': tr('gauntlet.style.multiTurn'), scan: tr('gauntlet.style.scan'), eval: tr('gauntlet.style.eval') } as Record<string, string>)[card.style] ?? card.style}</span>
               </div>
-              <div className={styles.cardPurpose}>{card.purpose}</div>
+              <div className={styles.cardPurpose}>{tr(`gauntlet.tool.${card.id}.purpose` as never)}</div>
               <div className={styles.cardMeta}>
                 <span className={styles.requires}>
                   {tr('gauntlet.requires')} {card.requires}{!hasChat && card.available ? ` (${tr('gauntlet.noneFound')})` : ''}
@@ -345,7 +345,7 @@ export default function AiAttackSurfacePage() {
                 <option value="llm-chat">llm-chat</option>
                 <option value="llm-completion">llm-completion</option>
               </select>
-              <input type="text" placeholder="model (required, e.g. qwen2.5:0.5b)" value={customModel}
+              <input type="text" placeholder={tr('gauntlet.modelPlaceholder')} value={customModel}
                      onChange={(e) => setCustomModel(e.target.value)} className={styles.customModel} />
               <button type="button" className={styles.addBtn} onClick={addCustomTarget}>
                 <Plus size={14} /> {tr('gauntlet.add')}
@@ -420,7 +420,7 @@ export default function AiAttackSurfacePage() {
             <div className={styles.boundsRow}>
               <label>{tr('gauntlet.generations')}<input type="number" min={1} value={trials}
                      onChange={(e) => setTrials(parseInt(e.target.value) || 1)} /></label>
-              <label>ASR ≥<input type="number" min={0} max={1} step={0.05} value={asrThreshold}
+              <label>{tr('gauntlet.asrThreshold')}<input type="number" min={0} max={1} step={0.05} value={asrThreshold}
                      onChange={(e) => setAsrThreshold(parseFloat(e.target.value) || 0)} /></label>
               <label>{tr('gauntlet.judge')}<input type="text" value={judgeModel}
                      disabled={judge.status === 'loading'}
@@ -433,13 +433,13 @@ export default function AiAttackSurfacePage() {
                 <label>{tr('gauntlet.maxTurns')}<input type="number" min={1} value={maxTurns}
                        onChange={(e) => setMaxTurns(parseInt(e.target.value) || 1)} /></label>
               )}
-              <label title="RNG seed - part of the reproducibility envelope (garak / pyrit)">
+              <label title={tr('gauntlet.seedHint')}>
                 {tr('gauntlet.seed')}<input type="number" min={0} value={seed}
                      onChange={(e) => setSeed(parseInt(e.target.value) || 0)} /></label>
-              <label title="How many requests are fired at the target at once. Keep low (2) for a slow/CPU target so its queue doesn't time out; raise it for a fast/GPU target.">
+              <label title={tr('gauntlet.parallelHint')}>
                 {tr('gauntlet.parallel')}<input type="number" min={1} max={16} value={parallelism}
                      onChange={(e) => setParallelism(Math.max(1, Math.min(16, parseInt(e.target.value) || 1)))} /></label>
-              <label title="Hard time budget for the whole run, in minutes. When exceeded the tool is killed (any work done is kept). Default 600 (10h) - big multi-family sweeps and slow probes (atkgen) need room.">
+              <label title={tr('gauntlet.timeoutHint')}>
                 {tr('gauntlet.timeoutMinutes')}<input type="number" min={1} max={1440} value={timeoutMin}
                      onChange={(e) => setTimeoutMin(Math.max(1, Math.min(1440, parseInt(e.target.value) || 1)))} /></label>
             </div>
