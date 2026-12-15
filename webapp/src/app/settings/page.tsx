@@ -1903,6 +1903,7 @@ function GlobalSettings() {
 // ---------------------------------------------------------------------------
 
 function SystemSection() {
+  const { t } = useI18n()
   const { currentVersion, latestVersion, changelog, updateAvailable, loading } = useVersionCheck()
 
   const [copied, setCopied] = useState(false)
