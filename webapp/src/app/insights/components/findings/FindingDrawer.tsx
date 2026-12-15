@@ -30,9 +30,26 @@ interface FindingDetail {
 }
 interface EvidenceAnswer { evidence: string; matches_last_run: boolean; reviewable: boolean; not_reviewable_because: string | null }
 
-const GATE_NAME: Record<string, string> = {
-  reachable_now: t('findingDrawer.reachableNow'), attributed: t('findingDrawer.attributed'), controlled: t('findingDrawer.passedControl'), impactful: t('findingDrawer.impactShown'),
-}
+const GATE_KEY = {
+  reachable_now: 'findingDrawer.reachableNow',
+  attributed: 'findingDrawer.attributed',
+  controlled: 'findingDrawer.passedControl',
+  impactful: 'findingDrawer.impactShown',
+} as const
+
+const FACTOR_KEY = {
+  C: 'findingDrawer.factorReal',
+  L: 'findingDrawer.factorExploit',
+  I: 'findingDrawer.factorImpact',
+  R: 'findingDrawer.factorReach',
+} as const
+
+const SECTION_KEY = [
+  'findingDrawer.sectionRanked',
+  'findingDrawer.sectionNotTriaged',
+  'findingDrawer.sectionFalsePositive',
+  'findingDrawer.sectionResolved',
+] as const
 
 function gatesOf(f: TriageFinding): Record<string, boolean | null> | null | 'none' {
   const inputs = parseJson<{ gates?: Record<string, unknown> }>(f.triage_tier_inputs)
@@ -83,13 +100,13 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
     <>
       <div className={cx('scrim')} onClick={onClose} aria-hidden="true" />
       <Drawer isOpen onClose={onClose} mode="overlay" position="right" width="min(560px, 92vw)" modal
-        ariaLabel={`Evidence: ${f.name || f.id}`} className={cx('drawer-host')}>
+        ariaLabel={t('findingDrawer.ariaEvidenceTitle').replace('{name}', f.name || f.id)} className={cx('drawer-host')}>
         <div className={cx('drawer-h')}>
           <div className={cx('row')}>
             <LabelTag label={f.label} source={f.source} />
             <span style={{ flex: 1 }} />
-            {f.node_id && <span className={cx('mono', 'faint')} style={{ fontSize: 11 }}>node {f.node_id}</span>}
-            <button type="button" className={cx('icon-btn')} onClick={onClose} aria-label="Close the evidence"><X size={14} /></button>
+            {f.node_id && <span className={cx('mono', 'faint')} style={{ fontSize: 11 }}>{t('findingDrawer.nodeId').replace('{id}', f.node_id)}</span>}
+            <button type="button" className={cx('icon-btn')} onClick={onClose} aria-label={t('findingDrawer.closeEvidence')}><X size={14} /></button>
           </div>
           <h3>{f.name || f.id}</h3>
           <div className={cx('loc')}>{f.location || f.host}</div>
@@ -99,20 +116,20 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             )}
             <DispChip d={r.disposition} />
             <span className={cx('chip', 'ghost')}>{dispositionLine(r, proof?.kind)}</span>
-            <Sev s={f.severity} /><span className={cx('faint')} style={{ fontSize: 11 }}>scanner severity, a claim</span>
+            <Sev s={f.severity} /><span className={cx('faint')} style={{ fontSize: 11 }}>{t('findingDrawer.scannerSeverity')}</span>
           </div>
         </div>
         <div className={cx('drawer-b')}>
           {f.triage_tier_rule === 'proven' && !closed && (
             <section className={cx('drawer-sec')}>
-              <h4>Proof</h4>
+              <h4>{t('findingDrawer.proof')}</h4>
               <div className={cx('callout')} style={{ margin: 0, display: 'flex', gap: 10 }}>
                 <ShieldCheck size={16} className={cx('proof-ink')} style={{ flexShrink: 0, marginTop: 1 }} />
                 <div>
-                  <b>{proof?.kind ?? 'Proven'}</b>
+                  <b>{proof?.kind ?? t('findingDrawer.provenFallback')}</b>
                   {proof?.text && <div style={{ marginTop: 2 }}>{proof.text}</div>}
                   <div className={cx('faint')} style={{ marginTop: 4, fontSize: 11 }}>
-                    Stored tier rule “proven”. Proof that arrives after the run shows here after the next run.
+                    {t('findingDrawer.storedProofNote')}
                   </div>
                 </div>
               </div>
@@ -120,15 +137,15 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
           )}
           {agentEvidence && (
             <section className={cx('drawer-sec')}>
-              <h4>Agent evidence</h4>
+              <h4>{t('findingDrawer.agentEvidence')}</h4>
               <AgentEvidenceBody evidence={agentEvidence} projectId={projectId}
-                onOpenDuplicate={id => onOpenFinding(id, 'Vulnerability')}
+                onOpenDuplicate={id => onOpenFinding(id, t('triage.table.finding'))}
                 openChat={{ isOwn: isOwnChat, href: sessionId => chatDeepLinkHref(projectId, sessionId) }} />
             </section>
           )}
           {personDecided(f) && (
             <section className={cx('drawer-sec')}>
-              <h4>A person&apos;s decision</h4>
+              <h4>{t('findingDrawer.personDecision')}</h4>
               <p className={cx('para')}>
                 <b>{personDuplicate(f) ? `Same as ${duplicateTargetText(f)}`
                   : f.triage_status === 'confirmed' ? t('findingDrawer.real') : t('findingDrawer.falsePositive')}</b> · via {f.decided_via === 'mcp' ? t('findingDrawer.mcpToken') : t('findingDrawer.theApp')}
