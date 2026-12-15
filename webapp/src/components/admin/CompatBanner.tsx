@@ -1,36 +1,37 @@
 'use client'
 
 import { useContext, useEffect } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ShieldAlert, KeyRound } from 'lucide-react'
 import { GuardedLink as Link } from '@/components/GuardedLink'
 import { AuthContext } from '@/providers/authContext'
 import type { AdminNotices } from '@/providers/AuthProvider'
-import { LEGACY_GRANTS_CHANGED_EVENT, LEGACY_REVIEW_ANCHOR, plural } from './updateNotes'
+import { LEGACY_GRANTS_CHANGED_EVENT, LEGACY_REVIEW_ANCHOR } from './updateNotes'
 import { RootBanner } from './RootBanner'
 import { RootTransferBanner } from './RootTransferBanner'
 import styles from './AdminNotices.module.css'
 
 /** Red while the escape hatch is on (HD-30): it reopens shared tools, so admins must not forget it. */
 export function CompatBanner() {
+  const { t } = useI18n()
   return (
-    <div role="status" aria-label="Compatibility mode is on" className={`${styles.banner} ${styles.compat}`}>
+    <div role="status" aria-label={t('admin.notice.compatibilityLabel')} className={`${styles.banner} ${styles.compat}`}>
       <ShieldAlert size={14} className={styles.icon} aria-hidden />
       <span>
-        <strong>Compatibility mode is on.</strong> REDAMON_SHARED_TOOLS_COMPAT gives every account created before the
-        upgrade the shared tools without a grant; every use is audited. Turn it off in .env once nobody needs it.
+        <strong>{t('admin.notice.compatibilityTitle')}</strong> {t('admin.notice.compatibilityBody')}
       </span>
     </div>
   )
 }
 
 export function LegacyReviewBanner({ pending }: { pending: number }) {
+  const { t } = useI18n()
   return (
-    <div role="status" aria-label="Legacy access waits for review" className={`${styles.banner} ${styles.review}`}>
+    <div role="status" aria-label={t('admin.notice.legacyReviewLabel')} className={`${styles.banner} ${styles.review}`}>
       <KeyRound size={14} className={styles.icon} aria-hidden />
       <span>
-        {plural(pending, 'legacy grant from the previous version waits', 'legacy grants from the previous version wait')}{' '}
-        for your review.{' '}
-        <Link href={`/settings/users#${LEGACY_REVIEW_ANCHOR}`} className={styles.bannerLink}>Review on the Users page</Link>
+        {t(pending === 1 ? 'admin.notice.legacyReview.one' : 'admin.notice.legacyReview.many').replace('{count}', String(pending))}{' '}
+        <Link href={`/settings/users#${LEGACY_REVIEW_ANCHOR}`} className={styles.bannerLink}>{t('admin.notice.reviewUsersPage')}</Link>
       </span>
     </div>
   )
