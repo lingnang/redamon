@@ -793,7 +793,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
 
       <div className={styles.formGrid}>
         <label className={styles.field}>
-          <span>id</span>
+          <span>{t('settings.mcpId')}</span>
           <input
             type="text"
             value={editing.id}
@@ -806,7 +806,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={styles.field}>
-          <span>name</span>
+          <span>{t('settings.mcpName')}</span>
           <input
             type="text"
             value={editing.name}
@@ -817,7 +817,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>description</span>
+          <span>{t('settings.mcpDescription')}</span>
           <input
             type="text"
             value={editing.description}
@@ -827,7 +827,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={styles.field}>
-          <span>transport</span>
+          <span>{t('settings.mcpTransport')}</span>
           <select value={editing.transport} onChange={e => updateField('transport', e.target.value as Transport)}>
             {TRANSPORTS.map(t => (
               <option key={t} value={t} disabled={t === 'stdio' && !stdioAllowed && editing.transport !== 'stdio'}>{t}</option>
@@ -836,15 +836,15 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={styles.field}>
-          <span>enabled</span>
+          <span>{t('settings.mcpEnabled')}</span>
           <select value={editing.enabled ? '1' : '0'} onChange={e => updateField('enabled', e.target.value === '1')}>
-            <option value="1">yes</option>
-            <option value="0">no</option>
+            <option value="1">{t('settings.mcpYes')}</option>
+            <option value="0">{t('settings.mcpNo')}</option>
           </select>
         </label>
 
         <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>default phases (apply to tools that don&apos;t override)</span>
+          <span>{t('settings.mcpDefaultPhases')}</span>
           <div className={styles.phasesRow}>
             {PHASES.map(p => (
               <label key={p} className={styles.checkInline}>
@@ -864,7 +864,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>tags (comma-separated, optional)</span>
+          <span>{t('settings.mcpTagsOptional')}</span>
           <input
             type="text"
             value={(editing.tags || []).join(', ')}
@@ -874,14 +874,14 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
             placeholder="osint, recon, threat-intel"
           />
           <span className={styles.muted} style={{ fontSize: '11px' }}>
-            Cosmetic labels shown on the server card. No functional effect.
+            {t('settings.mcpTagsHint')}
           </span>
         </label>
 
         {isHttp && (
           <>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>url</span>
+              <span>{t('settings.mcpUrl')}</span>
               <input
                 type="text"
                 value={editing.url || ''}
@@ -891,7 +891,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               {errOf('url') && <span className={styles.fieldErr}>{errOf('url')}</span>}
             </label>
             <label className={styles.field}>
-              <span>connect_timeout (s)</span>
+              <span>{t('settings.mcpConnectTimeout')}</span>
               <input
                 type="number"
                 value={editing.connect_timeout}
@@ -899,7 +899,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               />
             </label>
             <label className={styles.field}>
-              <span>read_timeout (s)</span>
+              <span>{t('settings.mcpReadTimeout')}</span>
               <input
                 type="number"
                 value={editing.read_timeout}
@@ -907,17 +907,17 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               />
             </label>
             <div className={`${styles.field} ${styles.fieldWide}`}>
-              <span>auth (bearer token, optional)</span>
+              <span>{t('settings.mcpAuthOptional')}</span>
               <div className={styles.tokenInputRow}>
                 <input
                   ref={tokenInput}
-                  aria-label="bearer token"
+                  aria-label={t('settings.mcpBearerToken')}
                   type={tokenVisible ? 'text' : 'password'}
                   value={editing.auth?.token || ''}
                   onChange={e => updateField('auth', e.target.value
                     ? { type: 'bearer', token: e.target.value }
                     : undefined)}
-                  placeholder="paste token here (e.g. ghp_...) - stored in DB, masked on display"
+                  placeholder={t('settings.mcpPasteToken')}
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -925,18 +925,18 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                   type="button"
                   className={styles.iconBtn}
                   onClick={() => setTokenVisible(v => !v)}
-                  title={tokenVisible ? 'Hide token' : 'Show token'}
+                  title={tokenVisible ? t('settings.mcpHideToken') : t('settings.mcpShowToken')}
                 >
                   {tokenVisible ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
               <span className={styles.muted} style={{ fontSize: '11px' }}>
-                Sent as <code>Authorization: Bearer …</code> on every MCP request.
+                 {t('settings.mcpBearerSent')}
               </span>
               {errOf('auth.token') && <span className={styles.fieldErr} role="alert">{errOf('auth.token')}</span>}
             </div>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>custom headers (one per line, <code>Header-Name: value</code>)</span>
+              <span>{t('settings.mcpCustomHeaders')} (<code>Header-Name: value</code>)</span>
               <textarea
                 ref={headersInput}
                 rows={3}
@@ -957,7 +957,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                 placeholder="X-Organization-ID: abc-123&#10;X-Custom-Tenant: my-team"
               />
               <span className={styles.muted} style={{ fontSize: '11px' }}>
-                Sent verbatim on every MCP request alongside the bearer token. Used by multi-tenant APIs (e.g. Censys requires <code>X-Organization-ID</code>).
+                {t('settings.mcpHeadersSent')}
               </span>
               {Object.keys(errors).filter(k => k.startsWith('headers.')).map(k => (
                 <span key={k} className={styles.fieldErr} role="alert">{errors[k]}</span>
@@ -969,7 +969,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         {!isHttp && (
           <>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>command</span>
+              <span>{t('settings.mcpCommand')}</span>
               <input
                 type="text"
                 value={editing.command || ''}
@@ -979,7 +979,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               {errOf('command') && <span className={styles.fieldErr}>{errOf('command')}</span>}
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>args (one per line)</span>
+              <span>{t('settings.mcpArgs')}</span>
               <textarea
                 rows={3}
                 value={(editing.args || []).join('\n')}
@@ -988,7 +988,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               />
             </label>
             <label className={styles.field}>
-              <span>cwd</span>
+              <span>{t('settings.mcpCwd')}</span>
               <input
                 type="text"
                 value={editing.cwd || ''}
@@ -997,7 +997,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               />
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>env vars (one per line, <code>KEY=VALUE</code>)</span>
+              <span>{t('settings.mcpEnvVars')}</span>
               <textarea
                 ref={envInput}
                 rows={4}
@@ -1020,7 +1020,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                 spellCheck={false}
               />
               <span className={styles.muted} style={{ fontSize: '11px' }}>
-                Passed to the spawned process as environment variables. Used by stdio MCPs that read API keys from env (Shodan, VirusTotal, Snyk, etc.). Stored as plaintext in the DB.
+                {t('settings.mcpEnvHint')}
               </span>
               {Object.keys(errors).filter(k => k.startsWith('env.')).map(k => (
                 <span key={k} className={styles.fieldErr} role="alert">{errors[k]}</span>
@@ -1031,7 +1031,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       </div>
 
       <h3 className={styles.subTitle}>
-        Tools <span className={styles.muted}>({editing.tools.length})</span>
+        {t('settings.mcpToolCount')} <span className={styles.muted}>({editing.tools.length})</span>
         <button
           className={styles.secondaryBtn}
           onClick={addTool}
@@ -1041,7 +1041,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </button>
       </h3>
       <p className={styles.sectionDescription}>
-        Each tool needs all four strategic fields filled. Use <strong>Discover and add new tools</strong> to import live tools from the server, or add them manually.
+        {t('settings.mcpToolStrategicFields')}
       </p>
 
       {editing.tools.length === 0 && (
@@ -1060,8 +1060,8 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
             <label className={styles.field}>
               <span>
                 name
-                <span className={styles.injectedBadge} title="Injected into the LLM system prompt's tool_name enum (every iteration)">
-                  → injected in LLM prompt
+                <span className={styles.injectedBadge} title={t('settings.mcpInjectedBadge')}>
+                  {t('settings.mcpInjectedBadge')}
                 </span>
               </span>
               <input
@@ -1075,7 +1075,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
             <label className={styles.field}>
               <span>
                 purpose
-                <span className={styles.injectedBadge} title="Injected into the system prompt's tool availability table (every iteration)">
+                <span className={styles.injectedBadge} title={t('settings.mcpInjectedPrompt')}>
                   → injected in LLM prompt
                 </span>
               </span>
