@@ -41,7 +41,7 @@ import {
 import {
   FACTOR_KEYS, TIER_ORDER, baseLine, changedFactors,
   decisionChip, factorEvidence, fmtWhen, formatFactor, parseFactors, personDecided,
-  resetConfirmText, reviewChip, tierOf, whyText, REVIEW_VERDICT_TONE,
+  reviewChip, tierOf, whyText, REVIEW_VERDICT_TONE,
   type Factors, type TriageFinding, type TriageTier, type VerdictResult, type VerdictStatus,
 } from './triageLayers'
 import { triageBodyErrorText } from '@/lib/triage/errorText'
@@ -655,11 +655,11 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
   const postVerdict = useCallback(
     async (finding: TriageFinding, status: VerdictStatus, reason: string,
            duplicateOf?: DuplicateTarget): Promise<VerdictResult> => {
-      if (!projectId) return { ok: false, message: 'Select a project first.' }
+      if (!projectId) return { ok: false, message: t('triage.table.selectProjectFirst') }
       if (status === 'unreviewed') {
         const ok = await dangerConfirm(
-          resetConfirmText(finding.name || finding.id), 'Reset your decision',
-          { confirmLabel: 'Reset' })
+          t('triage.table.resetConfirm').replace('{name}', finding.name || finding.id), t('triage.table.resetDecisionTitle'),
+          { confirmLabel: t('triage.table.reset') })
         if (!ok) return { ok: false, cancelled: true, message: '' }
       }
       try {
