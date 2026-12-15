@@ -15,6 +15,7 @@ import { REASONING_EFFORTS } from '@/lib/llmReasoning'
 import { fetchJson, readApiError, toApiError, type ApiError } from '@/lib/apiError'
 import type { ReasoningEffort } from '@/lib/llmReasoning'
 import styles from './Settings.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface LlmProviderFormProps {
   userId: string
@@ -90,6 +91,7 @@ const EMPTY_PROVIDER: ProviderData = {
 }
 
 export function LlmProviderForm({ userId, provider, existingProviderTypes = [], onSave, onCancel, onDirtyChange, lockedType, embedded = false }: LlmProviderFormProps) {
+  const { t } = useI18n()
   const isEditing = !!provider?.id
   const toast = useToast()
   const queryClient = useQueryClient()
@@ -382,19 +384,19 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
             }}>
             {Object.entries(JEV_BACKENDS).map(([type, backend]) => <option key={type} value={type}>{backend.name}</option>)}
           </select>
-          <span className="formHint">The backend is locked after saving. Create a separate named entry to use another backend.</span>
+          <span className="formHint">{t('settings.backendLockedHint')}</span>
         </div>
       )}
       {(
         <div className="formGroup">
-          <label className="formLabel formLabelRequired">Display Name</label>
+          <label className="formLabel formLabelRequired">{t('settings.displayName')}</label>
           <input
             className="textInput"
             value={form.name}
             onChange={e => updateForm('name', e.target.value)}
             onKeyDown={e => { if (embedded && e.key === 'Enter') e.preventDefault() }}
-            aria-label="Display Name"
-            placeholder={isJev ? "e.g., Recon Jev production" : "e.g., My OpenAI Key"}
+            aria-label={t('settings.displayName')}
+            placeholder={isJev ? t('settings.displayNameJevPlaceholder') : t('settings.displayNameKeyPlaceholder')}
           />
         </div>
       )}
@@ -578,10 +580,10 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
               value={form.apiKey}
               onChange={e => updateForm('apiKey', e.target.value)}
               placeholder="Optional (leave empty for Ollama)"
-              aria-label="API key"
+              aria-label={t('settings.providerApiKey')}
             />
             {reentryHint('apiKey') || (
-              <span className="formHint">Leave empty for local servers that don&apos;t require auth</span>
+              <span className="formHint">{t('settings.localNoAuthHint')}</span>
             )}
           </div>
 
@@ -592,11 +594,11 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 checked={form.reasoningEnabled}
                 onChange={e => updateForm('reasoningEnabled', e.target.checked)}
               />
-              <span>Enable reasoning effort</span>
+              <span>{t('settings.enableReasoningEffort')}</span>
             </label>
             <select
               className="select"
-              aria-label="Reasoning effort"
+              aria-label={t('settings.reasoningEffort')}
               value={form.reasoningEffort}
               disabled={!form.reasoningEnabled}
               onChange={e => updateForm('reasoningEffort', e.target.value as ReasoningEffort)}
@@ -616,7 +618,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
 
           {/* Extra headers */}
           <div className="formGroup">
-            <label className="formLabel">Extra Headers</label>
+            <label className="formLabel">{t('settings.extraHeaders')}</label>
             {Object.entries(form.defaultHeaders).map(([k, v]) => (
               <div key={k} className={styles.headerRow}>
                 <code className={styles.headerKey}>{k}</code>
@@ -631,7 +633,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 className="textInput"
                 value={headerKey}
                 onChange={e => setHeaderKey(e.target.value)}
-                placeholder="Header name"
+                placeholder={t('settings.headerName')}
                 style={{ flex: 1 }}
               />
               <input
@@ -639,7 +641,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 className="textInput"
                 value={headerValue}
                 onChange={e => setHeaderValue(e.target.value)}
-                placeholder="Value"
+                placeholder={t('settings.headerValue')}
                 style={{ flex: 1 }}
               />
               <button type="button" className="secondaryButton" onClick={addHeader} disabled={!headerKey.trim()}>
@@ -725,7 +727,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
             : undefined}
         >
           {testing ? <Loader2 size={14} className={styles.spin} /> : null}
-          {testing ? 'Testing...' : isJev ? 'Check key (free)' : 'Test Connection'}
+          {testing ? t('settings.testing') : isJev ? t('settings.checkKeyFree') : t('settings.testConnection')}
         </button>
         {embedded && saveButton}
         {testResult && (
@@ -738,9 +740,9 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       {stepUpOpen && (
         <StepUpModal
           isOpen
-          title="Confirm the new endpoint"
-          message="This provider's key, headers and your prompts will go to a new address. Enter your password to save the change."
-          confirmLabel="Save"
+          title={t('settings.confirmProviderEndpoint')}
+          message={t('settings.confirmProviderEndpointMessage')}
+          confirmLabel={t('settings.save')}
           onConfirm={confirmStepUp}
           onClose={() => setStepUpOpen(false)}
         />
