@@ -77,7 +77,7 @@ export function ConsentDialog({
             <li key={p.id}>
               <div className={styles.permissionTitle}>
                 <span>{p.title}</span>
-                {newPermissions.includes(p.id) && <span className={`chip chipWarning ${styles.newTag}`}{t('plugins.new')}</span>}
+                {newPermissions.includes(p.id) && <span className={`chip chipWarning ${styles.newTag}`}>{t('plugins.new')}</span>}
               </div>
               <p className={styles.permissionText}>{p.consent}</p>
             </li>
