@@ -1374,6 +1374,11 @@
     'graph.nodeFilters.clearExemptionsHint': "Findings an operator unmuted are exempt from every rule. This clears the exemptions on all {kind} findings.",
     'graph.nodeFilters.clearExemptions': "Clear {count} exemptions",
     'graph.nodeFilters.cheaperAtScanTime': "Cheaper at scan time",
+    'graph.nodeFilters.viewingPastVersion': "You are viewing {version}, a saved snapshot. Mute rules change the live graph only; switch back to the active version, or choose New scans only.",
+    'graph.nodeFilters.savedSnapshot': "a saved snapshot",
+    'graph.nodeFilters.graphBusy': "{state}; apply to the current graph when it finishes, or choose New scans only.",
+    'graph.nodeFilters.cannotReachAgent': "Cannot reach the agent, so the current graph cannot be changed now.",
+    'graph.nodeFilters.noCurrentFindings': "The current graph has none of these findings yet.",
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -5787,6 +5792,12 @@
   },
 
   'zh-CN': {
+    'graph.nodeFilters.viewingPastVersion': "你正在查看 {version}。静默规则只会更改实时图谱；请切换回活动版本，或选择“仅新扫描”。",
+    'graph.nodeFilters.savedSnapshot': "已保存的快照",
+    'graph.nodeFilters.graphBusy': "{state}；请等待当前图谱处理完成后再应用，或选择“仅新扫描”。",
+    'graph.nodeFilters.cannotReachAgent': "无法连接智能体，因此目前无法更改当前图谱。",
+    'graph.nodeFilters.noCurrentFindings': "当前图谱中尚无这些发现。",
+
     'graph.nodeFilters.valuesCommaSeparated': "多个值，以逗号分隔",
     'graph.nodeFilters.value': "值",
     'graph.nodeFilters.choose': "请选择",
