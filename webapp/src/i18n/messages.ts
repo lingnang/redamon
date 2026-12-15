@@ -585,6 +585,13 @@
     'triage.table.resetConfirm': 'Reset your decision on "{name}"?\n\nThe finding is ranked from the rules and any review again. It also loses the protection your decision gave it: Mute Rules may mute it, and a scan that no longer reports it removes it from the graph.',
     'triage.table.resetDecisionTitle': 'Reset your decision',
     'triage.table.selectProjectFirst': 'Select a project first.',
+    'graph.roe.hostnameMode.section': 'Hostnames on target IPs',
+    'graph.roe.hostnameMode.ipOnly': 'IP only',
+    'graph.roe.hostnameMode.recordOnly': 'Record hostnames',
+    'graph.roe.hostnameMode.recordFilter': 'Record + scan matching',
+    'graph.roe.hostnameMode.scanAll': 'Record + scan all',
+    'graph.roe.hostnameMode.include': 'include',
+    'graph.roe.hostnameMode.exclude': 'exclude',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4956,6 +4963,14 @@
   },
 
   'zh-CN': {
+    'graph.roe.hostnameMode.section': '目标 IP 上的主机名',
+    'graph.roe.hostnameMode.ipOnly': '仅扫描 IP',
+    'graph.roe.hostnameMode.recordOnly': '仅记录主机名',
+    'graph.roe.hostnameMode.recordFilter': '记录并扫描匹配的主机名',
+    'graph.roe.hostnameMode.scanAll': '记录并扫描所有主机名',
+    'graph.roe.hostnameMode.include': '包含',
+    'graph.roe.hostnameMode.exclude': '排除',
+
     'triage.table.resetConfirm': '重置对“{name}”的决定？\n\n此发现将重新按照规则和审核结果排序。同时会失去人工决定提供的保护：静默规则可能会将其静默，如果扫描不再报告此问题，它也会从图谱中移除。',
     'triage.table.resetDecisionTitle': '重置人工决定',
     'triage.table.selectProjectFirst': '请先选择一个项目。',
