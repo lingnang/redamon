@@ -1801,6 +1801,10 @@
     'graph.aiTables.empty.exposedRuntimes': "No exposed AI runtimes or gateways.",
     'graph.aiTables.empty.unauthenticatedMcp': "No unauthenticated MCP servers.",
     'graph.aiTables.empty.testedVulns': "No AI Gauntlet findings yet. Run a garak / PyRIT / giskard / promptfoo scan.",
+    'graph.redZone.threatIntel.proxy': "proxy",
+    'graph.redZone.threatIntel.tor': "tor",
+    'graph.redZone.threatIntel.vpn': "vpn",
+    'graph.redZone.threatIntel.darkWeb': "dark",
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -6220,6 +6224,11 @@
   },
 
   'zh-CN': {
+    'graph.redZone.threatIntel.proxy': "代理",
+    'graph.redZone.threatIntel.tor': "Tor",
+    'graph.redZone.threatIntel.vpn': "VPN",
+    'graph.redZone.threatIntel.darkWeb': "暗网",
+
     'reports.medium': '中危',
     'reports.low': '低危',
 
