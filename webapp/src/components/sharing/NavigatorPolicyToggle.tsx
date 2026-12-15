@@ -9,12 +9,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Toggle } from '@/components/ui'
 import { errorMessage, fetchJson } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ShareDialog.module.css'
 
 type State = { kind: 'loading' } | { kind: 'hidden' } | { kind: 'ready'; allowed: boolean } | { kind: 'error'; message: string }
-
-const HELP = "Collaborators can ask AI Navigator about this project. It runs on each collaborator's own AI model, " +
-  'so your project data is sent to the AI provider they chose. Off by default.'
 
 export function NavigatorPolicyToggle({ projectId, canChange, askPassword }: {
   projectId: string
@@ -22,6 +20,8 @@ export function NavigatorPolicyToggle({ projectId, canChange, askPassword }: {
   /** The dialog's password prompt; true once `run` succeeded with the password. */
   askPassword: (text: { title: string; message: string; confirmLabel: string }, run: (password: string) => Promise<void>) => Promise<boolean>
 }) {
+  const { t } = useI18n()
+  const help = t('sharing.navigatorHelp')
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [saving, setSaving] = useState(false)
   const url = `/api/navigator/projects/${encodeURIComponent(projectId)}/policy`
@@ -30,7 +30,7 @@ export function NavigatorPolicyToggle({ projectId, canChange, askPassword }: {
     const res = await fetch(url, { cache: 'no-store' }).catch(() => null)
     if (!res || res.status === 404 || res.status === 403) return setState({ kind: 'hidden' })
     const body = await res.json().catch(() => null) as { collaboratorsAllowed?: boolean } | null
-    if (!res.ok || !body) return setState({ kind: 'error', message: `Could not read the AI Navigator setting (HTTP ${res.status}).` })
+    if (!res.ok || !body) return setState({ kind: 'error', message: t('sharing.navigatorLoadFailed').replace('{status}', String(res.status)) })
     setState({ kind: 'ready', allowed: body.collaboratorsAllowed === true })
   }, [url])
 
@@ -41,7 +41,7 @@ export function NavigatorPolicyToggle({ projectId, canChange, askPassword }: {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ collaboratorsAllowed: value, ...(password ? { stepUpPassword: password } : {}) }),
-    }, 'Could not change the AI Navigator setting')
+    }, t('sharing.navigatorChangeFailed'))
     setState({ kind: 'ready', allowed: body.collaboratorsAllowed })
   }
 
@@ -50,15 +50,15 @@ export function NavigatorPolicyToggle({ projectId, canChange, askPassword }: {
     try {
       if (value) {
         await askPassword({
-          title: 'Let collaborators use AI Navigator',
-          message: `${HELP} Confirm with your password.`,
-          confirmLabel: 'Turn on',
+          title: t('sharing.navigatorEnableTitle'),
+          message: `${help} ${t('sharing.confirmPassword')}`,
+          confirmLabel: t('sharing.navigatorTurnOn'),
         }, (password) => send(true, password))
       } else {
         await send(false)
       }
     } catch (err) {
-      setState({ kind: 'error', message: errorMessage(err, 'Could not change the AI Navigator setting') })
+      setState({ kind: 'error', message: errorMessage(err, t('sharing.navigatorChangeFailed')) })
     } finally {
       setSaving(false)
     }
@@ -66,19 +66,19 @@ export function NavigatorPolicyToggle({ projectId, canChange, askPassword }: {
 
   if (state.kind === 'hidden' || state.kind === 'loading') return null
   return (
-    <div className={styles.callout} role="group" aria-label="AI Navigator for collaborators" data-testid="navigator-policy">
+    <div className={styles.callout} role="group" aria-label={t('sharing.navigatorGroup')} data-testid="navigator-policy">
       {state.kind === 'error' ? (
         <span>{state.message}</span>
       ) : (
         <>
-          <strong>AI Navigator for collaborators</strong>
+          <strong>{t('sharing.navigatorLabel')}</strong>
           <Toggle
             checked={state.allowed}
             onChange={(v: boolean) => void change(v)}
             disabled={!canChange || saving}
-            aria-label="AI Navigator for collaborators"
+            aria-label={t('sharing.navigatorGroup')}
           />
-          <span className={styles.hint}>{HELP}</span>
+          <span className={styles.hint}>{help}</span>
         </>
       )}
     </div>
