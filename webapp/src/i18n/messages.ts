@@ -310,6 +310,8 @@
     'graph.logs.loading': 'Loading the logs…',
     'graph.logs.noLogs': 'No saved logs yet',
     'graph.logs.emptyDescription': 'From now on every scan, agent chat, triage and CodeFix run of this project saves its log here. Scans and chats run before log saving was added have no saved log.',
+    'graph.logs.deleteConfirm': 'Delete {count} logs? Their files will be removed from the server\'s logs folder, along with the record of who ran what. This cannot be undone.',
+    'graph.logs.deletedCount': 'Deleted {count} logs.',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4327,6 +4329,9 @@
   },
 
   'zh-CN': {
+    'graph.logs.deleteConfirm': '确定删除 {count} 条日志吗？对应文件将从服务器日志目录中移除，相关执行记录也会一并删除。此操作无法撤销。',
+    'graph.logs.deletedCount': '已删除 {count} 条日志。',
+
     'graph.logs.downloadFailed': '无法下载日志',
     'graph.logs.downloadFailedTitle': '下载失败',
     'graph.logs.archiveFailed': '无法创建日志压缩包',
