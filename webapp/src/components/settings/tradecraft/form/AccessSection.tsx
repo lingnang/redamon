@@ -55,35 +55,35 @@ export function credentialsPayload(initial: AccessDraft, draft: AccessDraft): Re
 }
 
 /** The inline error of the login as typed, or '': the route checks again. */
-export function accessError(d: AccessDraft): string {
+export function accessError(d: AccessDraft, translate?: (key: any) => string): string {
   const names = new Set<string>()
   for (const h of d.headers) {
     const name = h.name.trim()
     if (!name && !h.value) continue
-    if (!name) return 'A header needs a name'
-    if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) return `${name} is not a header name (letters, digits and -)`
-    if (names.has(name.toLowerCase())) return `The header ${name} is named twice`
+    if (!name) return translate ? translate('settings.tradecraft.accessHeaderNameRequired') : 'A header needs a name'
+    if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) return translate ? translate('settings.tradecraft.accessHeaderInvalid').replace('{name}', name) : `${name} is not a header name (letters, digits and -)`
+    if (names.has(name.toLowerCase())) return translate ? translate('settings.tradecraft.accessHeaderDuplicate').replace('{name}', name) : `The header ${name} is named twice`
     names.add(name.toLowerCase())
-    if (!h.value) return `Type the value of ${name}`
+    if (!h.value) return translate ? translate('settings.tradecraft.accessHeaderValueRequired').replace('{name}', name) : `Type the value of ${name}`
   }
   if (d.basic && (d.basic.username.trim() || d.basic.password)) {
-    if (!d.basic.username.trim()) return 'Basic authentication needs a user name'
-    if (d.basic.username.includes(':')) return 'A user name cannot hold ":"'
-    if (!d.basic.password) return 'Type the basic authentication password'
+    if (!d.basic.username.trim()) return translate ? translate('settings.tradecraft.accessBasicUsernameRequired') : 'Basic authentication needs a user name'
+    if (d.basic.username.includes(':')) return translate ? translate('settings.tradecraft.accessUsernameColon') : 'A user name cannot hold ":"'
+    if (!d.basic.password) return translate ? translate('settings.tradecraft.accessBasicPasswordRequired') : 'Type the basic authentication password'
   }
   return ''
 }
 
 /** The section's one-line status (§6.2): "GitHub token · cookie, 2 headers" or "no token · no cookies or headers". */
-export function accessStatus(d: AccessDraft, tokenSet: boolean): string {
-  const token = d.githubToken || tokenSet ? 'GitHub token' : 'no GitHub token'
+export function accessStatus(d: AccessDraft, tokenSet: boolean, translate?: (key: any) => string): string {
+  const token = d.githubToken || tokenSet ? (translate ? translate('settings.tradecraft.accessStatusGithubToken') : 'GitHub token') : (translate ? translate('settings.tradecraft.accessStatusNoGithubToken') : 'no GitHub token')
   const l = loginOf(d)
   const parts = [
-    ...(l.cookie ? ['cookie'] : []),
-    ...(l.headers.length ? [l.headers.length === 1 ? '1 header' : `${l.headers.length} headers`] : []),
-    ...(l.basic_auth ? ['basic authentication'] : []),
+    ...(l.cookie ? [translate ? translate('settings.tradecraft.accessStatusCookie') : 'cookie'] : []),
+    ...(l.headers.length ? [translate ? (l.headers.length === 1 ? translate('settings.tradecraft.accessStatusHeaderOne') : translate('settings.tradecraft.accessStatusHeaderMany').replace('{count}', String(l.headers.length))) : l.headers.length === 1 ? '1 header' : `${l.headers.length} headers`] : []),
+    ...(l.basic_auth ? [translate ? translate('settings.tradecraft.accessStatusBasic') : 'basic authentication'] : []),
   ]
-  return `${token} · ${parts.length ? parts.join(', ') : 'no cookies or headers'}`
+  return `${token} · ${parts.length ? parts.join(translate ? translate('settings.listSeparator') : ', ') : translate ? translate('settings.tradecraft.accessStatusNoCookies') : 'no cookies or headers'}`
 }
 
 /**
@@ -105,13 +105,13 @@ export function AccessSection({ draft, onChange, tokenSet }: {
   const set = (patch: Partial<AccessDraft>) => onChange({ ...draft, ...patch })
   const setHeader = (i: number, patch: Partial<{ name: string; value: string }>) =>
     set({ headers: draft.headers.map((h, j) => (j === i ? { ...h, ...patch } : h)) })
-  const error = accessError(draft)
+  const error = accessError(draft, t)
   const secretPlaceholder = (value: string, empty: string) => (value === SET ? t('settings.tokenSetReplace') : empty)
   // A kept secret is held as "set" but never shown in its field: the field shows what was typed.
   const shown = (value: string) => (value === SET ? '' : value)
 
   return (
-    <FormSection title={t('settings.access')} status={accessStatus(draft, tokenSet)}>
+    <FormSection title={t('settings.access')} status={accessStatus(draft, tokenSet, t)}>
       {locked && (
         <span className="formHint" role="note">{t('settings.notAvailableWhileActingAs').replace('{name}', actingAs.name || actingAs.email)}</span>
       )}
