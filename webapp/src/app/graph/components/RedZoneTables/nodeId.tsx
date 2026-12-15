@@ -19,6 +19,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { copyText } from '@/lib/copyText'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { RedZoneFilterColumn } from './useRedZoneFilters'
 import styles from './RedZoneTableRow.module.css'
 
@@ -66,13 +67,10 @@ export function formatNodeId(value: unknown): string | null {
   return null
 }
 
-const TITLE =
-  'Graph node ID - click to copy. An external agent can read this node through ' +
-  'the MCP query_graph tool with WHERE id(n) = <id>. Valid until the next rescan.'
-
 /** The header, with the tooltip explaining what the number is for. */
-export function NodeIdTh({ header = NODE_ID_HEADER }: { header?: string }) {
-  return <th title={TITLE}>{header}</th>
+export function NodeIdTh({ header }: { header?: string }) {
+  const { t } = useI18n()
+  return <th title={t('graph.nodeId.headerHint')}>{header ?? t('graph.nodeId.header')}</th>
 }
 
 type CopyStatus = { id: string; ok: boolean } | null
@@ -88,6 +86,7 @@ type CopyStatus = { id: string; ok: boolean } | null
  * would then show "copied" on a node nobody copied.
  */
 export function NodeIdCell({ value }: { value: unknown }) {
+  const { t } = useI18n()
   const id = formatNodeId(value)
   const [status, setStatus] = useState<CopyStatus>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -114,15 +113,15 @@ export function NodeIdCell({ value }: { value: unknown }) {
       type="button"
       className={styles.nodeIdBtn}
       onClick={copy}
-      title={TITLE}
+      title={t('graph.nodeId.headerHint')}
       aria-label={
-        shown?.ok ? `Node ID ${id} copied`
-          : shown ? `Could not copy node ID ${id}`
-            : `Copy node ID ${id}`
+        shown?.ok ? t('graph.nodeId.copied').replace('{id}', id)
+          : shown ? t('graph.nodeId.copyFailed').replace('{id}', id)
+            : t('graph.nodeId.copy').replace('{id}', id)
       }
       data-node-id={id}
     >
-      {shown ? (shown.ok ? 'copied' : 'copy failed') : id}
+      {shown ? (shown.ok ? t('graph.nodeId.copiedShort') : t('graph.nodeId.copyFailedShort')) : id}
     </button>
   )
 }
