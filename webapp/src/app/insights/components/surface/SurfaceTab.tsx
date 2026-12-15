@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Cloud, LockKeyhole, Network, Server, Share2 } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { InsightsSummary, SurfaceAnswer } from '@/lib/insights/types'
