@@ -467,7 +467,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
             rows={3}
             value={edit?.description ?? ''}
             onChange={(e) => setEdit((x) => (x ? { ...x, description: e.target.value } : x))}
-            placeholder={t('settings.skillDescriptionPlaceholder')}
+            placeholder={t('settings.agentSkillDescriptionPlaceholder')}
             maxLength={DESCRIPTION_MAX_CHARS}
           />
           <span className="formHint">
