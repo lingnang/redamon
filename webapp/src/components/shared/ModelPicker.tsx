@@ -15,6 +15,7 @@ import styles from '@/components/projects/ProjectForm/ProjectForm.module.css'
 import { MODELS_LOAD_FAILED } from './modelOptions'
 import { useModelOptions } from '@/hooks/useModelOptions'
 import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ModelPickerProps {
   userId?: string | null
@@ -60,6 +61,7 @@ export function ModelPicker({
   disabled,
   emptyLabel,
 }: ModelPickerProps) {
+  const { t } = useI18n()
   const [search, setSearch] = useState('')
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -76,7 +78,7 @@ export function ModelPicker({
   const fetchLoading = own.isPending
   // The failure's cause, e.g. "Failed to load models (agent_unreachable · HTTP 503)".
   const fetchError = own.error
-    ? formatApiError({ ...toApiError(own.error, MODELS_LOAD_FAILED), reason: MODELS_LOAD_FAILED })
+    ? formatApiError({ ...toApiError(own.error, t('modelPicker.loadFailed')), reason: t('modelPicker.loadFailed') })
     : null
 
   const allModels = models ?? ownerSource?.models ?? fetchedModels
@@ -139,7 +141,7 @@ export function ModelPicker({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={placeholder || 'Search models...'}
+            placeholder={placeholder || t('modelPicker.searchPlaceholder')}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 setDropdownOpen(false)
@@ -150,7 +152,7 @@ export function ModelPicker({
         ) : (
           <span className={styles.modelSelectedText}>
             {modelsLoading
-              ? 'Loading models...'
+              ? t('modelPicker.loading')
               : value ? getDisplayName(value, allModels) : (emptyLabel ?? '')}
           </span>
         )}
@@ -169,13 +171,13 @@ export function ModelPicker({
                 <span>{modelsError}.</span>
               ) : (
                 <>
-                  <span>{modelsError}. Type a model ID manually:</span>
+                  <span>{modelsError}. {t('modelPicker.typeModelId')}</span>
                   <input
                     className="textInput"
                     type="text"
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    placeholder="e.g. claude-opus-4-6, gpt-5.2, openrouter/meta-llama/llama-4-maverick"
+                    placeholder={t('modelPicker.examplePlaceholder')}
                     style={{ marginTop: 'var(--space-1)' }}
                   />
                 </>
@@ -183,7 +185,7 @@ export function ModelPicker({
             </div>
           ) : Object.keys(filteredModels).length === 0 ? (
             <div className={styles.modelDropdownEmpty}>
-              {search ? `No models matching "${search}"` : 'No providers configured'}
+              {search ? t('modelPicker.noMatchingModels').replace('{search}', search) : t('modelPicker.noProviders')}
             </div>
           ) : (
             Object.entries(filteredModels).map(([provider, list]) => (
