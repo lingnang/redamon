@@ -13,7 +13,7 @@ import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import { isGithubFamilyHost } from '@/lib/workspaceImport/githubHosts'
 import { isActive, type Transfer, type TransferKind } from './useTransfers'
-import { formatBytes, phaseLabel, stopReasonLabel } from './transferMessages'
+import { formatBytes } from './transferMessages'
 import styles from './FileSystemDrawer.module.css'
 
 export interface TransfersPanelProps {
@@ -35,7 +35,7 @@ function KindIcon({ kind }: { kind: TransferKind }) {
 const TOKEN_FAILURES = new Set(['not_found', 'rate_limited', 'auth_failed'])
 
 function needsGithubToken(t: Transfer): boolean {
-  if (t.kind !== 'import' || !transfer.errorCode || !TOKEN_FAILURES.has(t.errorCode)) return false
+  if (t.kind !== 'import' || !t.errorCode || !TOKEN_FAILURES.has(t.errorCode)) return false
   return isGithubFamilyHost(t.sourceHost) || (t.sourceKind ?? '').startsWith('github-')
 }
 
@@ -62,19 +62,19 @@ function stateLabel(transfer: Transfer, t: (key: any) => string): string {
 }
 
 /** Fraction done (null when unknown) and the numbers beside the bar. */
-function progressOf(t: Transfer): { fraction: number | null; detail: string } {
-  if (transfer.status !== 'processing') {
+function progressOf(t: Transfer, tr: (key: any) => string): { fraction: number | null; detail: string } {
+  if (t.status !== 'processing') {
     const fraction = t.totalBytes > 0 ? t.sentBytes / t.totalBytes : null
     return { fraction, detail: `${formatBytes(t.sentBytes)} / ${formatBytes(t.totalBytes)}` }
   }
   const parts: string[] = []
   if (typeof t.pages === 'number') {
     // A crawl has no known total: counts only.
-    parts.push(`${t.pages} page${t.pages === 1 ? '' : 's'}`, `${t.assets ?? 0} asset${t.assets === 1 ? '' : 's'}`)
+    parts.push(`${t.pages} ${tr('graph.fs.transfer.pages')}`, `${t.assets ?? 0} ${tr('graph.fs.transfer.assets')}`)
     if (typeof t.bytes === 'number') parts.push(formatBytes(t.bytes))
     return { fraction: null, detail: parts.join(' · ') }
   }
-  if (typeof t.files === 'number') parts.push(`${t.files} file${t.files === 1 ? '' : 's'}`)
+  if (typeof t.files === 'number') parts.push(`${t.files} ${tr('graph.fs.transfer.files')}`)
   if (typeof t.bytes === 'number') {
     parts.push(t.jobTotalBytes ? `${formatBytes(t.bytes)} / ${formatBytes(t.jobTotalBytes)}` : formatBytes(t.bytes))
   }
@@ -85,14 +85,14 @@ function progressOf(t: Transfer): { fraction: number | null; detail: string } {
 function TransferRow({ t: transfer, onCancel, onDismiss, onOpen }: { t: Transfer } & Omit<TransfersPanelProps, 'transfers'>) {
   const { t } = useI18n()
   const active = isActive(transfer.status)
-  const { fraction, detail } = active ? progressOf(transfer) : { fraction: null, detail: '' }
+  const { fraction, detail } = active ? progressOf(transfer, t) : { fraction: null, detail: '' }
   const percent = fraction === null ? null : Math.round(Math.min(Math.max(fraction, 0), 1) * 100)
 
   return (
     <li className={styles.transfer}>
       <div className={styles.transferHead}>
-        <KindIcon kind={t.kind} />
-        <span className={styles.transferName} title={t.name}>{t.name}</span>
+        <KindIcon kind={transfer.kind} />
+        <span className={styles.transferName} title={transfer.name}>{transfer.name}</span>
         {active && <span className={styles.transferState}>{stateLabel(transfer, t)}</span>}
         {active ? (
           <button
@@ -120,7 +120,7 @@ function TransferRow({ t: transfer, onCancel, onDismiss, onOpen }: { t: Transfer
           <div
             className={styles.transferBar}
             role="progressbar"
-            aria-label={`${t.name}: ${stateLabel(t)}`}
+            aria-label={`${transfer.name}: ${stateLabel(transfer, t)}`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent ?? undefined}
@@ -134,34 +134,35 @@ function TransferRow({ t: transfer, onCancel, onDismiss, onOpen }: { t: Transfer
         </div>
       )}
 
-      {t.status === 'done' && transfer.savedPath && (
+      {transfer.status === 'done' && transfer.savedPath && (
         <button className={styles.transferLink} onClick={() => onOpen(transfer)} title={transfer.savedPath}>
-          Saved as <code>{t.savedPath}</code>
+          {t('graph.fs.transfer.savedAs')} <code>{transfer.savedPath}</code>
         </button>
       )}
       {t.status === 'done' && stopReasonLabel(transfer.stoppedBecause) && (
         <div className={styles.transferNote}>{stopReasonLabel(t.stoppedBecause)}</div>
       )}
-      {t.status === 'failed' && (
+      {transfer.status === 'failed' && (
         <div className={styles.transferError} role="alert">
-          {t.error}
+          {transfer.error}
           {needsGithubToken(transfer) && ` ${t('graph.fs.transfer.githubTokenHint')}`}
         </div>
       )}
-      {t.status === 'failed' && needsGithubToken(t) && <GithubTokenFix />}
-      {t.status === 'cancelled' && (
-        <div className={styles.transferNote}>{t.cancelReason ? `${t('graph.fs.transfer.cancelled')}: ${transfer.cancelReason}` : t('graph.fs.transfer.cancelled')}</div>
+      {t.status === 'failed' && needsGithubToken(transfer) && <GithubTokenFix />}
+      {transfer.status === 'cancelled' && (
+        <div className={styles.transferNote}>{transfer.cancelReason ? `${t('graph.fs.transfer.cancelled')}: ${transfer.cancelReason}` : t('graph.fs.transfer.cancelled')}</div>
       )}
     </li>
   )
 }
 
 export function TransfersPanel({ transfers, onCancel, onDismiss, onOpen }: TransfersPanelProps) {
+  const { t } = useI18n()
   if (transfers.length === 0) return null
   return (
     <ul className={styles.transferList} aria-label={t('graph.fs.transfer.transfers')}>
       {transfers.map((t) => (
-        <TransferRow key={transfer.id} t={transfer} onCancel={onCancel} onDismiss={onDismiss} onOpen={onOpen} />
+        <TransferRow key={t.id} t={t} onCancel={onCancel} onDismiss={onDismiss} onOpen={onOpen} />
       ))}
     </ul>
   )
