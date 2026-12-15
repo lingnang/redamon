@@ -313,16 +313,16 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
           <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)} disabled={busy}>{t('settings.cancel')}</button>
           {isEdit && !urlChanged && (
             <button type="submit" form={formId} className="secondaryButton" disabled={busy || !isDirty}>
-              {busy && <Loader2 size={14} className={css.spin} />} Save
+              {busy && <Loader2 size={14} className={css.spin} />} {t('settings.save')}
             </button>
           )}
           {isEdit ? (
             <button type="button" className="primaryButton" disabled={busy} onClick={() => submit(true)}>
-              {busy && <Loader2 size={14} className={css.spin} />} Save &amp; re-ingest
+              {busy && <Loader2 size={14} className={css.spin} />} {t('settings.saveAndReingest')}
             </button>
           ) : (
             <button type="submit" form={formId} className="primaryButton" disabled={busy}>
-              {busy && <Loader2 size={14} className={css.spin} />} Add &amp; ingest
+              {busy && <Loader2 size={14} className={css.spin} />} {t('settings.addAndIngest')}
             </button>
           )}
         </>
@@ -367,7 +367,7 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
         <div className="formGroup">
           <label className="formLabel formLabelRequired">{t('settings.llmModel')}</label>
           <ModelPicker userId={userId} value={f.llmModel} onChange={v => set('llmModel', v)} placeholder={t('settings.resourceModelPlaceholder')} filter={excludeLoop} />
-          <span className="formHint">{MODEL_HELP}</span>
+          <span className="formHint">{t('settings.modelIngestionHelp')}</span>
         </div>
         <fieldset className={fcss.choiceGroup} aria-label={t('settings.contentStorage')}>
           <legend className="formLabel">{t('settings.contentStorage')}</legend>
