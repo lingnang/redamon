@@ -44,6 +44,16 @@ function targetOf(project: NonNullable<ReportMeta['project']>): string {
   return project.targetLabel ?? projectTargetLabel(project)
 }
 
+function riskLabelText(label: string | null | undefined, t: ReturnType<typeof useI18n>['t']): string {
+  switch (label?.toLowerCase()) {
+    case 'critical': return t('reports.critical')
+    case 'high': return t('reports.high')
+    case 'medium': return t('reports.medium')
+    case 'low': return t('reports.low')
+    default: return label ?? ''
+  }
+}
+
 function riskClass(label?: string): string {
   switch (label?.toLowerCase()) {
     case 'critical': return styles.riskCritical
@@ -107,7 +117,7 @@ export default function ReportsPage() {
       toast.error(errorMessage(e, t('reports.deleteFailed')))
     }
     setDeleteConfirm(null)
-  }, [deleteReportAsync, toast])
+  }, [deleteReportAsync, toast, t])
 
   const handleDownload = useCallback(async (report: ReportMeta) => {
     try {
@@ -124,7 +134,7 @@ export default function ReportsPage() {
     } catch (e) {
       toast.error(toApiError(e, t('reports.downloadFailed')).message)
     }
-  }, [toast])
+  }, [toast, t])
 
   const handleOpen = useCallback((report: ReportMeta) => {
     window.open(`/api/projects/${report.projectId}/reports/${report.id}`, '_blank')
@@ -259,7 +269,7 @@ export default function ReportsPage() {
                     <>
                       <span className={styles.sep}>|</span>
                       <span className={`${styles.riskBadge} ${riskClass(report.metrics.riskLabel)}`}>
-                        {report.metrics.riskScore}/100 {report.metrics.riskLabel}
+                        {report.metrics.riskScore}/100 {riskLabelText(report.metrics.riskLabel, t)}
                       </span>
                     </>
                   )}
