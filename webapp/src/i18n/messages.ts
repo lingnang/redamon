@@ -1154,6 +1154,7 @@
     'graph.reconDelta.state.removed': "removed",
     'graph.reconDelta.state.changed': "changed",
     'graph.reconDelta.state.stable': "unchanged",
+    'graph.mutedNodes.resolvedState': 'resolved: no longer reported',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -5567,6 +5568,7 @@
   },
 
   'zh-CN': {
+    'graph.mutedNodes.resolvedState': '已解决：不再报告',
     'graph.reconDelta.compareFailed': "比较版本失败",
     'graph.reconDelta.overlayLoadFailed': "加载图谱叠加视图失败",
     'graph.reconDelta.state.added': "新增",
