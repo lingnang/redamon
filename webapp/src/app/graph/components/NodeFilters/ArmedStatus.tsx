@@ -1,6 +1,7 @@
 'use client'
 
 import styles from './NodeFilters.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ArmedStatusProps {
   armed: boolean
@@ -13,14 +14,15 @@ interface ArmedStatusProps {
 
 /** Whether new scans apply the saved rules, and the one-click way to stop that. */
 export function ArmedStatus({ armed, rules, kinds, mode, onTurnOff, busy }: ArmedStatusProps) {
+  const { t } = useI18n()
   if (!armed) {
-    return <span className={styles.notArmed}>Not applied to new scans</span>
+    return <span className={styles.notArmed}>{t('graph.nodeFilters.notApplied')}</span>
   }
   return (
     <>
-      <span className={styles.armed} title="Every new full or partial recon applies the saved rules to what it writes">
+      <span className={styles.armed} title={t('graph.nodeFilters.armedHint')}>
         <span className={styles.armedDot} aria-hidden="true" />
-        Active on new scans · {rules} rule{rules === 1 ? '' : 's'} in {kinds} kind{kinds === 1 ? '' : 's'} · {mode}
+        {t('graph.nodeFilters.activeOnScans').replace('{rules}', String(rules)).replace('{kinds}', String(kinds)).replace('{mode}', mode)}
       </span>
       <button type="button" className={styles.button} onClick={onTurnOff} disabled={busy}>
         Turn off
