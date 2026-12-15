@@ -165,7 +165,7 @@ export function DrawerHeader({
               )}
             </div>
             {detailLines.length > 0 && (
-              <div role="status" aria-label="Agent connection detail">
+              <div role="status" aria-label={t('assistant.agentConnectionDetail')}>
                 {detailLines.map((line, i) => (
                   <div
                     key={i}
