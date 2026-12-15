@@ -6,7 +6,7 @@ import { ArrowRight, Waypoints } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { FlowRow } from '@/lib/insights/types'
 import {
-  DISPOSITION_TITLE, DISPOSITIONS, FLOW_TARGETS, LABEL_SHORT, NOT_COUNTED, NOT_COUNTED_LABEL,
+  DISPOSITIONS, FLOW_TARGETS, LABEL_SHORT, NOT_COUNTED,
   type Disposition, type FlowTarget,
 } from '@/lib/insights/vocab'
 import { Card, Legend, Segmented, dispColor, fmt } from '../../ui/primitives'
@@ -15,17 +15,12 @@ import { FlowChart, TableTwin } from '../charts/ChartKit'
 import type { FlowLink, FlowNode } from '../charts/flowLayout'
 
 const MEANING: Record<FlowTarget, string> = {
-  reportable: 'Proven, or confirmed by a person.',
-  candidate: 'Might be real: verify it before reporting it.',
-  info: 'No impact, even if real.',
-  excluded: 'A person called it a false positive, or it was resolved.',
-  muted: 'Hidden by a person, an agent or a Mute Rule. Only the report\'s "Suppressed" lines count it; Muted Nodes lists it.',
-  stale: 'A later scan of its source no longer reports it. The Priority Board still lists it.',
-  leads: 'Waiting for the agent to confirm it. The Priority Board lists it; it is counted once confirmed.',
+  reportable: 'insights.flowMeaningReportable', candidate: 'insights.flowMeaningCandidate',
+  info: 'insights.flowMeaningInfo', excluded: 'insights.flowMeaningExcluded', muted: 'insights.flowMeaningMuted',
+  stale: 'insights.flowMeaningStale', leads: 'insights.flowMeaningLeads',
 }
 const isDisp = (k: string): k is Disposition => (DISPOSITIONS as readonly string[]).includes(k)
-const nameOf = (k: FlowTarget) => (isDisp(k) ? DISPOSITION_TITLE[k] : NOT_COUNTED_LABEL[k])
-const shortLabelKey: Record<string, string> = { Vulnerability: 'insights.labelVulnerability', Secret: 'insights.labelSecret', JsReconFinding: 'insights.labelJsRecon', MultiscannerFinding: 'insights.labelSecretScan', GithubSecret: 'insights.labelGithubSecret', GithubSensitiveFile: 'insights.labelGithubFile', MalPackageFinding: 'insights.labelMaliciousPackage', ExploitGvm: 'insights.labelGvmExploit' }
+const shortLabelKey = { Vulnerability: 'insights.labelVulnerability', Secret: 'insights.labelSecret', JsReconFinding: 'insights.labelJsRecon', MultiscannerFinding: 'insights.labelSecretScan', GithubSecret: 'insights.labelGithubSecret', GithubSensitiveFile: 'insights.labelGithubFile', MalPackageFinding: 'insights.labelMaliciousPackage', ExploitGvm: 'insights.labelGvmExploit' } as const
 
 export interface FlowDrill {
   /** The worklist filtered to a type and/or disposition; `leads` turns agent leads on. */
@@ -37,7 +32,7 @@ export function FindingFlow({ flow, total, c, drill }: { flow: FlowRow[] | null;
   const { t } = useI18n()
   const [mode, setMode] = useState<'chart' | 'table'>('chart')
   const nameOf = (k: FlowTarget) => t(({ reportable: 'insights.dispositionReportable', candidate: 'insights.dispositionCandidate', info: 'insights.dispositionInfo', excluded: 'insights.dispositionExcluded', muted: 'insights.notCountedMuted', stale: 'insights.notCountedStale', leads: 'insights.notCountedLeads' } as const)[k])
-  const shortLabel = (k: string) => shortLabelKey[k] ? t(shortLabelKey[k]) : LABEL_SHORT[k] ?? k
+  const shortLabel = (k: string) => k in shortLabelKey ? t(shortLabelKey[k as keyof typeof shortLabelKey]) : LABEL_SHORT[k] ?? k
   const plural = (n: number) => t(n === 1 ? 'insights.findingSingular' : 'insights.findingPlural').replace('{count}', n.toLocaleString())
   const rows = flow ?? []
   const totals = Object.fromEntries(FLOW_TARGETS.map(k => [k, rows.reduce((n, r) => n + r[k], 0)])) as Record<FlowTarget, number>
@@ -56,7 +51,7 @@ export function FindingFlow({ flow, total, c, drill }: { flow: FlowRow[] | null;
       <div className={cx('tt-h')}>{shortLabel(l.source)} → {nameOf(l.target as FlowTarget)}</div>
       <div className={cx('tt-row')}>
         <i style={{ '--c': color(l.target) } as React.CSSProperties} /><b>{l.value.toLocaleString()}</b>
-        <span>{l.value === 1 ? 'finding' : 'findings'} · {Math.round((l.value / typeTotal) * 100)}% of this type</span>
+        <span>{t('insights.percentOfType').replace('{percent}', String(Math.round((l.value / typeTotal) * 100)))}</span>
       </div>
       <div className={cx('tt-note')}>
         {t(MEANING[l.target as FlowTarget])}{!go ? '' : l.target === 'leads' ? ` ${t('insights.flowClickShowWorklist')}` : ` ${t('insights.flowClickOpen')}`}
@@ -78,7 +73,7 @@ export function FindingFlow({ flow, total, c, drill }: { flow: FlowRow[] | null;
   }
   const table = {
     cols: [t('insights.findingType'), ...FLOW_TARGETS.map(nameOf), t('insights.total')],
-    rows: [...rows.map(r => [LABEL_SHORT[r.label] ?? r.label, ...FLOW_TARGETS.map(k => r[k]), r.total]),
+    rows: [...rows.map(r => [shortLabel(r.label), ...FLOW_TARGETS.map(k => r[k]), r.total]),
       [t('insights.allTypes'), ...FLOW_TARGETS.map(k => totals[k]), all]],
     onRow: (i: number) => (i < rows.length ? drill.open({ label: rows[i].label }) : drill.open({})),
     maxHeight: 360,
@@ -102,12 +97,12 @@ export function FindingFlow({ flow, total, c, drill }: { flow: FlowRow[] | null;
               : (<>
                 <div style={{ marginBottom: 10 }}>
                   <Legend items={[
-                    ...DISPOSITIONS.filter(d => totals[d] > 0).map(d => ({ label: DISPOSITION_TITLE[d], color: color(d) })),
+                    ...DISPOSITIONS.filter(d => totals[d] > 0).map(d => ({ label: nameOf(d), color: color(d) })),
                     ...(notCounted ? [{ label: t('insights.notCounted'), color: c['chart-rest'] }] : []),
                   ]} />
                 </div>
                 <FlowChart
-                  sources={rows.map(r => ({ key: r.label, value: r.total, name: LABEL_SHORT[r.label] ?? r.label }))}
+                  sources={rows.map(r => ({ key: r.label, value: r.total, name: shortLabel(r.label) }))}
                   targets={present.map(k => ({ key: k, value: totals[k], name: nameOf(k), group: isDisp(k) ? 'counted' : 'not counted' }))}
                   links={rows.flatMap(r => FLOW_TARGETS.map(k => ({ source: r.label, target: k, value: r[k] })))}
                   colorOf={color} sourceColor={c['text-tertiary']} groupLabel={{ 'not counted': t('insights.notCounted') }}
