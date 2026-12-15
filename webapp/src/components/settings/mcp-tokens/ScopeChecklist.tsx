@@ -30,7 +30,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import type { McpScope } from '@/lib/mcpAuth'
 import { MCP_SCOPE_COPY as SCOPE_COPY, SCOPE_GROUPS } from '@/lib/mcp/scopeCopy'
 import { PROFILES, type ProfileId } from '@/lib/mcp/profiles'
-import { LOOP_SCOPE, loopTokenWarning } from '@/lib/mcp/loopScopes'
+import { LOOP_SCOPE, loopTokenProblem, loopTokenWarning } from '@/lib/mcp/loopScopes'
 import styles from './McpTokensTab.module.css'
 
 /** Read and write share one chip each; the point is only what changes. */
@@ -165,7 +165,7 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
           {group.scopes.includes(LOOP_SCOPE) && loopWarning && (
             <p className={styles.scopeFootnote} role="alert">
               <ShieldAlert size={13} />
-              <span>{loopWarning}</span>
+              <span>{t('settings.mcpTokens.loopTokenWarning').replace('{scopes}', loopTokenProblem(selected).join(', '))}</span>
             </p>
           )}
         </div>
