@@ -2,11 +2,7 @@
 
 import type { NodeFilterMode } from '@/lib/nodeFilters/model'
 import styles from './NodeFilters.module.css'
-
-const LABELS: Record<NodeFilterMode, string> = {
-  denylist: 'Denylist: mute what matches',
-  allowlist: 'Allowlist: keep only what matches',
-}
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ModeToggleProps {
   mode: NodeFilterMode
@@ -15,8 +11,9 @@ interface ModeToggleProps {
 }
 
 export function ModeToggle({ mode, onChange, disabled }: ModeToggleProps) {
+  const { t } = useI18n()
   return (
-    <div className={styles.segmented} role="radiogroup" aria-label="Filter mode">
+    <div className={styles.segmented} role="radiogroup" aria-label={t('graph.nodeFilters.filterMode')}>
       {(['denylist', 'allowlist'] as const).map(m => (
         <button
           key={m}
@@ -27,7 +24,7 @@ export function ModeToggle({ mode, onChange, disabled }: ModeToggleProps) {
           onClick={() => mode !== m && onChange(m)}
           disabled={disabled}
         >
-          {LABELS[m]}
+          {m === 'denylist' ? t('graph.nodeFilters.denylistMode') : t('graph.nodeFilters.allowlistMode')}
         </button>
       ))}
     </div>
