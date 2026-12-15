@@ -10,7 +10,6 @@
 import { CircleCheck, CircleHelp, CircleMinus, Info, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
 import {
-  type Disposition,
   type Disposition, type DispositionResult,
 } from '@/lib/triage/disposition'
 import styles from './DispositionChip.module.css'
