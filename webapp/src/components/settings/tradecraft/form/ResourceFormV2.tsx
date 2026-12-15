@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
@@ -74,7 +75,7 @@ const PREVIEW_TITLE_MAX = 300
 type ListOverride = { mode: string; items?: unknown[]; text?: unknown }
 
 /** The inline error of one override as the form holds it, or ''. */
-export function overrideError(key: string, raw: unknown, translate?: (key: any) => string): string {
+export function overrideError(key: string, raw: unknown, translate?: (key: MessageKey) => string): string {
   const def = settingDef(key)
   if (!def) return translate ? translate('settings.tradecraft.notASetting') : 'Not a setting'
   if (def.listMode) {

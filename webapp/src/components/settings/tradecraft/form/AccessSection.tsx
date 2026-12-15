@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useId } from 'react'
 import { Plus, X } from 'lucide-react'
 import { useOptionalAuth } from '@/providers/AuthProvider'
@@ -55,7 +56,7 @@ export function credentialsPayload(initial: AccessDraft, draft: AccessDraft): Re
 }
 
 /** The inline error of the login as typed, or '': the route checks again. */
-export function accessError(d: AccessDraft, translate?: (key: any) => string): string {
+export function accessError(d: AccessDraft, translate?: (key: MessageKey) => string): string {
   const names = new Set<string>()
   for (const h of d.headers) {
     const name = h.name.trim()
@@ -75,7 +76,7 @@ export function accessError(d: AccessDraft, translate?: (key: any) => string): s
 }
 
 /** The section's one-line status (§6.2): "GitHub token · cookie, 2 headers" or "no token · no cookies or headers". */
-export function accessStatus(d: AccessDraft, tokenSet: boolean, translate?: (key: any) => string): string {
+export function accessStatus(d: AccessDraft, tokenSet: boolean, translate?: (key: MessageKey) => string): string {
   const token = d.githubToken || tokenSet ? (translate ? translate('settings.tradecraft.accessStatusGithubToken') : 'GitHub token') : (translate ? translate('settings.tradecraft.accessStatusNoGithubToken') : 'no GitHub token')
   const l = loginOf(d)
   const parts = [

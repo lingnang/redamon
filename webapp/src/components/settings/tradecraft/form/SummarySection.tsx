@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toApiError } from '@/lib/apiError'
@@ -13,7 +14,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 
 const SUMMARY_MAX = 6000
 
-export function summaryStatus(resource: Pick<ResourceView, 'summarySource' | 'summaryLocked'> | null, overrideLine: string, translate?: (key: any) => string): string {
+export function summaryStatus(resource: Pick<ResourceView, 'summarySource' | 'summaryLocked'> | null, overrideLine: string, translate?: (key: MessageKey) => string): string {
   const source = translate ? translate(resource?.summarySource === 'manual' ? 'settings.writtenByMe' : 'settings.generated') : resource?.summarySource === 'manual' ? 'Written by me' : 'Generated'
   const lock = resource?.summaryLocked ? (translate ? translate('settings.locked') : 'locked') : null
   const inherited = overrideLine === 'Inherit' ? null : translate ? (overrideLine === '1 override' ? translate('settings.overrideCountOne') : translate('settings.overrideCountMany').replace('{count}', String(Number.parseInt(overrideLine, 10) || 0))) : overrideLine

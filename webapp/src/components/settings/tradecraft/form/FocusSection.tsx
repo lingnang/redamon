@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useEffect, useId, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toApiError } from '@/lib/apiError'
@@ -29,7 +30,7 @@ export type FocusPreviewSource =
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 /** The section header's one-line status (§6.2). */
-export function focusStatus(f: Focus, translate?: (key: any) => string): string {
+export function focusStatus(f: Focus, translate?: (key: MessageKey) => string): string {
   if (f.mode === 'everything') return translate ? translate('settings.focusModeEverything') : MODE_LABELS.everything
   const parts = [
     ...(f.topics.length ? [translate ? translate('settings.focus.statusTopics').replace('{count}', String(f.topics.length)) : plural(f.topics.length, 'topic')] : []),

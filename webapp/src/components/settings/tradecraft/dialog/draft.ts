@@ -3,6 +3,7 @@
  * its raw text while it is edited (an empty or half-typed number is not a value yet), so the
  * draft holds strings where the saved value is a number.
  */
+import type { MessageKey } from '@/i18n/messages'
 import { canonicalJson } from '@/lib/tradecraft/effectiveSettings'
 import { describeRange, isValidValue, type SettingDef, type SettingValue } from '@/lib/tradecraft/settingsSpec'
 
@@ -18,7 +19,7 @@ export function parseDraft(def: SettingDef, raw: unknown): unknown {
 }
 
 /** The inline message for a draft value a save would refuse, or '' when it is valid. */
-export function draftError(def: SettingDef, raw: unknown, translate?: (key: any) => string): string {
+export function draftError(def: SettingDef, raw: unknown, translate?: (key: MessageKey) => string): string {
   if (isValidValue(def, parseDraft(def, raw))) return ''
   if (!translate) return `Must be ${describeRange(def)}`
   if (def.type === 'int' || def.type === 'number') return translate('settings.tradecraft.mustBeRange').replace('{min}', String(def.min)).replace('{max}', String(def.max)).replace('{unit}', def.unit ? ` ${def.unit}` : '')
@@ -31,7 +32,7 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return canonicalJson(a) === canonicalJson(b)
 }
 
-export function formatValue(def: SettingDef, v: SettingValue, labels?: Record<string, string>, translate?: (key: any) => string, locale = 'en-US'): string {
+export function formatValue(def: SettingDef, v: SettingValue, labels?: Record<string, string>, translate?: (key: MessageKey) => string, locale = 'en-US'): string {
   if (def.type === 'bool') return translate ? translate(v ? 'settings.on' : 'settings.off') : v ? 'on' : 'off'
   if (def.type === 'enum') return labels?.[v as string] ?? String(v)
   if (def.type === 'list') {
@@ -44,7 +45,7 @@ export function formatValue(def: SettingDef, v: SettingValue, labels?: Record<st
 }
 
 /** The allowed values in a field's footnote, shorter than `describeRange`. */
-export function allowedText(def: SettingDef, translate?: (key: any) => string, locale = 'en-US'): string {
+export function allowedText(def: SettingDef, translate?: (key: MessageKey) => string, locale = 'en-US'): string {
   if (def.type === 'int' || def.type === 'number') {
     return `${def.min!.toLocaleString(locale)}–${def.max!.toLocaleString(locale)}${def.unit ? ` ${def.unit}` : ''}`
   }
