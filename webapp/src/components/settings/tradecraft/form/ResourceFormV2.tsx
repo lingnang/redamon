@@ -74,13 +74,15 @@ const PREVIEW_TITLE_MAX = 300
 type ListOverride = { mode: string; items?: unknown[]; text?: unknown }
 
 /** The inline error of one override as the form holds it, or ''. */
-export function overrideError(key: string, raw: unknown): string {
+export function overrideError(key: string, raw: unknown, translate?: (key: any) => string): string {
   const def = settingDef(key)
-  if (!def) return 'Not a setting'
+  if (!def) return translate ? translate('settings.tradecraft.notASetting') : 'Not a setting'
   if (def.listMode) {
     const o = raw as ListOverride
     const inner = def.type === 'list' ? (o?.items ?? []).map(x => String(x).trim()).filter(Boolean) : o?.text
-    return isValidValue(def, inner) ? '' : `Must be ${def.type === 'list' ? `at most ${def.maxItems} items` : `at most ${def.maxLength} characters`}`
+    return isValidValue(def, inner) ? '' : translate
+      ? (def.type === 'list' ? translate('settings.tradecraft.maxItems').replace('{count}', String(def.maxItems)) : translate('settings.tradecraft.maxCharacters').replace('{count}', String(def.maxLength)))
+      : `Must be ${def.type === 'list' ? `at most ${def.maxItems} items` : `at most ${def.maxLength} characters`}`
   }
   return draftError(def, raw)
 }
@@ -189,11 +191,11 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
   const errors = useMemo(() => {
     const out: Record<string, string> = {}
     for (const [k, raw] of Object.entries(draft.overrides)) {
-      const msg = overrideError(k, raw)
+      const msg = overrideError(k, raw, t)
       if (msg) out[k] = msg
     }
     return out
-  }, [draft.overrides])
+  }, [draft.overrides, t])
   const ctx: FormContext = { userId, inherited: accountValues, overrides: draft.overrides, setOverride, errors }
 
   const onName = (name: string) => setDraft(prev => ({
@@ -241,11 +243,11 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
     : { url: f.url.trim(), forcedType: f.forcedType, overrides: overridesPayload(draft.overrides), ...checkAccess }
 
   const submit = async (reingest: boolean) => {
-    if (!f.name.trim() || !f.url.trim()) return setError('Name and URL are required')
-    if (!f.llmModel.trim()) return setError('Pick the model that ingests this resource')
-    if (Object.keys(errors).length > 0) return setError('Some settings are out of range: see the marked fields')
+    if (!f.name.trim() || !f.url.trim()) return setError(t('settings.tradecraft.nameUrlRequired'))
+    if (!f.llmModel.trim()) return setError(t('settings.tradecraft.ingestModelRequired'))
+    if (Object.keys(errors).length > 0) return setError(t('settings.tradecraft.settingsOutOfRange'))
     const loginError = accessError(draft.access)
-    if (loginError) return setError(`Access: ${loginError}`)
+    if (loginError) return setError(t('settings.tradecraft.accessError').replace('{error}', loginError))
     // Enabled is the global switch: every project follows, after the alert (§3.4, R-140).
     if (isEdit && f.enabled !== resource!.enabled && !(await confirmEnabled(resource!, f.enabled))) return
     setSubmitting(true)
@@ -279,7 +281,7 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
       }
       onSaved(saved)
     } catch (e) {
-      setError(toApiError(e, isEdit ? "Couldn't save the resource" : "Couldn't add the resource").message)
+      setError(toApiError(e, isEdit ? t('settings.tradecraft.saveResourceFailed') : t('settings.tradecraft.addResourceFailed')).message)
     } finally {
       setSubmitting(false)
     }
