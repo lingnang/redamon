@@ -483,7 +483,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       await load()
     } catch (e) {
       console.error('toggle enabled', e)
-      toast.error(actionFailedText(tr(updated.enabled ? 'settings.enable' : 'settings.disable'), e))
+      toast.error(actionFailedText(tr(updated.enabled ? 'settings.enable' : 'settings.disable'), e, tr))
     }
   }
 
