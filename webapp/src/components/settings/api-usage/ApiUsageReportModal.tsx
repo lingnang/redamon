@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CircleAlert, CircleCheck, CircleDashed, CircleHelp, ExternalLink, Loader2, RotateCw } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { KeyResult, Meter } from '@/lib/apiUsage/types'
 import type { CollaboratorSpends } from '@/lib/authz/ownerCredentials'
 import type { ApiUsageController, ShownReport } from './useApiUsageReport'
@@ -24,12 +25,12 @@ interface Props {
 
 type SectionId = 'errors' | 'usage' | 'valid' | 'notChecked' | 'other'
 
-const SECTIONS: { id: SectionId; title: string; outcome?: KeyResult['outcome'] }[] = [
-  { id: 'errors', title: 'Errors', outcome: 'error' },
-  { id: 'usage', title: 'Usage reported', outcome: 'usage' },
-  { id: 'valid', title: 'Valid, no usage API', outcome: 'valid_no_usage' },
-  { id: 'notChecked', title: 'Not checked', outcome: 'not_checked' },
-  { id: 'other', title: 'Other' },
+const SECTIONS: { id: SectionId; titleKey: string; outcome?: KeyResult['outcome'] }[] = [
+  { id: 'errors', titleKey: 'settings.apiUsageErrors', outcome: 'error' },
+  { id: 'usage', titleKey: 'settings.apiUsageUsageReported', outcome: 'usage' },
+  { id: 'valid', titleKey: 'settings.apiUsageValidNoUsage', outcome: 'valid_no_usage' },
+  { id: 'notChecked', titleKey: 'settings.apiUsageNotChecked', outcome: 'not_checked' },
+  { id: 'other', titleKey: 'settings.apiUsageOther' },
 ]
 const KNOWN_OUTCOMES = new Set(['error', 'usage', 'valid_no_usage', 'not_checked'])
 
@@ -45,6 +46,7 @@ function healthClass(m: Meter): string {
 }
 
 function MeterRow({ m }: { m: Meter }) {
+  const { t } = useI18n()
   const share = meterShare(m)
   const figure = meterFigure(m)
   return (
@@ -68,7 +70,7 @@ function MeterRow({ m }: { m: Meter }) {
       {(m.resetsAt || m.note) && (
         <div className={styles.meterFoot}>
           {m.resetsAt && (
-            <span title={m.resetsAtSource === 'computed' ? 'Computed from the provider\'s documented reset rule' : 'Reported by the provider'}>
+            <span title={m.resetsAtSource === 'computed' ? t('settings.apiUsageResetComputed') : t('settings.apiUsageReportedByProvider')}>
               Resets {formatDateTime(m.resetsAt)} ({formatRelative(m.resetsAt)}){m.resetsAtSource === 'computed' ? ', estimated' : ''}
             </span>
           )}
@@ -80,20 +82,22 @@ function MeterRow({ m }: { m: Meter }) {
 }
 
 function StatusBadge({ r }: { r: KeyResult }) {
+  const { t } = useI18n()
   if (r.outcome === 'error') {
     return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> {errorText(r.error?.kind).title}</span>
   }
   if (r.outcome === 'usage') {
-    if (r.health === 'exhausted') return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> Exhausted</span>
-    if (r.health === 'low') return <span className={`${styles.badge} ${styles.badgeWarning}`}><AlertTriangle size={12} aria-hidden /> Low</span>
-    return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden /> OK</span>
+    if (r.health === 'exhausted') return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden / > {t('settings.apiUsageExhausted')}</span>
+    if (r.health === 'low') return <span className={`${styles.badge} ${styles.badgeWarning}`}><AlertTriangle size={12} aria-hidden / > {t('settings.apiUsageLow')}</span>
+    return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden / > {t('settings.apiUsageOk')}</span>
   }
-  if (r.outcome === 'valid_no_usage') return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden /> Valid</span>
+  if (r.outcome === 'valid_no_usage') return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden / > {t('settings.apiUsageValid')}</span>
   if (r.outcome === 'not_checked') return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleDashed size={12} aria-hidden /> {notCheckedText(r.notCheckedReason)}</span>
-  return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleHelp size={12} aria-hidden /> Unknown</span>
+  return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleHelp size={12} aria-hidden / > {t('settings.apiUsageUnknown')}</span>
 }
 
 function ResultRow({ r }: { r: KeyResult }) {
+  const { t } = useI18n()
   const [showAll, setShowAll] = useState(false)
   const primary = r.meters.filter(m => m.primary)
   const secondary = r.meters.filter(m => !m.primary)
@@ -110,9 +114,9 @@ function ResultRow({ r }: { r: KeyResult }) {
 
       {r.account && (r.account.plan || r.account.label || r.account.expiresAt) && (
         <div className={styles.account}>
-          {r.account.plan && <span>Plan: <b>{r.account.plan}</b></span>}
+          {r.account.plan && <span>{t('settings.apiUsagePlan')}: <b>{r.account.plan}</b></span>}
           {r.account.label && <span>{r.account.label}</span>}
-          {r.account.expiresAt && <span>Expires {formatDateTime(r.account.expiresAt)} ({formatRelative(r.account.expiresAt)})</span>}
+          {r.account.expiresAt && <span>{t('settings.apiUsageExpires')} {formatDateTime(r.account.expiresAt)} ({formatRelative(r.account.expiresAt)})</span>}
         </div>
       )}
 
@@ -133,7 +137,7 @@ function ResultRow({ r }: { r: KeyResult }) {
       {secondary.length > 0 && (
         <div className={styles.secondary}>
           <button type="button" className={styles.linkButton} onClick={() => setShowAll(v => !v)} aria-expanded={showAll}>
-            {showAll ? 'Hide' : 'Show'} {secondary.length} more meter{secondary.length === 1 ? '' : 's'}
+            {showAll ? t('settings.apiUsageHide') : t('settings.apiUsageShow')} {secondary.length} {t('settings.apiUsageMoreMeters')}
           </button>
           {showAll && <div className={styles.meters}>{secondary.map(m => <MeterRow key={m.id} m={m} />)}</div>}
         </div>
@@ -148,7 +152,7 @@ function ResultRow({ r }: { r: KeyResult }) {
 
       <div className={styles.rowFoot}>
         <span>{r.costNote}</span>
-        {r.experimental && <span className={styles.tag}>experimental endpoint</span>}
+        {r.experimental && <span className={styles.tag}>{t('settings.apiUsageExperimentalEndpoint')}</span>}
         {dashboard && (
           <a href={dashboard} target="_blank" rel="noopener noreferrer" className={styles.link}>
             Dashboard <ExternalLink size={11} aria-hidden />
