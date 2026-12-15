@@ -451,7 +451,7 @@ export function NodeDrawer({
                     <span className={styles.propertyKey}>{t('graph.nodeDrawer.hostnamePolicy')}</span>
                     <span className={`${styles.propertyValue} ${styles.proseValue}`}>
                       {t('graph.nodeDrawer.noLongerInPolicy')}
-                      {ipHostname.outOfPolicySince ? ` (since ${ipHostname.outOfPolicySince})` : ''}
+                      {ipHostname.outOfPolicySince ? `（${t('graph.nodeDrawer.since')} ${ipHostname.outOfPolicySince}）` : ''}
                     </span>
                   </div>
                 )}
