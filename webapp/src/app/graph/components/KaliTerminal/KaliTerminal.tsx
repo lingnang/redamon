@@ -8,6 +8,7 @@ import { buildAgentWsUrl } from '@/hooks/agentWsUrl'
 import { describeWsClose, wsUrlForDisplay } from '@/hooks/agentWsClose'
 import { mintWsTicket, type WsTicketResult } from '@/lib/wsTicket'
 import { useSandboxUnavailable } from '@/hooks/useSandboxUnavailable'
+import { useI18n } from '@/i18n/I18nProvider'
 import { readOwnSandboxStatus } from '@/lib/sandbox/ownSandboxStatus'
 import { reversePortLine } from '@/lib/sandbox/reversePort'
 import { TERMINAL_STARTING_BANNER, parseSandboxFrame, sandboxCloseLine } from './sandboxFrames'
@@ -62,6 +63,7 @@ export interface KaliTerminalProps {
 }
 
 export const KaliTerminal = memo(function KaliTerminal({ userId, projectId }: KaliTerminalProps = {}) {
+  const { t } = useI18n()
   const termRef = useRef<HTMLDivElement>(null)
   const wsRef = useRef<WebSocket | null>(null)
   const terminalRef = useRef<Terminal | null>(null)
@@ -489,8 +491,8 @@ export const KaliTerminal = memo(function KaliTerminal({ userId, projectId }: Ka
       <div className={styles.toolbar}>
         <div className={styles.toolbarLeft}>
           <TerminalIcon size={14} className={styles.terminalIcon} />
-          <span className={styles.title}>RedAmon Terminal</span>
-          <span className={styles.subtitle}>your Kali sandbox</span>
+          <span className={styles.title}>{t('graph.kali.title')}</span>
+          <span className={styles.subtitle}>{t('graph.kali.subtitle')}</span>
         </div>
         <div className={styles.toolbarRight}>
           <span className={`${styles.statusBadge} ${styles[status]}`} aria-live="polite">
@@ -499,22 +501,22 @@ export const KaliTerminal = memo(function KaliTerminal({ userId, projectId }: Ka
             ) : (
               <WifiOff size={10} />
             )}
-            <span>{status}</span>
+            <span>{status === 'connected' ? t('graph.kali.connected') : status === 'connecting' ? t('graph.kali.connecting') : status === 'error' ? t('graph.kali.error') : t('graph.kali.disconnected')}</span>
           </span>
           <button
             className={styles.toolbarBtn}
             onClick={reconnect}
-            title="Reconnect"
+            title={t('graph.kali.reconnect')}
             disabled={status === 'connecting'}
-            aria-label="Reconnect to terminal"
+            aria-label={t('graph.kali.reconnectToTerminal')}
           >
             <RefreshCw size={12} />
           </button>
           <button
             className={styles.toolbarBtn}
             onClick={toggleFullscreen}
-            title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+            title={isFullscreen ? t('graph.kali.exitFullscreen') : t('graph.kali.fullscreen')}
+            aria-label={isFullscreen ? t('graph.kali.exitFullscreen') : t('graph.kali.enterFullscreen')}
             aria-pressed={isFullscreen}
           >
             {isFullscreen ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
@@ -523,7 +525,7 @@ export const KaliTerminal = memo(function KaliTerminal({ userId, projectId }: Ka
       </div>
       {portLine && <div className={styles.reversePort} data-testid="kali-reverse-port">{portLine}</div>}
       {sandboxBanner && <div className={styles.sandboxBanner} role="status">{sandboxBanner}</div>}
-      <div ref={termRef} className={styles.terminal} role="application" aria-label="Kali Linux terminal" />
+      <div ref={termRef} className={styles.terminal} role="application" aria-label={t('graph.kali.terminalAria')} />
     </div>
   )
 })
