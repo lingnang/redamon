@@ -135,6 +135,7 @@ export const DataTable = memo(function DataTable({
   projectId = null,
   onShownRows,
 }: DataTableProps) {
+  const { t } = useI18n()
   // Newest first on load, so a table opened after a scan leads with what that
   // scan just touched.
   const [sorting, setSorting] = useState<SortingState>([{ id: UPDATED_AT_KEY, desc: true }])
