@@ -26,7 +26,6 @@ import { postTradecraftCountsChanged } from '@/lib/tradecraft/channels'
 import {
   GATE_CODES,
   featureModelMessage,
-  getLlmFeature,
   isPluginFeatureId,
   modelAllowedForFeature,
   readFeatureModelCode,
@@ -249,7 +248,7 @@ export function FeatureModelGate({
       await saveModel(userId, featureId, picked)
       onSaved(picked)
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Could not save the model')
+      setSaveError(err instanceof Error ? err.message : t('featureModel.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -289,7 +288,7 @@ export function FeatureModelGate({
           {loadError && <span role="alert">{loadError}</span>}
           <div className={styles.inlineActions}>
             <button type="button" className="secondaryButton" onClick={load}>
-              <RotateCw size={12} /> Check again
+              <RotateCw size={12} /> {t('featureModel.checkAgain')}
             </button>
           </div>
         </div>
@@ -588,6 +587,7 @@ function SavedFeatureModelLine({
   const { ensureFeatureModel } = useFeatureModelGate()
   const { t } = useI18n()
   const resolvedLabel = label ?? t('featureModel.modelLabel')
+  const feature = featureText(featureId, { label: featureLabel }, t)
   const read = useUserSettings(userId, { select: selectFeatureModels })
   const model = read.data?.[featureId] ?? ''
   const shown = read.isPending ? '…' : read.isError ? t('featureModel.unknown') : model || t('featureModel.notSet')
