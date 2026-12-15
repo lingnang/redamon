@@ -89,16 +89,37 @@ describe('permission model', () => {
   })
 
   test('every reason has a line', () => {
+    const labels = {
+      assigned: 'assigned',
+      instanceDefaultNoSet: 'the instance default, no set assigned',
+      defaultNoSet: 'the default, no set assigned',
+      allAssignedSetsGone: 'every set assigned is gone',
+      reasonRoot: 'Root holds every permission',
+      reasonRootUnconfirmedGrant: "Root's own permission: Root must be confirmed first",
+      reasonRootUnconfirmedDeny: "Root's own permission: Root must be confirmed first",
+      reasonGrantedBySet: 'granted by the {kind} {name} ({via})',
+      adminProfile: 'admin profile',
+      set: 'set',
+      reasonLegacyGrant: 'granted by the legacy access {grant}, kept from before permission sets',
+      reasonPhase1Admin: 'admins manage admins while the identity switch is off',
+      reasonOverrideGranted: 'permission granted{until}{reason}',
+      reasonOverrideDenied: 'permission denied{until}{reason}',
+      reasonInstanceDisabled: '{setting} is switched off on this instance',
+      reasonInactive: 'the account is {status}',
+      reasonNoSetHolds: 'no set in force holds it: {sets}',
+      reasonNoSetHoldsSimple: 'no set in force holds it',
+      AGENT_IN_THE_LOOP_ENABLED: 'Agent in the Loop is switched off on this instance',
+    }
     const set = { id: 'builtin:no-access', name: 'No access', kind: 'member' as const, via: 'dangling' as const }
     expect([
-      reasonText({ effect: 'grant', kind: 'root' }),
-      reasonText({ effect: 'deny', kind: 'root_unconfirmed' }),
-      reasonText({ effect: 'grant', kind: 'set', set }),
-      reasonText({ effect: 'grant', kind: 'legacy_grant', grant: 'tunnels' }),
-      reasonText({ effect: 'grant', kind: 'phase1_admin' }),
-      reasonText({ effect: 'deny', kind: 'inactive', status: 'disabled' }),
-      reasonText({ effect: 'deny', kind: 'instance_cap', setting: 'AGENT_IN_THE_LOOP_ENABLED' }),
-      reasonText({ effect: 'deny', kind: 'not_granted', sets: [] }),
+      reasonText({ effect: 'grant', kind: 'root' }, labels),
+      reasonText({ effect: 'deny', kind: 'root_unconfirmed' }, labels),
+      reasonText({ effect: 'grant', kind: 'set', set }, labels),
+      reasonText({ effect: 'grant', kind: 'legacy_grant', grant: 'tunnels' }, labels),
+      reasonText({ effect: 'grant', kind: 'phase1_admin' }, labels),
+      reasonText({ effect: 'deny', kind: 'inactive', status: 'disabled' }, labels),
+      reasonText({ effect: 'deny', kind: 'instance_cap', setting: 'AGENT_IN_THE_LOOP_ENABLED' }, labels),
+      reasonText({ effect: 'deny', kind: 'not_granted', sets: [] }, labels),
     ]).toEqual([
       'Root holds every permission',
       "Root's own permission: Root must be confirmed first",
