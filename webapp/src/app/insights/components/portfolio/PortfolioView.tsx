@@ -9,12 +9,12 @@ import { fetchJson } from '@/lib/apiError'
 import type { ProjectListItem } from '@/hooks/useProjects'
 import { projectTargetLabel } from '@/lib/projectSummary'
 import type { InsightsSummary } from '@/lib/insights/types'
-import { DISPOSITION_TITLE, DISPOSITIONS } from '@/lib/insights/vocab'
+import { DISPOSITIONS } from '@/lib/insights/vocab'
 import { Select, activate, ago, dispColor, fmt, useChartColors } from '../../ui/primitives'
 import { cx } from '../../ui/cx'
 import type { InsightsState } from '../../insightsUrl'
 import { ChartCard, HStack } from '../charts/ChartKit'
-import { MODE_ICON, MODE_LABEL, modeOf, type ProjectMode } from '../InsightsHeader'
+import { MODE_ICON, modeOf, type ProjectMode } from '../InsightsHeader'
 
 /** At most this many summary reads in flight: the portfolio must not stampede the graph. */
 export const PORTFOLIO_CONCURRENCY = 4
@@ -158,7 +158,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
                     <td>
                       <div className={cx('t1')}>{r.project.name}</div>
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}>
-                        <span className={cx('mode-chip')}><Icon size={11} />{MODE_LABEL[r.mode]}</span>
+                        <span className={cx('mode-chip')}><Icon size={11} />{t(r.mode === 'domain' ? 'insights.singleDomain' : r.mode === 'batch' ? 'insights.domainBatch' : 'insights.ipTargets')}</span>
                         <span className={cx('mono', 'faint')} style={{ fontSize: 11 }}>{r.target}</span>
                       </div>
                     </td>
