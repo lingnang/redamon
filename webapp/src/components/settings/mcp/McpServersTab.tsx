@@ -580,7 +580,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
           </button>
         </div>
 
-        {loading && <p className={styles.muted}><Loader2 className={styles.spin} size={14} /> Loading…</p>}
+        {loading && <p className={styles.muted}><Loader2 className={styles.spin} size={14} /> {tr('settings.loading')}</p>}
 
         {!loading && loadError && (
           <div className={styles.errorBanner} role="alert">
