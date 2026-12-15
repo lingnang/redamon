@@ -83,7 +83,7 @@ export function GlobalHeader() {
               >
                 {item.icon}
                 <span>{t(item.key)}</span>
-                {'isNew' in item && item.isNew && <span className={styles.newBadge}>New!</span>}
+                {'isNew' in item && item.isNew && <span className={styles.newBadge}>{t('nav.new')}</span>}
               </Link>
             )
           })}
@@ -103,7 +103,7 @@ export function GlobalHeader() {
             className={`${styles.navItem} ${pathname === '/admin' || pathname.startsWith('/admin/') ? styles.navItemActive : ''}`}
           >
             <LayoutDashboard size={14} />
-            <span>IAM</span>
+            <span>{t('nav.iam')}</span>
           </Link>
         )}
 
