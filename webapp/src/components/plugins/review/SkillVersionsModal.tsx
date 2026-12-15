@@ -122,30 +122,37 @@ export function SkillVersionsModal({
   )
 
   const resetScope = (scope: ScopeVersions) => async () => {
-    const owner = scope.scopeType === 'project' ? 'this project' : 'your account'
-    const msg =
-      scope.scopeType === 'project'
-        ? 'This project will use your default version of this skill, or the factory text if you have none. It applies from the next message or resume; a run in progress keeps the text it started with.'
-        : 'The factory text runs again in every project you own, from the next message or resume. A run in progress keeps the text it started with.'
-    if (!(await confirm(msg, `Reset ${model?.skillDisplayName} for ${owner}?`, { confirmLabel: 'Reset' }))) return
+    const owner = scope.scopeType === 'project' ? t('pluginVersions.thisProject') : t('pluginVersions.account')
+    const msg = scope.scopeType === 'project'
+      ? t('pluginVersions.resetProjectBody')
+      : t('pluginVersions.resetUserBody')
+    if (!(await confirm(msg, t('pluginVersions.resetConfirmTitle').replace('{skill}', model?.skillDisplayName ?? t('pluginVersions.skill')).replace('{owner}', owner), { confirmLabel: t('pluginVersions.resetToFactory') }))) return
     await run(
       () => resetSkill({ group: skill!, scopeType: scope.scopeType, scopeOwnerId: scope.scopeType === 'user' ? scopeOwnerId : null, projectId: scope.scopeType === 'project' ? scope.scopeOwnerId : null }),
-      'Reset to factory.',
+      t('pluginVersions.resetSuccess'),
     )
   }
 
   const deleteOne = (v: VersionRow) => async () => {
-    if (!(await dangerConfirm(`Delete v${v.revision ?? ''} of ${model?.skillDisplayName}? This cannot be undone.`, 'Delete this version?', { confirmLabel: 'Delete' }))) return
-    await run(() => deleteChangeSet(v.changeSetId), 'Version deleted.')
+    if (!(await dangerConfirm(
+      t('pluginVersions.deleteOneBody').replace('{revision}', String(v.revision ?? '')).replace('{skill}', model?.skillDisplayName ?? t('pluginVersions.skill')),
+      t('pluginVersions.deleteOneTitle'),
+      { confirmLabel: t('pluginVersions.delete') },
+    ))) return
+    await run(() => deleteChangeSet(v.changeSetId), t('pluginVersions.deleteSuccess'))
   }
 
   const deleteAllOld = (scope: ScopeVersions) => async () => {
     const old = scope.versions.filter((v) => v.revision !== null && v.status !== 'active')
     if (old.length === 0) return
-    if (!(await dangerConfirm(`Delete all ${old.length} old versions of ${model?.skillDisplayName}? The active version stays. This cannot be undone.`, 'Delete all old versions?', { confirmLabel: 'Delete' }))) return
+    if (!(await dangerConfirm(
+      t('pluginVersions.deleteAllOldBody').replace('{count}', String(old.length)).replace('{skill}', model?.skillDisplayName ?? t('pluginVersions.skill')),
+      t('pluginVersions.deleteAllOldTitle'),
+      { confirmLabel: t('pluginVersions.delete') },
+    ))) return
     await run(async () => {
       for (const v of old) await deleteChangeSet(v.changeSetId)
-    }, 'Old versions deleted.')
+    }, t('pluginVersions.deleteAllOldSuccess'))
   }
 
   const ownName = userSkillId ? ownSkills.find((s) => s.id === userSkillId)?.name : undefined
