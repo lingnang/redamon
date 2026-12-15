@@ -336,7 +336,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       </div>
       <p className={styles.sectionHint}>
         {t('settings.agentSkillsDescription')}
-        {' '}Browse <a href="https://github.com/samugit83/redamon/wiki/Agent-Skills#community-skills" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}>community skills</a> for ready-to-use templates.
+        {' '}{t('settings.browseCommunity')} <a href="https://github.com/samugit83/redamon/wiki/Agent-Skills#community-skills" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}>{t('settings.communitySkills')}</a> {t('settings.readyTemplates')}
       </p>
 
       <div className={own.toolbar}>
@@ -357,11 +357,11 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       {loading ? (
         <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
       ) : skills.length === 0 && loadError !== null ? (
-        <div className={styles.emptyState} role="alert">{LOAD_FAILED}{loadError}. Reload the page.</div>
+        <div className={styles.emptyState} role="alert">{LOAD_FAILED}{loadError}. {t('settings.reloadPage')}</div>
       ) : skills.length === 0 ? (
         <div className={styles.emptyState}>{t('settings.noCustomSkills')}</div>
       ) : visible.length === 0 ? (
-        <div className={styles.emptyState}>No skill matches “{query}”.</div>
+        <div className={styles.emptyState}>{t('settings.noSkillMatches')} “{query}”。</div>
       ) : (
         <div className={styles.providerList}>
           {visible.map((skill) => {
@@ -373,17 +373,17 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
                   <div className={`${styles.providerName} ${own.nameRow}`}>
                     <span className={own.name}>{skill.name}</span>
                     {skill.version != null && (
-                      <span className={own.badge} title={skill.derivedFromName ? `Saved as a new version of ${skill.derivedFromName}` : undefined}>
-                        <GitBranch size={11} aria-hidden /> v{skill.version}{skill.derivedFromName ? ` · from ${skill.derivedFromName}` : ''}
+                      <span className={own.badge} title={skill.derivedFromName ? t('settings.savedAsNewVersion').replace('{name}', skill.derivedFromName!) : undefined}>
+                        <GitBranch size={11} aria-hidden /> v{skill.version}{skill.derivedFromName ? ` · ${t('settings.from')} ${skill.derivedFromName}` : ''}
                       </span>
                     )}
                     {waiting > 0 && (
                       <button type="button" className={own.chip} onClick={() => setReviewChangeSetId(skill.pendingChangeSetIds![0])}>
-                        <Inbox size={11} aria-hidden /> {waiting} proposal{waiting === 1 ? '' : 's'}
+                        <Inbox size={11} aria-hidden /> {waiting} {t(waiting === 1 ? 'settings.proposal' : 'settings.proposals')}
                       </button>
                     )}
                     {skill.duplicateName && (
-                      <span className={own.warn}><AlertTriangle size={11} aria-hidden /> Same name as another skill — rename one</span>
+                      <span className={own.warn}><AlertTriangle size={11} aria-hidden /> {t('settings.sameSkillName')}</span>
                     )}
                   </div>
                   <div className={styles.providerMeta}>
@@ -397,12 +397,12 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
                       <ShieldOff size={14} aria-hidden />
                       <div>
                         <strong>{t('settings.quarantined')}</strong>{' '}
-                        {QUARANTINE_TEXT[skill.quarantineReason ?? ''] ?? t('settings.quarantineDefault')}
+                        {(skill.quarantineReason === 'plugin_version_revoked' ? t('settings.pluginVersionRevoked') : skill.quarantineReason === 'derived_from_revoked' ? t('settings.derivedFromRevoked') : t('settings.quarantineDefault'))}
                         {' '}{t('settings.readBeforeRelease')}
                         <div className={own.quarantineActions}>
                           <button type="button" className="secondaryButton" onClick={() => download(skill)}><Download size={13} /> {t('settings.readDownload')}</button>
                           <button type="button" className="secondaryButton" onClick={() => release(skill)}>{t('settings.release')}</button>
-                          <button type="button" className="secondaryButton" onClick={() => remove(skill)}><Trash2 size={13} /> Delete</button>
+                          <button type="button" className="secondaryButton" onClick={() => remove(skill)}><Trash2 size={13} /> {t('settings.delete')}</button>
                         </div>
                       </div>
                     </div>
