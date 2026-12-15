@@ -23,6 +23,7 @@ import { useAlertModal, useToast } from '@/components/ui'
 import { toApiError } from '@/lib/apiError'
 import { triageBodyErrorText } from '@/lib/triage/errorText'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { downloadBlob, timestampSlug, toGuardedCsv, CSV_MIME } from '../../utils/exportHelpers'
 import {
   EMPTY_FILTERS, EXPORT_COLUMNS, EXPORT_MAX, PAGE_SIZE,
@@ -37,9 +38,6 @@ import styles from './MutedNodesTable.module.css'
 function failureMessage(e: unknown, fallback: string): string {
   return e instanceof Error && !(e instanceof TypeError) ? e.message : toApiError(e, fallback).message
 }
-
-const UNMUTE_TITLE =
-  'Rules will not mute it again. To undo a whole rule, disable it and apply to the current graph.'
 
 function fmtWhen(iso: string | null): string {
   if (!iso) return '-'
@@ -57,6 +55,7 @@ interface MutedNodesTableProps {
 }
 
 export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTableProps) {
+  const { t } = useI18n()
   const { userId } = useProject()
   const { alertError } = useAlertModal()
   const toast = useToast()
@@ -228,6 +227,19 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
   const allSelected = rows.length > 0 && rows.every(r => selected.has(r.id))
   const filtered = hasFilters(filters)
 
+  const unmuteTitle = t('graph.mutedNodes.unmuteTitle')
+  const mutedByLabel = (row: MutedRow) => {
+    if (row.muted_via === 'rule') return row.rule_deleted
+      ? `${t('graph.mutedNodes.deletedRule')}: ${row.muted_reason || row.muted_by}`
+      : `${t('graph.mutedNodes.rule')}: ${row.rule_name ?? row.muted_by}`
+    if (row.muted_via === 'mcp') return row.muted_token
+      ? `${t('graph.mutedNodes.agentMcp')} · ${row.muted_token}` : t('graph.mutedNodes.agentMcp')
+    const who = userId && row.muted_by === userId ? t('graph.mutedNodes.you') : row.muted_by || '-'
+    if (row.muted_via === 'multi') return row.muted_token
+      ? `${who} · ${t('graph.mutedNodes.multiMute')} ${row.muted_token}` : `${who} · ${t('graph.mutedNodes.multiMute')}`
+    return who
+  }
+
   const toggle = (id: string) => setSelected(prev => {
     const next = new Set(prev)
     if (next.has(id)) next.delete(id)
@@ -236,17 +248,17 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
   })
 
   if (!projectId) {
-    return <div className={styles.empty}>Select a project to see its muted nodes.</div>
+    return <div className={styles.empty}>{t('graph.mutedNodes.selectProject')}</div>
   }
 
   return (
     <div className={styles.wrap}>
       <div className={styles.header}>
         <h3 className={styles.heading}>
-          Muted Nodes <span className={styles.count}>· {total.toLocaleString()}</span>
+          {t('graph.mutedNodes.title')} <span className={styles.count}>· {total.toLocaleString()}</span>
         </h3>
         <p className={styles.note}>
-          Hidden from the graph, reports and the AI agent. This is the only place they are still visible.
+          {t('graph.mutedNodes.description')}
         </p>
       </div>
 
@@ -255,9 +267,9 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
           className={styles.select}
           value={filters.label}
           onChange={e => setFilter('label', e.target.value)}
-          aria-label="Kind"
+          aria-label={t('graph.mutedNodes.kind')}
         >
-          <option value="">All kinds</option>
+          <option value="">{t('graph.mutedNodes.allKinds')}</option>
           {labelOptions.map(([label, count]) => (
             <option key={label} value={label}>{label} ({count})</option>
           ))}
@@ -266,23 +278,23 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
           className={styles.select}
           value={filters.mutedVia}
           onChange={e => setFilter('mutedVia', e.target.value as MutedVia)}
-          aria-label="Muted by"
+          aria-label={t('graph.mutedNodes.mutedBy')}
         >
-          <option value="all">Muted by: all</option>
-          <option value="person">People</option>
-          <option value="multi">Multi mute{facets?.by_multi !== undefined ? ` (${facets.by_multi})` : ''}</option>
-          <option value="mcp">Agent (MCP){facets?.by_mcp !== undefined ? ` (${facets.by_mcp})` : ''}</option>
-          <option value="rule">Rules</option>
-          <option value="deleted_rule">Deleted rules</option>
+          <option value="all">{t('graph.mutedNodes.allMuters')}</option>
+          <option value="person">{t('graph.mutedNodes.people')}</option>
+          <option value="multi">{t('graph.mutedNodes.multiMute')}{facets?.by_multi !== undefined ? ` (${facets.by_multi})` : ''}</option>
+          <option value="mcp">{t('graph.mutedNodes.agentMcp')}{facets?.by_mcp !== undefined ? ` (${facets.by_mcp})` : ''}</option>
+          <option value="rule">{t('graph.mutedNodes.rules')}</option>
+          <option value="deleted_rule">{t('graph.mutedNodes.deletedRules')}</option>
         </select>
         <select
           className={styles.select}
           value={filters.rule}
           onChange={e => setFilter('rule', e.target.value)}
-          aria-label="Rule"
+          aria-label={t('graph.mutedNodes.rule')}
           disabled={ruleOptions.length === 0}
         >
-          <option value="">Any rule</option>
+          <option value="">{t('graph.mutedNodes.anyRule')}</option>
           {ruleOptions.map(r => (
             <option key={r.muted_by} value={r.muted_by}>
               {r.rule_deleted ? `(deleted) ${r.reason || r.muted_by}` : r.rule_name ?? r.muted_by} ({r.count})
@@ -293,20 +305,20 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
           className={styles.select}
           value={filters.token}
           onChange={e => setFilter('token', e.target.value)}
-          aria-label="Token"
+          aria-label={t('graph.mutedNodes.token')}
           disabled={tokenOptions.length === 0 && batchOptions.length === 0 && !filters.token}
-          title="The mutes one access token made, or one Multi mute batch"
+          title={t('graph.mutedNodes.tokenHint')}
         >
-          <option value="">Any token</option>
+          <option value="">{t('graph.mutedNodes.anyToken')}</option>
           {tokenOptions.length > 0 && (
-            <optgroup label="Access tokens">
+            <optgroup label={t('graph.mutedNodes.accessTokens')}>
               {tokenOptions.map(t => (
                 <option key={t.token} value={t.token}>{t.token} ({t.count})</option>
               ))}
             </optgroup>
           )}
           {batchOptions.length > 0 && (
-            <optgroup label="Multi mute batches">
+            <optgroup label={t('graph.mutedNodes.multiMuteBatches')}>
               {batchOptions.map(b => (
                 <option key={b.batch} value={b.batch}>{b.batch} ({b.count})</option>
               ))}
@@ -317,10 +329,10 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
         <input
           className={styles.search}
           type="search"
-          placeholder="Search name, host, id…"
+          placeholder={t('graph.mutedNodes.search')}
           value={searchDraft}
           onChange={e => setSearchDraft(e.target.value)}
-          aria-label="Search muted nodes"
+          aria-label={t('graph.mutedNodes.search')}
         />
         <div className={styles.spacer} />
         <div className={styles.exportWrap}>
@@ -332,7 +344,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
             aria-expanded={exportOpen}
           >
             {exporting ? <Loader2 size={12} className={styles.spin} /> : <Download size={12} />}
-            Export
+            {t('graph.mutedNodes.export')}
           </button>
           {exportOpen && (
             <div className={styles.exportMenu} role="menu">
@@ -345,9 +357,9 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
           className={styles.button}
           disabled={busy || selected.size === 0}
           onClick={() => void unmute([...selected])}
-          title={UNMUTE_TITLE}
+          title={unmuteTitle}
         >
-          <Eye size={12} /> Unmute selected{selected.size > 0 ? ` (${selected.size})` : ''}
+          <Eye size={12} /> {t('graph.mutedNodes.unmuteSelected')}{selected.size > 0 ? ` (${selected.size})` : ''}
         </button>
       </div>
 
@@ -355,7 +367,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
         <div className={styles.error} role="alert">
           <p>{error}</p>
           <button className={styles.button} onClick={() => void load()}>
-            <RotateCcw size={12} /> Retry
+            <RotateCcw size={12} /> {t('graph.mutedNodes.retry')}
           </button>
         </div>
       ) : loading && rows.length === 0 ? (
@@ -376,11 +388,11 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
         <div className={styles.empty}>
           {filtered ? (
             <>
-              <p>No muted nodes match these filters.</p>
-              <button className={styles.button} onClick={clearFilters}>Clear filters</button>
+              <p>{t('graph.mutedNodes.noMatches')}</p>
+              <button className={styles.button} onClick={clearFilters}>{t('graph.mutedNodes.clearFilters')}</button>
             </>
           ) : (
-            <p>Nothing is muted in this project.</p>
+            <p>{t('graph.mutedNodes.nothingMuted')}</p>
           )}
         </div>
       ) : (
@@ -392,18 +404,18 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
                   <th className={styles.checkCell}>
                     <input
                       type="checkbox"
-                      aria-label="Select all on this page"
+                      aria-label={t('graph.mutedNodes.selectAllPage')}
                       checked={allSelected}
                       onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map(r => r.id)))}
                     />
                   </th>
                   <NodeIdTh />
-                  <th>Kind</th>
-                  <th>Name</th>
-                  <th>Sev</th>
-                  <th>Muted by</th>
-                  <th>When</th>
-                  <th>State</th>
+                  <th>{t('graph.mutedNodes.kind')}</th>
+                  <th>{t('graph.mutedNodes.name')}</th>
+                  <th>{t('graph.mutedNodes.severity')}</th>
+                  <th>{t('graph.mutedNodes.mutedBy')}</th>
+                  <th>{t('graph.mutedNodes.when')}</th>
+                  <th>{t('graph.mutedNodes.state')}</th>
                   <th />
                 </tr>
               </thead>
@@ -413,7 +425,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
                     <td className={styles.checkCell}>
                       <input
                         type="checkbox"
-                        aria-label={`Select ${row.name || row.id}`}
+                        aria-label={t('graph.mutedNodes.selectRow').replace('{name}', row.name || row.id)}
                         checked={selected.has(row.id)}
                         onChange={() => toggle(row.id)}
                       />
@@ -434,17 +446,17 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
                         <button
                           className={styles.ruleLink}
                           onClick={() => onOpenRule(row.rule_kind!, row.rule_id!)}
-                          title="Open this rule in Mute Rules"
+                          title={t('graph.mutedNodes.openRule')}
                         >
-                          {mutedByText(row, userId)}
+                          {mutedByLabel(row)}
                         </button>
                       ) : row.muted_via === 'mcp' ? (
                         <>
                           <span
                             className={styles.agentBadge}
-                            title="Muted by an external agent over MCP, on an access token of this project's owner"
+                            title={t('graph.mutedNodes.mcpHint')}
                           >
-                            {mutedByText(row, userId)}
+                            {mutedByLabel(row)}
                           </span>
                           {row.muted_reason && <span className={styles.mutedReason}>{row.muted_reason}</span>}
                         </>
@@ -452,15 +464,15 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
                         <>
                           <span
                             className={styles.multiBadge}
-                            title="Muted by a person in bulk, from Multi mute's AI suggestions: not judged one by one"
+                            title={t('graph.mutedNodes.multiHint')}
                           >
-                            {mutedByText(row, userId)}
+                            {mutedByLabel(row)}
                           </span>
                           {row.muted_reason && <span className={styles.mutedReason}>{row.muted_reason}</span>}
                         </>
                       ) : (
                         <span className={row.rule_deleted ? styles.ruleDeleted : undefined}>
-                          {mutedByText(row, userId)}
+                          {mutedByLabel(row)}
                         </span>
                       )}
                     </td>
@@ -473,9 +485,9 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
                         className={styles.unmuteButton}
                         disabled={busy}
                         onClick={() => void unmute([row.id])}
-                        title={UNMUTE_TITLE}
+                        title={unmuteTitle}
                       >
-                        <Eye size={12} /> Unmute
+                        <Eye size={12} /> {t('graph.mutedNodes.unmute')}
                       </button>
                     </td>
                   </tr>
@@ -485,12 +497,12 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
           </div>
           <div className={styles.pager}>
             {loading && <Loader2 size={12} className={styles.spin} />}
-            <span>{PAGE_SIZE} per page · {page} of {pageCount}</span>
+            <span>{t('graph.mutedNodes.pageSummary').replace('{size}', String(PAGE_SIZE)).replace('{page}', String(page)).replace('{pages}', String(pageCount))}</span>
             <button
               className={styles.button}
               disabled={offset === 0 || loading}
               onClick={() => setOffset(o => Math.max(0, o - PAGE_SIZE))}
-              aria-label="Previous page"
+              aria-label={t('graph.mutedNodes.previousPage')}
             >
               <ChevronLeft size={12} />
             </button>
@@ -498,7 +510,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
               className={styles.button}
               disabled={page >= pageCount || loading}
               onClick={() => setOffset(o => o + PAGE_SIZE)}
-              aria-label="Next page"
+              aria-label={t('graph.mutedNodes.nextPage')}
             >
               <ChevronRight size={12} />
             </button>
