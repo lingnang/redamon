@@ -185,7 +185,7 @@ export function LatsSearchCard({ item, onExpand }: LatsSearchCardProps) {
           onClick={() => (onExpand ? onExpand() : setPanelOpen(true))}
           data-testid="lats-expand-btn"
         >
-          <Maximize2 size={12} /> Expand tree
+          <Maximize2 size={12} /> {t('assistant.expandTree')}
         </button>
       </div>
 
