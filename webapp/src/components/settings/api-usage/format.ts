@@ -71,8 +71,15 @@ const WINDOW_TEXT: Record<MeterWindow, string> = {
   balance: 'balance', lifetime: 'lifetime',
 }
 
-export function windowText(w: string): string {
-  return WINDOW_TEXT[w as MeterWindow] ?? w
+const WINDOW_KEYS: Partial<Record<MeterWindow, MessageKey>> = {
+  second: 'settings.apiUsagePerSecond', minute: 'settings.apiUsagePerMinute', hour: 'settings.apiUsagePerHour',
+  day: 'settings.apiUsagePerDay', week: 'settings.apiUsagePerWeek', month: 'settings.apiUsagePerMonth',
+  balance: 'settings.apiUsageBalance', lifetime: 'settings.apiUsageLifetime',
+}
+
+export function windowText(w: string, t?: Translate): string {
+  const key = WINDOW_KEYS[w as MeterWindow]
+  return t && key ? t(key) : WINDOW_TEXT[w as MeterWindow] ?? w
 }
 
 const SCAN_KIND_TEXT: Record<string, string> = {
@@ -108,16 +115,16 @@ export function formatAmount(n: number | null, unit: MeterUnit | string): string
 }
 
 /** "84 / 100 credits", "12,000 credits", "unlimited", "not in plan", "not reported". */
-export function meterFigure(m: Meter): string {
+export function meterFigure(m: Meter, t?: Translate): string {
   const unit = m.unit === 'usd' || m.unit === 'cny' || m.unit === 'bytes' ? '' : ` ${m.unit}`
-  if (m.limit === 0) return 'not in plan'
-  if (m.limit != null && m.remaining != null) return `${formatAmount(m.remaining, m.unit)} / ${formatAmount(m.limit, m.unit)}${unit} left`
-  if (m.remaining != null) return `${formatAmount(m.remaining, m.unit)}${unit} left`
-  if (m.used != null && m.limit != null) return `${formatAmount(m.used, m.unit)} / ${formatAmount(m.limit, m.unit)}${unit} used`
-  if (m.used != null) return `${formatAmount(m.used, m.unit)}${unit} used`
-  // A plan cap with nothing measured against it (Criminal IP's search cap).
-  if (m.limit != null) return `cap ${formatAmount(m.limit, m.unit)}${unit}`
-  return m.note === 'unlimited' ? 'unlimited' : 'not reported'
+  const word = (key: MessageKey, fallback: string) => t ? t(key) : fallback
+  if (m.limit === 0) return word('settings.apiUsageNotInPlan', 'not in plan')
+  if (m.limit != null && m.remaining != null) return `${formatAmount(m.remaining, m.unit)} / ${formatAmount(m.limit, m.unit)}${unit} ${word('settings.apiUsageLeft', 'left')}`
+  if (m.remaining != null) return `${formatAmount(m.remaining, m.unit)}${unit} ${word('settings.apiUsageLeft', 'left')}`
+  if (m.used != null && m.limit != null) return `${formatAmount(m.used, m.unit)} / ${formatAmount(m.limit, m.unit)}${unit} ${word('settings.apiUsageUsed', 'used')}`
+  if (m.used != null) return `${formatAmount(m.used, m.unit)}${unit} ${word('settings.apiUsageUsed', 'used')}`
+  if (m.limit != null) return `${word('settings.apiUsageCap', 'cap')} ${formatAmount(m.limit, m.unit)}${unit}`
+  return m.note === 'unlimited' ? word('settings.apiUsageUnlimited', 'unlimited') : word('settings.apiUsageNotReported', 'not reported')
 }
 
 /** Share of the limit still available, 0..1, or null when there is nothing to draw. */
@@ -163,6 +170,7 @@ export function formatDuration(ms: number): string {
   return s < 60 ? `${DEC.format(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`
 }
 
-export function keyRoleText(r: Pick<KeyResult, 'keyRole' | 'keyIndex'>): string {
-  return r.keyRole === 'rotation' ? `rotation #${r.keyIndex}` : 'primary'
+export function keyRoleText(r: Pick<KeyResult, 'keyRole' | 'keyIndex'>, t?: Translate): string {
+  if (r.keyRole === 'rotation') return t ? t('settings.apiUsageRotation').replace('{index}', String(r.keyIndex)) : `rotation #${r.keyIndex}`
+  return t ? t('settings.apiUsagePrimary') : 'primary'
 }
