@@ -401,16 +401,16 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                 {t('traffic.egressDescription')}
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
-                {EGRESS_TOGGLES.map((t) => (
-                  <div key={t.key} style={row13}>
+                {EGRESS_TOGGLES.map((toggle) => (
+                  <div key={toggle.key} style={row13}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span>{t(({ captureEgressBlockPrivate: 'traffic.egressPrivate', captureEgressBlockLinkLocal: 'traffic.egressLinkLocal', captureEgressBlockLoopback: 'traffic.egressLoopback', captureEgressBlockCgnat: 'traffic.egressCgnat', captureEgressBlockReserved: 'traffic.egressReserved', captureEgressBlockMulticast: 'traffic.egressMulticast', captureEgressBlockUnspecified: 'traffic.egressUnspecified', captureEgressBlockHardGuardrail: 'traffic.egressSensitiveHosts', captureEgressBlockUnresolvable: 'traffic.egressUnresolvable', captureEgressBlockEmptyHost: 'traffic.egressEmptyHost', captureEgressFailClosed: 'traffic.egressFailClosed' } as const)[t.key])}</span>
-                      {t.danger && <span title={t('traffic.securityCost')} style={{ color: 'var(--danger, #e5484d)', fontSize: 12, lineHeight: 1 }}>⚠</span>}
-                      <Tooltip content={t.tip} position="top" maxWidth={480}>
+                      <span>{t(({ captureEgressBlockPrivate: 'traffic.egressPrivate', captureEgressBlockLinkLocal: 'traffic.egressLinkLocal', captureEgressBlockLoopback: 'traffic.egressLoopback', captureEgressBlockCgnat: 'traffic.egressCgnat', captureEgressBlockReserved: 'traffic.egressReserved', captureEgressBlockMulticast: 'traffic.egressMulticast', captureEgressBlockUnspecified: 'traffic.egressUnspecified', captureEgressBlockHardGuardrail: 'traffic.egressSensitiveHosts', captureEgressBlockUnresolvable: 'traffic.egressUnresolvable', captureEgressBlockEmptyHost: 'traffic.egressEmptyHost', captureEgressFailClosed: 'traffic.egressFailClosed' } as const)[toggle.key])}</span>
+                      {toggle.danger && <span title={t('traffic.securityCost')} style={{ color: 'var(--danger, #e5484d)', fontSize: 12, lineHeight: 1 }}>⚠</span>}
+                      <Tooltip content={toggle.tip} position="top" maxWidth={480}>
                         <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                       </Tooltip>
                     </span>
-                    <Toggle checked={s[t.key]} onChange={(v) => setField(t.key, v)} aria-label={t.title} />
+                    <Toggle checked={s[toggle.key]} onChange={(v) => setField(toggle.key, v)} aria-label={toggle.title} />
                   </div>
                 ))}
               </div>
