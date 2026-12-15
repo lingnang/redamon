@@ -6,6 +6,7 @@ import { useOptionalAuth } from '@/providers/AuthProvider'
 import type { MaskedCredentials } from '@/lib/tradecraft/masking'
 import { FormSection } from './FormSection'
 import fcss from './form.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The placeholder every tradecraft answer shows for a stored secret; sent back, it keeps the value. */
 const SET = 'set'
@@ -91,11 +92,13 @@ export function accessStatus(d: AccessDraft, tokenSet: boolean): string {
  * as the account every field is disabled: a login is neither changed nor used then.
  */
 export function AccessSection({ draft, onChange, tokenSet }: {
+
   draft: AccessDraft
   onChange: (next: AccessDraft) => void
   /** A GitHub token override is stored. */
   tokenSet: boolean
 }) {
+  const { t } = useI18n()
   const id = useId()
   const actingAs = useOptionalAuth()?.user?.actingAs ?? null
   const locked = !!actingAs
@@ -108,13 +111,13 @@ export function AccessSection({ draft, onChange, tokenSet }: {
   const shown = (value: string) => (value === SET ? '' : value)
 
   return (
-    <FormSection title="Access" status={accessStatus(draft, tokenSet)}>
+    <FormSection title={t('settings.access')} status={accessStatus(draft, tokenSet)}>
       {locked && (
         <span className="formHint" role="note">Not available while acting as {actingAs.name || actingAs.email}: the logins stay the account&apos;s own.</span>
       )}
       <fieldset disabled={locked} className={fcss.plainFieldset}>
         <div className="formGroup">
-          <label className="formLabel" htmlFor={`${id}-token`}>GitHub token override</label>
+          <label className="formLabel" htmlFor={`${id}-token`}>{t('settings.githubTokenOverride')}</label>
           <input
             id={`${id}-token`} className="textInput" type="password" autoComplete="new-password" value={draft.githubToken}
             onChange={e => set({ githubToken: e.target.value })}
@@ -122,7 +125,7 @@ export function AccessSection({ draft, onChange, tokenSet }: {
           />
         </div>
         <div className="formGroup">
-          <label className="formLabel" htmlFor={`${id}-cookie`}>Cookies</label>
+          <label className="formLabel" htmlFor={`${id}-cookie`}>{t('settings.cookies')}</label>
           <div className={fcss.inputRow}>
             <input
               id={`${id}-cookie`} className="textInput" type="password" autoComplete="new-password" maxLength={8000}
@@ -130,13 +133,13 @@ export function AccessSection({ draft, onChange, tokenSet }: {
               placeholder={secretPlaceholder(draft.cookie, 'session=…; other=…')}
             />
             {draft.cookie && (
-              <button type="button" className="secondaryButton" onClick={() => set({ cookie: '' })}>Remove the cookie</button>
+              <button type="button" className="secondaryButton" onClick={() => set({ cookie: '' })}>{t('settings.removeCookie')}</button>
             )}
           </div>
-          <span className="formHint">The Cookie header for a site that needs a session, such as a paid knowledge base.</span>
+          <span className="formHint">{t('settings.cookieHint')}</span>
         </div>
         <div className="formGroup">
-          <span className="formLabel">Custom headers</span>
+          <span className="formLabel">{t('settings.customHeaders')}</span>
           {draft.headers.map((h, i) => (
             <div key={i} className={fcss.headerRow} data-header-row={i}>
               <input
@@ -168,16 +171,16 @@ export function AccessSection({ draft, onChange, tokenSet }: {
               type="checkbox" className="checkbox" checked={!!draft.basic}
               onChange={e => set({ basic: e.target.checked ? { username: '', password: '' } : null })}
             />
-            <span>Basic authentication</span>
+            <span>{t('settings.basicAuthentication')}</span>
           </label>
           {draft.basic && (
             <div className={fcss.pairRow}>
               <input
-                className="textInput" aria-label="User name" value={draft.basic.username} maxLength={500}
-                onChange={e => set({ basic: { ...draft.basic!, username: e.target.value } })} placeholder="user name"
+                className="textInput" aria-label={t('settings.userName')} value={draft.basic.username} maxLength={500}
+                onChange={e => set({ basic: { ...draft.basic!, username: e.target.value } })} placeholder={t('settings.usernamePlaceholder')}
               />
               <input
-                className="textInput" type="password" autoComplete="new-password" aria-label="Password"
+                className="textInput" type="password" autoComplete="new-password" aria-label={t('settings.password')}
                 value={shown(draft.basic.password)} maxLength={2000}
                 onChange={e => set({ basic: { ...draft.basic!, password: e.target.value } })}
                 placeholder={secretPlaceholder(draft.basic.password, 'password')}
