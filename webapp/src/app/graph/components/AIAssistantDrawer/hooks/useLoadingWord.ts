@@ -69,7 +69,7 @@ function useRotatingWord(wordCount: number, intervalMs = 2500) {
     }, intervalMs)
     return () => clearInterval(timer)
   }, [wordCount, intervalMs])
-  return words[index]
+  return index
 }
 
 export function useLoadingWord(): string {
