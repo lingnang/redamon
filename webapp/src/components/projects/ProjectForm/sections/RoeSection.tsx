@@ -13,6 +13,7 @@ import { reviewRemove } from '@/components/roe/roeClient'
 import { clearRoeEntry, setRoeEntry, useRoeEntry, useRoeMounted } from '@/components/roe/roeParseStore'
 import { roeAppliedSummary } from '@/components/roe/roeAppliedSummary'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type ProjectFormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -85,6 +86,7 @@ const RECORDED_PERMISSIONS = [
 export function RoeSection({
   data, updateField, updateMultipleFields, mode, onFileSelected, projectId, onServerRowMerged, unsavedKeys,
 }: RoeSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const [removing, setRemoving] = useState(false)
   const [removeError, setRemoveError] = useState<string | null>(null)
@@ -132,7 +134,7 @@ export function RoeSection({
     // The RoE answer is the whole row (as the caller may read it): the header's summary is patched from it.
     announceProjectWrite(projectId, row.updatedAt, row)
     clearRoeEntry(storeKey)
-    toast.success(roeAppliedSummary(result), 'Rules of Engagement saved')
+    toast.success(roeAppliedSummary(result), t('projects.roeSaved'))
   }
 
   const startRemove = async () => {
@@ -163,7 +165,7 @@ export function RoeSection({
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Shield size={16} />
-          Engagement Record
+          {t('projects.engagementRecord')}
           <WikiInfoButton target="Roe" />
         </h2>
         <ChevronDown
@@ -176,13 +178,9 @@ export function RoeSection({
         <div className={styles.sectionContent}>
           {/* The document: upload on a new project, replace or remove on a saved one. */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Rules of Engagement document</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.roeDocument')}</h3>
             <p className={styles.sectionDescription}>
-              Upload a Rules of Engagement document. It is read and turned into a{' '}
-              <strong>proposed</strong> set of changes across the whole form: this record, the
-              engagement&apos;s limits in Target &amp; Modules, and any tool the document constrains.
-              Nothing is applied until you review the diff.
-              {existing && ' A new document replaces the current one and undoes what it changed.'}
+              {t('projects.roeDocumentDescription')}{existing && ` ${t('projects.roeDocumentReplaceHint')}`}
             </p>
             {existing && hasDocument && (
               <div>
@@ -210,35 +208,33 @@ export function RoeSection({
               reason the target is: converting a project afterwards would either
               claim an authority nobody granted or drop a ceiling a person set. */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Engagement</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.engagement')}</h3>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Whose estate is the target?</label>
+                <label className={styles.fieldLabel}>{t('projects.targetEstateOwner')}</label>
                 <select
                   className="select"
                   value={(data.engagementKind as string) || 'internal'}
                   disabled={readOnly}
                   onChange={(e) => updateField('engagementKind', e.target.value)}
                 >
-                  <option value="internal">Internal - our own estate</option>
-                  <option value="third_party">Third party - somebody else&apos;s</option>
+                  <option value="internal">{t('projects.internalEstate')}</option>
+                  <option value="third_party">{t('projects.thirdPartyEstate')}</option>
                 </select>
                 <span className={styles.fieldHint}>
-                  Fixed at creation. A third-party engagement cannot start without a non-zero
-                  request-rate ceiling AND a record of what authorized it.
+                  {t('projects.engagementKindFixedHint')}
                 </span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Identity Header</label>
+                <label className={styles.fieldLabel}>{t('projects.identityHeader')}</label>
                 <input
                   className="textInput"
                   value={(data.engagementIdentityHeader as string) || ''}
-                  placeholder="X-Bug-Bounty: your-handle"
+                  placeholder={t('projects.identityHeaderPlaceholder')}
                   onChange={(e) => updateField('engagementIdentityHeader', e.target.value)}
                 />
                 <span className={styles.fieldHint}>
-                  Sent with every request so the target&apos;s operators can attribute the traffic
-                  to you. Many programs require one. Leave empty to send none.
+                  {t('projects.identityHeaderHint')}
                 </span>
               </div>
             </div>
@@ -254,63 +250,60 @@ export function RoeSection({
             <div className={styles.callout}>
               <Info size={14} />
               <span>
-                <strong>This record is the contract:</strong> who the client is, who to call, what the
-                document said. Nothing here constrains a scan. The limits that do - the rate ceiling,
-                the excluded hosts, the scanning window and the agent&apos;s denylists - are ordinary
-                settings, editable at any time, in Target &amp; Modules and Agent Behaviour.
+                <strong>{t('projects.roeContractNoteTitle')}</strong> {t('projects.roeContractNote')}
               </span>
             </div>
           </div>
 
           {/* Client & Engagement */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Client &amp; Engagement</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.clientAndEngagement')}</h3>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Client Name</label>
+                <label className={styles.fieldLabel}>{t('projects.clientName')}</label>
                 <input className="textInput" value={data.roeClientName} readOnly={readOnly}
                   onChange={(e) => updateField('roeClientName', e.target.value)} />
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Engagement Type</label>
+                <label className={styles.fieldLabel}>{t('projects.engagementType')}</label>
                 <select className="select" value={data.roeEngagementType} disabled={readOnly}
                   onChange={(e) => updateField('roeEngagementType', e.target.value)}>
-                  {ENGAGEMENT_TYPES.map(t => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
+                  {ENGAGEMENT_TYPES.map(opt => (
+                    <option key={opt.value} value={opt.value}>{t(`projects.roe.engagementType.${opt.value}` as never)}</option>
                   ))}
                 </select>
               </div>
             </div>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Contact Name</label>
+                <label className={styles.fieldLabel}>{t('projects.contactName')}</label>
                 <input className="textInput" value={data.roeClientContactName} readOnly={readOnly}
                   onChange={(e) => updateField('roeClientContactName', e.target.value)} />
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Contact Email</label>
+                <label className={styles.fieldLabel}>{t('projects.contactEmail')}</label>
                 <input className="textInput" type="email" value={data.roeClientContactEmail} readOnly={readOnly}
                   onChange={(e) => updateField('roeClientContactEmail', e.target.value)} />
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Contact Phone</label>
+                <label className={styles.fieldLabel}>{t('projects.contactPhone')}</label>
                 <input className="textInput" value={data.roeClientContactPhone} readOnly={readOnly}
                   onChange={(e) => updateField('roeClientContactPhone', e.target.value)} />
               </div>
             </div>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Emergency Contact</label>
+                <label className={styles.fieldLabel}>{t('projects.emergencyContact')}</label>
                 <input className="textInput" value={data.roeEmergencyContact} readOnly={readOnly}
                   onChange={(e) => updateField('roeEmergencyContact', e.target.value)} />
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Start Date</label>
+                <label className={styles.fieldLabel}>{t('projects.startDate')}</label>
                 <input className="textInput" type="date" value={data.roeEngagementStartDate} readOnly={readOnly}
                   onChange={(e) => updateField('roeEngagementStartDate', e.target.value)} />
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>End Date</label>
+                <label className={styles.fieldLabel}>{t('projects.endDate')}</label>
                 <input className="textInput" type="date" value={data.roeEngagementEndDate} readOnly={readOnly}
                   onChange={(e) => updateField('roeEngagementEndDate', e.target.value)} />
               </div>
@@ -323,19 +316,17 @@ export function RoeSection({
               agent as prompt text. The three that ARE enforced in code live with
               the agent's other behaviour. */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Recorded Permissions</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.recordedPermissions')}</h3>
             <p className={styles.sectionDescription}>
-              Read by the agent as prompt context and printed in the report. The permissions
-              enforced in code - availability testing, social engineering, account lockout,
-              forbidden tools and categories, the severity cap - are in Agent Behaviour.
+              {t('projects.recordedPermissionsHint')}
             </p>
             {RECORDED_PERMISSIONS.map(p => (
               <div key={p.field} className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>{p.label}</span>
-                  <p className={styles.toggleDescription}>{p.description}</p>
+                  <span className={styles.toggleLabel}>{t(`projects.roe.recordedPermission.${p.field}.label` as never)}</span>
+                  <p className={styles.toggleDescription}>{t(`projects.roe.recordedPermission.${p.field}.description` as never)}</p>
                 </div>
-                <Toggle checked={Boolean(data[p.field])} disabled={readOnly} aria-label={p.label}
+                <Toggle checked={Boolean(data[p.field])} disabled={readOnly} aria-label={t(`projects.roe.recordedPermission.${p.field}.label` as never)}
                   onChange={(checked) => updateField(p.field, checked)} />
               </div>
             ))}
@@ -343,65 +334,65 @@ export function RoeSection({
 
           {/* Data Handling */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Data Handling</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.dataHandling')}</h3>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Sensitive Data Policy</label>
+                <label className={styles.fieldLabel}>{t('projects.sensitiveDataPolicy')}</label>
                 <select className="select" value={data.roeSensitiveDataHandling} disabled={readOnly}
                   onChange={(e) => updateField('roeSensitiveDataHandling', e.target.value)}>
                   {DATA_HANDLING_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    <option key={opt.value} value={opt.value}>{t(`projects.roe.dataHandling.${opt.value}` as never)}</option>
                   ))}
                 </select>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Data Retention (days)</label>
+                <label className={styles.fieldLabel}>{t('projects.dataRetentionDays')}</label>
                 <input className="textInput" type="number" min={0} max={3650}
                   value={data.roeDataRetentionDays} readOnly={readOnly}
                   onChange={(e) => updateField('roeDataRetentionDays', parseInt(e.target.value) || 90)} />
               </div>
             </div>
             <div className={styles.toggleRow}>
-              <span className={styles.toggleLabel}>Require data encryption</span>
-              <Toggle checked={data.roeRequireDataEncryption} disabled={readOnly} aria-label="Require data encryption"
+              <span className={styles.toggleLabel}>{t('projects.requireDataEncryption')}</span>
+              <Toggle checked={data.roeRequireDataEncryption} disabled={readOnly} aria-label={t('projects.requireDataEncryption')}
                 onChange={(checked) => updateField('roeRequireDataEncryption', checked)} />
             </div>
           </div>
 
           {/* Communication */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Communication</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.communication')}</h3>
             <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Status Update Frequency</label>
+                <label className={styles.fieldLabel}>{t('projects.statusUpdateFrequency')}</label>
                 <select className="select" value={data.roeStatusUpdateFrequency} disabled={readOnly}
                   onChange={(e) => updateField('roeStatusUpdateFrequency', e.target.value)}>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="on_finding">On each finding</option>
-                  <option value="none">None</option>
+                  <option value="daily">{t('projects.daily')}</option>
+                  <option value="weekly">{t('projects.weekly')}</option>
+                  <option value="on_finding">{t('projects.onEachFinding')}</option>
+                  <option value="none">{t('projects.none')}</option>
                 </select>
               </div>
             </div>
             <div className={styles.toggleRow}>
-              <span className={styles.toggleLabel}>Notify client on critical findings</span>
-              <Toggle checked={data.roeCriticalFindingNotify} disabled={readOnly} aria-label="Notify client on critical findings"
+              <span className={styles.toggleLabel}>{t('projects.notifyClientCriticalFindings')}</span>
+              <Toggle checked={data.roeCriticalFindingNotify} disabled={readOnly} aria-label={t('projects.notifyClientCriticalFindings')}
                 onChange={(checked) => updateField('roeCriticalFindingNotify', checked)} />
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Incident Procedure</label>
+              <label className={styles.fieldLabel}>{t('projects.incidentProcedure')}</label>
               <textarea className="textarea" rows={3} value={data.roeIncidentProcedure} readOnly={readOnly}
                 onChange={(e) => updateField('roeIncidentProcedure', e.target.value)}
-                placeholder="What to do if testing causes an incident..." />
+                placeholder={t('projects.incidentProcedurePlaceholder')} />
             </div>
           </div>
 
           {/* Compliance */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Compliance &amp; Authorization</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.complianceAuthorization')}</h3>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Compliance Frameworks</label>
-              <div className={styles.chipGroup} role="group" aria-label="Compliance frameworks">
+              <label className={styles.fieldLabel}>{t('projects.complianceFrameworks')}</label>
+              <div className={styles.chipGroup} role="group" aria-label={t('projects.complianceFrameworks')}>
                 {COMPLIANCE_OPTIONS.map(fw => {
                   const on = (data.roeComplianceFrameworks || []).includes(fw)
                   return (
@@ -416,26 +407,26 @@ export function RoeSection({
               </div>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Cloud/hosting providers with separate authorization</label>
+              <label className={styles.fieldLabel}>{t('projects.cloudProvidersSeparateAuthorization')}</label>
               <input className="textInput" type="text" readOnly={readOnly}
                 value={(data.roeThirdPartyProviders || []).join(', ')}
                 onChange={(e) => updateField('roeThirdPartyProviders', e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))}
-                placeholder="e.g. AWS, Hetzner, Cloudflare" />
+                placeholder={t('projects.cloudProvidersPlaceholder')} />
             </div>
           </div>
 
           {/* Notes */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Notes</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.notes')}</h3>
             <textarea className="textarea" rows={4} value={data.roeNotes} readOnly={readOnly}
               onChange={(e) => updateField('roeNotes', e.target.value)}
-              placeholder="Additional rules not captured by fields above..." />
+              placeholder={t('projects.additionalRulesPlaceholder')} />
           </div>
 
           {/* Raw RoE Text (always read-only) */}
           {data.roeRawText && (
             <div className={styles.subSection}>
-              <h3 className={styles.subSectionTitle}>Extracted Document Text</h3>
+              <h3 className={styles.subSectionTitle}>{t('projects.extractedDocumentText')}</h3>
               <textarea className={`textarea ${styles.rawDocumentText}`} rows={8} value={data.roeRawText} readOnly />
             </div>
           )}
