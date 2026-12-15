@@ -2552,6 +2552,8 @@
     'plugins.nothingLogged': 'Nothing logged yet.',
     'plugins.exportDownloadFailed': 'The export could not be downloaded',
     'plugins.runnerOutdated': 'The plugin runner is out of date for this RedAmon: rebuild it with ./redamon.sh up.',
+    'plugins.disableConfirmBody': '{name} will be disabled for every user: its actions and screens disappear, and its approved skill versions stop applying from the next message. Its code and data remain, so enabling it again restores everything. Skills users saved from its proposals remain available unless the catalog revokes their source version.',
+    'plugins.rollbackConfirmBody': 'Version {version} will become active again for every user. If the newer version changed the data, its down migration runs first. Nothing changes if any part of the rollback fails.',
     'plugins.operationTookEffect': 'The plugin operation took effect, but returned an error.',
     'plugins.operationOutcomeUnknown': 'The outcome of the plugin operation is unknown.',
     'plugins.operationMayStillRun': 'It may still be running; the page refreshes to show its state.',
@@ -4971,6 +4973,9 @@
   },
 
   'zh-CN': {
+    'plugins.disableConfirmBody': '停用后，{name} 将对所有用户停止提供操作和界面，其已批准的技能版本也会从下一条消息起停止生效。插件代码和数据会保留，重新启用即可恢复。用户从插件建议中保存为个人技能的内容仍会保留，除非目录撤销其来源版本。',
+    'plugins.rollbackConfirmBody': '版本 {version} 将重新对所有用户生效。如果较新版本修改过数据，会先执行其反向迁移。若回滚的任何步骤失败，则不会应用更改。'
+
     'plugins.operationTookEffect': '插件操作已生效，但返回了错误。',
     'plugins.operationOutcomeUnknown': '无法确定插件操作的最终结果。',
     'plugins.operationMayStillRun': '操作可能仍在运行；页面会刷新以显示最新状态。',
