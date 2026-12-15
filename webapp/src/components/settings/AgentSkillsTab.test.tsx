@@ -11,6 +11,7 @@ import { describe, test, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor, within, act } from '@testing-library/react'
 import { AlertProvider, ToastProvider } from '@/components/ui'
 import { AgentSkillsTab, importSummary, type UserSkillRow } from './AgentSkillsTab'
+import { messages, type MessageKey } from '@/i18n/messages'
 import { postUserSkillsChanged } from '@/lib/userSkillsChannel'
 import { USER_SKILL_LIMIT_TEXT } from '@/lib/userSkills'
 
