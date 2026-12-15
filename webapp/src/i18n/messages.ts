@@ -3940,6 +3940,12 @@
     'insights.service': "Service",
     'insights.cves': "CVEs",
     'insights.parameters': "Parameters",
+    'insights.failure': "failure",
+    'insights.finding': "finding",
+    'insights.proofType': "Proof type",
+    'insights.phaseInformational': "informational",
+    'insights.phaseExploitation': "exploitation",
+    'insights.phasePostExploitation': "post exploitation",
     'admin.navLabel': 'Identity and Access Management',
     'admin.section.users': 'Users',
     'admin.section.permissionSets': 'Permission sets',
@@ -3952,6 +3958,13 @@
   },
 
   'zh-CN': {
+    'insights.failure': "失败",
+    'insights.finding': "发现项",
+    'insights.proofType': "证明类型",
+    'insights.phaseInformational': "信息收集",
+    'insights.phaseExploitation': "漏洞利用",
+    'insights.phasePostExploitation': "利用后阶段",
+
     'common.all': "全部",
     'insights.unknown': "未知",
     'insights.subdomains': "子域名",
