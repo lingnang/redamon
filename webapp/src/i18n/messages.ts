@@ -6289,6 +6289,17 @@ export const messages = {
     'pluginVersions.defaultTitle': 'Skill versions',
     'pluginVersions.actionFailed': 'The action failed.',
     'pluginVersions.loadFailed': 'Could not load the versions.'
+    'pluginVersions.account': 'your account',
+    'pluginVersions.resetProjectBody': 'This project will use your default version of this skill, or the factory text if you have none. It applies from the next message or resume; a run in progress keeps the text it started with.',
+    'pluginVersions.resetUserBody': 'The factory text runs again in every project you own, from the next message or resume. A run in progress keeps the text it started with.',
+    'pluginVersions.resetConfirmTitle': 'Reset {skill} for {owner}?',
+    'pluginVersions.resetSuccess': 'Reset to factory.',
+    'pluginVersions.deleteOneBody': 'Delete v{revision} of {skill}? This cannot be undone.',
+    'pluginVersions.deleteOneTitle': 'Delete this version?',
+    'pluginVersions.deleteSuccess': 'Version deleted.',
+    'pluginVersions.deleteAllOldBody': 'Delete all {count} old versions of {skill}? The active version stays. This cannot be undone.',
+    'pluginVersions.deleteAllOldTitle': 'Delete all old versions?',
+    'pluginVersions.deleteAllOldSuccess': 'Old versions deleted.'
 
     'findingDrawer.real': "Real",
     'findingDrawer.mcpToken': "an MCP token",
@@ -9415,6 +9426,17 @@ export const messages = {
     'pluginVersions.defaultTitle': '技能版本',
     'pluginVersions.actionFailed': '操作失败。',
     'pluginVersions.loadFailed': '无法加载版本列表。'
+    'pluginVersions.account': '你的账户',
+    'pluginVersions.resetProjectBody': '此项目将使用你为此技能设置的默认版本；如果没有默认版本，则使用出厂文本。从下一条消息或恢复会话开始生效；正在运行的任务会继续使用启动时的文本。',
+    'pluginVersions.resetUserBody': '从下一条消息或恢复会话开始，你拥有的所有项目都将重新使用出厂文本。正在运行的任务会继续使用启动时的文本。',
+    'pluginVersions.resetConfirmTitle': '将 {owner} 中的 {skill} 重置？',
+    'pluginVersions.resetSuccess': '已重置为出厂版本。',
+    'pluginVersions.deleteOneBody': '删除 {skill} 的 v{revision}？此操作无法撤销。',
+    'pluginVersions.deleteOneTitle': '删除此版本？',
+    'pluginVersions.deleteSuccess': '版本已删除。',
+    'pluginVersions.deleteAllOldBody': '删除 {skill} 的全部 {count} 个旧版本？当前生效版本会保留。此操作无法撤销。',
+    'pluginVersions.deleteAllOldTitle': '删除所有旧版本？',
+    'pluginVersions.deleteAllOldSuccess': '旧版本已删除。'
     'findingDrawer.real': "真实问题",
     'findingDrawer.mcpToken': "MCP 令牌",
     'findingDrawer.theApp': "应用程序",
