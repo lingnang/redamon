@@ -2,6 +2,7 @@
 
 import { Info } from 'lucide-react'
 import styles from './ActiveVersionOnlyNotice.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ActiveVersionOnlyNoticeProps {
   /** Label of the version that IS the live graph (what the panel below shows). */
@@ -23,19 +24,19 @@ export function ActiveVersionOnlyNotice({
   viewedVersionLabel,
   onOpenManager,
 }: ActiveVersionOnlyNoticeProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.notice} role="status">
       <Info size={16} className={styles.icon} />
       <div>
         <p className={styles.title}>
-          This analysis reflects the active version ({activeVersionLabel})
+          {t('graph.versions.activeVersionAnalysisTitle').replace('{activeVersion}', activeVersionLabel)}
         </p>
         <p className={styles.text}>
-          You are viewing <strong>{viewedVersionLabel}</strong>, a saved snapshot. The graph map
-          and node tables show that snapshot, but analytics run against the live graph.{' '}
+          {t('graph.versions.viewingSnapshotNote').replace('{viewedVersion}', viewedVersionLabel)}{' '}
           {onOpenManager ? (
             <button className={styles.link} onClick={onOpenManager}>
-              Activate this version
+              {t('graph.versions.activateThisVersion')}
             </button>
           ) : 'Activate this version'}{' '}
           to analyze it.
