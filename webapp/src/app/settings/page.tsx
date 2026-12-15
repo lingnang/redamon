@@ -1240,7 +1240,7 @@ function GlobalSettings() {
         <div className={`${styles.sectionHeader} ${styles.stickyHeader} ${styles.cardHeader}`}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <span>{t('settings.apiKeys')}</span>
-            <WikiInfoButton target="settings" title="Open Global Settings wiki page" />
+            <WikiInfoButton target="settings" title={t('settings.openGlobalWiki')} />
           </h2>
           <div className={styles.sectionHeaderActions}>
             <ApiUsageControls controller={apiUsage} buttonClassName={styles.sectionHeaderBtn} />
