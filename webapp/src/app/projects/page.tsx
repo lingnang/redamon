@@ -194,9 +194,9 @@ export default function ProjectsPage() {
     if (!(await confirm(t('projects.breakGlassCloseConfirm').replace('{name}', project.name), t('projects.closeBreakGlassTitle'), { confirmLabel: t('projects.closeBreakGlassAction') }))) return
     try {
       await fetchOk(`/api/projects/${project.id}/breakglass`, { method: 'DELETE' }, t('projects.breakGlassCloseFailed'))
-      toast.success('Break-glass closed')
+      toast.success(t('projects.breakGlassClosed'))
     } catch (error) {
-      alertError(errorMessage(error, 'Could not close break-glass'))
+      alertError(errorMessage(error, t('projects.breakGlassCloseFailed')))
     }
     oversight.refetch()
   }
@@ -556,7 +556,7 @@ export default function ProjectsPage() {
                   className="primaryButton"
                   disabled={createUserMutation.isPending}
                 >
-                  {createUserMutation.isPending ? 'Creating...' : 'Create User'}
+                  {createUserMutation.isPending ? t('projects.creatingUser') : t('projects.createUser')}
                 </button>
               </div>
             </form>
