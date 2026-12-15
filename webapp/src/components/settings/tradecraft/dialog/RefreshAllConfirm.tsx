@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import tc from '../tradecraft.module.css'
 import css from './dialog.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const BUDGET_NOTE = 'They are refreshed one at a time, in the background. The batch stops if the daily model budget is used up, so your chats keep their calls.'
 
@@ -19,6 +20,7 @@ export function RefreshAllConfirm({ resources, busy = false, error = '', onConfi
   onConfirm: (ids: string[]) => void
   onCancel: () => void
 }) {
+  const { t } = useI18n()
   const [ticked, setTicked] = useState<Set<string>>(() => new Set(resources.map(r => r.id)))
   const toggle = (id: string, on: boolean) => setTicked(prev => {
     const next = new Set(prev)
@@ -33,25 +35,25 @@ export function RefreshAllConfirm({ resources, busy = false, error = '', onConfi
       <Modal
         isOpen
         onClose={busy ? () => {} : onCancel}
-        title="Save & refresh all"
+        title={t('settings.refreshAllTitle')}
         closeOnOverlayClick={false}
         footer={(
           <div className={css.footer}>
             {error && <span className={tc.failure} role="alert">{error}</span>}
             <span className={css.footerSpacer} />
-            <button type="button" className="secondaryButton" onClick={onCancel} disabled={busy}>Cancel</button>
+            <button type="button" className="secondaryButton" onClick={onCancel} disabled={busy}>{t('settings.cancel')}</button>
             <button type="button" className="primaryButton" onClick={() => onConfirm(chosen)} disabled={busy || chosen.length === 0}>
-              {busy && <Loader2 size={14} className={tc.spin} />} Save &amp; refresh {chosen.length}
+              {busy && <Loader2 size={14} className={tc.spin} />} {t('settings.refreshAll')} {chosen.length}
             </button>
           </div>
         )}
       >
         {resources.length === 0 ? (
-          <p className={tc.state}>No enabled resource to refresh: Save keeps the settings for the next add or refresh.</p>
+          <p className={tc.state}>{t('settings.noEnabledResource')}</p>
         ) : (
           <>
-            <p className={css.intro}>Saves the settings, then refreshes {chosen.length} of {resources.length} enabled resources with them. {BUDGET_NOTE}</p>
-            <ul aria-label="Resources to refresh" className={css.list}>
+            <p className={css.intro}>{t('settings.refreshAllIntro').replace('{chosen}', String(chosen.length)).replace('{total}', String(resources.length))} {t('settings.refreshBudgetNote')}</p>
+            <ul aria-label={t('settings.resourcesToRefresh')} className={css.list}>
               {resources.map(r => (
                 <li key={r.id}>
                   <label className={`${css.listRow} ${css.check}`}>
