@@ -14,7 +14,7 @@ import {
   FACTOR_KEYS, REVIEW_VERDICT_LABELS, duplicateTargetText, formatFactor, parseFactors, parseJson,
   personDecided, personDuplicate, reviewedVia, type TriageFinding,
 } from '@/lib/triage/layers'
-import { GATES, GATE_BLOCKERS } from '@/lib/triage/disposition'
+import { GATES } from '@/lib/triage/disposition'
 import { readAgentEvidence } from '@/lib/triage/agentEvidence'
 import { AgentEvidenceBody } from '@/app/graph/components/Triage/AgentEvidenceSection'
 import { TIERS, type Tier } from '@/lib/insights/vocab'
