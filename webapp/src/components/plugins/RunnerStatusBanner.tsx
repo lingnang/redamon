@@ -46,7 +46,7 @@ export function RunnerStatusBanner() {
   if (!runner) return null
   if (runner.reachable && runner.state !== 'out_of_date') return null
   const reason = runner.reachable
-    ? '{t('plugins.runnerOutdated')}'
+    ? t('plugins.runnerOutdated')
     : unreachableText(runner)
   return (
     <div className="alert alertWarning" role="alert" data-testid="runner-banner">
