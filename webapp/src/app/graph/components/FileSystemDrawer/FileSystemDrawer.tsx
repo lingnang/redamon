@@ -382,14 +382,14 @@ export function FileSystemDrawer({
     }
     try {
       const url = `/api/agent/workspace/jobs?projectId=${encodeURIComponent(projectId)}`
-      const data = await fetchJson<{ jobs?: JobRow[] }>(url, { cache: 'no-store', signal: request.signal }, 'Failed to fetch jobs')
+      const data = await fetchJson<{ jobs?: JobRow[] }>(url, { cache: 'no-store', signal: request.signal }, t('graph.fs.failedToLoad'))
       if (!lands()) return
       setJobs(data.jobs || [])
       if (silent) setJobsError(null)
     } catch (e) {
       if (!lands()) return
       if (!silent) {
-        setJobsError(errorMessage(e, 'Failed to load'))
+        setJobsError(errorMessage(e, t('graph.fs.failedToLoad')))
         setJobs([])
       }
     } finally {
@@ -398,7 +398,7 @@ export function FileSystemDrawer({
         setJobsLoading(false)
       }
     }
-  }, [projectId])
+  }, [projectId, t])
 
   // Files tab: initial fetch when path or open state changes
   useEffect(() => {
@@ -480,7 +480,7 @@ export function FileSystemDrawer({
     } catch (e) {
       alertError(busyAwareMessage(e, t('graph.fs.renameFailed'), t), t('graph.fs.renameFailedTitle'))
     }
-  }, [projectId, renameValue, currentPath, fetchEntries, alertError])
+  }, [projectId, renameValue, currentPath, fetchEntries, alertError, t])
 
   // Opens the delete-confirm modal. Actual DELETE goes through performDelete
   // once the user confirms - lets us use a real in-drawer modal instead of
@@ -499,7 +499,7 @@ export function FileSystemDrawer({
     } finally {
       setDeletePending(null)
     }
-  }, [projectId, currentPath, fetchEntries, alertError])
+  }, [projectId, currentPath, fetchEntries, alertError, t])
 
   // --- New folder: inline input toggled by the toolbar button --------------
 
@@ -546,7 +546,7 @@ export function FileSystemDrawer({
         body: fd,
       })
       if (resp.status === 409) {
-        const err = await readApiError(resp, 'upload failed')
+        const err = await readApiError(resp, t('graph.fs.uploadFailed'))
         // A folder an import is replacing is not a name collision: overwriting would not help.
         if (err.code === 'busy') throw err
         setOverwritePending({ file, destDir })
@@ -899,7 +899,7 @@ export function FileSystemDrawer({
           archiveName: paths.length === 1 ? paths[0].split('/').pop() || 'bundle' : 'bundle',
         }),
       })
-      if (!resp.ok) throw await readApiError(resp, 'Could not build the archive')
+      if (!resp.ok) throw await readApiError(resp, t('graph.fs.couldNotPackFolder'))
       // Stream the blob to an anchor download
       const blob = await resp.blob()
       const cd = resp.headers.get('Content-Disposition') || ''
