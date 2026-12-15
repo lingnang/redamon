@@ -1,4 +1,5 @@
 import styles from './IdentityLabel.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * How a security screen names an account (step 2.11, ID-31; feature document §3 F-21): its name,
@@ -32,20 +33,21 @@ interface IdentityLabelProps {
 }
 
 /** The words a screen reader says for an account: "name, email, type". */
-export function identityText({ name, email, accountType, role }: Omit<IdentityLabelProps, 'className'>): string {
-  const type = accountType ? ACCOUNT_TYPE_LABEL[accountType] : role
+export function identityText({ name, email, accountType, role }: Omit<IdentityLabelProps, 'className'>, translate?: (key: any) => string): string {
+  const type = accountType ? (translate ? translate(`auth.identity.${accountType}`) : ACCOUNT_TYPE_LABEL[accountType]) : role
   return [name || null, email, type || null].filter(Boolean).join(', ')
 }
 
 export function IdentityLabel({ name, email, accountType, role, className }: IdentityLabelProps) {
-  const badge = accountType ? ACCOUNT_TYPE_LABEL[accountType] : role
+  const { t } = useI18n()
+  const badge = accountType ? t(`auth.identity.${accountType}`) : role === 'admin' ? t('auth.identity.roleAdmin') : role === 'standard' ? t('auth.identity.roleStandard') : role
   const tone = accountType ?? (role === 'admin' ? 'admin' : 'member')
   return (
     <span
       className={`${styles.label}${className ? ` ${className}` : ''}`}
       role="group"
       data-testid="identity-label"
-      aria-label={identityText({ name, email, accountType, role })}
+      aria-label={identityText({ name, email, accountType, role }, t)}
     >
       {name && <span className={styles.name} aria-hidden="true">{name}</span>}
       {badge && (
