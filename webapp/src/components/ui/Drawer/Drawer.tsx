@@ -3,6 +3,7 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import styles from './Drawer.module.css'
 import { useNavigatorObstacle } from '@/components/navigator/obstacles'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface DrawerProps {
   /** Whether the drawer is open */
@@ -83,6 +84,7 @@ export function Drawer({
   modal = false,
   ariaLabel,
 }: DrawerProps) {
+  const { t } = useI18n()
   const positionClass = position === 'left' ? styles.drawerLeft : styles.drawerRight
   const modeClass = mode === 'overlay' ? styles.drawerOverlay : styles.drawerPush
   const drawerRef = useRef<HTMLDivElement | null>(null)
@@ -310,7 +312,7 @@ export function Drawer({
             type="button"
             className={styles.drawerClose}
             onClick={onClose}
-            aria-label="Close drawer"
+            aria-label={t('ui.closeDrawer')}
           >
             ×
           </button>
@@ -328,7 +330,7 @@ export function Drawer({
           onKeyDown={handleResizeKeyDown}
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize drawer"
+          aria-label={t('ui.resizeDrawer')}
           tabIndex={0}
           aria-valuemin={minWidth}
           aria-valuemax={maxWidth}
