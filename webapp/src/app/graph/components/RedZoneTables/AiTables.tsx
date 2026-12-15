@@ -19,6 +19,8 @@ import {
 import { NODE_ID_HEADER, NODE_ID_KEY, NodeIdCell, NodeIdTh } from './nodeId'
 import { MuteNodeButton } from '../MuteNode'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 type CellKind = 'url' | 'mono' | 'text' | 'bool' | 'num' | 'list' | 'sev' | 'date' | 'nodeId' | 'declared'
 
@@ -52,13 +54,13 @@ interface SheetDef {
 interface MultiSheetProps {
   projectId: string | null
   slug: 'aiSurface' | 'aiRisk'
-  title: string
+  title: MessageKey
   sheets: SheetDef[]
   /** Sheet key to pre-select (e.g. when deep-linked). Falls back to sheets[0]. */
   initialSheet?: string | null
 }
 
-function renderCell(kind: CellKind, value: unknown, max?: number) {
+function renderCell(kind: CellKind, value: unknown, max: number | undefined, t: ReturnType<typeof useI18n>['t']) {
   switch (kind) {
     case 'url': return <UrlCell url={value as string | null} max={max ?? 260} />
     case 'mono': return value ? <Mono>{String(value)}</Mono> : <span>-</span>
@@ -70,13 +72,14 @@ function renderCell(kind: CellKind, value: unknown, max?: number) {
     case 'nodeId': return <NodeIdCell value={value} />
     // Known only from an API specification: documented, not observed.
     case 'declared': return value === true
-      ? <span className={rowStyles.declaredBadge} title="Known only from an API specification: documented, not observed">Declared</span>
+      ? <span className={rowStyles.declaredBadge} title={t('graph.aiTables.declaredHint')}>{t('graph.aiTables.declared')}</span>
       : <span>-</span>
     default: return <Truncated text={value == null ? '' : String(value)} max={max ?? 200} />
   }
 }
 
 const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, sheets, initialSheet }: MultiSheetProps) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneRoute<{ sheets: Record<string, unknown[]> }>(slug, projectId)
   const [active, setActive] = useState(
     sheets.some(s => s.key === initialSheet) ? (initialSheet as string) : sheets[0].key,
@@ -84,6 +87,22 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
   const [search, setSearch] = useState('')
 
   const sheet = sheets.find(s => s.key === active) ?? sheets[0]
+  const sheetLabelKeys: Record<string, MessageKey> = {
+    llmEndpoints: 'graph.aiTables.sheet.llmEndpoints', mcpServers: 'graph.aiTables.sheet.mcpServers',
+    technologies: 'graph.aiTables.sheet.technologies', vectorDbs: 'graph.aiTables.sheet.vectorDbs',
+    models: 'graph.aiTables.sheet.models', findings: 'graph.aiTables.sheet.findings',
+    injectableParams: 'graph.aiTables.sheet.injectableParams', ragPoints: 'graph.aiTables.sheet.ragPoints',
+    exposedRuntimes: 'graph.aiTables.sheet.exposedRuntimes', unauthenticatedMcp: 'graph.aiTables.sheet.unauthenticatedMcp',
+    testedVulns: 'graph.aiTables.sheet.testedVulns',
+  }
+  const sheetEmptyKeys: Record<string, MessageKey> = {
+    llmEndpoints: 'graph.aiTables.empty.llmEndpoints', mcpServers: 'graph.aiTables.empty.mcpServers',
+    technologies: 'graph.aiTables.empty.technologies', vectorDbs: 'graph.aiTables.empty.vectorDbs',
+    models: 'graph.aiTables.empty.models', findings: 'graph.aiTables.empty.findings',
+    injectableParams: 'graph.aiTables.empty.injectableParams', ragPoints: 'graph.aiTables.empty.ragPoints',
+    exposedRuntimes: 'graph.aiTables.empty.exposedRuntimes', unauthenticatedMcp: 'graph.aiTables.empty.unauthenticatedMcp',
+    testedVulns: 'graph.aiTables.empty.testedVulns',
+  }
   const columns = useMemo(() => [NODE_ID_CELL, ...sheet.columns, UPDATED_AT_CELL], [sheet])
   const allRows = useMemo(() => (data?.sheets?.[sheet.key] as Record<string, unknown>[]) ?? [], [data, sheet.key])
   const searched = useMemo(() => filterRowsByText(allRows, search), [allRows, search])
@@ -100,21 +119,21 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
 
   const exportConfig = useMemo<RedZoneExportConfig | undefined>(() =>
     filtered.length > 0
-      ? { rows: sortedRows, sheetName: sheet.label, fileSlug: `${slug}-${sheet.key}`,
+      ? { rows: sortedRows, sheetName: t(sheetLabelKeys[sheet.key]), fileSlug: `${slug}-${sheet.key}`,
           columns: filterColumns }
       : undefined,
-    [filtered.length, sortedRows, sheet, slug, filterColumns])
+    [filtered.length, sortedRows, sheet, slug, filterColumns, t, sheetLabelKeys])
 
   const counts = (data?.sheets ?? {}) as Record<string, unknown[]>
-  const meta = sheets.map(s => `${s.label}: ${counts[s.key]?.length ?? 0}`).join(' · ')
+  const meta = sheets.map(s => `${t(sheetLabelKeys[s.key])}: ${counts[s.key]?.length ?? 0}`).join(' · ')
 
   return (
     <RedZoneTableShell
-      title={title}
+      title={t(title)}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder={`Search ${sheet.label.toLowerCase()}...`}
+      searchPlaceholder={t('graph.aiTables.search').replace('{sheet}', t(sheetLabelKeys[sheet.key]))}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -122,7 +141,7 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
       error={error}
       rowCount={allRows.length}
       filteredRowCount={filtered.length}
-      emptyLabel={sheet.empty}
+      emptyLabel={t(sheetEmptyKeys[sheet.key])}
       toolbar={(
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '8px 4px' }}>
           {sheets.map(s => {
@@ -139,7 +158,7 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
                   color: isActive ? '#f59e0b' : 'inherit', fontWeight: isActive ? 600 : 400,
                 }}
               >
-                {s.label} <span style={{ opacity: 0.6 }}>({n})</span>
+                {t(sheetLabelKeys[s.key])} <span style={{ opacity: 0.6 }}>({n})</span>
               </button>
             )
           })}
@@ -162,7 +181,7 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
         <tbody>
           {sortedRows.map((r, i) => (
             <tr key={i}>
-              {columns.map(c => <td key={c.key}>{renderCell(c.kind, r[c.key], c.max)}</td>)}
+              {columns.map(c => <td key={c.key}>{renderCell(c.kind, r[c.key], c.max, t)}</td>)}
               <td>
                 {sheet.node && (
                   <MuteNodeButton
@@ -315,9 +334,9 @@ const AI_RISK_SHEETS: SheetDef[] = [
 interface Props { projectId: string | null }
 
 export const AiSurfaceTable = memo(function AiSurfaceTable({ projectId }: Props) {
-  return <MultiSheetTable projectId={projectId} slug="aiSurface" title="AI / LLM Attack Surface" sheets={AI_SURFACE_SHEETS} />
+  return <MultiSheetTable projectId={projectId} slug="aiSurface" title="graph.aiTables.surfaceTitle" sheets={AI_SURFACE_SHEETS} />
 })
 
 export const AiRiskTable = memo(function AiRiskTable({ projectId, initialSheet }: Props & { initialSheet?: string | null }) {
-  return <MultiSheetTable projectId={projectId} slug="aiRisk" title="AI Risk (OWASP-LLM / ATLAS)" sheets={AI_RISK_SHEETS} initialSheet={initialSheet} />
+  return <MultiSheetTable projectId={projectId} slug="aiRisk" title="graph.aiTables.riskTitle" sheets={AI_RISK_SHEETS} initialSheet={initialSheet} />
 })
