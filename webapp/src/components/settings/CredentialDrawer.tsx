@@ -6,6 +6,7 @@ import { shortCredentialLabel, isSecretField } from '@/lib/credentialFields'
 import type { KeyGroupSpec } from '@/lib/credentialFields'
 import type { CredentialRequirement } from '@/lib/trufflehogSources'
 import styles from './CredentialDrawer.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type GroupField = KeyGroupSpec['fields'][number]
 
@@ -68,6 +69,7 @@ export function CredentialDrawer({
   onToggleVisibility,
   onChange,
 }: CredentialDrawerProps) {
+  const { t } = useI18n()
   const fields = useMemo(() => groups.flatMap(g => g.fields), [groups])
 
   const setCount = fields.filter(f => isSet(f.name)).length
@@ -101,10 +103,10 @@ export function CredentialDrawer({
         <span className={styles.spacer} />
         {missingRequired.length > 0 && (
           <span className={`${styles.chip} ${styles.chipRequired}`}>
-            {missingRequired.length} required missing
+            {t('settings.requiredMissing').replace('{count}', String(missingRequired.length))}
           </span>
         )}
-        <span className={styles.count}>{setCount} of {fields.length} keys set</span>
+        <span className={styles.count}>{t('settings.keysSetCount').replace('{set}', String(setCount)).replace('{total}', String(fields.length))}</span>
       </button>
 
       {!open && (
@@ -152,7 +154,7 @@ export function CredentialDrawer({
                       </span>
                       <span className={`${styles.chip} ${chip.className}`}>{chip.label}</span>
                       <span className={styles.spacer} />
-                      <span className={styles.count}>{set}/{group.fields.length} set</span>
+                      <span className={styles.count}>{t('settings.keysSetCount').replace('{set}', String(set)).replace('{total}', String(group.fields.length))}</span>
                     </header>
                   )}
 
@@ -203,6 +205,7 @@ function KeyRow({
   onToggleVisibility: () => void
   onChange: (value: string) => void
 }) {
+  const { t } = useI18n()
   const inputId = `credential-key-${field.name}`
   // Shortened for the eye, never for the ear: a screen reader still gets the
   // name that identifies the key on its own.
@@ -229,7 +232,7 @@ function KeyRow({
             <>
               {' '}
               <a href={field.signupUrl} target="_blank" rel="noopener noreferrer" className={styles.rowLink}>
-                Get API key
+                {t('settings.getApiKey')}
               </a>
             </>
           )}
@@ -243,7 +246,7 @@ function KeyRow({
             type={!secret || visible ? 'text' : 'password'}
             value={value ?? ''}
             aria-label={fullLabel}
-            placeholder={field.placeholder ?? `Enter ${fullLabel.toLowerCase()}`}
+            placeholder={field.placeholder ?? t('settings.enterField').replace('{field}', fullLabel.toLowerCase())}
             autoComplete={secret ? 'new-password' : 'off'}
             spellCheck={false}
             onChange={e => onChange(e.target.value)}
@@ -253,7 +256,7 @@ function KeyRow({
               type="button"
               className={styles.reveal}
               onClick={onToggleVisibility}
-              aria-label={visible ? `Hide the ${fullLabel}` : `Show the ${fullLabel}`}
+              aria-label={visible ? t('settings.hideField').replace('{field}', fullLabel) : t('settings.showField').replace('{field}', fullLabel)}
             >
               {visible ? <EyeOff size={14} /> : <Eye size={14} />}
             </button>
