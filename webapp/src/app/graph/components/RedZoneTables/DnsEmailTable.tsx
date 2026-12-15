@@ -22,6 +22,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface DnsEmailRow {
   nodeId: string | null
@@ -111,6 +112,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const DnsEmailTable = memo(function DnsEmailTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<DnsEmailRow>('dnsEmail', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -137,11 +139,11 @@ export const DnsEmailTable = memo(function DnsEmailTable({ projectId }: Props) {
 
   return (
     <RedZoneTableShell
-      title="DNS & Email Security Posture"
+      title={t('graph.redZone.dnsEmail.title')}
       meta={rows.length ? `${rows.length} domain${rows.length === 1 ? '' : 's'}` : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search domain, NS, registrar..."
+      searchPlaceholder={t('graph.redZone.dnsEmail.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -149,25 +151,25 @@ export const DnsEmailTable = memo(function DnsEmailTable({ projectId }: Props) {
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No Domain nodes yet. Run domain_recon + security_checks to populate."
+      emptyLabel={t('graph.redZone.dnsEmail.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Domain</th>
-            <th>SPF</th>
-            <th>SPF strict</th>
-            <th>DMARC</th>
-            <th>DMARC policy</th>
-            <th>DNSSEC</th>
-            <th>Zone xfer</th>
-            <th>MX</th>
-            <th>NS</th>
-            <th>Expires in</th>
-            <th>VT mal.</th>
-            <th>OTX</th>
-            <th>Registrar</th>
+            <th>{t('graph.redZone.dnsEmail.header1')}</th>
+            <th>{t('graph.redZone.dnsEmail.header2')}</th>
+            <th>{t('graph.redZone.dnsEmail.header3')}</th>
+            <th>{t('graph.redZone.dnsEmail.header4')}</th>
+            <th>{t('graph.redZone.dnsEmail.header5')}</th>
+            <th>{t('graph.redZone.dnsEmail.header6')}</th>
+            <th>{t('graph.redZone.dnsEmail.header7')}</th>
+            <th>{t('graph.redZone.dnsEmail.header8')}</th>
+            <th>{t('graph.redZone.dnsEmail.header9')}</th>
+            <th>{t('graph.redZone.dnsEmail.header10')}</th>
+            <th>{t('graph.redZone.dnsEmail.header11')}</th>
+            <th>{t('graph.redZone.dnsEmail.header12')}</th>
+            <th>{t('graph.redZone.dnsEmail.header13')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
