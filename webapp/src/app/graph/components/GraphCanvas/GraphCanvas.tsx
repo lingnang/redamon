@@ -96,7 +96,7 @@ export const GraphCanvas = memo(function GraphCanvas({
   if (!hasGraph) {
     return null
   }
-  const refreshing = isLoading && <div className={styles.refreshing} role="status">Loading graph data...</div>
+  const refreshing = isLoading && <div className={styles.refreshing} role="status">{t('graph.canvas.loading')}</div>
 
   if (effective3D) {
     return (
