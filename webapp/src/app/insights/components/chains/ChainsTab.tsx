@@ -97,7 +97,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
         <ChartCard span={8} source="Agent" q={t('insights.agentActivity')} id="chart-activity"
           sub={t('insights.stepsPerDay')}
           legend={outcome} table={{ cols: [t('insights.day'), t('insights.succeeded'), t('insights.failed'), t('insights.findings')], rows: v.activity.map(a => [a.date, a.succeeded, a.failed, a.findings]) }}
-          foot=t('insights.chainCreatedByDay')>
+          foot={t('insights.chainCreatedByDay')}>
           <VStack c={c} data={v.activity} cat="date" height={210} barSize={14} tickFmt={x => x.slice(5)}
             series={[{ key: 'succeeded', label: 'Succeeded', color: c['chart-ok'] }, { key: 'failed', label: 'Failed', color: c['chart-fail'] }]} />
         </ChartCard>
@@ -149,8 +149,8 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
         <ChartCard span={6} source="Agent" q={t('insights.whatAgentFound')} id="chart-agent-findings"
           sub={t('insights.agentFindingTypes')}
           legend={[{ label: 'Proof type', color: c['chart-ev-proven'] }, { label: 'Observation', color: c['chart-ev-general'] }]}
-          table={{ cols: [t('insights.findingType'), t('insights.kind'), t('insights.findings')], rows: v.findingTypes.map(t => [t.type.replace(/_/g, ' '), t.proof ? t('insights.proof') : t('insights.observation'), t.count]) }}
-          foot=t('insights.agentProofOnlyOnConfirmation')>
+          table={{ cols: [t('insights.findingType'), t('insights.kind'), t('insights.findings')], rows: v.findingTypes.map(row => [row.type.replace(/_/g, ' '), row.proof ? t('insights.proof') : t('insights.observation'), row.count]) }}
+          foot={t('insights.agentProofOnlyOnConfirmation')}>
           {v.findingTypes.length ? <HBars c={c} data={v.findingTypes.map(t => ({ ...t, label: t.type.replace(/_/g, ' ') }))} cat="label" val="count"
             colorOf={t => kindColor(String(t.type))} catWidth={170} name=t('insights.findings') />
             : <div className={cx('empty')}>{t('insights.agentNoFinding')}</div>}
