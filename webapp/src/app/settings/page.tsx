@@ -488,13 +488,13 @@ function GlobalSettings() {
         setPendingChatSkillName('')
         setPendingChatSkillDescription('')
         setPendingChatSkillCategory('general')
-        toast.success('Chat skill uploaded')
+        toast.success(t('settings.chatSkillUploaded'))
       } else {
-        alertError((await readApiError(resp, 'Failed to upload chat skill')).message)
+        alertError((await readApiError(resp, t('settings.chatSkillUploadFailed'))).message)
       }
     } catch (err) {
       console.error('Failed to upload chat skill:', err)
-      toast.error(failureText('Failed to upload chat skill', err))
+      toast.error(failureText(t('settings.chatSkillUploadFailed'), err))
     } finally {
       setChatSkillUploading(false)
     }
@@ -515,28 +515,28 @@ function GlobalSettings() {
         a.click()
         URL.revokeObjectURL(url)
       } else {
-        toast.error((await readApiError(resp, 'Failed to download chat skill')).message)
+        toast.error((await readApiError(resp, t('settings.chatSkillDownloadFailed'))).message)
       }
     } catch (err) {
       console.error('Failed to download chat skill:', err)
-      toast.error(failureText('Failed to download chat skill', err))
+      toast.error(failureText(t('settings.chatSkillDownloadFailed'), err))
     }
   }, [userId])
 
   // Delete chat skill
   const deleteChatSkill = useCallback(async (skillId: string) => {
-    if (!userId || !(await showConfirm('Delete this chat skill?'))) return
+    if (!userId || !(await showConfirm(t('settings.deleteChatSkillConfirm')))) return
     try {
       const resp = await fetch(`/api/users/${userId}/chat-skills/${skillId}`, { method: 'DELETE' })
       fetchChatSkills()
       if (!resp.ok) {
-        toast.error((await readApiError(resp, 'Failed to delete chat skill')).message)
+        toast.error((await readApiError(resp, t('settings.chatSkillDeleteFailed'))).message)
         return
       }
-      toast.success('Chat skill deleted')
+      toast.success(t('settings.chatSkillDeleted'))
     } catch (err) {
       console.error('Failed to delete chat skill:', err)
-      toast.error(failureText('Failed to delete chat skill', err))
+      toast.error(failureText(t('settings.chatSkillDeleteFailed'), err))
     }
   }, [userId, fetchChatSkills])
 
@@ -551,11 +551,11 @@ function GlobalSettings() {
         setEditingChatSkillDescription(skill.description || '')
         setEditChatDescModal(true)
       } else {
-        toast.error((await readApiError(resp, 'Failed to open the chat skill')).message)
+        toast.error((await readApiError(resp, t('settings.openChatSkillFailed'))).message)
       }
     } catch (err) {
       console.error('Failed to fetch chat skill:', err)
-      toast.error(failureText('Failed to open the chat skill', err))
+      toast.error(failureText(t('settings.openChatSkillFailed'), err))
     }
   }, [userId])
 
@@ -574,13 +574,13 @@ function GlobalSettings() {
         setEditChatDescModal(false)
         setEditingChatSkillId('')
         setEditingChatSkillDescription('')
-        toast.success('Chat skill description updated')
+        toast.success(t('settings.chatSkillDescriptionUpdated'))
       } else {
-        alertError((await readApiError(resp, 'Failed to update description')).message)
+        alertError((await readApiError(resp, t('settings.updateChatSkillDescriptionFailed'))).message)
       }
     } catch (err) {
       console.error('Failed to update chat skill description:', err)
-      toast.error(failureText('Failed to update description', err))
+      toast.error(failureText(t('settings.updateChatSkillDescriptionFailed'), err))
     } finally {
       setEditChatDescSaving(false)
     }
@@ -626,25 +626,25 @@ function GlobalSettings() {
   // Delete provider
   const deleteProvider = useCallback(async (
     providerId: string,
-    message = 'Delete this provider? Models from it will no longer be available.',
+    message = t('settings.deleteProviderConfirm'),
   ) => {
     if (!userId || !(await showConfirm(message))) return
     try {
       const resp = await fetch(`/api/users/${userId}/llm-providers/${providerId}`, { method: 'DELETE' })
       void providersChanged()
       if (!resp.ok) {
-        toast.error((await readApiError(resp, 'Failed to delete provider')).message)
+        toast.error((await readApiError(resp, t('settings.deleteProviderFailed'))).message)
         return
       }
       const result = await resp.json() as { affectedProjects?: number; warning?: string | null }
       // The projects that picked it as their Jev provider were cleared on the server.
       markProjectsStale()
       notifyJevProviderChanged()
-      toast.success('Provider deleted')
+      toast.success(t('settings.providerDeleted'))
       if (result.warning) await showAlert(result.warning)
     } catch (err) {
       console.error('Failed to delete provider:', err)
-      toast.error(failureText('Failed to delete provider', err))
+      toast.error(failureText(t('settings.deleteProviderFailed'), err))
     }
   }, [userId, providersChanged])
 
@@ -704,23 +704,23 @@ function GlobalSettings() {
         setRotationEdits({})
         setSettingsDirty(false)
         setTunnelToggled(false)
-        toast.success('Settings saved')
+        toast.success(t('settings.settingsSaved'))
         const warnings = saveWarningLines(data)
-        if (warnings.length) toast.warning(warnings.join('\n'), 'Saved, but not applied')
+        if (warnings.length) toast.warning(warnings.join('\n'), t('settings.savedNotApplied'))
       }
       const resp = await send()
       if (resp.ok) {
         applySaved(await resp.json())
         return true
       }
-      const err = await readApiError(resp, 'Failed to save settings')
+      const err = await readApiError(resp, t('settings.saveSettingsFailed'))
       // The dialog sends the password with the same save; this save resolves with its outcome.
       if (err.code === 'step_up_required') {
         return await new Promise<boolean>(resolve => setSettingsStepUp({
           retry: async (password) => {
             const again = await send(password)
             // Thrown, the dialog stays open and shows why (a wrong password, a lockout).
-            if (!again.ok) throw await readApiError(again, 'Failed to save settings')
+            if (!again.ok) throw await readApiError(again, t('settings.saveSettingsFailed'))
             applySaved(await again.json())
             resolve(true)
           },
@@ -736,7 +736,7 @@ function GlobalSettings() {
       return false
     } catch (err) {
       console.error('Failed to save settings:', err)
-      toast.error(failureText('Failed to save settings', err))
+      toast.error(failureText(t('settings.saveSettingsFailed'), err))
       return false
     } finally {
       setSettingsSaving(false)
@@ -766,9 +766,9 @@ function GlobalSettings() {
         return next
       })
       setTunnelStatusKey(k => k + 1)
-      toast.success('Your tunnel is off')
+      toast.success(t('settings.tunnelOff'))
       const warnings = saveWarningLines(data)
-      if (warnings.length) toast.warning(warnings.join('\n'), 'Saved, but not applied')
+      if (warnings.length) toast.warning(warnings.join('\n'), t('settings.savedNotApplied'))
     } catch (err) {
       toast.error(failureText(TUNNEL_OFF_FAILED, err))
     } finally {
@@ -879,7 +879,7 @@ function GlobalSettings() {
     a.download = 'redamon-api-keys-template.json'
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('Template downloaded')
+    toast.success(t('settings.templateDownloaded'))
   }, [settings])
 
   const handleKeysFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -895,12 +895,12 @@ function GlobalSettings() {
         return
       }
       if (result.keyCount === 0 && result.rotationCount === 0 && result.tunnelingCount === 0) {
-        toast.error('No keys to import - all values are empty or masked.')
+        toast.error(t('settings.noKeysToImport'))
         return
       }
       setPendingImport(result)
     }
-    reader.onerror = () => toast.error('Failed to read file.')
+    reader.onerror = () => toast.error(t('settings.readFileFailed'))
     reader.readAsText(file)
   }, [])
 
@@ -919,7 +919,7 @@ function GlobalSettings() {
     }
     setSettingsDirty(true)
     setPendingImport(null)
-    toast.success('Keys imported - click "Save Settings" to persist.')
+    toast.success(t('settings.keysImported'))
   }, [pendingImport, canManageTunnels])
 
   const searchParams = useSearchParams()
@@ -1206,7 +1206,7 @@ function GlobalSettings() {
                     {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>No description</span>}
                   </div>
                   <div className={styles.providerMeta}>
-                    Uploaded {new Date(skill.createdAt).toLocaleDateString()}
+                    {t('settings.upload')}ed {new Date(skill.createdAt).toLocaleDateString()}
                   </div>
                 </div>
                 <div className={styles.providerActions}>
@@ -1258,7 +1258,7 @@ function GlobalSettings() {
                 {settingsDirty && <span className={styles.unsavedHint} role="status">Unsaved changes</span>}
                 <button className="primaryButton" onClick={saveSettings} disabled={!settingsDirty || settingsSaving}>
                   {settingsSaving && <Loader2 size={14} className={styles.spin} />}
-                  Save Settings
+                  {t('settings.save')} Settings
                 </button>
               </>
             )}
@@ -1649,7 +1649,7 @@ function GlobalSettings() {
       <Modal
         isOpen={chatSkillNameModal}
         onClose={() => { setChatSkillNameModal(false); setPendingChatSkillContent(''); setPendingChatSkillName(''); setPendingChatSkillDescription(''); setPendingChatSkillCategory('general') }}
-        title="Upload Chat Skill"
+        title={t('settings.uploadChatSkill')}
         size="small"
         footer={
           <>
@@ -1657,7 +1657,7 @@ function GlobalSettings() {
               className="secondaryButton"
               onClick={() => { setChatSkillNameModal(false); setPendingChatSkillContent(''); setPendingChatSkillName(''); setPendingChatSkillDescription(''); setPendingChatSkillCategory('general') }}
             >
-              Cancel
+              {t('settings.cancel')}
             </button>
             <button
               className="primaryButton"
@@ -1671,7 +1671,7 @@ function GlobalSettings() {
         }
       >
         <div className="formGroup">
-          <label className="formLabel">Skill Name</label>
+          <label className="formLabel">{t('settings.skillName')}</label>
           <input
             className="textInput"
             type="text"
@@ -1682,7 +1682,7 @@ function GlobalSettings() {
           />
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
-          <label className="formLabel">Description</label>
+          <label className="formLabel">{t('settings.description')}</label>
           <textarea
             className="textInput"
             rows={3}
@@ -1729,7 +1729,7 @@ function GlobalSettings() {
       <Modal
         isOpen={editChatDescModal}
         onClose={() => { setEditChatDescModal(false); setEditingChatSkillId(''); setEditingChatSkillDescription('') }}
-        title="Edit Chat Skill Description"
+        title={t('settings.editChatSkillDescription')}
         size="small"
         footer={
           <>
@@ -1762,7 +1762,7 @@ function GlobalSettings() {
             autoFocus
           />
           <span className="formHint">
-            Optional description to help you remember what this skill covers.
+            {t('settings.optionalSkillDescription')}
           </span>
         </div>
       </Modal>
@@ -1772,9 +1772,9 @@ function GlobalSettings() {
       {settingsStepUp && (
         <StepUpModal
           isOpen
-          title="Confirm the new endpoint"
-          message="The GitHub Enterprise token, or the tunnel, will go to a new address. Enter your password to save the change."
-          confirmLabel="Save"
+          title={t('settings.confirmNewEndpoint')}
+          message={t('settings.confirmNewEndpointMessage')}
+          confirmLabel={t('settings.save')}
           onConfirm={settingsStepUp.retry}
           onClose={() => { settingsStepUp.cancel(); setSettingsStepUp(null) }}
         />
@@ -1868,7 +1868,7 @@ function GlobalSettings() {
       <Modal
         isOpen={!!pendingImport}
         onClose={() => setPendingImport(null)}
-        title="Import API Keys"
+        title={t('settings.importApiKeys')}
         size="small"
         footer={
           <>
@@ -1928,7 +1928,7 @@ function SystemSection() {
     <div className={styles.section}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <Info size={16} /> System
+          <Info size={16} /> {t('settings.system')}
           <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Troubleshooting" title="Open Troubleshooting wiki page" />
         </h2>
       </div>
@@ -1979,7 +1979,7 @@ function SystemSection() {
               </code>
               <button
                 onClick={handleCopy}
-                title="Copy command"
+                title={t('settings.copyCommand')}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   padding: '4px', background: 'none', border: '1px solid var(--border-default)',
@@ -2052,7 +2052,7 @@ function SystemSection() {
             rel="noopener noreferrer"
             style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-tertiary)', textDecoration: 'none' }}
           >
-            <ExternalLink size={11} /> Changelog
+            <ExternalLink size={11} /> {t('settings.changelog')}
           </a>
         </div>
       </div>
@@ -2166,7 +2166,7 @@ function SecretField({
           <button
             onClick={onConfigureRotation}
             type="button"
-            title="Configure key rotation"
+            title={t('settings.configureKeyRotation')}
             style={{
               display: 'flex',
               alignItems: 'center',
