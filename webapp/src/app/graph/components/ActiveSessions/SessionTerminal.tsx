@@ -6,6 +6,7 @@ import type { SessionInteractResult } from '@/lib/websocket-types'
 import { FeatureModelLine, useFeatureModelGate } from '@/components/shared/FeatureModelGate'
 import { featureModelMessage, readFeatureModelCode } from '@/lib/llmFeatures'
 import { toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './SessionTerminal.module.css'
 
 /**
@@ -31,7 +32,6 @@ export function whispererErrorText(status: number, data: unknown): string {
 }
 
 /** A contended command's answer came back cut short (`still_running`): the session manager answers before the agent gives up. */
-const STILL_RUNNING_TEXT = 'The command is still running in the session; its remaining output will not be shown'
 
 interface TerminalLine {
   text: string
@@ -65,6 +65,7 @@ export const SessionTerminal = memo(function SessionTerminal({
   ended = false,
   killing = false,
 }: SessionTerminalProps) {
+  const { t } = useI18n()
   const [lines, setLines] = useState<TerminalLine[]>([])
   const [input, setInput] = useState('')
   const [isSending, setIsSending] = useState(false)
@@ -127,17 +128,17 @@ export const SessionTerminal = memo(function SessionTerminal({
     const result = await onInteract(sessionId, command)
 
     if (result.busy) {
-      setLines(prev => [...prev, { text: result.message || 'Agent is busy, try again shortly', type: 'error' }])
+      setLines(prev => [...prev, { text: result.message || t('graph.sessionTerminal.agentBusy'), type: 'error' }])
     } else {
       if (result.output) setLines(prev => [...prev, { text: result.output!, type: 'output' }])
       if ((result as { still_running?: unknown }).still_running === true) {
-        setLines(prev => [...prev, { text: STILL_RUNNING_TEXT, type: 'system' }])
+        setLines(prev => [...prev, { text: t('graph.sessionTerminal.stillRunning'), type: 'system' }])
       }
     }
 
     setIsSending(false)
     inputRef.current?.focus()
-  }, [input, sessionId, isSending, closed, onInteract])
+  }, [input, sessionId, isSending, closed, onInteract, t])
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -196,11 +197,11 @@ export const SessionTerminal = memo(function SessionTerminal({
         inputRef.current?.focus()
       }
     } catch (err) {
-      setNlpError(toApiError(err, 'The command whisperer could not be reached').message)
+      setNlpError(toApiError(err, t('graph.sessionTerminal.whispererUnavailable')).message)
     } finally {
       setIsGenerating(false)
     }
-  }, [nlpInput, isGenerating, sessionType, projectId, ensureFeatureModel, fetchWithFeatureModel])
+  }, [nlpInput, isGenerating, sessionType, projectId, ensureFeatureModel, fetchWithFeatureModel, t])
 
   const handleNlpKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -214,7 +215,7 @@ export const SessionTerminal = memo(function SessionTerminal({
     return (
       <div className={styles.emptyTerminal}>
         <Terminal size={32} />
-        <p>Select a session to interact</p>
+        <p>{t('graph.sessionTerminal.selectSession')}</p>
       </div>
     )
   }
@@ -234,19 +235,19 @@ export const SessionTerminal = memo(function SessionTerminal({
       {killing ? (
         <div className={styles.endedBanner} role="status">
           <Loader2 size={12} />
-          Killing…
+          {t('graph.sessionTerminal.killing')}
         </div>
       ) : ended && (
         <div className={styles.endedBanner} role="status">
           <Terminal size={12} />
-          Session ended
+          {t('graph.sessionTerminal.sessionEnded')}
         </div>
       )}
 
       {agentBusy && !closed && (
         <div className={styles.busyBanner}>
           <AlertTriangle size={12} />
-          Agent is executing a command - interaction may be delayed
+          {t('graph.sessionTerminal.agentExecuting')}
         </div>
       )}
 
@@ -264,7 +265,7 @@ export const SessionTerminal = memo(function SessionTerminal({
         ))}
         {isSending && (
           <pre className={`${styles.outputLine} ${styles.sending}`}>
-            Executing...
+            {t('graph.sessionTerminal.executing')}
           </pre>
         )}
       </div>
@@ -278,7 +279,7 @@ export const SessionTerminal = memo(function SessionTerminal({
           value={nlpInput}
           onChange={e => { setNlpInput(e.target.value); setNlpError(null) }}
           onKeyDown={handleNlpKeyDown}
-          placeholder="Describe what you want to do..."
+          placeholder={t('graph.sessionTerminal.describeTask')}
           disabled={isGenerating}
           autoComplete="off"
           spellCheck={false}
@@ -290,7 +291,7 @@ export const SessionTerminal = memo(function SessionTerminal({
             className={styles.nlpBtn}
             onClick={handleNlpSubmit}
             disabled={!nlpInput.trim() || isGenerating}
-            title="Generate command"
+            title={t('graph.sessionTerminal.generateCommand')}
           >
             <Send size={11} />
           </button>
@@ -309,7 +310,7 @@ export const SessionTerminal = memo(function SessionTerminal({
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Type a command..."
+          placeholder={t('graph.sessionTerminal.typeCommand')}
           disabled={isSending || closed}
           autoComplete="off"
           spellCheck={false}
@@ -318,7 +319,7 @@ export const SessionTerminal = memo(function SessionTerminal({
           className={styles.sendBtn}
           onClick={handleSend}
           disabled={!input.trim() || isSending || closed}
-          title="Send command"
+          title={t('graph.sessionTerminal.sendCommand')}
         >
           <Send size={13} />
         </button>
