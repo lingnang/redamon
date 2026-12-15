@@ -3,6 +3,7 @@
  * `readApiError` (its message carries the code and the HTTP status), so a screen shows why.
  * The view types come from the server modules as types only: nothing server-side is bundled.
  */
+import type { MessageKey } from '@/i18n/messages'
 import { ApiError, fetchJson, readApiError, toApiError } from '@/lib/apiError'
 import type { JobView } from './jobs'
 import type { ResourceView } from './v2/list'
@@ -151,7 +152,7 @@ const SKIP_WORDS: Readonly<Record<RefreshAllResult['skipped'][number]['reason'],
 }
 
 /** "Refreshing 3 resources one at a time. Skipped: KB (its site login ...)". */
-export function refreshAllText(r: RefreshAllResult, translate?: (key: any) => string): string {
+export function refreshAllText(r: RefreshAllResult, translate?: (key: MessageKey) => string): string {
   const head = r.started.length === 0
     ? (translate ? translate('settings.tradecraft.refreshNoResources') : 'No resource is being refreshed.')
     : (translate

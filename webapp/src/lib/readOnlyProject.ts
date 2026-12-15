@@ -10,6 +10,7 @@
  *
  * Data only: no React, no request, so tests and server code can import it too.
  */
+import type { MessageKey } from '@/i18n/messages'
 import type { MyAccess, WriteToggles } from '@/lib/authz/projectAccess'
 import { PERMISSIONS, type PermissionId, type ProjectLevel } from '@/lib/authz/permissions'
 import { sharedByLabel } from '@/lib/sharedProjects'
@@ -45,7 +46,7 @@ export function myAccessMeets(access: MyAccess | null | undefined, level: Projec
  * Raw data & files toggle, and how an admin reads a project nobody shared with them. A Read + Write
  * share names the toggle the control needs, or that only the owner may do it (step 5.2).
  */
-export function readAccessNotice(access: MyAccess, level: ProjectLevel | null = null, translate?: (key: any) => string): string {
+export function readAccessNotice(access: MyAccess, level: ProjectLevel | null = null, translate?: (key: MessageKey) => string): string {
   const owner = sharedByLabel({ myAccess: access })
   if (access.level === 'write') {
     if (level === 'O') return translate ? translate('admin.access.readWriteOwnerOnly').replace('{owner}', owner) : `Read + Write access, shared by ${owner}; only the owner can do this`
@@ -67,7 +68,7 @@ export function readAccessNotice(access: MyAccess, level: ProjectLevel | null = 
 }
 
 /** The notice for `permission` on a project reached through `access`, or null when the level allows it. */
-export function levelRefusalText(access: MyAccess | null | undefined, permission: PermissionId, translate?: (key: any) => string): string | null {
+export function levelRefusalText(access: MyAccess | null | undefined, permission: PermissionId, translate?: (key: MessageKey) => string): string | null {
   const level = PERMISSIONS[permission]?.level ?? null
   if (!access || myAccessMeets(access, level)) return null
   return readAccessNotice(access, level, translate)

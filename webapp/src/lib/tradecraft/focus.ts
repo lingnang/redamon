@@ -7,6 +7,7 @@
  * Client-safe: the Focus section and the server's validator (`v2/focusFields.ts`) share these
  * names and limits.
  */
+import type { MessageKey } from '@/i18n/messages'
 import type { PreviewResult } from './agentContract'
 import { SETTINGS_CONSTANTS } from './settingsSpec'
 import { KINDS, RECIPES, topicById } from './vocab'
@@ -169,7 +170,7 @@ export function focusCost({ mode, entries, maxContentChecks }: { mode: FocusMode
   return { triageCalls: Math.ceil(entries / batch), contentChecks: Math.min(maxContentChecks, entries) }
 }
 
-export function focusCostText({ triageCalls, contentChecks }: FocusCost, translate?: (key: any) => string): string {
+export function focusCostText({ triageCalls, contentChecks }: FocusCost, translate?: (key: MessageKey) => string): string {
   if (translate) {
     if (triageCalls === 0 && contentChecks === 0) return translate('settings.focus.costNone')
     const triage = triageCalls === null
@@ -187,7 +188,7 @@ export function focusCostText({ triageCalls, contentChecks }: FocusCost, transla
 }
 
 /** The preview's counts in words. A model error drops nothing (TD-20): the sample stays kept. */
-export function previewSummary(r: PreviewResult, translate?: (key: any) => string): string {
+export function previewSummary(r: PreviewResult, translate?: (key: MessageKey) => string): string {
   if (translate) {
     if (r.error_code) return translate('settings.focus.previewModelError').replace('{code}', r.error_code)
     const maybe = r.maybe > 0 ? translate('settings.focus.previewUncertain').replace('{count}', String(r.maybe)) : ''

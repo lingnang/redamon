@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/i18n/messages'
 import { useEffect, useState } from 'react'
 import { ApiError, formatApiError, readApiError, toApiError } from '@/lib/apiError'
 
@@ -73,7 +74,7 @@ export function useSkillNameCheck(
   return check
 }
 
-export function nameCheckMessage(check: NameCheck, t?: (key: any) => string): string | null {
+export function nameCheckMessage(check: NameCheck, t?: (key: MessageKey) => string): string | null {
   switch (check.state) {
     case 'taken':
       return check.suggestion
