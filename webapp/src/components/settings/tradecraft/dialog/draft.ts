@@ -18,32 +18,37 @@ export function parseDraft(def: SettingDef, raw: unknown): unknown {
 }
 
 /** The inline message for a draft value a save would refuse, or '' when it is valid. */
-export function draftError(def: SettingDef, raw: unknown): string {
-  return isValidValue(def, parseDraft(def, raw)) ? '' : `Must be ${describeRange(def)}`
+export function draftError(def: SettingDef, raw: unknown, translate?: (key: any) => string): string {
+  if (isValidValue(def, parseDraft(def, raw))) return ''
+  if (!translate) return `Must be ${describeRange(def)}`
+  if (def.type === 'int' || def.type === 'number') return translate('settings.tradecraft.mustBeRange').replace('{min}', String(def.min)).replace('{max}', String(def.max)).replace('{unit}', def.unit ? ` ${def.unit}` : '')
+  if (def.type === 'string') return translate('settings.tradecraft.maxCharacters').replace('{count}', String(def.maxLength))
+  if (def.type === 'list') return translate('settings.tradecraft.maxItems').replace('{count}', String(def.maxItems))
+  return translate('settings.tradecraft.invalidValue')
 }
 
 export function sameValue(a: unknown, b: unknown): boolean {
   return canonicalJson(a) === canonicalJson(b)
 }
 
-export function formatValue(def: SettingDef, v: SettingValue, labels?: Record<string, string>): string {
-  if (def.type === 'bool') return v ? 'on' : 'off'
+export function formatValue(def: SettingDef, v: SettingValue, labels?: Record<string, string>, translate?: (key: any) => string, locale = 'en-US'): string {
+  if (def.type === 'bool') return translate ? translate(v ? 'settings.on' : 'settings.off') : v ? 'on' : 'off'
   if (def.type === 'enum') return labels?.[v as string] ?? String(v)
   if (def.type === 'list') {
     const items = v as string[]
-    if (items.length === 0) return 'none'
-    return items.map(i => labels?.[i] ?? i).join(', ')
+    if (items.length === 0) return translate ? translate('settings.none') : 'none'
+    return items.map(i => labels?.[i] ?? i).join(translate ? translate('settings.listSeparator') : ', ')
   }
-  if (def.type === 'string') return v === '' ? 'empty' : String(v)
-  return `${(v as number).toLocaleString('en-US')}${def.unit ? ` ${def.unit}` : ''}`
+  if (def.type === 'string') return v === '' ? (translate ? translate('settings.empty') : 'empty') : String(v)
+  return `${(v as number).toLocaleString(locale)}${def.unit ? ` ${def.unit}` : ''}`
 }
 
 /** The allowed values in a field's footnote, shorter than `describeRange`. */
-export function allowedText(def: SettingDef): string {
+export function allowedText(def: SettingDef, translate?: (key: any) => string, locale = 'en-US'): string {
   if (def.type === 'int' || def.type === 'number') {
-    return `${def.min!.toLocaleString('en-US')}–${def.max!.toLocaleString('en-US')}${def.unit ? ` ${def.unit}` : ''}`
+    return `${def.min!.toLocaleString(locale)}–${def.max!.toLocaleString(locale)}${def.unit ? ` ${def.unit}` : ''}`
   }
-  if (def.type === 'string') return `up to ${def.maxLength} characters`
-  if (def.type === 'list') return `up to ${def.maxItems} items`
+  if (def.type === 'string') return translate ? translate('settings.tradecraft.upToCharacters').replace('{count}', String(def.maxLength)) : `up to ${def.maxLength} characters`
+  if (def.type === 'list') return translate ? translate('settings.tradecraft.upToItems').replace('{count}', String(def.maxItems)) : `up to ${def.maxItems} items`
   return ''
 }
