@@ -84,7 +84,7 @@ export function overrideError(key: string, raw: unknown, translate?: (key: any) 
       ? (def.type === 'list' ? translate('settings.tradecraft.maxItems').replace('{count}', String(def.maxItems)) : translate('settings.tradecraft.maxCharacters').replace('{count}', String(def.maxLength)))
       : `Must be ${def.type === 'list' ? `at most ${def.maxItems} items` : `at most ${def.maxLength} characters`}`
   }
-  return draftError(def, raw)
+  return draftError(def, raw, t)
 }
 
 /** The overrides as the server takes them: numbers parsed, list items trimmed. */
