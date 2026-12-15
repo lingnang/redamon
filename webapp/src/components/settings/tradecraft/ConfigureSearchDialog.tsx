@@ -22,8 +22,6 @@ export const SEARCH_SECTIONS = ['librarian', 'search', 'reading', 'prompt', 'hin
 export const APPLIES_TEXT = 'Applies from the next message to the agent; nothing is re-ingested.'
 export const FETCH_NOTE = 'Downloads use the fetching settings of Configure ingestion.'
 const MAX_PAIRS = 200
-const LOAD_FAILED = "Couldn't load your search settings"
-const SAVE_FAILED = "Couldn't save your search settings"
 
 /** Q11 "Settings that work fully only on Stored resources say so." */
 export const STORED_NOTES: Readonly<Record<string, string>> = {
@@ -111,12 +109,12 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
     try {
       const [res, list] = await Promise.all([tradecraftClient.getSettings(userId), tradecraftClient.list(userId)])
       // An answer without the section (an older webapp mid-deploy) is a failure, with Retry.
-      if (!res.search) return setStatus({ kind: 'error', text: LOAD_FAILED })
+      if (!res.search) return setStatus({ kind: 'error', text: t('settings.searchLoadFailed') })
       adopt(res.search, list)
       setStatus({ kind: 'ready' })
     } catch (e) {
       const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
-      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(LOAD_FAILED, e) })
+      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(t('settings.searchLoadFailed'), e) })
     }
   }, [userId, adopt])
   useEffect(() => { load() }, [load])
@@ -174,7 +172,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
       adopt(next, resources.map(r => ({ ...r, priority: draft.priorities[r.id] ?? r.priority })))
       onSaved()
     } catch (e) {
-      const err = toApiError(e, SAVE_FAILED)
+      const err = toApiError(e, t('settings.searchSaveFailed'))
       const list = Array.isArray(err.body?.errors) ? err.body!.errors as { key: string; message: string }[] : []
       const onFields = Object.fromEntries(list.filter(x => x.key in draft.values || x.key === 'synonyms').map(x => [x.key, x.message]))
       setServerErrors(onFields)
@@ -188,9 +186,9 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
 
   const inactive = (key: string) => {
     const rule = USED_WHEN[key]
-    return rule && draft.values[rule[0]] !== rule[1] ? rule[2] : undefined
+    return rule && draft.values[rule[0]] !== rule[1] ? t(`settings.search.usedWhen.${key}` as Parameters<typeof t>[0]) : undefined
   }
-  const sectionLabel = (id: string) => SECTIONS.find(s => s.id === id)!.label
+  const sectionLabel = (id: string) => t(`settings.searchSection.${id}` as Parameters<typeof t>[0])
   const sectionChanged = (id: string) => SECTION_KEYS[id].some(k => k in draft.values && !sameValue(parseDraft(settingDef(k)!, draft.values[k]), view!.defaults[k]))
   const sectionInvalid = (id: string) => SECTION_KEYS[id].some(k => errors[k]) || (id === 'search' && !!errors.synonyms)
   const hasErrors = Object.keys(errors).length > 0
@@ -283,7 +281,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
                   </div>
                 </>
               )}
-              {STORED_NOTES[section] && <div className={css.fieldMeta} role="note">{STORED_NOTES[section]}</div>}
+              {STORED_NOTES[section] && <div className={css.fieldMeta} role="note">{t(`settings.search.storedNote.${section}` as Parameters<typeof t>[0])}</div>}
             </SettingsSection>
           </div>
         </>
