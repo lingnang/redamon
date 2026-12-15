@@ -60,10 +60,10 @@ function ChainDetail({ projectId, chainId, raw, onOpenFinding }: { projectId: st
         <div className={cx('muted')} style={{ fontSize: 11, margin: '12px 0 6px' }}>{t('insights.lessonsFromFailures')}</div>
         {(d.chainFailures ?? []).map((f, i) => (
           <div key={i} style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.55, padding: '3px 0' }}>
-            <span className={cx('mono')} style={{ color: 'var(--text-primary)' }}>{f.type ?? 'failure'}</span> · {f.tool ?? '—'} · {hidden(f.lesson)}
+            <span className={cx('mono')} style={{ color: 'var(--text-primary)' }}>{f.type ?? t('insights.failure')}</span> · {f.tool ?? '—'} · {hidden(f.lesson)}
           </div>
         ))}
-        {!d.chainFailures?.length && <div className={cx('faint')} style={{ fontSize: 12 }}>None recorded.</div>}
+        {!d.chainFailures?.length && <div className={cx('faint')} style={{ fontSize: 12 }}>{t('insights.noneRecorded')}</div>}
       </div>
     </div>
   )
@@ -99,7 +99,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
           legend={outcome} table={{ cols: [t('insights.day'), t('insights.succeeded'), t('insights.failed'), t('insights.findings')], rows: v.activity.map(a => [a.date, a.succeeded, a.failed, a.findings]) }}
           foot={t('insights.chainCreatedByDay')}>
           <VStack c={c} data={v.activity} cat="date" height={210} barSize={14} tickFmt={x => x.slice(5)}
-            series={[{ key: 'succeeded', label: 'Succeeded', color: c['chart-ok'] }, { key: 'failed', label: 'Failed', color: c['chart-fail'] }]} />
+            series={[{ key: 'succeeded', label: t('insights.succeeded'), color: c['chart-ok'] }, { key: 'failed', label: t('insights.failed'), color: c['chart-fail'] }]} />
         </ChartCard>
         <ChartCard span={4} source="Agent" q={t('insights.whichToolsSucceed')} id="chart-tools"
           sub={t('insights.successByTool')}
@@ -125,7 +125,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
                       <td>{isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
                       <td><div className={cx('t1')}>{ch.title}</div><div className={cx('t2')}>{ch.chainId}{ch.pathType ? ` · ${ch.pathType}` : ''}</div></td>
                       <td><span className={cx('status', ch.status ?? 'unknown')}>{ch.status ?? 'unknown'}</span></td>
-                      <td><span className={cx('phase-pills')}>{PHASES.map(p => <span key={p} className={cx(ch.phases.includes(p) && 'on')}>{p.replace('_', ' ')}</span>)}</span></td>
+                      <td><span className={cx('phase-pills')}>{PHASES.map(p => <span key={p} className={cx(ch.phases.includes(p) && 'on')}>{t(p === 'informational' ? 'insights.phaseInformational' : p === 'exploitation' ? 'insights.phaseExploitation' : 'insights.phasePostExploitation')}</span>)}</span></td>
                       <td className={cx('r', 'num')}>{ch.ok} / {ch.steps}</td>
                       <td className={cx('r', 'num')}>{ch.findings}</td>
                       <td className={cx('r', 'num')}>{ch.boardFindings || <span className={cx('faint')}>0</span>}</td>
@@ -148,10 +148,10 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
       <div className={cx('chart-grid')}>
         <ChartCard span={6} source="Agent" q={t('insights.whatAgentFound')} id="chart-agent-findings"
           sub={t('insights.agentFindingTypes')}
-          legend={[{ label: 'Proof type', color: c['chart-ev-proven'] }, { label: 'Observation', color: c['chart-ev-general'] }]}
+          legend={[{ label: t('insights.proofType'), color: c['chart-ev-proven'] }, { label: t('insights.observation'), color: c['chart-ev-general'] }]}
           table={{ cols: [t('insights.findingType'), t('insights.kind'), t('insights.findings')], rows: v.findingTypes.map(row => [row.type.replace(/_/g, ' '), row.proof ? t('insights.proof') : t('insights.observation'), row.count]) }}
           foot={t('insights.agentProofOnlyOnConfirmation')}>
-          {v.findingTypes.length ? <HBars c={c} data={v.findingTypes.map(t => ({ ...t, label: t.type.replace(/_/g, ' ') }))} cat="label" val="count"
+          {v.findingTypes.length ? <HBars c={c} data={v.findingTypes.map(row => ({ ...row, label: row.type.replace(/_/g, ' ') }))} cat="label" val="count"
             colorOf={t => kindColor(String(t.type))} catWidth={170} name={t('insights.findings')} />
             : <div className={cx('empty')}>{t('insights.agentNoFinding')}</div>}
         </ChartCard>
