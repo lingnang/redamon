@@ -95,7 +95,7 @@ export function InviteAcceptForm() {
         t('invite.passwordSetTitle'),
       )
       // A reset link's sign-in carries the reset's notice, shown once (step 2.10).
-      await showPendingNotices(alerts, body?.notices)
+      await showPendingNotices(alerts, body?.notices, t)
       window.location.assign('/graph')
     } catch (err) {
       setFormError(toApiError(err, t('invite.setPasswordFailed')).message)
