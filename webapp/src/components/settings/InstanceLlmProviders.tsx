@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRbacFlags } from '@/hooks/useCan'
 import { readApiError } from '@/lib/apiError'
 import { failureText } from './failureText'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const ACCOUNT_LLM_PROVIDERS_URL = '/api/account/llm-providers'
-const LOAD_FAILED = "Couldn't load the providers your administrator made available"
 
 const KIND_LABELS: Record<string, string> = {
   openai: 'OpenAI', anthropic: 'Anthropic', openrouter: 'OpenRouter', deepseek: 'DeepSeek', gemini: 'Google Gemini',
@@ -29,6 +29,7 @@ type State =
  * RBAC_GOVERNANCE_ENABLED on; off, nothing is read and the count is 0 (DV-30).
  */
 export function InstanceLlmProviders({ onCount }: { onCount: (count: number) => void }) {
+  const { t } = useI18n()
   const governance = useRbacFlags()?.governance === true
   const [state, setState] = useState<State>({ kind: 'loading' })
 
@@ -40,13 +41,13 @@ export function InstanceLlmProviders({ onCount }: { onCount: (count: number) => 
         setState({ kind: 'ready', providers: [] })
         return
       }
-      if (!res.ok) throw await readApiError(res, LOAD_FAILED)
+      if (!res.ok) throw await readApiError(res, t('settings.instanceProvidersLoadFailed'))
       const body = await res.json() as { providers?: Summary[] }
       setState({ kind: 'ready', providers: body.providers ?? [] })
     } catch (err) {
-      setState({ kind: 'error', message: failureText(LOAD_FAILED, err) })
+      setState({ kind: 'error', message: failureText(t('settings.instanceProvidersLoadFailed'), err) })
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (governance) load()
@@ -56,21 +57,21 @@ export function InstanceLlmProviders({ onCount }: { onCount: (count: number) => 
   useEffect(() => { onCount(count) }, [count, onCount])
 
   if (!governance) return null
-  if (state.kind === 'loading') return <p role="status">Loading the providers your administrator made available…</p>
+  if (state.kind === 'loading') return <p role="status">{t('settings.instanceProvidersLoading')}…</p>
   if (state.kind === 'error') {
     return (
       <p role="alert">
         {state.message}.{' '}
-        <button type="button" className="textButton" onClick={load}>Retry</button>
+        <button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
       </p>
     )
   }
   if (state.providers.length === 0) return null
   return (
     <section aria-labelledby="instance-llm-providers-title">
-      <h4 id="instance-llm-providers-title">Provided by your administrator</h4>
-      <p>Their models are in every model picker as &quot;Instance: name&quot;. Their keys are never shown.</p>
-      <ul aria-label="Instance LLM providers">
+      <h4 id="instance-llm-providers-title">{t('settings.instanceProvidersTitle')}</h4>
+      <p>{t('settings.instanceProvidersHint')}</p>
+      <ul aria-label={t('settings.instanceProvidersAria')}>
         {state.providers.map((p) => <li key={p.id}>{p.name} ({KIND_LABELS[p.providerType] ?? p.providerType})</li>)}
       </ul>
     </section>
