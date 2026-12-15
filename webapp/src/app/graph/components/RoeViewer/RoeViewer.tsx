@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useQueryClient } from '@tanstack/react-query'
 import { Download, Shield, Clock, Ban, FileText, Users, AlertTriangle, Lock, Globe, FileCheck, Trash2 } from 'lucide-react'
 import { AuthorizationHistory } from './AuthorizationHistory'
@@ -121,6 +122,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 export function RoeViewer({ projectId, project }: RoeViewerProps) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const { currentProject, setCurrentProject } = useProject()
   const toast = useToast()
@@ -159,7 +161,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
     }
     announceProjectWrite(projectId, row.updatedAt)
     clearRoeEntry(projectId)
-    toast.success(roeAppliedSummary(result), 'Rules of Engagement saved')
+    toast.success(roeAppliedSummary(result), t('graph.roe.savedTitle'))
   }
 
   const startRemove = async () => {
@@ -197,18 +199,12 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
         <div className={styles.inner}>
           <div className={styles.empty}>
             <Shield size={44} strokeWidth={1.5} />
-            <h2>No engagement limits</h2>
+            <h2>{t('graph.roe.noEngagementLimits')}</h2>
             <p className={styles.hint} style={{ color: 'var(--color-warning, #c80)' }}>
-              This project has <strong>no request-rate ceiling</strong>, no excluded hosts and
-              no scanning window: every tool runs at whatever rate its own setting says, and
-              nothing caps the total. If the target is not your own estate, create a project
-              with the engagement kind set to third party, which cannot scan without a ceiling
-              and a record of what authorized it.
+              {t('graph.roe.noLimitsWarning')}
             </p>
             <p className={styles.hint}>
-              Set a ceiling, exclude a host or restrict the window in the project&apos;s
-              Target &amp; Modules settings, or upload a Rules of Engagement document: it is read
-              into a proposed set of changes you review before anything applies.
+              {t('graph.roe.noLimitsHint')}
             </p>
             <div className={styles.emptyUpload}>
               <RoeUploadButton storeKey={projectId} projectId={projectId} hasDocument={false} />
@@ -245,20 +241,20 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
 
   const maxPhase = project.roeMaxSeverityPhase || 'post_exploitation'
   const phaseClass = maxPhase === 'informational' ? styles.phaseInfo : maxPhase === 'exploitation' ? styles.phaseExploit : styles.phaseAll
-  const phaseLabel = maxPhase === 'informational' ? 'Informational only' : maxPhase === 'exploitation' ? 'Up to Exploitation' : 'All Phases'
+  const phaseLabel = maxPhase === 'informational' ? t('graph.roe.phase.informational') : maxPhase === 'exploitation' ? t('graph.roe.phase.exploitation') : t('graph.roe.phase.all')
 
   const dataHandlingLabels: Record<string, string> = {
-    no_access: 'No access to sensitive data',
-    prove_access_only: 'Prove access only (no collection)',
-    limited_collection: 'Limited collection allowed',
-    full_access: 'Full access permitted',
+    no_access: t('graph.roe.dataHandling.noAccess'),
+    prove_access_only: t('graph.roe.dataHandling.proveOnly'),
+    limited_collection: t('graph.roe.dataHandling.limited'),
+    full_access: t('graph.roe.dataHandling.full'),
   }
 
   const frequencyLabels: Record<string, string> = {
-    daily: 'Daily',
-    weekly: 'Weekly',
-    on_finding: 'On each finding',
-    none: 'None',
+    daily: t('graph.roe.frequency.daily'),
+    weekly: t('graph.roe.frequency.weekly'),
+    on_finding: t('graph.roe.frequency.onFinding'),
+    none: t('graph.roe.frequency.none'),
   }
 
   const excludedHosts = project.roeExcludedHosts || []
@@ -273,11 +269,11 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <Shield size={20} />
-          <h2>Engagement</h2>
+          <h2>{t('graph.roe.engagement')}</h2>
           <span className={styles.hint}>
             {limitsActive
-              ? 'Limits are ACTIVE and enforced at scan start.'
-              : 'No limits are active: nothing below constrains a scan.'}
+              ? t('graph.roe.limitsActive')
+              : t('graph.roe.noLimitsActive')}
           </span>
         </div>
         <div className={styles.headerActions}>
@@ -285,7 +281,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
           {hasDocument && (
             <button type="button" className="secondaryButton" onClick={startRemove} disabled={removing || entry.status !== 'idle' && entry.status !== 'error'}>
               <Trash2 size={14} />
-              {removing ? 'Preparing…' : 'Remove'}
+              {removing ? t('graph.roe.preparing') : t('graph.roe.remove')}
             </button>
           )}
           {hasDocument && (
@@ -306,9 +302,9 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
 
       <div className={styles.grid}>
         {/* Engagement Info */}
-        <Section title="Engagement record" icon={<Users size={15} />}>
+        <Section title={t('graph.roe.engagementRecord')} icon={<Users size={15} />}>
           <div className={styles.row}>
-            <span>Kind</span>
+            <span>{t('graph.roe.kind')}</span>
             <strong>
               {project.engagementKind === 'third_party'
                 ? 'Third party - somebody else\u2019s estate'
@@ -316,7 +312,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             </strong>
           </div>
           <div className={styles.row}>
-            <span>Rate ceiling</span>
+            <span>{t('graph.roe.rateCeiling')}</span>
             <strong>
               {/* 0 means NO ceiling rather than a slow one, which is the trap
                   worth spelling out wherever the number is shown. */}
@@ -326,29 +322,29 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             </strong>
           </div>
           <div className={styles.row}>
-            <span>Identity header</span>
+            <span>{t('graph.roe.identityHeader')}</span>
             <strong>{project.engagementIdentityHeader || 'none sent'}</strong>
           </div>
-          {project.roeClientName && <div className={styles.row}><span>Client</span><strong>{project.roeClientName}</strong></div>}
+          {project.roeClientName && <div className={styles.row}><span>{t('graph.roe.client')}</span><strong>{project.roeClientName}</strong></div>}
           {project.roeEngagementType && (
-            <div className={styles.row}><span>Type</span><strong>{ENGAGEMENT_TYPE_LABELS[project.roeEngagementType] || project.roeEngagementType}</strong></div>
+            <div className={styles.row}><span>{t('graph.roe.type')}</span><strong>{ENGAGEMENT_TYPE_LABELS[project.roeEngagementType] || project.roeEngagementType}</strong></div>
           )}
           {(project.roeEngagementStartDate || project.roeEngagementEndDate) && (
             <div className={styles.row}>
-              <span>Period</span>
+              <span>{t('graph.roe.period')}</span>
               <strong>{project.roeEngagementStartDate || '?'} &rarr; {project.roeEngagementEndDate || '?'}</strong>
             </div>
           )}
-          {project.roeClientContactName && <div className={styles.row}><span>Contact</span><strong>{project.roeClientContactName}</strong></div>}
-          {project.roeClientContactEmail && <div className={styles.row}><span>Email</span><strong>{project.roeClientContactEmail}</strong></div>}
-          {project.roeClientContactPhone && <div className={styles.row}><span>Phone</span><strong>{project.roeClientContactPhone}</strong></div>}
-          {project.roeEmergencyContact && <div className={styles.row}><span>Emergency</span><strong>{project.roeEmergencyContact}</strong></div>}
+          {project.roeClientContactName && <div className={styles.row}><span>{t('graph.roe.contact')}</span><strong>{project.roeClientContactName}</strong></div>}
+          {project.roeClientContactEmail && <div className={styles.row}><span>{t('graph.roe.email')}</span><strong>{project.roeClientContactEmail}</strong></div>}
+          {project.roeClientContactPhone && <div className={styles.row}><span>{t('graph.roe.phone')}</span><strong>{project.roeClientContactPhone}</strong></div>}
+          {project.roeEmergencyContact && <div className={styles.row}><span>{t('graph.roe.emergency')}</span><strong>{project.roeEmergencyContact}</strong></div>}
         </Section>
 
         {/* What authorized this engagement. Append-only, and deliberately its
             own card rather than a line in Engagement: it is a history, not a
             value, and an incident review reads it as one. */}
-        <Section title="Authorization" icon={<FileCheck size={15} />} fullWidth>
+        <Section title={t('graph.roe.authorization')} icon={<FileCheck size={15} />} fullWidth>
           <AuthorizationHistory
             projectId={projectId}
             engagementKind={project.engagementKind}
@@ -357,7 +353,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
         </Section>
 
         {/* Scope */}
-        <Section title="Scope" icon={<Globe size={15} />}>
+        <Section title={t('graph.roe.scope')} icon={<Globe size={15} />}>
           {Array.isArray(project.scopeGroups) && project.scopeGroups.length > 0 ? (
             project.scopeGroups.map(g => (
               <div key={g.scanRoot} className={styles.row}>
@@ -366,10 +362,10 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
               </div>
             ))
           ) : project.targetDomain && (
-            <div className={styles.row}><span>Domain</span><strong>{project.targetDomain}</strong></div>
+            <div className={styles.row}><span>{t('graph.roe.domain')}</span><strong>{project.targetDomain}</strong></div>
           )}
           {project.targetIps && project.targetIps.length > 0 && (
-            <div className={styles.row}><span>IP Ranges</span><strong>{project.targetIps.join(', ')}</strong></div>
+            <div className={styles.row}><span>{t('graph.roe.ipRanges')}</span><strong>{project.targetIps.join(', ')}</strong></div>
           )}
           {/* A read without the column says nothing about the policy, and
               guessing "IP only" would misstate what the scan reaches. */}
@@ -384,13 +380,13 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             </div>
           )}
           {excludedHosts.length > 0 && (
-            <div className={styles.row}><span>Exclusions</span><strong>{excludedHosts.length} hosts</strong></div>
+            <div className={styles.row}><span>{t('graph.roe.exclusions')}</span><strong>{t('graph.roe.excludedHostCount').replace('{count}', String(excludedHosts.length))}</strong></div>
           )}
         </Section>
 
         {/* Exclusions - full width */}
         {excludedHosts.length > 0 && (
-          <Section title="Engagement limit: excluded hosts" icon={<Ban size={15} />} fullWidth>
+          <Section title={t('graph.roe.excludedHostsTitle')} icon={<Ban size={15} />} fullWidth>
             {excludedHosts.map((host, i) => (
               <div key={i} className={styles.exclusionRow}>
                 <span className={styles.exclusionHost}>{host}</span>
@@ -404,21 +400,21 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
 
         {/* Time Window */}
         {project.roeTimeWindowEnabled && (
-          <Section title="Engagement limit: time window" icon={<Clock size={15} />}>
+          <Section title={t('graph.roe.timeWindowTitle')} icon={<Clock size={15} />}>
             <div className={styles.row}>
-              <span>Days</span>
+              <span>{t('graph.roe.days')}</span>
               <strong>{(project.roeTimeWindowDays || []).map(d => d.charAt(0).toUpperCase() + d.slice(1, 3)).join(', ')}</strong>
             </div>
             <div className={styles.row}>
-              <span>Hours</span>
+              <span>{t('graph.roe.hours')}</span>
               <strong>{project.roeTimeWindowStartTime} &ndash; {project.roeTimeWindowEndTime}</strong>
             </div>
             <div className={styles.row}>
-              <span>Timezone</span>
+              <span>{t('graph.roe.timezone')}</span>
               <strong>{project.roeTimeWindowTimezone || 'UTC'}</strong>
             </div>
             <div className={styles.row}>
-              <span>Status</span>
+              <span>{t('graph.roe.status')}</span>
               <span className={timeWindowActive ? styles.statusActive : styles.statusInactive}>
                 {timeWindowActive ? '\u25CF ACTIVE' : '\u25CB OUTSIDE WINDOW'}
               </span>
@@ -431,27 +427,27 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             limits card above, because the split this panel draws is between
             what is ENFORCED and what is merely recorded - and showing an
             enforced flag under "recorded" is the confusion it exists to end. */}
-        <Section title="Recorded permissions" icon={<Shield size={15} />}>
-          <p className={styles.hint}>Read by the agent as prompt context. No code refuses anything on these.</p>
+        <Section title={t('graph.roe.recordedPermissions')} icon={<Shield size={15} />}>
+          <p className={styles.hint}>{t('graph.roe.recordedPermissionsHint')}</p>
           <div className={styles.permGrid}>
-            <PermBadge allowed={!!project.roeAllowPhysicalAccess} label="Physical" />
-            <PermBadge allowed={!!project.roeAllowDataExfiltration} label="Data Exfil." />
-            <PermBadge allowed={project.roeAllowProductionTesting !== false} label="Production" />
+            <PermBadge allowed={!!project.roeAllowPhysicalAccess} label={t('graph.roe.physical')} />
+            <PermBadge allowed={!!project.roeAllowDataExfiltration} label={t('graph.roe.dataExfil')} />
+            <PermBadge allowed={project.roeAllowProductionTesting !== false} label={t('graph.roe.production')} />
           </div>
         </Section>
 
         {/* Constraints */}
-        <Section title="Engagement limits: agent" icon={<AlertTriangle size={15} />}>
+        <Section title={t('graph.roe.agentLimits')} icon={<AlertTriangle size={15} />}>
           <div className={styles.row}>
-            <span>Max Phase</span>
+            <span>{t('graph.roe.maxPhase')}</span>
             <span className={`${styles.phaseIndicator} ${phaseClass}`}>{phaseLabel}</span>
           </div>
           {(project.roeGlobalMaxRps || 0) > 0 && (
-            <div className={styles.row}><span>Rate Limit</span><strong>{project.roeGlobalMaxRps} rps</strong></div>
+            <div className={styles.row}><span>{t('graph.roe.rateLimit')}</span><strong>{project.roeGlobalMaxRps} rps</strong></div>
           )}
           {forbiddenCategories.length > 0 && (
             <>
-              <div className={styles.row}><span>Forbidden categories</span><span /></div>
+              <div className={styles.row}><span>{t('graph.roe.forbiddenCategories')}</span><span /></div>
               <div className={styles.tagList}>
                 {forbiddenCategories.map(cat => (
                   <span key={cat} className={styles.tagDanger}>{CATEGORY_LABELS[cat] || cat}</span>
@@ -464,7 +460,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
               to show what constrains the engagement. */}
           {forbiddenTools.length > 0 && (
             <>
-              <div className={styles.row}><span>Forbidden tools</span><span /></div>
+              <div className={styles.row}><span>{t('graph.roe.forbiddenTools')}</span><span /></div>
               <div className={styles.tagList}>
                 {forbiddenTools.map(tool => (
                   <span key={tool} className={styles.tagDanger}>{tool}</span>
@@ -473,50 +469,50 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             </>
           )}
           <div className={styles.row}>
-            <span>Availability testing</span>
-            <span><PermBadge allowed={!!project.roeAllowDos} label="DoS" /></span>
+            <span>{t('graph.roe.availabilityTesting')}</span>
+            <span><PermBadge allowed={!!project.roeAllowDos} label={t('graph.roe.dos')} /></span>
           </div>
           <div className={styles.row}>
-            <span>Account lockout</span>
-            <span><PermBadge allowed={!!project.roeAllowAccountLockout} label="Lockout" /></span>
+            <span>{t('graph.roe.accountLockout')}</span>
+            <span><PermBadge allowed={!!project.roeAllowAccountLockout} label={t('graph.roe.lockout')} /></span>
           </div>
           <div className={styles.row}>
-            <span>Social engineering</span>
-            <span><PermBadge allowed={!!project.roeAllowSocialEngineering} label="Social Eng." /></span>
+            <span>{t('graph.roe.socialEngineering')}</span>
+            <span><PermBadge allowed={!!project.roeAllowSocialEngineering} label={t('graph.roe.socialEng')} /></span>
           </div>
         </Section>
 
         {/* Data Handling */}
-        <Section title="Record: data handling" icon={<Lock size={15} />}>
+        <Section title={t('graph.roe.dataHandling')} icon={<Lock size={15} />}>
           <div className={styles.row}>
-            <span>Policy</span>
+            <span>{t('graph.roe.policy')}</span>
             <span className={styles.dataHandling}>{dataHandlingLabels[project.roeSensitiveDataHandling || 'no_access']}</span>
           </div>
           <div className={styles.row}>
-            <span>Retention</span>
-            <strong>{project.roeDataRetentionDays || 90} days</strong>
+            <span>{t('graph.roe.retention')}</span>
+            <strong>{t('graph.roe.daysCount').replace('{count}', String(project.roeDataRetentionDays || 90))}</strong>
           </div>
           {project.roeRequireDataEncryption !== false && (
             <div className={styles.row}>
-              <span>Encryption</span>
+              <span>{t('graph.roe.encryption')}</span>
               <span className={styles.encryptionBadge}>{'\u2713'} Required (at rest + in transit)</span>
             </div>
           )}
         </Section>
 
         {/* Communication */}
-        <Section title="Record: communication" icon={<FileText size={15} />}>
+        <Section title={t('graph.roe.communication')} icon={<FileText size={15} />}>
           <div className={styles.row}>
-            <span>Status Updates</span>
+            <span>{t('graph.roe.statusUpdates')}</span>
             <strong>{frequencyLabels[project.roeStatusUpdateFrequency || 'daily'] || project.roeStatusUpdateFrequency}</strong>
           </div>
           <div className={styles.row}>
-            <span>Critical Notify</span>
-            <strong>{project.roeCriticalFindingNotify !== false ? 'Immediately' : 'No'}</strong>
+            <span>{t('graph.roe.criticalNotify')}</span>
+            <strong>{project.roeCriticalFindingNotify !== false ? t('graph.roe.immediately') : t('graph.roe.no')}</strong>
           </div>
           {project.roeIncidentProcedure && (
             <div className={styles.textBlock}>
-              <span>Incident Procedure</span>
+              <span>{t('graph.roe.incidentProcedure')}</span>
               <p>{project.roeIncidentProcedure}</p>
             </div>
           )}
@@ -524,10 +520,10 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
 
         {/* Compliance */}
         {(complianceFrameworks.length > 0 || thirdPartyProviders.length > 0) && (
-          <Section title="Record: compliance" icon={<Shield size={15} />}>
+          <Section title={t('graph.roe.compliance')} icon={<Shield size={15} />}>
             {complianceFrameworks.length > 0 && (
               <>
-                <div className={styles.row}><span>Frameworks</span><span /></div>
+                <div className={styles.row}><span>{t('graph.roe.frameworks')}</span><span /></div>
                 <div className={styles.tagList}>
                   {complianceFrameworks.map(fw => (
                     <span key={fw} className={styles.tagInfo}>{fw}</span>
@@ -537,7 +533,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             )}
             {thirdPartyProviders.length > 0 && (
               <>
-                <div className={styles.row}><span>Third-Party</span><span /></div>
+                <div className={styles.row}><span>{t('graph.roe.thirdParty')}</span><span /></div>
                 <div className={styles.tagList}>
                   {thirdPartyProviders.map(p => (
                     <span key={p} className={styles.tag}>{p}</span>
@@ -550,7 +546,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
 
         {/* Notes - full width */}
         {project.roeNotes && (
-          <Section title="Additional Notes" icon={<FileText size={15} />} fullWidth>
+          <Section title={t('graph.roe.additionalNotes')} icon={<FileText size={15} />} fullWidth>
             <p className={styles.notes}>{project.roeNotes}</p>
           </Section>
         )}
