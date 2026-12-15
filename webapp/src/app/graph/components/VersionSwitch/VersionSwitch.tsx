@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { History, ChevronDown, Check, Loader2, Radio } from 'lucide-react'
 import type { ScanVersionSummary } from '../../hooks/useScanVersions'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './VersionSwitch.module.css'
 
 interface VersionSwitchProps {
@@ -43,6 +44,7 @@ export function VersionSwitch({
   activating = false,
   isLoading = false,
 }: VersionSwitchProps) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -81,24 +83,24 @@ export function VersionSwitch({
         ref={triggerRef}
         className={`${styles.trigger} ${viewingPast ? styles.triggerPast : ''}`}
         onClick={() => setOpen(o => !o)}
-        aria-label={`Scan version: ${activating ? 'activating' : selected ? selected.label : 'none selected'}`}
+        aria-label={`${t('graph.versions.scanVersion')}: ${activating ? t('graph.versions.activating') : selected ? selected.label : t('graph.versions.noneSelected')}`}
         title={viewingPast
-          ? 'Viewing a past version (read-only). The agent and analytics use the active version.'
-          : 'Scan version'}
+          ? t('graph.versions.pastVersionHint')
+          : t('graph.versions.scanVersion')}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
         {activating ? <Loader2 size={13} className={styles.spinner} /> : <History size={13} />}
         <span className={styles.triggerLabel}>
-          {activating ? 'Activating…' : selected ? selected.label : 'Versions'}
+          {activating ? t('graph.versions.activating') : selected ? selected.label : t('graph.versions.versions')}
         </span>
-        {viewingPast && <span className={styles.pastBadge}>read-only</span>}
+        {viewingPast && <span className={styles.pastBadge}>{t('graph.versions.readOnly')}</span>}
         <ChevronDown size={13} />
       </button>
 
       {open && (
         <div className={styles.dropdown} role="listbox">
-          <div className={styles.header}>Scan versions</div>
+          <div className={styles.header}>{t('graph.versions.scanVersions')}</div>
           <div className={styles.list}>
             {versions.map(v => {
               const isSelected = v.id === (selected?.id ?? null)
@@ -115,16 +117,16 @@ export function VersionSwitch({
                     <span className={styles.itemLabel}>
                       {v.label}
                       {v.isCurrent && (
-                        <span className={styles.activeBadge} title="This version is the live graph the agent works on">
-                          <Radio size={9} /> Active
+                        <span className={styles.activeBadge} title={t('graph.versions.activeHint')}>
+                          <Radio size={9} /> {t('graph.versions.active')}
                         </span>
                       )}
                     </span>
                     <span className={styles.itemMeta}>
-                      v{v.seq} · {formatDate(v.createdAt)} · {formatCount(v.nodeCount)} nodes
-                      {!v.isCurrent && !v.activatable && ' · no snapshot'}
+                      v{v.seq} · {formatDate(v.createdAt)} · {formatCount(v.nodeCount)} {t('graph.versions.nodes')}
+                      {!v.isCurrent && !v.activatable && ` · ${t('graph.versions.noSnapshot')}`}
                       {typeof v.degradedSources === 'number' && v.degradedSources > 0
-                        && ` · partial — ${v.degradedSources} source${v.degradedSources === 1 ? '' : 's'} skipped`}
+                        && ` · ${t('graph.versions.partialSources').replace('{count}', String(v.degradedSources))}`}
                     </span>
                   </span>
                 </button>
@@ -133,7 +135,7 @@ export function VersionSwitch({
           </div>
           {onManage && (
             <button className={styles.manage} onClick={() => { setOpen(false); onManage() }}>
-              Manage versions…
+              {t('graph.versions.manage')}
             </button>
           )}
         </div>
