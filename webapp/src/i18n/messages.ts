@@ -5340,6 +5340,14 @@
   },
 
   'zh-CN': {
+    'layout.nav.projects': "项目",
+    'layout.nav.graphMap': "图谱",
+    'layout.nav.aiGauntlet': "AI 攻防测试",
+    'layout.nav.vulnerabilities': "漏洞",
+    'layout.nav.mitreAttack': "MITRE ATT&CK",
+    'layout.nav.actionsLog': "操作日志",
+    'layout.nav.soon': "即将推出",
+
     'auth.identity.root': '根管理员',
     'auth.identity.admin': '管理员',
     'auth.identity.member': '成员',
