@@ -177,13 +177,13 @@ export function TriageDetailPanel({
           return
         }
         if (!res.ok) {
-          setDetail({ kind: 'error', message: failureText(body, 'finding', res.status) })
+          setDetail({ kind: 'error', message: failureText(body, res.status, t('triage.detail.findingLoadFailed')) })
           return
         }
         setRowAtLoad(row)
         setDetail({ kind: 'ready', data: body as unknown as FindingDetail })
       } catch (e) {
-        if (live) setDetail({ kind: 'error', message: toApiError(e, NO_ANSWER).message })
+        if (live) setDetail({ kind: 'error', message: toApiError(e, t('triage.detail.noAnswer')).message })
       }
     })()
     return () => { live = false }
@@ -205,7 +205,7 @@ export function TriageDetailPanel({
           return
         }
         if (!res.ok) {
-          setEvidence({ kind: 'error', message: failureText(body, 'evidence', res.status) })
+          setEvidence({ kind: 'error', message: failureText(body, res.status, t('triage.detail.evidenceLoadFailed')) })
           return
         }
         setEvidence({ kind: 'ready', data: body as unknown as EvidenceAnswer })
@@ -759,7 +759,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
         const body = await readJson(res)
         if (!live) return
         if (!res.ok) {
-          setLoad({ kind: 'error', message: failureText(body, 'scanner findings', res.status) })
+          setLoad({ kind: 'error', message: failureText(body, res.status, t('triage.detail.scannerFindingsLoadFailed')) })
           return
         }
         const rows = Array.isArray(body.findings) ? body.findings as TriageFinding[] : []
