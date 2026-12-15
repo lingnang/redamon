@@ -67,6 +67,11 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
   const id = useId()
   const { t } = useI18n()
   const radioName = `${id}-preset`
+  const presetNames: Record<SharePresetId, string> = { viewer: t('sharing.preset.viewer'), analyst: t('sharing.preset.analyst'), editor: t('sharing.preset.editor'), operator: t('sharing.preset.operator'), red_teamer: t('sharing.preset.redTeamer'), co_owner: t('sharing.preset.coOwner'), custom: t('sharing.preset.custom') }
+  const presetSummaries: Record<SharePresetId, string> = { viewer: t('sharing.preset.read'), analyst: t('sharing.preset.analystSummary'), editor: t('sharing.preset.write'), operator: t('sharing.preset.operatorSummary'), red_teamer: t('sharing.preset.redTeamerSummary'), co_owner: t('sharing.preset.coOwnerSummary'), custom: t('sharing.preset.customSummary') }
+  const toggleNames: Record<string, string> = { rawData: t('sharing.toggle.rawData'), runScans: t('sharing.toggle.runScans'), useAgent: t('sharing.toggle.useAgent'), exploit: t('sharing.toggle.exploit'), manage: t('sharing.toggle.manage') }
+  const toggleDescriptions: Record<string, string> = { rawData: t('sharing.toggle.rawDataDesc'), runScans: t('sharing.toggle.runScansDesc'), useAgent: t('sharing.toggle.useAgentDesc'), exploit: t('sharing.toggle.exploitDesc'), manage: t('sharing.toggle.manageDesc') }
+  const writeRefusalText = writeRefusal === 'Coming when write sharing is on' ? t('sharing.warning.writeComing') : writeRefusal === 'The instance sharing policy allows Read shares only' ? t('sharing.warning.writePolicy') : writeRefusal
   const writeDisabled = disabled || writeRefusal !== null
   const raw = SHARE_TOGGLES.find(t => t.id === 'rawData')!
   const terms = termsOf(value)
@@ -95,8 +100,8 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
           disabled={disabled || offer.state === 'disabled'}
           aria-describedby={why ? reasonId : undefined}
         />
-        <span className={styles.choiceName}>{preset.label}</span>
-        <span className={styles.choiceHint}>{preset.summary}</span>
+        <span className={styles.choiceName}>{presetNames[preset.id]}</span>
+        <span className={styles.choiceHint}>{presetSummaries[preset.id]}</span>
         {why && <span id={reasonId} className={styles.notice}>{why}</span>}
       </label>
     )
@@ -129,14 +134,14 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
               onChange={(e) => setCustom({ ...value.custom, rawData: e.target.checked })}
               disabled={disabled || value.custom.access === 'write'}
             />
-            <span className={styles.choiceName}>{raw.label}</span>
-            <span className={styles.choiceHint}>{value.custom.access === 'write' ? t('sharing.includedReadWrite') : raw.description}</span>
+            <span className={styles.choiceName}>{toggleNames[raw.id]}</span>
+            <span className={styles.choiceHint}>{value.custom.access === 'write' ? t('sharing.includedReadWrite') : toggleDescriptions[raw.id]}</span>
           </label>
         </div>
       )}
       <fieldset className={styles.writeGroup} disabled={writeDisabled}>
-        <legend className={styles.label}>Read + Write</legend>
-        {writeRefusal && <p className={styles.writeNote}>{writeRefusal}</p>}
+        <legend className={styles.label}>{t('sharing.readWrite')}</legend>
+        {writeRefusalText && <p className={styles.writeNote}>{writeRefusalText}</p>}
         <div className={styles.choices}>
           {SHARE_PRESETS.filter(p => p.level === 'write').map(p => presetRadio(p.id))}
         </div>
@@ -149,7 +154,7 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
             if (offer.state === 'hidden' && !terms[toggle]) return null
             const noticeId = `${id}-${t.id}-notices`
             const why = offer.state === 'disabled' && writeRefusal === null ? offer.reason : null
-            const notices = [...(why ? [why] : []), ...t.notices]
+            const notices = [...(why ? [why] : []), ...t.notices.map(n => n === 'Raw data includes captured traffic, workspace files and loot; grant it as you would hand over the files.' ? t('sharing.warning.rawData') : n === "Run scans and Use AI agent carry the project's target credentials (its auth profile)." ? t('sharing.warning.targetCredentials') : n === 'Their own Kali sandbox mounts this project\'s folder read-write: they can read and change its workspace files and loot, whatever Raw data says.' ? t('sharing.warning.sandbox') : n)]
             return (
               <li key={t.id}>
                 <label className={styles.choice}>
@@ -160,8 +165,8 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
                     disabled={writeDisabled || (offer.state !== 'offered' && !terms[toggle])}
                     aria-describedby={notices.length ? noticeId : undefined}
                   />
-                  <span className={styles.choiceName}>{t.label}</span>
-                  <span className={styles.choiceHint}>{t.description}</span>
+                  <span className={styles.choiceName}>{toggleNames[t.id]}</span>
+                  <span className={styles.choiceHint}>{toggleDescriptions[t.id]}</span>
                 </label>
                 {notices.length > 0 && <span id={noticeId} className={styles.notice}>{notices.join(' ')}</span>}
               </li>
