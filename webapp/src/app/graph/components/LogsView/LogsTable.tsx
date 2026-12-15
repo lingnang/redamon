@@ -179,7 +179,7 @@ export function LogsTable({
                       <button
                         type="button"
                         className={styles.iconBtn}
-                        aria-label={t('graph.logsTable.downloadEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
+                        aria-label={t('graph.logsTable.downloadEntry').replace('{group}', groupLabel).replace('{label}', label)}
                         title={t('graph.logsTable.downloadLogFile')}
                         onClick={() => onDownload(entry)}
                       >
@@ -188,7 +188,7 @@ export function LogsTable({
                       <button
                         type="button"
                         className={`${styles.iconBtn} ${styles.dangerBtn}`}
-                        aria-label={t('graph.logsTable.deleteEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
+                        aria-label={t('graph.logsTable.deleteEntry').replace('{group}', groupLabel).replace('{label}', label)}
                         title={deleteTitle}
                         disabled={!!deleteRefusal || entry.inUse || busy !== null}
                         onClick={() => onDelete([entry])}
