@@ -6,6 +6,7 @@ import { FileHeader } from './FileHeader'
 import { BlockActions } from './BlockActions'
 import type { DiffBlockPayload } from '@/lib/cypherfix-types'
 import styles from './DiffBlock.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface DiffBlockProps {
   block: DiffBlockPayload
@@ -22,6 +23,7 @@ export const DiffBlock = memo(function DiffBlock({
   onAccept,
   onReject,
 }: DiffBlockProps) {
+  const { t } = useI18n()
   // Parse context + old/new into renderable lines
   const { oldLines, newLines } = useMemo(() => {
     const contextBeforeLines = block.context_before
@@ -73,9 +75,9 @@ export const DiffBlock = memo(function DiffBlock({
 
       {/* Block info bar */}
       <div className={styles.infoBar}>
-        <span className={styles.blockIndex}>Block {index + 1} of {total}</span>
+        <span className={styles.blockIndex}>{t('cypherfix.diffBlockPosition').replace('{index}', String(index + 1)).replace('{total}', String(total))}</span>
         <span className={styles.lineRange}>
-          Lines {block.start_line}-{block.end_line}
+          {t('cypherfix.diffLines').replace('{start}', String(block.start_line)).replace('{end}', String(block.end_line))}
         </span>
         {block.description && (
           <span className={styles.blockDesc}>{block.description}</span>
@@ -85,7 +87,7 @@ export const DiffBlock = memo(function DiffBlock({
       {/* Split pane diff */}
       <div className={styles.splitPane}>
         <div className={styles.pane}>
-          <div className={styles.paneHeader}>OLD</div>
+          <div className={styles.paneHeader}>{t('cypherfix.diffOld')}</div>
           <div className={styles.paneContent}>
             {oldLines.map((line, i) => (
               <DiffLine
@@ -99,7 +101,7 @@ export const DiffBlock = memo(function DiffBlock({
         </div>
         <div className={styles.paneDivider} />
         <div className={styles.pane}>
-          <div className={styles.paneHeader}>NEW</div>
+          <div className={styles.paneHeader}>{t('cypherfix.diffNew')}</div>
           <div className={styles.paneContent}>
             {newLines.map((line, i) => (
               <DiffLine
