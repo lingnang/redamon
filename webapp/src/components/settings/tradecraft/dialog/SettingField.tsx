@@ -45,13 +45,13 @@ export interface SettingFieldProps {
 
 /** One setting of a settings dialog: label, control, help, default and allowed values, changed marker, error. */
 export function SettingField({ def, value, error, inactiveHint, userId, onChange }: SettingFieldProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const id = useId()
   const rawLabels = VALUE_LABELS[def.key]
   const labels = rawLabels ? Object.fromEntries(Object.entries(rawLabels).map(([value, label]) => [value, t(`settings.tradecraft.enum.${def.key}.${value}` as Parameters<typeof t>[0]) || label])) : undefined
   const fieldLabel = t(`settings.tradecraft.field.${def.key}.label` as Parameters<typeof t>[0]) || def.label
   const changed = !sameValue(parseDraft(def, value), def.default)
-  const allowed = allowedText(def)
+  const allowed = allowedText(def, t, locale)
   return (
     <div className={`${css.field}${inactiveHint ? ` ${css.fieldInactive}` : ''}`} data-setting={def.key}>
       <div className={css.fieldHead}>
@@ -67,7 +67,7 @@ export function SettingField({ def, value, error, inactiveHint, userId, onChange
       </div>
       {def.type !== 'bool' && <Control id={id} def={def} value={value} labels={labels} fieldLabel={fieldLabel} userId={userId} onChange={onChange} />}
       <div className={css.fieldMeta}>
-        {t(`settings.tradecraft.field.${def.key}.help` as Parameters<typeof t>[0]) || def.help} {t('settings.tradecraft.defaultLabel')}: {formatValue(def, def.default, labels)}.{allowed ? ` ${t('settings.tradecraft.allowedLabel')}: ${allowed}.` : ''}
+        {t(`settings.tradecraft.field.${def.key}.help` as Parameters<typeof t>[0]) || def.help} {t('settings.tradecraft.defaultLabel')}: {formatValue(def, def.default, labels, t, locale)}.{allowed ? ` ${t('settings.tradecraft.allowedLabel')}: ${allowed}.` : ''}
         {inactiveHint ? ` ${inactiveHint}` : ''}
       </div>
       {error && <div className={css.fieldError} role="alert">{error}</div>}
