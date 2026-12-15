@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useCallback, useId, useRef, React
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import styles from './Modal.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface OpenModalEntry {
   id: symbol
@@ -156,6 +157,7 @@ export function Modal({
   headerActions,
   className,
 }: ModalProps) {
+  const { t } = useI18n()
   // Per instance: modals can be open together (an alert over a dialog), and a shared id
   // would name every one of them after the first title in the page.
   const titleId = useId()
@@ -319,7 +321,7 @@ export function Modal({
                 type="button"
                 className={styles.closeButton}
                 onClick={onClose}
-                aria-label="Close modal"
+                aria-label={t('ui.closeModal')}
               >
                 <X size={14} />
               </button>
