@@ -39,7 +39,7 @@ const SINGLE_FILE_KINDS = new Set(['github-file', 'file'])
 const MIRROR_KINDS = new Set(['website', 'docs-site'])
 
 export function importKindLabel(kind: string, translate?: (key: MessageKey) => string): string {
-  const keys: Record<string, string> = {
+  const keys: Record<string, MessageKey> = {
     'github-repo': 'graph.import.kind.githubRepo', 'github-file': 'graph.import.kind.githubFile',
     'github-gist': 'graph.import.kind.githubGist', 'gitlab-repo': 'graph.import.kind.gitlabRepo',
     'bitbucket-repo': 'graph.import.kind.bitbucketRepo', 'codeberg-repo': 'graph.import.kind.codebergRepo',

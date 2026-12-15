@@ -18,7 +18,7 @@ const KIND_LABEL: Readonly<Record<string, string>> = Object.fromEntries(KINDS.ma
 
 /** A recipe's chips in one line: its topics, then its content types. */
 export function recipeChips(r: UserRecipe, translate?: (key: MessageKey) => string): string {
-  return [r.topics.map(topic => translate ? translate(`settings.focus.topic.${topic}`) : topicLabel(topic)).join(', '), r.kinds.map(kind => translate ? translate(`settings.focus.kind.${kind}`) : KIND_LABEL[kind] ?? kind).join(', ')].filter(Boolean).join(' · ')
+  return [r.topics.map(topic => translate ? translate(`settings.focus.topic.${topic}` as MessageKey) : topicLabel(topic)).join(', '), r.kinds.map(kind => translate ? translate(`settings.focus.kind.${kind}` as MessageKey) : KIND_LABEL[kind] ?? kind).join(', ')].filter(Boolean).join(' · ')
 }
 
 /**

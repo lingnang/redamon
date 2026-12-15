@@ -10,7 +10,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 
 /** "Auto (detected: Website)" or the forced type: the status line of the Site type section. */
 export function siteTypeStatus(forcedType: string, detectedType: string, translate?: (key: MessageKey) => string): string {
-  const label = (type: string) => translate ? (translate(`settings.tradecraft.typeLabel.${type}`) || TYPE_LABELS[type] || type) : TYPE_LABELS[type] ?? type
+  const label = (type: string) => translate ? (translate(`settings.tradecraft.typeLabel.${type}` as MessageKey) || TYPE_LABELS[type] || type) : TYPE_LABELS[type] ?? type
   if (forcedType) return label(forcedType)
   return detectedType ? (translate ? translate('settings.autoDetected').replace('{type}', label(detectedType)) : `Auto (detected: ${label(detectedType)})`) : (translate ? translate('settings.autoDetect') : 'Auto')
 }
