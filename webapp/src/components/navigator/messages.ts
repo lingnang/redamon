@@ -67,6 +67,15 @@ export function navigatorMessage(
   return NAVIGATOR_MESSAGES[code] ?? `Something went wrong (${code}).`
 }
 
+const ROUTE_BADGE_KEYS: Record<string, MessageKey> = {
+  docs: 'navigator.routeBadge.docs', graph: 'navigator.routeBadge.graph',
+  records: 'navigator.routeBadge.records', workspace: 'navigator.routeBadge.workspace',
+}
+
+export function routeBadgeLabel(route: string, t?: Translate): string {
+  return t && ROUTE_BADGE_KEYS[route] ? t(ROUTE_BADGE_KEYS[route]) : ROUTE_BADGES[route]?.label ?? route
+}
+
 export const ROUTE_BADGES: Readonly<Record<string, { icon: string; label: string }>> = {
   docs: { icon: '📖', label: 'Docs' },
   graph: { icon: '🕸', label: 'Graph' },
