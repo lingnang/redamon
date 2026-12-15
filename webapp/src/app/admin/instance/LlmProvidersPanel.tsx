@@ -279,7 +279,7 @@ export function LlmProvidersPanel() {
             <legend className={styles.groupTitle}>{t('admin.offeredToHoldersOf')}</legend>
             <Rows>
               {view.sets.map((s) => (
-                <CheckField key={s.id} id={`llm-set-${s.id}`} label={`${s.name}${s.kind === 'admin' ? ' (admin profile)' : ''}`}
+                <CheckField key={s.id} id={`llm-set-${s.id}`} label={`${s.name}${s.kind === 'admin' ? ` (${t('admin.adminProfile')})` : ''}`}
                   hint={s.builtin ? t('admin.builtInSet') : t('admin.customSet')} checked={draft.setIds.includes(s.id)} onChange={(on) => toggleSet(s.id, on)} />
               ))}
             </Rows>
