@@ -73,18 +73,18 @@ export function useSkillNameCheck(
   return check
 }
 
-export function nameCheckMessage(check: NameCheck): string | null {
+export function nameCheckMessage(check: NameCheck, t?: (key: any) => string): string | null {
   switch (check.state) {
     case 'taken':
       return check.suggestion
-        ? `You already have a skill with this name. Try "${check.suggestion}".`
-        : 'You already have a skill with this name.'
+        ? (t ? t('settings.skillNameTakenSuggestion').replace('{name}', check.suggestion) : `You already have a skill with this name. Try "${check.suggestion}".`)
+        : (t ? t('settings.skillNameTaken') : 'You already have a skill with this name.')
     case 'invalid':
       return check.reason === 'name_too_long'
-        ? 'A skill name is at most 100 characters.'
-        : 'A skill needs a name without control or invisible characters.'
+        ? (t ? t('settings.skillNameTooLong') : 'A skill name is at most 100 characters.')
+        : (t ? t('settings.skillNameInvalid') : 'A skill needs a name without control or invisible characters.')
     case 'error':
-      return `${check.error ? formatApiError({ ...check.error, reason: CHECK_FAILED }) : CHECK_FAILED}; it is checked again when you save.`
+      return t ? `${check.error ? formatApiError({ ...check.error, reason: t('settings.skillNameCheckFailed') }) : t('settings.skillNameCheckFailed')}; ${t('settings.skillNameCheckedAgainOnSave')}` : `${check.error ? formatApiError({ ...check.error, reason: CHECK_FAILED }) : CHECK_FAILED}; it is checked again when you save.`
     default:
       return null
   }
