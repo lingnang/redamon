@@ -582,6 +582,9 @@
     'triage.detail.notReviewable.noEvidence': 'There is no evidence text to review.',
     'triage.detail.notReviewable.notScored': 'No run has scored it yet.',
     'triage.detail.notReviewable.outOfScope': 'It is outside what a triage run reads, so no review applies.',
+    'triage.table.resetConfirm': 'Reset your decision on "{name}"?\n\nThe finding is ranked from the rules and any review again. It also loses the protection your decision gave it: Mute Rules may mute it, and a scan that no longer reports it removes it from the graph.',
+    'triage.table.resetDecisionTitle': 'Reset your decision',
+    'triage.table.selectProjectFirst': 'Select a project first.',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4953,6 +4956,10 @@
   },
 
   'zh-CN': {
+    'triage.table.resetConfirm': '重置对“{name}”的决定？\n\n此发现将重新按照规则和审核结果排序。同时会失去人工决定提供的保护：静默规则可能会将其静默，如果扫描不再报告此问题，它也会从图谱中移除。',
+    'triage.table.resetDecisionTitle': '重置人工决定',
+    'triage.table.selectProjectFirst': '请先选择一个项目。',
+
     'triage.detail.notReviewable.proven': '此问题已有确凿证据（成功利用、验证结果或确认链路发现），审核不能降低其优先级。',
     'triage.detail.notReviewable.decidedByPerson': '这是你的人工决定，其优先级高于任何审核结果。',
     'triage.detail.notReviewable.sourceNotReviewed': '其来源不参与 AI 审核：对于安全检查、OSV 和 retire.js，匹配到的事实本身就是证据。',
