@@ -83,7 +83,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
       </section>
 
       <Card icon={ShieldCheck} title={t('insights.proofOnTarget')} flush
-        sub="The findings whose stored tier rule is “proven”, the same ones the Reportable card counts as proven: GVM active checks, the agent's exploits and confirmations, provider-validated credentials, malicious-package verdicts."
+        sub=t('cve.provenFindingsSub')
         actions={<span className={cx('count-pill')}>{v.evidence ? `${fmt(v.evidence.length)} records` : 'unknown'}</span>}>
         {v.evidence === null ? <div className={cx('err')}>{t('insights.proofListUnreadable')}</div>
           : !v.evidence.length ? <div className={cx('empty')}><ShieldCheck size={22} /><b>{t('insights.noProofYet')}</b>{t('insights.proofRecordedRule')}</div> : (
@@ -111,7 +111,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
 
       <div className={cx('chart-grid')}>
         <ChartCard span={7} source="Graph" q="Which CVEs are both severe and likely to be exploited?" id="chart-cvss-epss"
-          sub="CVEs on observed technology by CVSS and EPSS (at most 300). Top right is where to look first; KEV is known exploited in the wild."
+          sub=t('cve.scatterSub')
           legend={[{ label: 'In CISA KEV', color: c['chart-kev'] }, { label: 'Not in KEV', color: c['chart-kev-other'] }]}
           table={{ cols: ['CVE', 'CVSS', 'EPSS', 'KEV', 'Technology'], rows: byEpss.map(p => [p.id, p.cvss, `${(p.epss * 100).toFixed(1)}%`, p.kev ? 'yes' : 'no', p.tech]), onRow: i => narrow({ term: byEpss[i].id }) }}
           foot={`${fmt(k.noIntel)} CVEs never looked up are not plotted · a dot finds the CVE in the table`}>
@@ -132,10 +132,10 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
               : '{t('insights.noCveTechnology')}'}</div>}
         </ChartCard>
         <ChartCard span={5} source="Graph" q="How much of each severity is evidenced?" id="chart-severity-grade"
-          sub="CVEs by CVSS severity, split by the strongest evidence on this target. A critical CVE that is only associated is a lead, not a finding."
+          sub=t('cve.severitySub')
           legend={gradeSeries}
           table={{ cols: ['Severity', ...gradeSeries.map(g => g.label)], rows: v.severityGrade.map(r => [r.severity, ...GRADES.map(g => r[g])]) }}
-          foot="A segment filters the table by its evidence">
+          foot=t('cve.segmentFilterHint')>
           {v.severityGrade.length ? <HStack c={c} data={v.severityGrade} cat="severity" series={gradeSeries} catWidth={70} barSize={26} height={250}
             onClick={(_r, key) => narrow({ to: GRADE_FILTER[key as Grade] })} />
             : <div className={cx('empty')}>No CVE is associated with observed technology.</div>}
@@ -143,7 +143,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
       </div>
 
       <Card id="insights-cve-table" icon={Bug} title={t('insights.cveExposureObserved')} flush
-        sub="Each CVE is joined to where its technology was seen and to any finding that cites it. Severity and EPSS are context; only the evidence column says what was shown."
+        sub=t('cve.tableSub')
         actions={<Segmented label="Evidence filter" value={filter} onChange={x => { setFilter(x); setCursor(0) }} options={[...FILTERS]} />}>
         <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-default)' }}>
           <label className={cx('search')}><Search size={13} />
@@ -173,7 +173,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
                     <span className={cx('chip', EVIDENCE[r.grade].cls)} title={GRADE_TITLE[r.grade]}>{EVIDENCE[r.grade].text}</span>
                     {r.citedBy.length > 0 && (
                       <span className={cx('sub')}>
-                        cited by {r.citedBy.length}{r.citedBy.some(x => x.disposition === 'excluded') ? ' (some excluded)' : ''}
+                        cited by {t('cve.citedBy').replace('{count}', String(r.citedBy.length))}{r.citedBy.some(x => x.disposition === 'excluded') ? ` (${t('cve.someExcluded')})` : ''}
                         {r.citedBy.some(x => x.source === AGENT_SOURCE) ? ` · ${sourceLabel(AGENT_SOURCE)}` : ''}
                       </span>
                     )}
@@ -188,7 +188,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
           <span>{query.isFetching ? 'Reading… · ' : ''}Proven first, then KEV, EPSS, CVSS{v.truncated ? ' · the CVE list was cut at its cap' : ''}</span><span className={cx('grow')} />
           <span className={cx('pager')}>
             <button type="button" className={cx('icon-btn')} disabled={cursor <= 0} aria-label={t('insights.previousPage')} onClick={() => setCursor(Math.max(0, cursor - PAGE))}><ChevronLeft size={14} /></button>
-            <span className={cx('num')}>Page {page}</span>
+            <span className={cx('num')}>{t('cve.page').replace('{page}', String(page))}</span>
             <button type="button" className={cx('icon-btn')} disabled={!v.next} aria-label={t('insights.nextPage')} onClick={() => v.next && setCursor(Number(v.next))}><ChevronRight size={14} /></button>
           </span>
         </div>
@@ -198,32 +198,32 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
         <div className={cx('chart-group-h')}><h3>{t('insights.exposureSources')}</h3><p>{t('insights.exposureSourcesDescription')}</p></div>
         <div className={cx('chart-grid')}>
           <ChartCard span={5} source="Graph" q="How strong is the CVE evidence?" id="chart-ladder"
-            sub="Each step is a stricter signal. Colour says whether it is about the CVE in general or about this target."
+            sub=t('cve.ladderSub')
             legend={[['general', 'About the CVE in general'], ['scanner', 'Seen on this target'], ['proven', 'Proven on this target']].map(([key, l]) => ({ label: l, color: ev[key as keyof typeof ev] }))}
-            table={{ cols: ['Signal', 'Class', 'CVEs'], rows: v.ladder.map(l => [l.step, l.cls, l.count]) }} foot="Steps are counts, not a nested funnel">
+            table={{ cols: ['Signal', 'Class', 'CVEs'], rows: v.ladder.map(l => [l.step, l.cls, l.count]) }} foot=t('cve.stepsAreCounts')>
             <HBars c={c} data={v.ladder} cat="step" val="count" colorOf={r => ev[r.cls as keyof typeof ev]} catWidth={200} name="CVEs" />
           </ChartCard>
           <ChartCard span={7} source="Graph" q="Which technologies carry them?" legend={kevSeries} id="chart-techs"
-            sub="Technology · version by known CVEs, KEV entries first. A version detected by a banner may not be what runs behind it."
+            sub=t('cve.techSub')
             table={{ cols: ['Technology', 'Version', 'CVEs', 'KEV', 'Max EPSS', 'Hosts'], rows: (v.techs ?? []).map(t => [t.tech, t.version ?? '—', t.cves, t.kev, t.maxEpss === null ? '—' : `${(t.maxEpss * 100).toFixed(0)}%`, t.hosts]), onRow: i => narrow({ term: v.techs![i].tech }) }}
-            foot="A bar finds the technology's CVEs in the table">
+            foot=t('cve.techBarHint')>
             {v.techs === null ? <div className={cx('err')}>{t('insights.techSeenUnreadable')}</div>
               : v.techs.length ? <HStack c={c} data={v.techs.slice(0, 8).map(t => ({ name: `${t.tech}${t.version ? ` ${t.version}` : ''}`, tech: t.tech, kev: t.kev, other: t.cves - t.kev }))}
                 cat="name" catWidth={190} series={kevSeries} onClick={r => narrow({ term: String(r.tech) })} />
                 : <div className={cx('empty')}>{t('insights.noKnownCveTech')}</div>}
           </ChartCard>
           <ChartCard span={6} source="Graph" q="Which hosts carry the most CVE exposure?" legend={kevSeries} id="chart-cve-hosts"
-            sub="Hosts by the CVEs associated with technology seen on them, KEV first. Association, not proof: the evidence column says which were shown."
+            sub=t('cve.hostsSub')
             table={{ cols: ['Host', 'KEV CVEs', 'Other CVEs'], rows: (v.hostsTop ?? []).map(h => [h.host, h.kev, h.other]), onRow: i => narrow({ term: v.hostsTop![i].host }) }}
-            foot="A bar finds the host's CVEs in the table">
+            foot=t('cve.hostBarHint')>
             {v.hostsTop === null ? <div className={cx('err')}>Where the technologies were seen could not be read.</div>
               : v.hostsTop.length ? <HStack c={c} data={v.hostsTop} cat="host" catWidth={190} series={kevSeries} onClick={r => narrow({ term: String(r.host) })} />
                 : <div className={cx('empty')}>{t('insights.noHostKnownCve')}</div>}
           </ChartCard>
           <ChartCard span={6} source="Graph" q="Which weakness classes recur?" id="chart-cwes"
-            sub="CWE of those CVEs (CVE → HAS_CWE → MitreData.cwe_id). A class that recurs points at a practice, not a patch."
+            sub=t('cve.cweSub')
             table={{ cols: ['CWE', 'Name', 'CVEs'], rows: v.cwes.map(w => [w.cwe, w.name ?? '—', w.count]), onRow: i => narrow({ term: v.cwes[i].cwe }) }}
-            foot="A bar finds the class's CVEs in the table">
+            foot=t('cve.cweBarHint')>
             {v.cwes.length ? <HBars c={c} data={v.cwes.map(w => ({ ...w, label: w.name ? `${w.cwe} · ${w.name}` : w.cwe }))} cat="label" val="count" color={c['chart-cat-1']} catWidth={270} name="CVEs"
               onClick={r => narrow({ term: String(r.cwe) })} />
               : <div className={cx('empty')}>{t('insights.noWeaknessClass')}</div>}
