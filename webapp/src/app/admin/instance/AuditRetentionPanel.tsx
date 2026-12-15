@@ -108,7 +108,7 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
   }
 
   return (
-    <Panel id="retention" title="Audit retention" lead={lead}>
+    <Panel id="retention" title={t('admin.auditRetention')} lead={lead}>
       {pending}
       <form onSubmit={submit} noValidate className={styles.page}>
         <Rows>
