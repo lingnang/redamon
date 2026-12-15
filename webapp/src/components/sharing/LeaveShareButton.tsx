@@ -45,7 +45,7 @@ export function LeaveShareButton({ project, onLeft, announce = true, className =
       return
     }
     setPending(false)
-    if (announce) toast.success(`You left "${project.name}".`)
+    if (announce) toast.success(project.name + "：" + t("sharing.leaveConfirm"))
     onLeft()
   }
 
