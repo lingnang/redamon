@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { Modal } from '../Modal'
 import styles from './AlertModal.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type AlertType = 'info' | 'error' | 'warning' | 'confirm' | 'danger-confirm'
 
@@ -75,6 +76,7 @@ interface AlertProviderProps {
 }
 
 export function AlertProvider({ children }: AlertProviderProps) {
+  const { t } = useI18n()
   const [current, setCurrent] = useState<AlertState | null>(null)
   // The dialog on screen, read and written synchronously: two calls in one tick must see the first
   // one's dialog to queue behind it, and the callbacks stay stable instead of closing over `current`.
@@ -109,26 +111,26 @@ export function AlertProvider({ children }: AlertProviderProps) {
 
   const alertError = useCallback(
     (message: string, title?: string) =>
-      enqueue('error', message, title ?? 'Error').then(() => {}),
-    [enqueue]
+      enqueue('error', message, title ?? t('ui.error')).then(() => {}),
+    [enqueue, t]
   )
 
   const alertWarning = useCallback(
     (message: string, title?: string) =>
-      enqueue('warning', message, title ?? 'Warning').then(() => {}),
-    [enqueue]
+      enqueue('warning', message, title ?? t('ui.warning')).then(() => {}),
+    [enqueue, t]
   )
 
   const confirmFn = useCallback(
     (message: ReactNode, title?: string, options?: ConfirmOptions) =>
-      enqueue('confirm', message, title ?? 'Confirm', options),
-    [enqueue]
+      enqueue('confirm', message, title ?? t('ui.confirm'), options),
+    [enqueue, t]
   )
 
   const dangerConfirm = useCallback(
     (message: ReactNode, title?: string, options?: ConfirmOptions) =>
       enqueue('danger-confirm', message, title ?? 'Confirm', options),
-    [enqueue]
+    [enqueue, t]
   )
 
   // Answers the dialog that was drawn, never the one after it: a second click, or the overlay and a
@@ -171,7 +173,7 @@ export function AlertProvider({ children }: AlertProviderProps) {
                     className={styles.btnSecondary}
                     onClick={() => handleResolve(current, false)}
                   >
-                    {current.cancelLabel ?? 'Cancel'}
+                    {current.cancelLabel ?? t('ui.cancel')}
                   </button>
                   <button
                     type="button"
@@ -182,7 +184,7 @@ export function AlertProvider({ children }: AlertProviderProps) {
                     }
                     onClick={() => handleResolve(current, true)}
                   >
-                    {current.confirmLabel ?? 'Confirm'}
+                    {current.confirmLabel ?? t('ui.confirm')}
                   </button>
                 </>
               ) : (
@@ -191,7 +193,7 @@ export function AlertProvider({ children }: AlertProviderProps) {
                   className={styles.btnPrimary}
                   onClick={() => handleResolve(current, true)}
                 >
-                  OK
+                  {t('ui.ok')}
                 </button>
               )}
             </div>
