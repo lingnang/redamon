@@ -8,6 +8,8 @@ import { createPortal } from 'react-dom'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAlertModal, useToast, WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { markProjectsStale } from '@/lib/projectStale'
 import { presetRemoved, presetsChanged, PRESETS_READ_FAILED, useUserPresets } from '@/hooks/useUserPresets'
@@ -51,12 +53,14 @@ interface ReconPresetDrawerProps {
  * project. Said where the preset is picked; MCP apply_recon_preset says the same.
  */
 export function presetHostnameNote(
-  presetId: string, policy: ReconPresetDrawerProps['hostnamePolicy'],
+  presetId: string, policy: ReconPresetDrawerProps['hostnamePolicy'], t?: (key: MessageKey) => string,
 ): string | null {
   if (policy?.ipMode !== true || ipHostnameModeOf(policy.ipHostnameMode) !== 'ip_only') return null
   if (!IP_PRESETS_RELYING_ON_HOSTNAMES.has(presetId)) return null
-  return 'This preset expects hostnames found on the target IPs, but this project\'s Hostnames on target IPs ' +
-    'is "IP only", so none is looked up. A preset never changes that mode: set it on the Target tab.'
+  return t
+    ? t('projects.presets.hostnameNote')
+    : 'This preset expects hostnames found on the target IPs, but this project\'s Hostnames on target IPs ' +
+      'is "IP only", so none is looked up. A preset never changes that mode: set it on the Target tab.'
 }
 
 function HostnameNote({ text }: { text: string }) {
@@ -68,11 +72,11 @@ function HostnameNote({ text }: { text: string }) {
   )
 }
 
-const TARGET_FILTERS: Array<{ id: TargetFilter; label: string; hint: string }> = [
-  { id: 'all', label: 'All', hint: 'Every built-in preset' },
-  { id: 'domain', label: 'Domain', hint: 'Presets that scan a public domain / subdomains' },
-  { id: 'ip', label: 'External IP', hint: 'Presets that scan public IPs or CIDR ranges' },
-  { id: 'internal', label: 'Local network', hint: 'Presets for a private/internal network or Active Directory' },
+const TARGET_FILTERS: Array<{ id: TargetFilter; labelKey: MessageKey; hintKey: MessageKey }> = [
+  { id: 'all', labelKey: 'projects.presets.filter.all', hintKey: 'projects.presets.filter.allHint' },
+  { id: 'domain', labelKey: 'projects.presets.filter.domain', hintKey: 'projects.presets.filter.domainHint' },
+  { id: 'ip', labelKey: 'projects.presets.filter.ip', hintKey: 'projects.presets.filter.ipHint' },
+  { id: 'internal', labelKey: 'projects.presets.filter.internal', hintKey: 'projects.presets.filter.internalHint' },
 ]
 
 // Small, theme-safe classification chips shown on every preset card so the target
@@ -105,18 +109,18 @@ function Chip({ text, tone }: { text: string; tone: 'blue' | 'purple' | 'amber' 
   )
 }
 
-function PresetChips({ preset }: { preset: ReconPreset }) {
+function PresetChips({ preset, t }: { preset: ReconPreset; t: (key: MessageKey) => string }) {
   const profileChip =
     preset.targetProfile === 'ip'
-      ? { text: 'IP / network', tone: 'purple' as const }
+      ? { text: t('projects.presets.chip.ipNetwork'), tone: 'purple' as const }
       : preset.targetProfile === 'both'
-        ? { text: 'Domain or IP', tone: 'gray' as const }
-        : { text: 'Domain', tone: 'blue' as const }
+        ? { text: t('projects.presets.chip.domainOrIp'), tone: 'gray' as const }
+        : { text: t('projects.presets.chip.domain'), tone: 'blue' as const }
   const envChip =
     preset.environment === 'internal'
-      ? { text: 'Local network', tone: 'amber' as const }
+      ? { text: t('projects.presets.chip.localNetwork'), tone: 'amber' as const }
       : preset.environment === 'external'
-        ? { text: 'External', tone: 'gray' as const }
+        ? { text: t('projects.presets.chip.external'), tone: 'gray' as const }
         : null // 'either' adds no signal beyond the profile chip
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' }}>
@@ -154,9 +158,9 @@ function renderDescription(text: string) {
   })
 }
 
-function formatDate(dateStr: string) {
+function formatDate(dateStr: string, locale: 'en' | 'zh-CN') {
   const d = new Date(dateStr)
-  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+  return d.toLocaleDateString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 export function ReconPresetModal({
@@ -169,6 +173,7 @@ export function ReconPresetModal({
   hostnamePolicy,
 }: ReconPresetDrawerProps) {
   const toast = useToast()
+  const { t, locale } = useI18n()
   const { dangerConfirm } = useAlertModal()
   const [detailPreset, setDetailPreset] = useState<ReconPreset | null>(null)
   const [activeView, setActiveView] = useState<'builtin' | 'user'>('builtin')
@@ -182,7 +187,7 @@ export function ReconPresetModal({
   const userPresets = presetList.data ?? NO_PRESETS
   const isLoadingPresets = presetList.isPending && presetList.isFetching
   // A failed read says so in place of the list: an empty list would read as "no presets".
-  const presetsError = presetList.isError ? toApiError(presetList.error, PRESETS_READ_FAILED).message : null
+  const presetsError = presetList.isError ? toApiError(presetList.error, t('projects.presets.loadFailed')).message : null
   // The preset (built-in or user) whose load is in progress, confirmation included.
   const [loadingPresetId, setLoadingPresetId] = useState<string | null>(null)
   const [deletingPresetId, setDeletingPresetId] = useState<string | null>(null)
@@ -231,8 +236,8 @@ export function ReconPresetModal({
 
   // --- User preset actions ---
   const handleDeleteUserPreset = async (preset: PresetListItem) => {
-    const confirmed = await dangerConfirm(`Delete preset "${preset.name}"?`, 'Delete Preset', {
-      confirmLabel: 'Delete',
+    const confirmed = await dangerConfirm(t('projects.presets.deleteConfirm').replace('{name}', preset.name), t('projects.presets.deleteTitle'), {
+      confirmLabel: t('projects.presets.deleteAction'),
     })
     if (!confirmed) return
 
@@ -241,14 +246,14 @@ export function ReconPresetModal({
       const res = await fetch(`/api/presets/${preset.id}?userId=${userId}`, {
         method: 'DELETE',
       })
-      if (!res.ok) throw await readApiError(res, 'Failed to delete preset')
+      if (!res.ok) throw await readApiError(res, t('projects.presets.deleteFailed'))
       // The badge naming it was cleared from every project that loaded it.
       markProjectsStale()
 
       if (userId) presetRemoved(queryClient, userId, preset.id)
-      toast.success(`Preset "${preset.name}" deleted`, 'Preset Deleted')
+      toast.success(t('projects.presets.deleted').replace('{name}', preset.name), t('projects.presets.deletedTitle'))
     } catch (err) {
-      toast.error(toApiError(err, 'Failed to delete preset').message)
+      toast.error(toApiError(err, t('projects.presets.deleteFailed')).message)
     } finally {
       setDeletingPresetId(null)
     }
@@ -269,14 +274,14 @@ export function ReconPresetModal({
       <div className={styles.drawer} onClick={(e) => e.stopPropagation()}>
         <div className={styles.drawerHeader}>
           <h2 className={styles.drawerTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            Recon Presets
-            <WikiInfoButton target="ReconPreset" title="Open Recon Presets wiki page" />
+            {t('projects.presets.title')}
+            <WikiInfoButton target="ReconPreset" title={t('projects.presets.openWiki')} />
           </h2>
           <button
             type="button"
             className={styles.drawerClose}
             onClick={onClose}
-            aria-label="Close drawer"
+            aria-label={t('projects.presets.closeDrawer')}
           >
             <X size={14} />
           </button>
@@ -289,14 +294,14 @@ export function ReconPresetModal({
             className={`${styles.toggleButton} ${activeView === 'builtin' ? styles.toggleButtonActive : ''}`}
             onClick={() => setActiveView('builtin')}
           >
-            Built-in Recon Presets
+            {t('projects.presets.builtIn')}
           </button>
           <button
             type="button"
             className={`${styles.toggleButton} ${activeView === 'user' ? styles.toggleButtonActive : ''}`}
             onClick={() => setActiveView('user')}
           >
-            My Recon Presets (AI Generated)
+            {t('projects.presets.myReconPresets')}
           </button>
         </div>
 
@@ -317,7 +322,7 @@ export function ReconPresetModal({
                 <button
                   key={f.id}
                   type="button"
-                  title={f.hint}
+                  title={t(f.hintKey)}
                   onClick={() => setTargetFilter(f.id)}
                   style={{
                     fontSize: '12px',
@@ -330,7 +335,7 @@ export function ReconPresetModal({
                     color: active ? '#60a5fa' : 'var(--text-secondary, #aaa)',
                   }}
                 >
-                  {f.label}
+                  {t(f.labelKey)}
                 </button>
               )
             })}
@@ -358,11 +363,11 @@ export function ReconPresetModal({
                     <h3 className={styles.cardTitle}>{preset.name}</h3>
                   </div>
 
-                  <PresetChips preset={preset} />
+                  <PresetChips preset={preset} t={t} />
 
                   <p className={styles.cardDescription}>{preset.shortDescription}</p>
                   {(() => {
-                    const note = presetHostnameNote(preset.id, hostnamePolicy)
+                    const note = presetHostnameNote(preset.id, hostnamePolicy, t)
                     return note && <HostnameNote text={note} />
                   })()}
 
@@ -373,7 +378,7 @@ export function ReconPresetModal({
                       onClick={() => setDetailPreset(preset)}
                     >
                       <Info size={12} />
-                      Show more
+                      {t('projects.presets.showMore')}
                     </button>
 
                     <button
@@ -385,15 +390,15 @@ export function ReconPresetModal({
                       {isApplied ? (
                         <>
                           <Check size={12} />
-                          Applied
+                          {t('projects.presets.applied')}
                         </>
                       ) : loadingPresetId === preset.id ? (
                         <>
                           <Loader2 size={12} className={styles.spinner} />
-                          Loading...
+                          {t('projects.presets.loading')}
                         </>
                       ) : (
-                        'Select'
+                        t('projects.presets.select')
                       )}
                     </button>
                   </div>
@@ -413,7 +418,7 @@ export function ReconPresetModal({
               onClick={() => setIsGenerateModalOpen(true)}
             >
               <Sparkles size={16} />
-              Generate with AI
+              {t('projects.presets.generateWithAi')}
             </button>
 
             {isLoadingPresets ? (
@@ -427,8 +432,8 @@ export function ReconPresetModal({
             ) : userPresets.length === 0 ? (
               <div className={styles.emptyState}>
                 <FolderOpen size={32} className={styles.emptyIcon} />
-                <p>No presets yet.</p>
-                <p>Generate one with AI or use &quot;Save as Preset&quot; from the form.</p>
+                <p>{t('projects.presets.noneYet')}</p>
+                <p>{t('projects.presets.generateOrSaveHint')}</p>
               </div>
             ) : (
               <>
@@ -436,8 +441,8 @@ export function ReconPresetModal({
                 <input
                   type="search"
                   className={`textInput ${provenanceStyles.filter}`}
-                  placeholder="Filter by name"
-                  aria-label="Filter presets by name"
+                  placeholder={t('projects.presets.filterByName')}
+                  aria-label={t('projects.presets.filterByName')}
                   value={nameFilter}
                   onChange={(e) => setNameFilter(e.target.value)}
                 />
@@ -452,14 +457,14 @@ export function ReconPresetModal({
                     {preset.description && (
                       <p className={styles.userCardDescription}>{preset.description}</p>
                     )}
-                    <span className={styles.userCardDate}>{formatDate(preset.createdAt)}</span>
+                    <span className={styles.userCardDate}>{formatDate(preset.createdAt, locale)}</span>
                     <div className={styles.cardActions}>
                       <button
                         type="button"
                         className={styles.deleteButton}
                         onClick={() => handleDeleteUserPreset(preset)}
                         disabled={deletingPresetId === preset.id}
-                        aria-label="Delete preset"
+                        aria-label={t('projects.presets.deletePreset')}
                       >
                         <Trash2 size={12} />
                       </button>
@@ -472,10 +477,10 @@ export function ReconPresetModal({
                         {loadingPresetId === preset.id ? (
                           <>
                             <Loader2 size={12} className={styles.spinner} />
-                            Loading...
+                            {t('projects.presets.loading')}
                           </>
                         ) : (
-                          'Select'
+                          t('projects.presets.select')
                         )}
                       </button>
                     </div>
@@ -500,7 +505,7 @@ export function ReconPresetModal({
         >
           <div className={styles.detailBody}>
             {(() => {
-              const note = presetHostnameNote(detailPreset.id, hostnamePolicy)
+              const note = presetHostnameNote(detailPreset.id, hostnamePolicy, t)
               return note && <HostnameNote text={note} />
             })()}
             {renderDescription(detailPreset.fullDescription)}
