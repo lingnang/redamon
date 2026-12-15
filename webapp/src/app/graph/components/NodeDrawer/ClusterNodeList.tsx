@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Search, Folder } from 'lucide-react'
 import { GraphNode } from '../../types'
+import { useI18n } from '@/i18n/I18nProvider'
 import { badgeColors, getNodeColor } from '../../utils'
 import styles from './ClusterNodeList.module.css'
 
@@ -14,10 +15,10 @@ interface ClusterNodeListProps {
 const ROW_HEIGHT = 44
 const OVERSCAN = 6
 
-function subtitleFor(node: GraphNode): string {
+function subtitleFor(node: GraphNode, t: (key: any) => string): string {
   if (node.isCluster) {
     const size = (node.properties?.cluster_size as number | undefined) ?? node.clusterChildren?.length ?? 0
-    return `${size} item${size === 1 ? '' : 's'}`
+    return t('graph.cluster.itemsCount').replace('{count}', String(size))
   }
   const p = node.properties || {}
   const candidates = ['url', 'path', 'ip', 'port', 'service', 'severity', 'source', 'name', 'value']
@@ -32,6 +33,7 @@ function subtitleFor(node: GraphNode): string {
 }
 
 export function ClusterNodeList({ cluster, onSelectChild }: ClusterNodeListProps) {
+  const { t } = useI18n()
   const children = cluster.clusterChildren ?? []
   const childType = cluster.clusterChildType ?? ''
   const [query, setQuery] = useState('')
@@ -86,8 +88,8 @@ export function ClusterNodeList({ cluster, onSelectChild }: ClusterNodeListProps
           {childType}
         </span>
         <span className={styles.countText}>
-          {children.length} node{children.length === 1 ? '' : 's'} in this cluster
-          {filtered.length !== children.length && ` · ${filtered.length} match filter`}
+          {t('graph.cluster.nodeCount').replace('{count}', String(children.length))}
+          {filtered.length !== children.length && ` · ${t('graph.cluster.matchCount').replace('{count}', String(filtered.length))}`}
         </span>
       </div>
 
@@ -96,7 +98,7 @@ export function ClusterNodeList({ cluster, onSelectChild }: ClusterNodeListProps
         <input
           className={styles.search}
           type="text"
-          placeholder="Filter..."
+          placeholder={t('graph.cluster.filter')}
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
@@ -108,7 +110,7 @@ export function ClusterNodeList({ cluster, onSelectChild }: ClusterNodeListProps
         onScroll={e => setScrollTop((e.target as HTMLDivElement).scrollTop)}
       >
         {filtered.length === 0 ? (
-          <p className={styles.empty}>No nodes match the filter</p>
+          <p className={styles.empty}>{t('graph.cluster.noMatches')}</p>
         ) : (
           <div className={styles.virtualSpacer} style={{ height: totalHeight }}>
             <div className={styles.virtualWindow} style={{ transform: `translateY(${offsetY}px)` }}>
@@ -129,10 +131,10 @@ export function ClusterNodeList({ cluster, onSelectChild }: ClusterNodeListProps
                     )}
                     <span className={styles.rowText}>
                       <span className={styles.rowName}>
-                        {isNested && <span className={styles.nestedTag}>cluster</span>}
+                        {isNested && <span className={styles.nestedTag}>{t('graph.cluster.cluster')}</span>}
                         {child.name}
                       </span>
-                      <span className={styles.rowSubtitle}>{subtitleFor(child)}</span>
+                      <span className={styles.rowSubtitle}>{subtitleFor(child, t)}</span>
                     </span>
                     <ChevronRight size={14} className={styles.rowChevron} />
                   </button>
