@@ -50,8 +50,8 @@ interface FeatureText {
 }
 
 /**
- * The words the gate shows. getLlmFeature knows only core features and throws for any
- * other id, so a plugin feature's label comes from the caller (its manifest's name).
+ * Core feature copy comes from the locale catalog. A plugin feature's label and description
+ * come from its manifest, with localized fallbacks when the manifest omits either one.
  */
 const FEATURE_TEXT_KEYS: Record<FeatureId, { label: MessageKey; description: MessageKey; hint: MessageKey }> = {
   triage: { label: 'featureModel.feature.triage.label', description: 'featureModel.feature.triage.description', hint: 'featureModel.feature.triage.hint' },
