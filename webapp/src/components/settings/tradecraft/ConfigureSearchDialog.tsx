@@ -116,7 +116,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
       const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
       setStatus({ kind: denied ? 'denied' : 'error', text: failureText(t('settings.searchLoadFailed'), e) })
     }
-  }, [userId, adopt])
+  }, [userId, adopt, t])
   useEffect(() => { load() }, [load])
 
   const localErrors = useMemo(() => {
