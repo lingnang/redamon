@@ -15,6 +15,7 @@ import { SectionFields, SettingsSection } from './dialog/SettingsSection'
 import { LibrarianModelLine, useLibrarianModel } from './LibrarianModel'
 import tc from './tradecraft.module.css'
 import css from './dialog/dialog.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The sections of Configure search (Q11), in order. */
 export const SEARCH_SECTIONS = ['librarian', 'search', 'reading', 'prompt', 'hints'] as const
@@ -199,25 +200,25 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
     <Modal
       isOpen={true}
       onClose={() => guardedNavigate(onClose)}
-      title="Configure search"
+      title={t('settings.configureSearch')}
       size="large"
       closeOnOverlayClick={false}
       footer={status.kind === 'ready' ? (
         <div className={css.footer}>
-          <button type="button" className="secondaryButton" onClick={resetAll} disabled={saving}>Reset to defaults</button>
+          <button type="button" className="secondaryButton" onClick={resetAll} disabled={saving}>{t('settings.resetDefaults')}</button>
           {saveError && <span className={tc.failure} role="alert">{saveError}</span>}
           <span className={css.footerSpacer} />
-          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onClose)} disabled={saving}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onClose)} disabled={saving}>{t('settings.cancel')}</button>
           <button type="button" className="primaryButton" onClick={save} disabled={saving || !isDirty || hasErrors}>
-            {saving && <Loader2 size={14} className={tc.spin} />} Save
+            {saving && <Loader2 size={14} className={tc.spin} />} {t('settings.save')}
           </button>
         </div>
       ) : (
-        <button type="button" className="secondaryButton" onClick={onClose}>Close</button>
+        <button type="button" className="secondaryButton" onClick={onClose}>{t('settings.close')}</button>
       )}
     >
-      {status.kind === 'loading' && <div className={tc.state}>Loading your settings…</div>}
-      {status.kind === 'denied' && <div className={tc.state} role="alert">You cannot change these settings: {status.text}.</div>}
+      {status.kind === 'loading' && <div className={tc.state}>{t('settings.loadingYourSettings')}</div>}
+      {status.kind === 'denied' && <div className={tc.state} role="alert">{t('settings.cannotChangeSettings')} {status.text}.</div>}
       {status.kind === 'error' && (
         <div className={tc.state} role="alert">
           {status.text}.{' '}<button type="button" className="textButton" onClick={load}>Retry</button>
@@ -226,17 +227,17 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
       {status.kind === 'ready' && view && (
         <>
           <div className={css.top}>
-            <span>{APPLIES_TEXT} {FETCH_NOTE}</span>
+            <span>{t('settings.searchAppliesText')} {t('settings.fetchNote')}</span>
             <span className={css.estimate} data-testid="search-estimate">{estimate}</span>
           </div>
           <div className={css.layout}>
-            <nav className={css.nav} aria-label="Search settings">
+            <nav className={css.nav} aria-label={t('settings.searchSettings')}>
               {SEARCH_SECTIONS.map(id => (
                 <button key={id} type="button" className={css.navItem} aria-current={section === id} onClick={() => setSection(id)}>
                   <span>{sectionLabel(id)}</span>
                   {sectionInvalid(id)
-                    ? <span className={css.markerError} title="A value is not allowed">!</span>
-                    : sectionChanged(id) && <span className={css.marker} title="Changed from the defaults">●</span>}
+                    ? <span className={css.markerError} title={t('settings.valueNotAllowed')}>!</span>
+                    : sectionChanged(id) && <span className={css.marker} title={t('settings.changedFromDefaults')}>●</span>}
                 </button>
               ))}
             </nav>
@@ -246,38 +247,38 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
               {section === 'search' && (
                 <>
                   <div className={css.field} data-setting="synonyms">
-                    <div className={css.fieldHead}><label htmlFor="tc-synonyms">My synonyms</label></div>
+                    <div className={css.fieldHead}><label htmlFor="tc-synonyms">{t('settings.mySynonyms')}</label></div>
                     <textarea
-                      id="tc-synonyms" className="textarea" rows={4} value={draft.synonyms} placeholder="PATT = PayloadsAllTheThings"
+                      id="tc-synonyms" className="textarea" rows={4} value={draft.synonyms} placeholder={t('settings.synonymsPlaceholder')}
                       onChange={e => {
                         const synonyms = e.target.value
                         setDraft(prev => ({ ...prev, synonyms }))
                         setServerErrors(prev => { if (!('synonyms' in prev)) return prev; const next = { ...prev }; delete next.synonyms; return next })
                       }}
                     />
-                    <div className={css.fieldMeta}>Your own pairs, one per line; each works both ways. Up to {MAX_PAIRS} pairs.</div>
+                    <div className={css.fieldMeta}>{t('settings.synonymsHelp').replace('{count}', String(MAX_PAIRS))}</div>
                     {errors.synonyms && <div className={css.fieldError} role="alert">{errors.synonyms}</div>}
                   </div>
                   <div className={css.field} data-setting="priority">
-                    <div className={css.fieldHead}><span>Resource priority</span></div>
-                    {resources.length === 0 && <div className={css.fieldMeta}>No resources yet.</div>}
+                    <div className={css.fieldHead}><span>{t('settings.resourcePriority')}</span></div>
+                    {resources.length === 0 && <div className={css.fieldMeta}>{t('settings.noResourcesYet')}</div>}
                     {resources.map(r => (
                       <label key={r.id} className={css.inline}>
                         <select
-                          className="select" aria-label={`Priority of ${r.name}`} value={draft.priorities[r.id] ?? 'normal'}
+                          className="select" aria-label={t('settings.priorityOf').replace('{name}', r.name)} value={draft.priorities[r.id] ?? 'normal'}
                           onChange={e => {
                             const p = e.target.value as Priority
                             setDraft(prev => ({ ...prev, priorities: { ...prev.priorities, [r.id]: p } }))
                           }}
                         >
-                          <option value="high">High</option>
-                          <option value="normal">Normal</option>
-                          <option value="low">Low</option>
+                          <option value="high">{t('settings.priorityHigh')}</option>
+                          <option value="normal">{t('settings.priorityNormal')}</option>
+                          <option value="low">{t('settings.priorityLow')}</option>
                         </select>
                         <span>{r.name}</span>
                       </label>
                     ))}
-                    <div className={css.fieldMeta}>Ranks one resource&apos;s pages higher or lower. Default: Normal.</div>
+                    <div className={css.fieldMeta}>{t('settings.priorityHint')}</div>
                   </div>
                 </>
               )}
