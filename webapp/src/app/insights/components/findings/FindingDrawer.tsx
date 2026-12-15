@@ -147,9 +147,9 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             <section className={cx('drawer-sec')}>
               <h4>{t('findingDrawer.personDecision')}</h4>
               <p className={cx('para')}>
-                <b>{personDuplicate(f) ? `Same as ${duplicateTargetText(f)}`
-                  : f.triage_status === 'confirmed' ? t('findingDrawer.real') : t('findingDrawer.falsePositive')}</b> · via {f.decided_via === 'mcp' ? t('findingDrawer.mcpToken') : t('findingDrawer.theApp')}
-                {f.triage_reason ? <> — “{f.triage_reason}”</> : null}. A person&apos;s decision outranks every review.
+                <b>{personDuplicate(f) ? `${t('triage.detail.sameAsLabel')} ${duplicateTargetText(f)}`
+                  : f.triage_status === 'confirmed' ? t('findingDrawer.real') : t('findingDrawer.falsePositive')}</b> · {t('findingDrawer.decisionVia').replace('{source}', f.decided_via === 'mcp' ? t('findingDrawer.mcpToken') : t('findingDrawer.theApp'))}
+                {f.triage_reason ? <> — “{f.triage_reason}”</> : null}. {t('findingDrawer.personDecisionOutranks')}
               </p>
             </section>
           )}
@@ -157,19 +157,19 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             <section className={cx('drawer-sec')}>
               <h4>{r.section === 3 ? t('findingDrawer.resolved') : t('findingDrawer.outOfRanking')}</h4>
               <p className={cx('para')}>
-                Stored rule: <b>{f.triage_tier_rule || dispositionLine(r)}</b>. A finding that is not open has score 0 and tier T4 on the board, which is not a rank
-                {r.section === 2 && r.disposition === 'candidate' ? '; an AI review alone never removes it from a deliverable, so it stays a candidate' : ''}.
+                {t('findingDrawer.storedRule')} <b>{f.triage_tier_rule || dispositionLine(r)}</b>. {t('findingDrawer.closedScoreExplanation')}
+                {r.section === 2 && r.disposition === 'candidate' ? t('findingDrawer.closedCandidateNote') : ''}.
               </p>
             </section>
           )}
           {!notTriaged && !closed && factors && (
             <section className={cx('drawer-sec')}>
-              <h4>Why this rank · tier rule “{f.triage_tier_rule}”</h4>
+              <h4>{t('findingDrawer.whyRank').replace('{rule}', f.triage_tier_rule || '')}</h4>
               {FACTOR_KEYS.map(k => {
                 const v = factors[k]?.value
                 return (
                   <div className={cx('factor')} key={k}>
-                    <span className={cx('fk')}>{FACTOR_NAMES[k]} <span className={cx('faint', 'mono')}>{k}</span></span>
+                    <span className={cx('fk')}>{t(FACTOR_KEY[k as keyof typeof FACTOR_KEY] ?? 'findingDrawer.factorReal')} <span className={cx('faint', 'mono')}>{k}</span></span>
                     <span className={cx('bar')}><span style={{ width: `${Math.max(0, Math.min(1, v ?? 0)) * 100}%` }} /></span>
                     <span className={cx('fv')}>{formatFactor(k, v)}</span>
                     {factors[k]?.evidence && <span className={cx('factor-ev')}>{factors[k].evidence}</span>}
@@ -177,15 +177,15 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
                 )
               })}
               <p className={cx('para')} style={{ marginTop: 6, fontSize: 11 }}>
-                score = 25 × tier level + 25 × risk{typeof f.triage_risk === 'number' ? ` (C × L × I × R = ${f.triage_risk.toFixed(3)})` : ''}
+                {t('findingDrawer.scoreFormula')}{typeof f.triage_risk === 'number' ? ` (C × L × I × R = ${f.triage_risk.toFixed(3)})` : ''}
               </p>
             </section>
           )}
           {f.agent_lead === true && (
             <section className={cx('drawer-sec')}>
               <div className={cx('callout')} style={{ margin: 0 }}>
-                <b>Lead for the agent.</b> A recon candidate (<span className={cx('mono')}>needs_agent_confirmation</span>) the agent has not confirmed.
-                Insights and the report do not count it; a <span className={cx('mono')}>CONFIRMS</span> edge from the agent promotes it.
+                <b>{t('findingDrawer.leadTitle')}</b> {t('findingDrawer.leadBody').replace('{status}', 'needs_agent_confirmation')}
+                
               </div>
             </section>
           )}
