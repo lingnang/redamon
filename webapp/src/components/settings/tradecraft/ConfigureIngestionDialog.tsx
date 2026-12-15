@@ -64,7 +64,8 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
   onSaved: (view: IngestionSettingsView, refresh?: RefreshAllResult) => void
   onDirtyChange?: (dirty: boolean) => void
 }) {
-  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+  const { t } = useI18n()
+  const [status, setStatus = useState<Status>({ kind: 'loading' })
   const [view, setView] = useState<IngestionSettingsView | null>(null)
   const [recipes, setRecipes] = useState<UserRecipe[]>([])
   const [draft, setDraft] = useState<Draft>({})
@@ -242,7 +243,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
       {status.kind === 'denied' && <div className={tc.state} role="alert">{t('settings.cannotChangeSettings')} {status.text}.</div>}
       {status.kind === 'error' && (
         <div className={tc.state} role="alert">
-          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>Retry</button>
+          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
         </div>
       )}
       {status.kind === 'ready' && view && (
