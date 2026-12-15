@@ -88,7 +88,7 @@ export default function NewProjectPage() {
         <div className={styles.message}>
           <p>{t('projects.selectUserBeforeCreate')}</p>
           <button className="primaryButton" onClick={() => router.push('/projects')}>
-            Go to Projects
+            {t('projects.goToProjects')}
           </button>
         </div>
       </div>
