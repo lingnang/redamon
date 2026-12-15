@@ -22,7 +22,7 @@ export function ReadOnlyConversationNotice({ view, onNewChat }: { view: ReadOnly
         <strong>{t('assistant.readOnlySession')}{who ? ` ${who}` : ''}。</strong> {why}
       </div>
       <button type="button" className={styles.readOnlyNoticeButton} onClick={onNewChat}>
-        <Plus size={12} aria-hidden="true" /> New session
+        <Plus size={12} aria-hidden="true" /> {t('assistant.newSession')}
       </button>
     </div>
   )
