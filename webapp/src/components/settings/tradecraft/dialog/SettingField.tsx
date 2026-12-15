@@ -7,6 +7,7 @@ import { excludeLoop } from '@/lib/agentInTheLoop'
 import type { SettingDef } from '@/lib/tradecraft/settingsSpec'
 import { allowedText, formatValue, parseDraft, sameValue } from './draft'
 import css from './dialog.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The words of each enum value and list item, where the spec's own value is a code. */
 export const VALUE_LABELS: Readonly<Record<string, Record<string, string>>> = {
@@ -44,6 +45,7 @@ export interface SettingFieldProps {
 
 /** One setting of a settings dialog: label, control, help, default and allowed values, changed marker, error. */
 export function SettingField({ def, value, error, inactiveHint, userId, onChange }: SettingFieldProps) {
+  const { t } = useI18n()
   const id = useId()
   const labels = VALUE_LABELS[def.key]
   const changed = !sameValue(parseDraft(def, value), def.default)
@@ -59,7 +61,7 @@ export function SettingField({ def, value, error, inactiveHint, userId, onChange
         ) : (
           <label htmlFor={id}>{def.label}</label>
         )}
-        {changed && <span className={css.changed} title="Changed from the default">● changed</span>}
+        {changed && <span className={css.changed} title={t('settings.changedFromDefaults')}>● {t('settings.changed')}</span>}
       </div>
       {def.type !== 'bool' && <Control id={id} def={def} value={value} labels={labels} userId={userId} onChange={onChange} />}
       <div className={css.fieldMeta}>
@@ -79,7 +81,7 @@ export function Control({ id, def, value, labels, userId, onChange }: {
     return (
       <ModelPicker
         userId={userId} value={typeof value === 'string' ? value : ''} onChange={v => onChange(v)}
-        placeholder="no default: pick a model on each resource" filter={excludeLoop}
+        placeholder={t('settings.noDefaultPickModel')} filter={excludeLoop}
       />
     )
   }
@@ -164,7 +166,7 @@ export function ListField({ id, def, value, onChange, addLabel }: {
           id={id} className="textInput" value={text} maxLength={def.maxLength}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
-          placeholder="add an item"
+          placeholder={t('settings.addItem')}
         />
         <button type="button" className="secondaryButton" aria-label={addLabel ?? `Add to ${def.label}`} onClick={add}><Plus size={12} /></button>
       </div>
