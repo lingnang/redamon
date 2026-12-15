@@ -403,6 +403,12 @@
     'graph.sessions.metasploit': 'Metasploit',
     'graph.sessions.other': 'Other',
     'graph.sessions.backgroundJobs': 'Background Jobs ({count})',
+    'graph.cluster.itemsCount': '{count} items',
+    'graph.cluster.nodeCount': '{count} nodes in this cluster',
+    'graph.cluster.matchCount': '{count} match the filter',
+    'graph.cluster.filter': 'Filter…',
+    'graph.cluster.noMatches': 'No nodes match the filter',
+    'graph.cluster.cluster': 'cluster',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4420,6 +4426,13 @@
   },
 
   'zh-CN': {
+    'graph.cluster.itemsCount': '{count} 项',
+    'graph.cluster.nodeCount': '此集群中有 {count} 个节点',
+    'graph.cluster.matchCount': '{count} 项匹配筛选条件',
+    'graph.cluster.filter': '筛选…',
+    'graph.cluster.noMatches': '没有节点符合筛选条件',
+    'graph.cluster.cluster': '集群',
+
     'graph.sessions.killSessionFailed': '无法结束会话 {id}',
     'graph.sessions.killNotConfirmed': '未确认会话已结束',
     'graph.sessions.sessionNotKilled': '会话未结束',
