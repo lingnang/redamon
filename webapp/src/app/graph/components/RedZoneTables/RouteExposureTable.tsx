@@ -86,12 +86,6 @@ function SecretsCell({ values, types }: { values?: string[]; types?: string[] })
   )
 }
 
-const STATUS_LABEL: Record<RouteExposureRow['status'], string> = {
-  pending: 'Pending',
-  confirmed: 'Confirmed',
-  finding: 'Finding',
-}
-
 interface Props { projectId: string | null }
 
 export const RouteExposureTable = memo(function RouteExposureTable({ projectId }: Props) {
@@ -174,7 +168,7 @@ export const RouteExposureTable = memo(function RouteExposureTable({ projectId }
               <td><Mono>{r.kind || '-'}</Mono></td>
               <td><Mono>{r.routeClass || '-'}</Mono></td>
               <td><SeverityBadge severity={normalizeSeverity(r.severity)} /></td>
-              <td><Mono>{STATUS_LABEL[r.status] ?? r.status}</Mono></td>
+              <td><Mono>{t(({ pending: 'graph.routeExposure.pending', confirmed: 'graph.routeExposure.confirmed', finding: 'graph.routeExposure.finding' } as const)[r.status])}</Mono></td>
               <td><NumCell value={r.anonStatus} /></td>
               <td><NumCell value={r.authedStatus} /></td>
               <td><Truncated text={r.authExpectedBy || '-'} max={240} /></td>
