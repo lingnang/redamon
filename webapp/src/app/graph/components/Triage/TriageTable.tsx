@@ -343,7 +343,7 @@ function FactorLine({ factors, base }: { factors: Factors; base: Factors | null 
         </mark>,
       )
     } else {
-      parts.push(`${FACTOR_NAMES[key]} ${value}`)
+      parts.push(`${factorLabel(key, t)} ${value}`)
     }
   })
   return (
