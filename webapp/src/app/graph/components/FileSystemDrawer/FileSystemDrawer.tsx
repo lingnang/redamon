@@ -1210,7 +1210,7 @@ export function FileSystemDrawer({
                 className={`${styles.bulkBtn} ${styles.bulkBtnDanger}`}
                 onClick={handleBulkDeleteRequest}
                 disabled={bulkActionLoading || !!writeRefusal}
-                title={writeRefusal ?? 'Delete selected (protected entries are skipped)'}
+                title={writeRefusal ?? t('graph.fs.deleteSelectedProtectedSkipped')}
               >
                 <TrashIcon size={12} /> {t('graph.fs.delete')}
               </button>
@@ -1553,7 +1553,7 @@ export function FileSystemDrawer({
                     <tr><th>{t('graph.fs.mode')}</th><td><code>{propertiesFor.mode}</code></td></tr>
                     {propertiesFor.sha256 && (
                       <tr>
-                        <th>SHA-256</th>
+                        <th>{t('graph.fs.sha256')}</th>
                         <td><code className={styles.hashCode}>{propertiesFor.sha256}</code></td>
                       </tr>
                     )}
