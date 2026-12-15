@@ -286,7 +286,7 @@ export function TriageDetailPanel({
             <AlertTriangle size={14} />
             <span className={styles.errorText}>{detail.message}</span>
             <button type="button" className={styles.button} onClick={() => setDetailTry(n => n + 1)}>
-              Retry
+              {t('triage.detail.retry')}
             </button>
           </div>
         )}
@@ -300,7 +300,7 @@ export function TriageDetailPanel({
               type="button" className={styles.button}
               onClick={() => { onReload(); onClose() }}
             >
-              Reload the board
+              {t('triage.detail.reloadBoard')}
             </button>
           </div>
         )}
@@ -423,15 +423,13 @@ function ResultSection({ row }: { row: TriageFinding }) {
       )}
       {legacy && (
         <p className={styles.muted}>
-          Rules score {typeof row.triage_math_score === 'number'
-            ? row.triage_math_score.toFixed(1) : '-'}. The breakdown comes with the next run.
+          {t('triage.detail.rulesScoreLegacy').replace('{score}', typeof row.triage_math_score === 'number' ? row.triage_math_score.toFixed(1) : '-')}
         </p>
       )}
       <p className={styles.muted}>
-        Decided by {row.triage_decided_by === 'person' ? 'you'
-          : row.triage_decided_by === 'review' ? 'a review' : 'the rules'}
-        {row.triage_rescored_at ? ` · rescored ${fmtWhen(row.triage_rescored_at)}` : ''}
-        {row.triaged_at ? ` · run of ${fmtWhen(row.triaged_at)}` : ''}
+        {t('triage.detail.decidedByLabel').replace('{who}', row.triage_decided_by === 'person' ? t('triage.table.filterOption.you') : row.triage_decided_by === 'review' ? t('triage.table.filterOption.aReview') : t('triage.table.filterOption.rulesOnly'))}
+        {row.triage_rescored_at ? t('triage.detail.rescoredAt').replace('{date}', fmtWhen(row.triage_rescored_at)) : ''}
+        {row.triaged_at ? t('triage.detail.runOf').replace('{date}', fmtWhen(row.triaged_at)) : ''}
       </p>
     </Section>
   )
@@ -480,7 +478,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
       )}
       {inputs && (
         <p className={styles.muted}>
-          Proven: {inputs.proven ? 'yes' : 'no'} · Known exploited (KEV): {inputs.kev ? 'yes' : 'no'}
+          {t('triage.detail.provenInputs').replace('{proven}', inputs.proven ? t('graph.nodeDrawer.yes') : t('graph.nodeDrawer.no')).replace('{kev}', inputs.kev ? t('graph.nodeDrawer.yes') : t('graph.nodeDrawer.no'))}
         </p>
       )}
       {signals.length > 0 && (
@@ -493,8 +491,8 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
       {detector?.key && (
         <p className={styles.muted}>
           {decisions > 0
-            ? `Detector ${detector.key}: you judged ${detector.real} of ${decisions} of these real.`
-            : `Detector ${detector.key}: none of these decided by you yet.`}
+            ? t('triage.detail.detectorJudgedReal').replace('{detector}', detector.key).replace('{real}', String(detector.real)).replace('{total}', String(decisions))
+            : t('triage.detail.detectorNoneDecided').replace('{detector}', detector.key)}
         </p>
       )}
     </Section>
@@ -533,7 +531,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
             </span>
             {chip.stale && (
               <span className={styles.staleChip} title={t('triage.detail.staleReviewTitle')}>
-                out of date
+                {t('triage.detail.outOfDate')}
               </span>
             )}
           </div>
@@ -549,7 +547,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
             <ul className={styles.list}>
               {disputes.map((d, i) => (
                 <li key={`${d.fact}-${i}`}>
-                  Disputes <strong>{String(d.fact).replace(/_/g, ' ')}</strong>
+                  {t('triage.detail.disputes')} <strong>{String(d.fact).replace(/_/g, ' ')}</strong>
                   {d.quote ? <>: <q>{d.quote}</q></> : null}
                 </li>
               ))}
@@ -557,8 +555,8 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
           )}
           {typeof multiplier === 'number' && multiplier !== 1 && (
             <p className={styles.muted}>
-              Impact ×{multiplier.toFixed(2)}
-              {corrections?.impact_quote ? '' : ' (no quote, so it was not applied)'}
+              {t('triage.detail.impactMultiplier').replace('{multiplier}', multiplier.toFixed(2))}
+              {corrections?.impact_quote ? '' : ` ${t('triage.detail.impactNotApplied')}`}
             </p>
           )}
         </>
@@ -567,7 +565,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
       )}
       {notReviewable && (
         <p className={styles.note}>
-          Not reviewable: {notReviewableLabel(notReviewable, t)}
+          {t('triage.detail.notReviewablePrefix').replace('{reason}', notReviewableLabel(notReviewable, t))}
         </p>
       )}
     </Section>
@@ -891,12 +889,12 @@ function AgentDuplicatesSection({ projectId, duplicates, onOpenFinding }: {
       <ul className={styles.groupList} data-testid="agent-duplicates">
         {duplicates.map(d => (
           <li key={d.id}>
-            <FindingLink projectId={projectId} target={{ id: d.id, label: 'Vulnerability', name: d.name }}
+            <FindingLink projectId={projectId} target={{ id: d.id, label: t('triage.table.finding'), name: d.name }}
               onOpen={onOpenFinding} />
             <span className={styles.muted}>
               {[d.proven ? t('triage.detail.agentDemonstrated') : t('triage.detail.agentNotDemonstrated'),
-                `seen ${d.observations} ${d.observations === 1 ? 'time' : 'times'}`,
-                d.marked_at ? `marked ${fmtWhen(d.marked_at)}` : ''].filter(Boolean).join(' · ')}
+                t('triage.detail.seenTimes').replace('{count}', String(d.observations)),
+                d.marked_at ? t('triage.detail.markedAt').replace('{date}', fmtWhen(d.marked_at)) : ''].filter(Boolean).join(' · ')}
             </span>
           </li>
         ))}
