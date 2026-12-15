@@ -243,7 +243,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
                   : (
                     <ul className={styles.list}>
                       {plan.unsharedProjects.map((p) => (
-                        <li key={p.id}>{p.name}{p.running ? <span className={styles.hint}> (running now: {p.running}; it is stopped)</span> : null}</li>
+                        <li key={p.id}>{p.name}{p.running ? <span className={styles.hint}> ({t('admin.deleteWizard.runningNowStopped').replace('{running}', p.running)})</span> : null}</li>
                       ))}
                     </ul>
                   )}
