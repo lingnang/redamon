@@ -575,6 +575,13 @@
     'triage.table.factor.exploit': 'exploit',
     'triage.table.factor.impact': 'impact',
     'triage.table.factor.reach': 'reach',
+    'triage.detail.notReviewable.proven': 'It is proven (an exploit, a validation or a confirming chain finding), so no review may lower it.',
+    'triage.detail.notReviewable.decidedByPerson': 'You decided it, and a decision outranks every review.',
+    'triage.detail.notReviewable.sourceNotReviewed': 'Its source is not reviewed: for security checks, OSV and retire.js the matched facts are the evidence.',
+    'triage.detail.notReviewable.notOpen': 'It is not open (fixed, gone, inactive or a false positive).',
+    'triage.detail.notReviewable.noEvidence': 'There is no evidence text to review.',
+    'triage.detail.notReviewable.notScored': 'No run has scored it yet.',
+    'triage.detail.notReviewable.outOfScope': 'It is outside what a triage run reads, so no review applies.',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4946,6 +4953,14 @@
   },
 
   'zh-CN': {
+    'triage.detail.notReviewable.proven': '此问题已有确凿证据（成功利用、验证结果或确认链路发现），审核不能降低其优先级。',
+    'triage.detail.notReviewable.decidedByPerson': '这是你的人工决定，其优先级高于任何审核结果。',
+    'triage.detail.notReviewable.sourceNotReviewed': '其来源不参与 AI 审核：对于安全检查、OSV 和 retire.js，匹配到的事实本身就是证据。',
+    'triage.detail.notReviewable.notOpen': '此问题当前并非开放状态（已修复、已消失、已失效或属于误报）。',
+    'triage.detail.notReviewable.noEvidence': '没有可供审核的证据文本。',
+    'triage.detail.notReviewable.notScored': '尚无扫描任务为其评分。',
+    'triage.detail.notReviewable.outOfScope': '此问题不在分诊扫描读取的范围内，因此不适用审核。',
+
     'triage.table.tier.t1': '立即处理',
     'triage.table.tier.t2': '尽快处理',
     'triage.table.tier.t3': '计划处理',
