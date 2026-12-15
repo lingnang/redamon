@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
-import type { MessageKey } from '@/i18n/messages'
+import { messages, type MessageKey } from '@/i18n/messages'
 
 const LOADING_STATUS_KEYS = [
   'assistant.loadingStatus1',
@@ -54,6 +54,9 @@ const LOADING_STATUS_KEYS = [
   'assistant.loadingStatus49',
   'assistant.loadingStatus50',
 ] as const satisfies readonly MessageKey[]
+
+/** English display words retained for the loading indicator's component tests. */
+export const LOADING_STATUS_WORDS = LOADING_STATUS_KEYS.map(key => messages.en[key])
 
 function useRotatingWord(wordCount: number, intervalMs = 2500) {
   const [index, setIndex] = useState(() => Math.floor(Math.random() * wordCount))
