@@ -122,7 +122,7 @@ function TrafficBody() {
       () => toast.success(`${t('traffic.copied')} ${what}`),
       () => toast.error(`${t('traffic.couldNotCopy')} ${what}`),
     )
-  }, [toast])
+  }, [toast, t])
   const { dangerConfirm } = useAlertModal()
 
   const toggleSelect = useCallback((id: string) => {
@@ -146,7 +146,7 @@ function TrafficBody() {
       setSelected(new Set())
       toast.success(t('traffic.deletedCount').replace('{count}', String(r.deleted)))
     } catch (err) { toast.error(errorMessage(err, t('traffic.deleteFailed'))) }
-  }, [selected, dangerConfirm, del, toast])
+  }, [selected, dangerConfirm, del, toast, t])
 
   const handleDeleteAllMatching = useCallback(async () => {
     const ok = await dangerConfirm(t('traffic.confirmDeleteAll'), t('traffic.deleteAllMatching'))
@@ -156,7 +156,7 @@ function TrafficBody() {
       setSelected(new Set())
       toast.success(t('traffic.deletedCount').replace('{count}', String(r.deleted)))
     } catch (err) { toast.error(errorMessage(err, t('traffic.deleteFailed'))) }
-  }, [filters, dangerConfirm, del, toast])
+  }, [filters, dangerConfirm, del, toast, t])
 
   // Any filter change resets to the first page.
   const patch = useCallback((p: Partial<TrafficFilters>) => {

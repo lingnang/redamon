@@ -131,7 +131,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     const base: Held = { status: 'ready', lines: [], start, next, cut: false, restarted }
     atBottom.current = true
     setLoad(capped(base, toLines(decoder.decode(bytes), scan), maxLines))
-  }, [url, scan, maxLines])
+  }, [url, scan, maxLines, t])
 
   useEffect(() => {
     const ctrl = new AbortController()
@@ -145,7 +145,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     }
     void open()
     return () => ctrl.abort()
-  }, [readTail])
+  }, [readTail, t])
 
   // A running entry whose first read failed (the orchestrator restarting, say) is tried again on the
   // poll's own cadence while it runs, so following it never silently stops before it began.
@@ -168,7 +168,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
       ctrl.abort()
       clearTimeout(timer)
     }
-  }, [failed, live, readTail])
+  }, [failed, live, readTail, failedMessage])
 
   /** Read on from where the held text ends; an empty answer checks whether the file was rotated. */
   const readOn = useCallback(async (signal: AbortSignal) => {
@@ -186,7 +186,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     setLoad((prev) => (prev.status === 'ready' && prev.next === current.next
       ? capped({ ...prev, next }, prev.lines.concat(more), maxLines)
       : prev))
-  }, [url, scan, maxLines, readTail])
+  }, [url, scan, maxLines, readTail, t])
 
   const ready = load.status === 'ready'
   useEffect(() => {
@@ -207,7 +207,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
       ctrl.abort()
       clearTimeout(timer)
     }
-  }, [live, ready, readOn])
+  }, [live, ready, readOn, failedMessage])
 
   // The lines written between the last poll and the end: read once when the list says it ended.
   const followed = useRef(false)
@@ -262,7 +262,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     } catch (err) {
       if (!signal.aborted) setEarlier({ busy: false, error: errorMessage(err, failedMessage) })
     }
-  }, [url, scan, maxLines])
+  }, [url, scan, maxLines, t])
 
   const lines = load.status === 'ready' ? load.lines : null
   useLayoutEffect(() => {

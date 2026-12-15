@@ -95,7 +95,7 @@ export function MultiMuteModal({
       })
     }
     after?.()
-  }, [mm, onDone, notifyMuted, options, toast, onViewMuted])
+  }, [mm, onDone, notifyMuted, options, toast, onViewMuted, t])
 
   let body: ReactNode
   let footer: ReactNode = null

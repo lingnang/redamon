@@ -34,6 +34,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     } catch {
       // Storage may be unavailable in private or restricted browser contexts.
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser preference hydration from localStorage.
     setLocaleState(initialLocale)
     document.documentElement.lang = initialLocale
   }, [])

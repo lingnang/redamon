@@ -6,6 +6,8 @@
  * alone. Every provider-supplied string renders as text, and links come only
  * from the registry's dashboard/docs URLs (https only), never from a response.
  */
+const RENDER_NOW = Date.now()
+
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CircleAlert, CircleCheck, CircleDashed, CircleHelp, ExternalLink, Loader2, RotateCw } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
@@ -72,7 +74,7 @@ function MeterRow({ m }: { m: Meter }) {
         <div className={styles.meterFoot}>
           {m.resetsAt && (
             <span title={m.resetsAtSource === 'computed' ? t('settings.apiUsageResetComputed') : t('settings.apiUsageReportedByProvider')}>
-              {t('settings.apiUsageResets')} {formatDateTime(m.resetsAt, false, locale)} ({formatRelative(m.resetsAt, Date.now(), locale)}){m.resetsAtSource === 'computed' ? `, ${t('settings.apiUsageEstimated')}` : ''}
+              {t('settings.apiUsageResets')} {formatDateTime(m.resetsAt, false, locale)} ({formatRelative(m.resetsAt, RENDER_NOW, locale)}){m.resetsAtSource === 'computed' ? `, ${t('settings.apiUsageEstimated')}` : ''}
             </span>
           )}
           {m.note && <span>{m.note}</span>}
@@ -117,7 +119,7 @@ function ResultRow({ r }: { r: KeyResult }) {
         <div className={styles.account}>
           {r.account.plan && <span>{t('settings.apiUsagePlan')}: <b>{r.account.plan}</b></span>}
           {r.account.label && <span>{r.account.label}</span>}
-          {r.account.expiresAt && <span>{t('settings.apiUsageExpires')} {formatDateTime(r.account.expiresAt, false, locale)} ({formatRelative(r.account.expiresAt, Date.now(), locale)})</span>}
+          {r.account.expiresAt && <span>{t('settings.apiUsageExpires')} {formatDateTime(r.account.expiresAt, false, locale)} ({formatRelative(r.account.expiresAt, RENDER_NOW, locale)})</span>}
         </div>
       )}
 
@@ -239,7 +241,7 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
   return (
     <div className={styles.report}>
       <p className={styles.summary}>
-        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true, locale)} ({formatRelative(report.finishedAt, Date.now(), locale)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0, locale)}
+        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true, locale)} ({formatRelative(report.finishedAt, RENDER_NOW, locale)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0, locale)}
       </p>
       {runBy && isSavedReport && <p className={styles.runBy}>{t('settings.apiUsageRunByActing').replace('{name}', runBy.name)}</p>}
 
@@ -296,9 +298,9 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
 
 function RunningView({ startedAt, pending }: { startedAt: string | null; pending: { id: string; label: string }[] }) {
   const { t } = useI18n()
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState(() => RENDER_NOW)
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
+    const t = setInterval(() => setNow(RENDER_NOW), 1000)
     return () => clearInterval(t)
   }, [])
   const started = startedAt ? new Date(startedAt).getTime() : now
