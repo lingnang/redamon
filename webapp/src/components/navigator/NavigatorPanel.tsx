@@ -61,12 +61,12 @@ function writeLast(userId: string | null, projectId: string, threadId: string | 
   }
 }
 
-async function getJson<T>(url: string): Promise<T> {
+async function getJson<T>(url: string, t?: (key: import('@/i18n/messages').MessageKey) => string): Promise<T> {
   const res = await fetch(url, { cache: 'no-store' })
   const body = await res.json().catch(() => null)
   if (!res.ok) {
     const code = (body as { code?: string } | null)?.code ?? null
-    throw Object.assign(new Error(navigatorMessage(code, { status: res.status })), { code, status: res.status })
+    throw Object.assign(new Error(navigatorMessage(code, { status: res.status }, t)), { code, status: res.status })
   }
   return body as T
 }
@@ -103,14 +103,14 @@ export function NavigatorPanel({
 
   const status = useQuery({
     queryKey: ['navigator', projectId, 'status'],
-    queryFn: () => getJson<ProjectNavigatorStatus>(`${api(projectId!)}/status`),
+    queryFn: () => getJson<ProjectNavigatorStatus>(`${api(projectId!)}/status`, t),
     enabled: !!projectId,
     ...queryClass.project,
   })
   const allowed = status.data?.allowed === true
   const threads = useQuery({
     queryKey: ['navigator', projectId, 'threads'],
-    queryFn: () => getJson<{ threads: ThreadItem[] }>(`${api(projectId!)}/threads`).then((b) => b.threads),
+    queryFn: () => getJson<{ threads: ThreadItem[] }>(`${api(projectId!)}/threads`, t).then((b) => b.threads),
     enabled: !!projectId && allowed,
   })
 
