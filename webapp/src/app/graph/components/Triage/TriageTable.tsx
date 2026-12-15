@@ -54,7 +54,6 @@ import { useRefusal } from '@/hooks/useRefusal'
 import { useI18n } from '@/i18n/I18nProvider'
 import styles from './TriageTable.module.css'
 
-const BOARD_LOAD_FAILED = 'The Priority Board could not be loaded'
 
 /** One read of the board: its rows (capped server-side) and what the server says about them. */
 interface Board {
@@ -74,7 +73,7 @@ type RowErrors = Record<string, { message: string; reload: boolean }>
 const NO_FINDINGS: TriageFinding[] = []
 const NO_ROW_ERRORS: RowErrors = {}
 
-async function readBoard(projectId: string, filter: BoardFilter | null, signal: AbortSignal): Promise<Board> {
+async function readBoard(projectId: string, filter: BoardFilter | null, signal: AbortSignal, loadFailed: string): Promise<Board> {
   const query = new URLSearchParams({ projectId })
   if (filter) query.set(filter.param, filter.value)
   let res: Response
@@ -82,12 +81,12 @@ async function readBoard(projectId: string, filter: BoardFilter | null, signal: 
     res = await fetch(`/api/triage/findings?${query.toString()}`, { signal })
   } catch (e) {
     // A TypeError is fetch getting no answer at all; its "Failed to fetch" says nothing.
-    throw toApiError(e, BOARD_LOAD_FAILED)
+    throw toApiError(e, loadFailed)
   }
   if (!res.ok) {
     // The status rides along for the retry policy (no retry on a 4xx) and the 401 pause.
     throw Object.assign(
-      new Error(triageBodyErrorText(await res.json().catch(() => ({})), res.status, BOARD_LOAD_FAILED)),
+      new Error(triageBodyErrorText(await res.json().catch(() => ({})), res.status, loadFailed)),
       { status: res.status })
   }
   const body = await res.json()
@@ -380,7 +379,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
   const boardKey = useMemo(() => projectKeys.table(projectId ?? '', 'triage', boardScope), [projectId, boardScope])
   const board = useQuery({
     queryKey: boardKey,
-    queryFn: ({ signal }) => readBoard(projectId!, boardFilter, signal),
+    queryFn: ({ signal }) => readBoard(projectId!, boardFilter, signal, t('triage.table.boardLoadFailed')),
     enabled: !!projectId,
     ...queryClass.heavy(projectKeys.table(projectId ?? '', 'triage')),
     ...TABLE_READ,
@@ -663,7 +662,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
             message: res.status === 404
               ? 'This finding is no longer on the board: a rescan or a version switch ' +
                 'replaced it. Reload to see the current list.'
-              : triageBodyErrorText(body, res.status, 'The verdict could not be saved.'),
+              : triageBodyErrorText(body, res.status, t('triage.table.verdictSaveFailed')),
           }
         }
         const row = body.row as TriageFinding | null | undefined
