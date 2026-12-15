@@ -1,6 +1,7 @@
 'use client'
 
 import { Compass } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './Navigator.module.css'
 
 /** The round button (plan §9.3). Drag it anywhere; a click (no drag) opens the panel. */
@@ -20,16 +21,17 @@ export function NavigatorLauncher({ style, open, badge, panelId, handlers, onKey
   /** The person is about to use it (pointed at or focused): time to fetch the panel's code. */
   onIntent?: () => void
 }) {
+  const { t } = useI18n()
   return (
     <button
       type="button"
       className={styles.launcher}
       style={style}
       data-testid="navigator-launcher"
-      aria-label="AI Navigator"
+      aria-label={t('navigator.title')}
       aria-expanded={open}
       aria-controls={panelId}
-      title="AI Navigator"
+      title={t('navigator.title')}
       {...handlers}
       onPointerEnter={onIntent}
       onFocus={onIntent}
@@ -62,7 +64,7 @@ export function NavigatorLauncher({ style, open, badge, panelId, handlers, onKey
       }}
     >
       <Compass size={22} aria-hidden />
-      {badge && <span className={styles.launcherBadge} aria-label="New answer" />}
+      {badge && <span className={styles.launcherBadge} aria-label={t('navigator.newAnswer')} />}
     </button>
   )
 }
