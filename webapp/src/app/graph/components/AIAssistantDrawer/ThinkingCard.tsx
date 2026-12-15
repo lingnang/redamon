@@ -96,7 +96,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
       {isExpanded && (
         <div className={styles.cardContent}>
           {answeredVia && (
-            <p className={styles.previewReasoning}>{answeredVia}
+            <p className={styles.previewReasoning}>{answeredVia}</p>
           )}
           {/* Thought */}
           {item.thought && item.thought.trim() && (
