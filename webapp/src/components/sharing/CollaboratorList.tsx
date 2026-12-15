@@ -207,7 +207,7 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
       <AccessPicker value={choice} onChange={setChoice} writeRefusal={writeRefusal} grantable={grantable} disabled={pending} />
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.ends}{t('sharing.collab.ends')}</label>
+          <label className={styles.label} htmlFor={ids.ends}>{t('sharing.collab.ends')}</label>
           <input
             id={ids.ends}
             type="date"
@@ -218,10 +218,10 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
             aria-describedby={ids.endsHint}
             disabled={pending}
           />
-          <span id={ids.endsHint} className={styles.hint}{t('sharing.collab.noEndHint')}</span>
+          <span id={ids.endsHint} className={styles.hint}>{t('sharing.collab.noEndHint')}</span>
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.note}{t('sharing.collab.note')}</label>
+          <label className={styles.label} htmlFor={ids.note}>{t('sharing.collab.note')}</label>
           <input
             id={ids.note}
             type="text"
@@ -235,7 +235,7 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
       </div>
       {error && <div className={styles.error} role="alert">{error}</div>}
       <div className={styles.actions}>
-        <button type="button" className={styles.cancel} onClick={onCancel} disabled={pending}{t('sharing.collab.cancel')}</button>
+        <button type="button" className={styles.cancel} onClick={onCancel} disabled={pending}>{t('sharing.collab.cancel')}</button>
         <button type="submit" className="primaryButton" disabled={pending}>{pending ? t('sharing.collab.saving') : t('sharing.dialog.save')}</button>
       </div>
     </form>
