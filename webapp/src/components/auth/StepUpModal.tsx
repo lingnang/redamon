@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Modal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './StepUpModal.module.css'
 
 interface StepUpModalProps {
@@ -24,6 +25,7 @@ interface StepUpModalProps {
  * never kept.
  */
 export function StepUpModal({ isOpen, title, message, confirmLabel, onConfirm, onClose }: StepUpModalProps) {
+  const { t } = useI18n()
   const fieldId = useId()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -44,7 +46,7 @@ export function StepUpModal({ isOpen, title, message, confirmLabel, onConfirm, o
     e?.preventDefault()
     if (pending) return
     if (!password) {
-      setError('Enter your password')
+      setError(t('auth.passwordRequired'))
       return
     }
     setError('')
@@ -55,7 +57,7 @@ export function StepUpModal({ isOpen, title, message, confirmLabel, onConfirm, o
       onClose()
     } catch (err) {
       setPending(false)
-      setError(err instanceof Error ? err.message : 'The action was refused')
+      setError(err instanceof Error ? err.message : t('auth.actionRefused'))
     }
   }
 
@@ -65,7 +67,7 @@ export function StepUpModal({ isOpen, title, message, confirmLabel, onConfirm, o
         <p className={styles.message}>{message}</p>
         {error && <div className={styles.error} role="alert">{error}</div>}
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={fieldId}>Your password</label>
+          <label className={styles.label} htmlFor={fieldId}>{t('auth.yourPassword')}</label>
           <input
             id={fieldId}
             type="password"
@@ -78,9 +80,9 @@ export function StepUpModal({ isOpen, title, message, confirmLabel, onConfirm, o
           />
         </div>
         <div className={styles.actions}>
-          <button type="button" className={styles.cancel} onClick={onClose} disabled={pending}>Cancel</button>
+          <button type="button" className={styles.cancel} onClick={onClose} disabled={pending}>{t('auth.cancel')}</button>
           <button type="submit" className="primaryButton" disabled={pending}>
-            {pending ? 'Checking...' : confirmLabel}
+            {pending ? t('auth.checking') : confirmLabel}
           </button>
         </div>
       </form>
