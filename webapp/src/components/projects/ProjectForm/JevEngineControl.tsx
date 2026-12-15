@@ -3,6 +3,7 @@
 import { AlertTriangle } from 'lucide-react'
 import type { JevProviderStatus } from '@/hooks/useHasJevProvider'
 import styles from './JevEngineControl.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface JevEngineControlProps {
   /** true = the hook runs on Jev; false = on the LLM in aiPipelineModel. */
@@ -33,6 +34,7 @@ interface JevEngineControlProps {
 export function JevEngineControl({
   value, onSelect, enabled, jevStatus, disabledHint, variant = 'engine',
 }: JevEngineControlProps) {
+  const { t } = useI18n()
   const jevOnly = variant === 'jevOnly'
   const noToken = jevStatus === 'no'
   const loading = jevStatus === 'loading'
@@ -42,31 +44,31 @@ export function JevEngineControl({
   const jevButtonDisabled = !enabled || loading || (jevStatus !== 'yes' && !value)
 
   const jevTitle = !enabled
-    ? disabledHint ?? 'Enable "AI in Pipeline" in the Target tab to choose an engine.'
+    ? disabledHint ?? t('projects.jev.enableAiFirst')
     : loading
-    ? 'Checking the project’s selected Jev provider…'
+    ? t('projects.jev.checkingProvider')
     : noToken
-    ? 'Select a Jev provider in Target → AI in Pipeline. Manage configurations in Settings → LLM Providers.'
+    ? t('projects.jev.selectProviderHint')
     : error
-    ? 'The selected Jev provider could not be checked. Retry in the Target tab.'
+    ? t('projects.jev.providerCheckFailed')
     : jevOnly
-    ? 'Run this hook on the project’s selected Jev provider.'
-    : 'Answer this hook with the project’s selected Jev provider instead of the LLM.'
+    ? t('projects.jev.runHookOnProvider')
+    : t('projects.jev.useProviderInsteadOfLlm')
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.segmented} role="group" aria-label={jevOnly ? 'Jev hook' : 'AI engine'}>
+      <div className={styles.segmented} role="group" aria-label={jevOnly ? t('projects.jev.hook') : t('projects.jev.aiEngine')}>
         <button
           type="button"
           className={`${styles.option} ${!value ? styles.active : ''}`}
           aria-pressed={!value}
           disabled={!enabled}
           title={!enabled ? jevTitle
-            : jevOnly ? 'Leave this hook off: the step runs without AI.'
-            : 'Answer this hook with the LLM in the AI Model picker.'}
+            : jevOnly ? t('projects.jev.leaveHookOff')
+            : t('projects.jev.useLlm')}
           onClick={() => onSelect(false)}
         >
-          {jevOnly ? 'Off' : 'LLM'}
+          {jevOnly ? t('projects.jev.off') : 'LLM'}
         </button>
         <button
           type="button"
@@ -81,12 +83,12 @@ export function JevEngineControl({
       </div>
       {error && (
         <span className={styles.note} role="status">
-          <AlertTriangle size={12} /> Couldn&apos;t check the selected Jev provider; failed calls use deterministic fallbacks
+          <AlertTriangle size={12} /> {t('projects.jev.checkFailedFallback')}
         </span>
       )}
       {value && noToken && (
         <span className={styles.badge}>
-          No valid Jev selection: this hook uses its static fallback
+          {t('projects.jev.noValidSelectionFallback')}
         </span>
       )}
     </div>
