@@ -131,9 +131,9 @@ export function UserSkillReview({
   const footer = (
     <div className={`${styles.footer} ${own.footer}`}>
       {waiting && (
-        <button type="button" className="secondaryButton" onClick={() => void reject()} disabled={busy}{t('userSkillReview.reject')}</button>
+        <button type="button" className="secondaryButton" onClick={() => void reject()} disabled={busy}>{t('userSkillReview.reject')}</button>
       )}
-      <button type="button" className="secondaryButton" onClick={onClose} disabled={busy}{t('userSkillReview.close')}</button>
+      <button type="button" className="secondaryButton" onClick={onClose} disabled={busy}>{t('userSkillReview.close')}</button>
       {waiting && (
         <button type="button" className="primaryButton" onClick={() => void save()} disabled={saveBlocked} data-testid="save-new-skill">
           {busy ? <Loader2 size={12} className={styles.spin} /> : null} {t('userSkillReview.saveAsNewSkill')}
