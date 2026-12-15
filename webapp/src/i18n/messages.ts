@@ -1192,6 +1192,7 @@
     'settings.globalTitle': 'Global Settings',
     'language.label': 'Language',
     'language.english': 'English',
+    'language.chinese': '简体中文',
     'nav.redZone': 'Red Zone',
     'nav.opsConfig': 'Ops Config',
     'nav.cypherFix': 'CypherFix',
