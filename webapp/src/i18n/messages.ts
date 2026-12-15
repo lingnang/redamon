@@ -3862,6 +3862,7 @@
     'insights.labelGithubFile': "GitHub file",
     'insights.labelMaliciousPackage': "Malicious package",
     'insights.labelGvmExploit': "GVM exploit",
+    'insights.percentOfType': "{percent}% of this type",
     'admin.navLabel': 'Identity and Access Management',
     'admin.section.users': 'Users',
     'admin.section.permissionSets': 'Permission sets',
@@ -3874,6 +3875,7 @@
   },
 
   'zh-CN': {
+    'insights.percentOfType': "占此类型的 {percent}%",
     'insights.flowMeaningReportable': "已证实，或经人工确认。",
     'insights.flowMeaningCandidate': "可能是真实问题：报告前需要验证。",
     'insights.flowMeaningInfo': "即使问题属实，也没有实际影响。",
