@@ -148,39 +148,24 @@ const GITHUB_TOKEN_KEY = 'githubAccessToken'
 const CHECK_FAILED = 'Could not check the link'
 const IMPORT_FAILED = 'Could not start the import'
 
-const WARNINGS: Record<string, string> = {
-  history_not_included: 'Only the files are imported, not the git history.',
-  tree_truncated: 'GitHub listed only part of this repository, so the file count and size are lower than the real ones.',
-  large_download: 'Large download: it can take a while and fill a lot of disk space.',
-  submodules_not_included: 'Git submodules are not included.',
-}
 
-const DISABLED_TEXT = 'URL import is turned off on this server.'
-const NOT_SUPPORTED_TEXT = 'This link can be previewed but not imported yet.'
-const MIRROR_NOTE = 'RedAmon identifies itself as RedAmon-WorkspaceImport/1.0. Copy only sites you are allowed to copy. '
-  + 'Government, military, education and intergovernmental domains, and the hosts your Rules of Engagement '
-  + 'exclude, are never fetched.'
-const ACT_AS_TEXT = 'You are acting as another user, so GitHub imports run without a token: public repositories only.'
-const NO_TOKEN_TEXT = 'No GitHub token: public repositories only, and GitHub allows this server 60 requests an hour '
-  + 'without one (an import uses several). Add a token to import private repositories and lift the limit.'
 
 /** The line a GitHub failure gets, and whether the token editor helps with it. */
-function tokenAdvice(code: string | undefined, hasToken: boolean): { line: ReactNode; editor: boolean } | null {
+function tokenAdvice(code: string | undefined, hasToken: boolean, t: (key: any) => string): { line: ReactNode; editor: boolean } | null {
   switch (code) {
     case 'not_found':
       return hasToken
         ? {
-            line: <>If this repository is private, check that your GitHub token can read it (a classic token needs
-              the <code>repo</code> scope; a fine-grained one needs read access to Contents).</>,
+            line: t('graph.import.tokenAdvice.privateWithToken'),
             editor: true,
           }
-        : { line: 'If this repository is private, add a GitHub token that can read it.', editor: true }
+        : { line: t('graph.import.tokenAdvice.privateNoToken'), editor: true }
     case 'rate_limited':
       return hasToken
-        ? { line: "Your token's hourly GitHub limit is used up. Try again later.", editor: false }
-        : { line: "GitHub's hourly limit for this server is used up. A token lifts it to 5,000 requests an hour.", editor: true }
+        ? { line: t('graph.import.tokenAdvice.rateLimitedWithToken'), editor: false }
+        : { line: t('graph.import.tokenAdvice.rateLimitedNoToken'), editor: true }
     case 'auth_failed':
-      return { line: 'GitHub refused your token: it may be expired or revoked. Replace it.', editor: true }
+      return { line: t('graph.import.tokenAdvice.authFailed'), editor: true }
     default:
       return null
   }
@@ -210,7 +195,7 @@ function PreviewFacts({ preview }: { preview: Preview }) {
     rows.push([t('graph.import.ref'), d.sha7 ? <><span>{d.ref}</span> · <code>{d.sha7}</code></> : <span>{d.ref}</span>])
   }
   if (typeof d.files === 'number') {
-    rows.push([t('graph.import.content'), `${d.files.toLocaleString()} file${d.files === 1 ? '' : 's'} · ${formatBytes(d.bytes ?? 0)}`])
+    rows.push([t('graph.import.content'), `${d.files.toLocaleString()} ${t('graph.import.files')} · ${formatBytes(d.bytes ?? 0)}`])
   } else if (typeof d.bytes === 'number') {
     rows.push([t('graph.import.size'), formatBytes(d.bytes)])
   }
@@ -235,7 +220,7 @@ function PreviewFacts({ preview }: { preview: Preview }) {
       {preview.warnings.length > 0 && (
         <ul className={styles.warnings}>
           {preview.warnings.map((w) => (
-            <li key={w}><AlertTriangle size={11} /> <span>{WARNINGS[w] ?? w}</span></li>
+            <li key={w}><AlertTriangle size={11} /> <span>{warningText(w)}</span></li>
           ))}
         </ul>
       )}
@@ -417,7 +402,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId, url: link, ...(sub !== undefined ? { subpath: sub } : {}) }),
         signal: ctrl.signal,
-      }, CHECK_FAILED)
+      }, t('graph.import.checkFailed'))
       if (mine !== seq.current) return
       setCheck({ phase: 'preview', url: link, preview })
       if (!nameEdited.current) setName(preview.suggestedName)
@@ -430,9 +415,9 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
       }
     } catch (e) {
       if (mine !== seq.current) return
-      setCheck({ phase: 'error', url: link, error: toApiError(e, CHECK_FAILED) })
+      setCheck({ phase: 'error', url: link, error: toApiError(e, t('graph.import.checkFailed')) })
     }
-  }, [projectId])
+  }, [projectId, t])
 
   // The webapp reads the token on the server at every request, so a check run
   // right after the save already uses it.
@@ -505,11 +490,11 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
           onConflict,
           options: optionsFor(shown),
         }),
-      }, IMPORT_FAILED)
+      }, t('graph.import.startFailed'))
       onImportJob({ ...started, host: shown.host })
       onClose()
     } catch (e) {
-      const err = toApiError(e, IMPORT_FAILED)
+      const err = toApiError(e, t('graph.import.startFailed'))
       const jobId = typeof err.body?.jobId === 'string' ? err.body.jobId : ''
       if (err.code === 'busy' && jobId) {
         onImportJob({ jobId, kind: shown.kind, destDir: dest, name: finalName || shown.suggestedName, host: shown.host })
@@ -527,11 +512,21 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
   const failureIsGithub = failure !== null && (
     preview ? isGithubFamilyHost(preview.host) : check.phase === 'error' && isGithubFamilyUrl(check.url))
 
+  const warningText = (code: string) => {
+    switch (code) {
+      case 'history_not_included': return t('graph.import.warning.historyNotIncluded')
+      case 'tree_truncated': return t('graph.import.warning.treeTruncated')
+      case 'large_download': return t('graph.import.warning.largeDownload')
+      case 'submodules_not_included': return t('graph.import.warning.submodulesNotIncluded')
+      default: return code
+    }
+  }
+
   const renderFailureHelp = () => {
     if (!failure || !failureIsGithub || keys.loading) return null
-    const advice = tokenAdvice(failure.code, hasToken)
+    const advice = tokenAdvice(failure.code, hasToken, t)
     if (!advice) return null
-    if (actingAs) return <p className={styles.note}><Info size={12} /> <span>{ACT_AS_TEXT}</span></p>
+    if (actingAs) return <p className={styles.note}><Info size={12} /> <span>{t('graph.import.actingAsNoToken')}</span></p>
     return (
       <div className={styles.tokenHelp}>
         <p className={styles.adviceLine}>{advice.line}</p>
@@ -546,7 +541,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
     if (hasToken) return null
     return (
       <div className={styles.tokenHelp}>
-        <p className={styles.note}><Info size={12} /> <span>{NO_TOKEN_TEXT}</span></p>
+        <p className={styles.note}><Info size={12} /> <span>{t('graph.import.noTokenHint')}</span></p>
         <TokenEditor keys={keysThatRecheck} />
       </div>
     )
@@ -564,7 +559,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
   )
 
   return (
-    <Modal isOpen onClose={onClose} title="Import from URL" footer={footer} className={styles.dialog}>
+    <Modal isOpen onClose={onClose} title={t('graph.import.title')} footer={footer} className={styles.dialog}>
       <div className={styles.body}>
         <div className={styles.presets} role="group" aria-label={t('graph.import.quickImport')}>
           {IMPORT_PRESETS.map((p) => (
