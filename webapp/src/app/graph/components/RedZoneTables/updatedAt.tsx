@@ -19,6 +19,7 @@ import { formatNeo4jDateTime } from '../../utils/formatters'
 import { toDateMs } from '../../utils/columnFilters'
 import type { RedZoneFilterColumn } from './useRedZoneFilters'
 import styles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * The row key every Red Zone / JS Recon API returns the timestamp under.
@@ -171,15 +172,16 @@ interface ThProps {
 }
 
 /** The clickable `Updated` header. Pair with `useUpdatedAtSort`. */
-export function UpdatedAtTh({ dir, onToggle, header = UPDATED_AT_HEADER }: ThProps) {
+export function UpdatedAtTh({ dir, onToggle, header }: ThProps) {
+  const { t } = useI18n()
   return (
     <th
       className={styles.sortable}
       onClick={onToggle}
       aria-sort={dir === 'asc' ? 'ascending' : 'descending'}
-      title={`Sorted ${dir === 'desc' ? 'newest' : 'oldest'} first - click to reverse`}
+      title={t('graph.updatedAt.sortHint').replace('{direction}', dir === 'desc' ? t('graph.updatedAt.newest') : t('graph.updatedAt.oldest'))}
     >
-      {header}
+      {header ?? t('graph.updatedAt.header')}
       <span className={styles.sortArrow}>{dir === 'desc' ? '▼' : '▲'}</span>
     </th>
   )
