@@ -415,7 +415,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
               onChange={e => updateForm('apiKey', e.target.value)}
               // Inside the project form, Enter would submit the whole project.
               onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }}
-              aria-label={isJev ? `${ptype === 'jev_openrouter' ? 'OpenRouter' : 'TypeSafe'} Jev API key` : 'API key'}
+              aria-label={isJev ? `${ptype === 'jev_openrouter' ? 'OpenRouter' : 'TypeSafe'} Jev API key` : t('settings.providerApiKey')}
               placeholder={ptype === 'jev' ? 'apikey_...' : 'sk-...'}
             />
             <button
@@ -611,9 +611,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
               ))}
             </select>
             <span className="formHint">
-              Sends <code>reasoning_effort</code> to the endpoint. When disabled, nothing
-              is sent and the model&apos;s default is used. Enable only for thinking-capable
-              models; others reject a level (the agent auto-retries without it).
+              {t('settings.reasoningEffortHint')}
             </span>
           </div>
 
