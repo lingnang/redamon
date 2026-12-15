@@ -2,10 +2,12 @@
 
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '@/hooks/useTheme'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ThemeToggle.module.css'
 
 export function ThemeToggle() {
   const { resolvedTheme, toggleTheme, mounted } = useTheme()
+  const { t } = useI18n()
 
   // Avoid hydration mismatch by not rendering until mounted
   if (!mounted) {
@@ -14,7 +16,7 @@ export function ThemeToggle() {
         <span className={styles.icon}>
           <Sun size={14} />
         </span>
-        <button className={styles.toggle} aria-label="Toggle theme" disabled>
+        <button className={styles.toggle} aria-label={t('theme.toggle')} disabled>
           <span className={styles.knob} />
         </button>
         <span className={styles.icon}>
@@ -34,7 +36,7 @@ export function ThemeToggle() {
       <button
         className={styles.toggle}
         onClick={toggleTheme}
-        aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+        aria-label={isDark ? t('theme.switchToLight') : t('theme.switchToDark')}
         role="switch"
         aria-checked={isDark}
       >
