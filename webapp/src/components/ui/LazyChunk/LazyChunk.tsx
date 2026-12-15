@@ -2,6 +2,8 @@
 
 import { useCallback, useState, type ComponentType } from 'react'
 import { retryImport } from '@/app/graph/components/AIAssistantDrawer/lazyChunk'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import styles from './LazyChunk.module.css'
 
 export interface ChunkFailedProps {
@@ -14,16 +16,41 @@ export interface ChunkFailedProps {
 }
 
 /** The fallback a part of the page shows when its code could not be loaded. */
+const CHUNK_LABEL_KEYS: Readonly<Record<string, MessageKey>> = {
+  'the Data filters': 'lazyChunk.label.dataFilters',
+  'All Nodes': 'lazyChunk.label.allNodes',
+  'the Node Inspector': 'lazyChunk.label.nodeInspector',
+  'JS Recon': 'lazyChunk.label.jsRecon',
+  'this table': 'lazyChunk.label.table',
+  'Recon Delta': 'lazyChunk.label.reconDelta',
+  'the Priority Board': 'lazyChunk.label.priorityBoard',
+  'Muted Nodes': 'lazyChunk.label.mutedNodes',
+  'Mute Rules': 'lazyChunk.label.muteRules',
+  'Scans': 'lazyChunk.label.scans',
+  'the sessions': 'lazyChunk.label.sessions',
+  'the terminal': 'lazyChunk.label.terminal',
+  'the Rules of Engagement': 'lazyChunk.label.roe',
+  'the logs': 'lazyChunk.label.logs',
+  'Agent Skills': 'lazyChunk.label.agentSkills',
+  'Tradecraft': 'lazyChunk.label.tradecraft',
+  'these keys': 'lazyChunk.label.credentials',
+  'MCP Servers': 'lazyChunk.label.mcpServers',
+  'MCP Tokens': 'lazyChunk.label.mcpTokens',
+  'the API usage report': 'lazyChunk.label.apiUsageReport',
+}
+
 export function ChunkFailed({ label, retrying, failedAgain, onRetry }: ChunkFailedProps) {
+  const { t } = useI18n()
+  const translatedLabel = CHUNK_LABEL_KEYS[label] ? t(CHUNK_LABEL_KEYS[label]) : label
   return (
     <div className={styles.failed} role="alert">
-      <span>Couldn’t load {label}{failedAgain ? ' again' : ''}.</span>
+      <span>{t(failedAgain ? 'lazyChunk.loadFailedAgain' : 'lazyChunk.loadFailed').replace('{label}', translatedLabel)}</span>
       <button type="button" className="textButton" onClick={onRetry} disabled={retrying}>
-        {retrying ? 'Retrying…' : 'Retry'}
+        {retrying ? t('lazyChunk.retrying') : t('lazyChunk.retry')}
       </button>
       {failedAgain && (
         <button type="button" className="textButton" onClick={() => window.location.reload()}>
-          Reload the page
+          {t('lazyChunk.reloadPage')}
         </button>
       )}
     </div>
