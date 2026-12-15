@@ -11,12 +11,13 @@ import { formatValue, parseDraft, sameValue } from './draft'
 import { VALUE_LABELS } from './SettingField'
 import tc from '../tradecraft.module.css'
 import css from './dialog.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const KIND_LABEL: Readonly<Record<string, string>> = Object.fromEntries(KINDS.map(k => [k.id, k.label]))
 
 /** A recipe's chips in one line: its topics, then its content types. */
-export function recipeChips(r: UserRecipe): string {
-  return [r.topics.map(t => topicLabel(t)).join(', '), r.kinds.map(k => KIND_LABEL[k] ?? k).join(', ')].filter(Boolean).join(' · ')
+export function recipeChips(r: UserRecipe, translate?: (key: any) => string): string {
+  return [r.topics.map(topic => translate ? translate(`settings.focus.topic.${topic}`) : topicLabel(topic)).join(', '), r.kinds.map(kind => translate ? translate(`settings.focus.kind.${kind}`) : KIND_LABEL[kind] ?? kind).join(', ')].filter(Boolean).join(' · ')
 }
 
 /**
@@ -42,14 +43,17 @@ export function FocusDefaultsFields({ recipes, onRecipes, ...fields }: SectionFi
 
 /** The default mode as radios, each with its words. */
 function DefaultModeField({ def, value, error, onChange }: { def: SettingDef; value: unknown; error?: string; onChange: (v: unknown) => void }) {
+  const { t } = useI18n()
   const id = useId()
-  const labels = VALUE_LABELS[def.key]
+  const rawLabels = VALUE_LABELS[def.key]
+  const labels = Object.fromEntries(Object.entries(rawLabels ?? {}).map(([value, label]) => [value, t(`settings.tradecraft.enum.${def.key}.${value}` as Parameters<typeof t>[0]) || label]))
+  const fieldLabel = t(`settings.tradecraft.field.${def.key}.label` as Parameters<typeof t>[0]) || def.label
   const changed = !sameValue(parseDraft(def, value), def.default)
   return (
     <div className={css.field} data-setting={def.key}>
       <div className={css.fieldHead}>
-        <span id={id}>{def.label}</span>
-        {changed && <span className={css.changed} title="Changed from the default">● changed</span>}
+        <span id={id}>{fieldLabel}</span>
+        {changed && <span className={css.changed} title={t('settings.changedFromDefaults')}>● {t('settings.changed')}</span>}
       </div>
       <div className={css.choiceRow} role="radiogroup" aria-labelledby={id}>
         {def.values!.map(v => (
@@ -59,13 +63,14 @@ function DefaultModeField({ def, value, error, onChange }: { def: SettingDef; va
           </label>
         ))}
       </div>
-      <div className={css.fieldMeta}>{def.help} Default: {formatValue(def, def.default, labels)}.</div>
+      <div className={css.fieldMeta}>{t(`settings.tradecraft.field.${def.key}.help` as Parameters<typeof t>[0]) || def.help} {t('settings.tradecraft.defaultLabel')}: {formatValue(def, def.default, labels)}.</div>
       {error && <div className={css.fieldError} role="alert">{error}</div>}
     </div>
   )
 }
 
 function MyRecipes({ userId, recipes, onRecipes }: { userId: string; recipes: UserRecipe[]; onRecipes: (r: UserRecipe[]) => void }) {
+  const { t } = useI18n()
   const [renaming, setRenaming] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
@@ -86,25 +91,25 @@ function MyRecipes({ userId, recipes, onRecipes }: { userId: string; recipes: Us
 
   return (
     <div className={css.field}>
-      <div className={css.fieldHead}><span>My focus recipes</span></div>
+      <div className={css.fieldHead}><span>{t('settings.myFocusRecipes')}</span></div>
       {recipes.length === 0 ? (
-        <div className={css.fieldMeta}>No recipe yet. Save one from a resource&apos;s Focus section (Save as recipe); at most 50.</div>
+        <div className={css.fieldMeta}>{t('settings.noFocusRecipeYet')}</div>
       ) : (
-        <ul aria-label="My recipes" className={css.list}>
+        <ul aria-label={t('settings.myFocusRecipes')} className={css.list}>
           {recipes.map(r => (
             <li key={r.id} className={css.listRow}>
               {renaming === r.id ? (
                 <>
-                  <input aria-label={`New name of ${r.name}`} className={`textInput ${css.listGrow}`} maxLength={RECIPE_NAME_MAX} value={name} onChange={e => setName(e.target.value)} />
+                  <input aria-label={t('settings.newRecipeName').replace('{name}', r.name)} className={`textInput ${css.listGrow}`} maxLength={RECIPE_NAME_MAX} value={name} onChange={e => setName(e.target.value)} />
                   <button type="button" className="secondaryButton" disabled={busy || !name.trim()}
-                    onClick={() => edit({ rename: { id: r.id, name: name.trim() } }, "Couldn't rename the recipe")}>Save name</button>
-                  <button type="button" className="textButton" onClick={() => setRenaming(null)}>Cancel</button>
+                    onClick={() => edit({ rename: { id: r.id, name: name.trim() } }, t('settings.focus.renameRecipeFailed'))}>{t('settings.focus.saveRecipeName')}</button>
+                  <button type="button" className="textButton" onClick={() => setRenaming(null)}>{t('settings.cancel')}</button>
                 </>
               ) : (
                 <>
-                  <span className={css.listGrow}><strong>{r.name}</strong> <span className={css.fieldMeta}>{recipeChips(r)}</span></span>
-                  <button type="button" className="textButton" disabled={busy} onClick={() => { setRenaming(r.id); setName(r.name) }}>Rename</button>
-                  <button type="button" className="textButton" disabled={busy} onClick={() => edit({ delete: r.id }, "Couldn't delete the recipe")}>Delete</button>
+                  <span className={css.listGrow}><strong>{r.name}</strong> <span className={css.fieldMeta}>{recipeChips(r, t)}</span></span>
+                  <button type="button" className="textButton" disabled={busy} onClick={() => { setRenaming(r.id); setName(r.name) }}>{t('settings.rename')}</button>
+                  <button type="button" className="textButton" disabled={busy} onClick={() => edit({ delete: r.id }, t('settings.focus.deleteRecipeFailed'))}>{t('settings.delete')}</button>
                 </>
               )}
             </li>
