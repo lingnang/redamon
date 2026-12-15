@@ -31,12 +31,12 @@ function formatDate(iso: string): string {
 }
 
 /** Why a report has no narratives, from the route's `narrativesSkipped` code. */
-function skippedReason(code: string): string {
-  if (code === 'use_agent_required') return "AI narratives need Use AI agent on this project and the owner's consent to spend their credentials"
-  if (code === 'owner_model_required') return "the project's owner has not chosen a Report narratives model"
-  if (code.startsWith('agent_')) return 'the agent could not be reached'
-  if (code.startsWith('unreadable_answer')) return "the model's answer could not be read"
-  return 'the model call failed'
+function skippedReason(code: string, t: ReturnType<typeof useI18n>['t']): string {
+  if (code === 'use_agent_required') return t('reports.skipUseAgent')
+  if (code === 'owner_model_required') return t('reports.skipOwnerModel')
+  if (code.startsWith('agent_')) return t('reports.skipAgentUnavailable')
+  if (code.startsWith('unreadable_answer')) return t('reports.skipUnreadable')
+  return t('reports.skipModelFailed')
 }
 
 /** The list names the target (`targetLabel`); a row added from a generate answer carries the scope instead. */
@@ -89,22 +89,22 @@ export default function ReportsPage() {
       const report = await generate(selectedProjectId, { ownerModel })
       if (!report) return
       if (report.narrativesSkipped) {
-        toast.warning(`Report generated without AI narratives: ${skippedReason(report.narrativesSkipped)} (${report.narrativesSkipped}).`)
+        toast.warning(t('reports.generatedWithoutNarratives').replace('{reason}', skippedReason(report.narrativesSkipped, t)).replace('{code}', report.narrativesSkipped))
       } else {
-        toast.info('Report generation started')
+        toast.info(t('reports.started'))
       }
     } catch (e) {
       // The same text stays on the page as generateError.
-      toast.error(errorMessage(e, 'Failed to generate report'))
+      toast.error(errorMessage(e, t('reports.generateFailed')))
     }
   }, [generate, selectedProjectId, ownerModel, toast])
 
   const handleDelete = useCallback(async (projectId: string, reportId: string) => {
     try {
       await deleteReportAsync({ projectId, reportId })
-      toast.success('Report deleted')
+      toast.success(t('reports.deleted'))
     } catch (e) {
-      toast.error(errorMessage(e, 'Failed to delete report'))
+      toast.error(errorMessage(e, t('reports.deleteFailed')))
     }
     setDeleteConfirm(null)
   }, [deleteReportAsync, toast])
@@ -113,16 +113,16 @@ export default function ReportsPage() {
     try {
       const url = `/api/projects/${report.projectId}/reports/${report.id}`
       const res = await fetch(url)
-      if (!res.ok) throw await readApiError(res, 'Failed to download report')
+      if (!res.ok) throw await readApiError(res, t('reports.downloadFailed'))
       const blob = await res.blob()
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = `${report.title || 'report'}.html`
       a.click()
       URL.revokeObjectURL(a.href)
-      toast.success('Report downloaded')
+      toast.success(t('reports.downloaded'))
     } catch (e) {
-      toast.error(toApiError(e, 'Failed to download report').message)
+      toast.error(toApiError(e, t('reports.downloadFailed')).message)
     }
   }, [toast])
 
@@ -183,19 +183,19 @@ export default function ReportsPage() {
             <span
               className={styles.ownerModelLine}
               data-feature-model="report_narratives"
-              title="The narratives run on the project owner's Report narratives model, which only the owner changes, in their Global Settings"
+              title={t('reports.ownerModelHint')}
             >
-              Narratives model: the project owner&apos;s
+              {t('reports.ownerNarrativesModel')}
             </span>
           ) : (
-            <FeatureModelLine featureId="report_narratives" label="Narratives model" />
+            <FeatureModelLine featureId="report_narratives" label={t('reports.narrativesModel')} />
           )}
         </div>
       </div>
 
       {generateRefusal && (
         <p className={styles.readOnlyNote} role="note">
-          {generateRefusal}: you can download and open this project&apos;s reports, not generate them.
+          {generateRefusal}: {t('reports.readOnlyHint')}
         </p>
       )}
 
@@ -215,7 +215,7 @@ export default function ReportsPage() {
         // A failed list is not an empty one: "No reports generated yet" hid it.
         <div className={styles.error} role="alert">
           <AlertCircle size={13} />
-          <span>{t('reports.failed')} {errorMessage(listError, 'Failed to fetch reports')}</span>
+          <span>{t('reports.failed')} {errorMessage(listError, t('reports.failedFetch'))}</span>
         </div>
       ) : reports.length === 0 ? (
         <div className={styles.empty}>
@@ -236,7 +236,7 @@ export default function ReportsPage() {
                 <div className={styles.rowTitle}>
                   <span className={styles.reportTitle}>{report.title}</span>
                   {report.hasNarratives && (
-                    <span className={styles.narrativeBadge} title="Includes LLM-generated narratives">
+                    <span className={styles.narrativeBadge} title={t('reports.narrativesIncluded')}>
                       <Sparkles size={10} />
                       AI
                     </span>
@@ -266,37 +266,37 @@ export default function ReportsPage() {
                   {report.metrics.totalVulnerabilities != null && (
                     <>
                       <span className={styles.sep}>|</span>
-                      <span>{report.metrics.totalVulnerabilities} vulns</span>
+                      <span>{report.metrics.totalVulnerabilities} {t('reports.vulnerabilitiesShort')}</span>
                     </>
                   )}
                   {(report.metrics.criticalCount ?? 0) > 0 && (
                     <span className={styles.criticalCount}>
-                      {report.metrics.criticalCount} critical
+                      {report.metrics.criticalCount} {t('reports.critical')}
                     </span>
                   )}
                   {(report.metrics.highCount ?? 0) > 0 && (
                     <span className={styles.highCount}>
-                      {report.metrics.highCount} high
+                      {report.metrics.highCount} {t('reports.high')}
                     </span>
                   )}
                   {report.metrics.totalRemediations != null && report.metrics.totalRemediations > 0 && (
                     <>
                       <span className={styles.sep}>|</span>
-                      <span>{report.metrics.totalRemediations} remediations</span>
+                      <span>{report.metrics.totalRemediations} {t('reports.remediations')}</span>
                     </>
                   )}
                   {(report.metrics.exploitableCount ?? 0) > 0 && (
                     <>
                       <span className={styles.sep}>|</span>
-                      <span className={styles.exploitCount}>{report.metrics.exploitableCount} exploitable</span>
+                      <span className={styles.exploitCount}>{report.metrics.exploitableCount} {t('reports.exploitable')}</span>
                     </>
                   )}
                   {(report.metrics.agentVulnerabilities ?? 0) > 0 && (
                     <>
                       <span className={styles.sep}>|</span>
                       <span className={styles.agentCount} data-testid="report-agent-findings"
-                        title="Findings the RedAmon agent recorded itself; only the demonstrated ones are proven">
-                        {report.metrics.agentVulnerabilities} by the RedAmon agent · {report.metrics.agentProven ?? 0} demonstrated
+                        title={t('reports.agentFindingsTitle')}>
+                        {report.metrics.agentVulnerabilities} {t('reports.agentFindings')} · {report.metrics.agentProven ?? 0} {t('reports.demonstrated')}
                       </span>
                     </>
                   )}
@@ -306,14 +306,14 @@ export default function ReportsPage() {
                 <button
                   className={styles.actionBtn}
                   onClick={() => handleDownload(report)}
-                  title="Download report"
+                  title={t('reports.download')}
                 >
                   <Download size={14} />
                 </button>
                 <button
                   className={styles.actionBtn}
                   onClick={() => handleOpen(report)}
-                  title="Open in new tab"
+                  title={t('reports.openNewTab')}
                 >
                   <ExternalLink size={14} />
                 </button>
@@ -324,13 +324,13 @@ export default function ReportsPage() {
                       onClick={() => handleDelete(report.projectId, report.id)}
                       disabled={isDeleting}
                     >
-                      Delete
+                      {t('reports.deleteAction')}
                     </button>
                     <button
                       className={styles.confirmNo}
                       onClick={() => setDeleteConfirm(null)}
                     >
-                      Cancel
+                      {t('reports.cancel')}
                     </button>
                   </div>
                 ) : (
@@ -338,8 +338,8 @@ export default function ReportsPage() {
                     className={`${styles.actionBtn} ${styles.deleteBtn}`}
                     onClick={() => setDeleteConfirm(report.id)}
                     disabled={!!deleteRefusal}
-                    title={deleteRefusal ?? 'Delete report'}
-                    aria-label="Delete report"
+                    title={deleteRefusal ?? t('reports.delete')}
+                    aria-label={t('reports.delete')}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -350,7 +350,7 @@ export default function ReportsPage() {
           })}
           {hasNextPage && (
             <button className={styles.generateBtn} onClick={() => loadMore()} disabled={isLoadingMore}>
-              {isLoadingMore ? 'Loading...' : 'Load more'}
+              {isLoadingMore ? t('reports.loadingMore') : t('reports.loadMore')}
             </button>
           )}
         </div>
