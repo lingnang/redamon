@@ -23,6 +23,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SharedInfraRow {
   nodeId: string | null
@@ -87,6 +88,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const SharedInfraTable = memo(function SharedInfraTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<SharedInfraRow>('sharedInfra', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -121,11 +123,11 @@ export const SharedInfraTable = memo(function SharedInfraTable({ projectId }: Pr
 
   return (
     <RedZoneTableShell
-      title="Shared Infrastructure Cluster"
+      title={t('graph.redZone.sharedInfra.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search CN, ASN, IP, hostname..."
+      searchPlaceholder={t('graph.redZone.sharedInfra.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -133,20 +135,20 @@ export const SharedInfraTable = memo(function SharedInfraTable({ projectId }: Pr
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No shared-infrastructure clusters yet. Run http_probe (certificates) + port scan (ASN enrichment)."
+      emptyLabel={t('graph.redZone.sharedInfra.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Type</th>
-            <th>Cluster Key</th>
-            <th>Hosts</th>
-            <th>Hostnames</th>
-            <th>Cert CN / Issuer</th>
-            <th>TLS / Cipher</th>
-            <th>Days to expiry</th>
-            <th>ASN / Country</th>
+            <th>{t('graph.redZone.sharedInfra.header1')}</th>
+            <th>{t('graph.redZone.sharedInfra.header2')}</th>
+            <th>{t('graph.redZone.sharedInfra.header3')}</th>
+            <th>{t('graph.redZone.sharedInfra.header4')}</th>
+            <th>{t('graph.redZone.sharedInfra.header5')}</th>
+            <th>{t('graph.redZone.sharedInfra.header6')}</th>
+            <th>{t('graph.redZone.sharedInfra.header7')}</th>
+            <th>{t('graph.redZone.sharedInfra.header8')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
