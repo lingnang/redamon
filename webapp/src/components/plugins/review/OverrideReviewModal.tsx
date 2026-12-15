@@ -5,6 +5,7 @@ import { AlertTriangle, Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useAlertModal, useToast } from '@/components/ui'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import { SafeMarkdown } from '@/components/plugins/host/SafeMarkdown'
 import { TextDiff } from '@/components/plugins/host/TextDiff'
@@ -20,34 +21,34 @@ import styles from './OverrideReviewModal.module.css'
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /** Warnings above the body, from the model and the plugin's own meta. */
-function warnings(m: ReviewModel): { tone: 'warn' | 'block'; text: string }[] {
+function warnings(m: ReviewModel, t: (key: MessageKey) => string): { tone: 'warn' | 'block'; text: string }[] {
   const out: { tone: 'warn' | 'block'; text: string }[] = []
   const meta = isObj(m.meta) ? m.meta : {}
   if (meta.sessionPredatesActive === true) {
     const at = typeof meta.sessionActiveRevision === 'number' ? meta.sessionActiveRevision : m.fromRevision
-    out.push({ tone: 'warn', text: `This session ran before v${at} became active; the proposal is built on v${at}.` })
+    out.push({ tone: 'warn', text: t('pluginReview.sessionPredates').replaceAll('{revision}', String(at)) })
   }
   if (m.baseOutdated) {
     out.push({
       tone: 'warn',
-      text: `This proposal was built on v${m.fromRevision}, but v${m.activeRevision} is active now: approving it discards the changes made in v${m.activeRevision}.`,
+      text: t('pluginReview.proposalOutdated').replace('{from}', String(m.fromRevision)).replaceAll('{active}', String(m.activeRevision)),
     })
   }
-  if (m.replaces) out.push({ tone: 'warn', text: `Approving replaces v${m.replaces.revision} made by ${m.replaces.displayName}.` })
+  if (m.replaces) out.push({ tone: 'warn', text: t('pluginReview.replaces').replace('{revision}', String(m.replaces.revision)).replace('{name}', m.replaces.displayName) })
   const changed = m.parts.filter((p) => p.factoryChanged).map((p) => p.partId)
   for (const partId of changed) {
-    out.push({ tone: 'block', text: `RedAmon's factory text for ${partId} changed since this proposal. Review it again before approving.` })
+    out.push({ tone: 'block', text: t('pluginReview.factoryChangedPart').replace('{part}', partId) })
   }
   if (m.registryError) {
     // registryErrorText says whether the agent answered at all, and with which status.
     out.push({
       tone: 'block',
       text: m.registryError === 'agent_outdated'
-        ? 'The agent is older than the webapp (rebuild the agent); this cannot be approved now.'
-        : `${m.registryErrorText ?? 'The agent cannot be reached'}; this cannot be approved now.`,
+        ? t('pluginReview.agentOutdated')
+        : m.registryErrorText ? `${m.registryErrorText}; this cannot be approved now.` : t('pluginReview.agentUnreachable'),
     })
   }
-  if (m.dormantReason) out.push({ tone: 'warn', text: `This version would not be applied now: ${dormantCopy(m.dormantReason)}.` })
+  if (m.dormantReason) out.push({ tone: 'warn', text: t('pluginReview.dormant').replace('{reason}', dormantCopy(m.dormantReason)) })
   return out
 }
 
@@ -105,16 +106,16 @@ export function OverrideReviewModal({
   const approve = async () => {
     if (!model || busy) return
     const ok = await confirm(
-      'The agent will follow this text from the next message or resume in every project you own. A run already in progress keeps the text it started with.',
-      `Approve ${model.proposedLabel} of ${model.skill.displayName}?`,
-      { confirmLabel: 'Approve', size: 'default' },
+      t('pluginReview.approveConfirmBody'),
+      t('pluginReview.approveConfirmTitle').replace('{label}', model.proposedLabel).replace('{skill}', model.skill.displayName),
+      { confirmLabel: t('pluginReview.approve'), size: 'default' },
     )
     if (!ok) return
     setBusy(true)
     setApproveErrors([])
     try {
       const { revision } = await approveChangeSet(changeSetId, ownerId)
-      toast.success(`Approved v${revision} of ${model.skill.displayName}.`)
+      toast.success(t('pluginReview.approved').replace('{revision}', String(revision)).replace('{skill}', model.skill.displayName))
       onDecided('approved', revision)
     } catch (e) {
       if (e instanceof OverrideApiError) {
@@ -131,7 +132,7 @@ export function OverrideReviewModal({
 
   const reject = async () => {
     if (!model || busy) return
-    const ok = await confirm(`Reject ${model.proposedLabel}? The plugin can propose again later.`, 'Reject this proposal?', { confirmLabel: 'Reject' })
+    const ok = await confirm(t('pluginReview.rejectConfirmBody').replace('{label}', model.proposedLabel), t('pluginReview.rejectConfirmTitle'), { confirmLabel: t('pluginReview.reject') })
     if (!ok) return
     setBusy(true)
     try {
@@ -197,7 +198,7 @@ function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; s
       </div>
       <p className={styles.scope}>{model.scope.text}</p>
 
-      {warnings(model).map((w, i) => (
+      {warnings(model, t).map((w, i) => (
         <div key={i} className={w.tone === 'block' ? styles.block : styles.warn} role="alert">
           <AlertTriangle size={14} aria-hidden /> {w.text}
         </div>
