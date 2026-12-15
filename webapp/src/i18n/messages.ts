@@ -3831,6 +3831,8 @@
     'insights.cvesExploitEvidence': "CVE 与利用证据",
     'insights.cveSignalsSub': "优先查看目标上的证明，再检查值得验证的信号。",
     'insights.cveLeadNotVulnerability': "检测版本中存在 CVE 只是线索，并不代表已确认存在漏洞。",
+    'common.open': 'Open',
+    'common.open': '打开',
     'admin.navLabel': 'Identity and Access Management',
     'admin.section.users': 'Users',
     'admin.section.permissionSets': 'Permission sets',
