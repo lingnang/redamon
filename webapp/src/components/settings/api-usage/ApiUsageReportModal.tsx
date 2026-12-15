@@ -239,7 +239,7 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
   return (
     <div className={styles.report}>
       <p className={styles.summary}>
-        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true, locale)} ({formatRelative(report.finishedAt, Date.now(), locale)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0)}
+        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true, locale)} ({formatRelative(report.finishedAt, Date.now(), locale)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0, locale)}
       </p>
       {runBy && isSavedReport && <p className={styles.runBy}>{t('settings.apiUsageRunByActing').replace('{name}', runBy.name)}</p>}
 
