@@ -5281,6 +5281,19 @@
   },
 
   'zh-CN': {
+    'layout.projectSelector.selectProject': "选择项目",
+    'layout.projectSelector.noProject': "未选择项目",
+    'layout.projectSelector.serverError': "无法连接服务器：{error}。重试将重新加载页面。",
+    'layout.projectSelector.retryLoading': "重新加载项目",
+    'layout.projectSelector.projectSettings': "项目设置",
+    'layout.projectSelector.shareProject': "共享此项目",
+    'layout.projectSelector.shareProjectNamed': "共享 {name}",
+    'layout.projectSelector.projects': "项目",
+    'layout.projectSelector.selectUser': "请选择用户以查看项目",
+    'layout.projectSelector.noProjects': "暂无项目",
+    'layout.projectSelector.newProject': "新建项目",
+    'layout.projectSelector.manageProjects': "管理项目",
+
     'settings.mcpTokens.learnMoreKaliShell': '在此使用 Shell 意味着什么',
 
     'settings.mcpTokens.and': '和',
