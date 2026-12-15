@@ -30,7 +30,9 @@ const PANEL_ID = 'ai-navigator-panel'
 type PanelProps = ComponentProps<typeof NavigatorPanelComponent>
 
 /** The panel's frame around the Retry, where the panel would be, so it can still be closed. */
-const PanelFailed: ChunkFallback<PanelProps> = ({ props, ...failed }) => (
+const PanelFailed: ChunkFallback<PanelProps> = ({ props, ...failed }) => {
+  const { t } = useI18n()
+  return (
   <div id={props.id} role="dialog" aria-modal="false" aria-label={t('navigator.panelTitle')} className={styles.panel} style={props.style}
     data-testid="navigator-panel">
     <header className={styles.header}>
@@ -40,7 +42,8 @@ const PanelFailed: ChunkFallback<PanelProps> = ({ props, ...failed }) => (
     </header>
     <div className={styles.body}><ChunkFailed {...failed} /></div>
   </div>
-)
+  )
+}
 
 // The panel, its markdown and its views are a chunk of their own: every page carries the launcher,
 // and the panel is fetched when the launcher is pointed at or focused, or on the first open. One
