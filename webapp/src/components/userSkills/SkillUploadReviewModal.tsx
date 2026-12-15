@@ -53,7 +53,6 @@ const PREVIEW_LINES = 60
 
 export const CREDENTIALS_TEXT = 'This file holds a key or token, so it was not sent to the model. Type the name and description.'
 export const AI_FAILED_TEXT = 'The AI could not write this one. Type it, or try again.'
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const sizeMb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)
 const tooLargeText = (bytes: number, t: ReturnType<typeof useI18n>['t']) =>
   t('settings.skillUpload.batchTooLarge').replace('{size}', sizeMb(bytes))
