@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react'
 import { useOptionalAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** A notice as the sign-in answers it (lib/authz/accountNotices.ts NoticeView). */
 export type AccountNoticeView =
@@ -65,13 +66,13 @@ export type AccountNoticeView =
 
 type Alerts = ReturnType<typeof useOptionalAlertModal>
 
-const TITLES: Record<AccountNoticeView['type'], string> = {
-  credentials_reset: 'Your password was reset',
-  email_changed: 'Your sign-in email was changed',
-  acted_as: 'An administrator acted as you',
-  break_glass: 'Root opened break-glass access to your project',
-  schedule_paused: 'A scan schedule on your project paused',
-  project_transfer: 'A project changed owner',
+const TITLE_KEYS: Record<AccountNoticeView['type'], string> = {
+  credentials_reset: 'auth.notice.title.credentialsReset',
+  email_changed: 'auth.notice.title.emailChanged',
+  acted_as: 'auth.notice.title.actedAs',
+  break_glass: 'auth.notice.title.breakGlass',
+  schedule_paused: 'auth.notice.title.schedulePaused',
+  project_transfer: 'auth.notice.title.projectTransfer',
 }
 
 function isView(v: unknown): v is AccountNoticeView {
@@ -116,49 +117,64 @@ export function readNoticeViews(value: unknown): AccountNoticeView[] {
  * What the person reads. Whoever resets a password can sign in with it first, so the notice
  * names who did it and when, and says what to do if it was not expected (feature document §7.1).
  */
-export function noticeMessage(n: AccountNoticeView): string {
+export function noticeMessage(n: AccountNoticeView, translate?: (key: string) => string): string {
+  const t = (key: string, fallback: string, values: Record<string, string> = {}) => {
+    let result = translate ? translate(key) : fallback
+    for (const [name, value] of Object.entries(values)) result = result.replace(`{${name}}`, value)
+    return result
+  }
   const when = new Date(n.at).toLocaleString()
   if (n.type === 'email_changed') {
-    // Whoever changes the sign-in email can then have a reset link or password sent their way.
-    const who = n.self ? 'You changed your sign-in email' : `${n.by.name} (${n.by.email}) changed your sign-in email`
-    return `${who} from ${n.from} to ${n.to} on ${when}. `
-      + 'If you did not ask for this, tell your administrator: you now sign in with the new address.'
+    const who = n.self ? '' : `${n.by.name} (${n.by.email})`
+    const body = n.self
+      ? t('auth.notice.emailChanged.self', 'You changed your sign-in email from {from} to {to} on {when}.', { from: n.from, to: n.to, when })
+      : t('auth.notice.emailChanged.other', '{who} changed your sign-in email from {from} to {to} on {when}.', { who, from: n.from, to: n.to, when })
+    return body + ' ' + t('auth.notice.emailChanged.guidance', 'If you did not ask for this, tell your administrator: you now sign in with the new address.')
   }
   if (n.type === 'acted_as') {
-    // Acting as someone is taking over their account for a while (feature document §4.7): say who, when, why.
-    const why = n.reason ? `Reason: ${n.reason}.` : 'No reason was given.'
-    return `${n.by.name} (${n.by.email}) acted as you on ${when}, for up to ${n.durationMinutes} min, using your account and API keys. ${why} `
-      + 'If you did not expect this, tell your administrator. My account lists when it started and ended.'
+    const why = n.reason
+      ? t('auth.notice.reason', 'Reason: {reason}.', { reason: n.reason })
+      : t('auth.notice.noReason', 'No reason was given.')
+    return t('auth.notice.actedAs.body', '{who} acted as you on {when}, for up to {minutes} min, using your account and API keys. {why}', {
+      who: `${n.by.name} (${n.by.email})`, when, minutes: String(n.durationMinutes), why,
+    }) + ' ' + t('auth.notice.actedAs.guidance', 'If you did not expect this, tell your administrator. My account lists when it started and ended.')
   }
   if (n.type === 'break_glass') {
-    // Break-glass reads everything a project holds, raw data included (feature document §4.5): say who, when, why.
-    return `${n.by.name} (${n.by.email}), the instance's Root, opened break-glass access to your project "${n.project.name}" on ${when}, `
-      + `for up to ${n.durationMinutes} min: read access to everything in it, raw data and files included. Reason: ${n.reason}. `
-      + "The project's Activity page lists it."
+    return t('auth.notice.breakGlass.body', '{who}, the instance’s Root, opened break-glass access to your project “{project}” on {when}, for up to {minutes} min: read access to everything in it, raw data and files included. Reason: {reason}.', {
+      who: `${n.by.name} (${n.by.email})`, project: n.project.name, when, minutes: String(n.durationMinutes), reason: n.reason,
+    }) + ' ' + t('auth.notice.breakGlass.activity', 'The project’s Activity page lists it.')
   }
   if (n.type === 'schedule_paused') {
-    // A schedule runs as the person who set it up; it never moves to someone else on its own (D-13).
-    const who = n.by.name || n.by.email ? `${n.by.name || n.by.email}${n.by.name && n.by.email ? ` (${n.by.email})` : ''}` : 'The person it ran as'
-    const which = n.schedule.label ? `"${n.schedule.label}"` : 'A scan schedule'
-    return `${which} on your project "${n.project.name}" paused on ${when}: ${who} no longer has access to the project, `
-      + 'and the schedule ran as them. It stays paused until you or a co-owner confirm it in the Scans tab; '
-      + 'it then runs as whoever confirms it.'
+    const who = n.by.name || n.by.email
+      ? `${n.by.name || n.by.email}${n.by.name && n.by.email ? ` (${n.by.email})` : ''}`
+      : t('auth.notice.schedulePaused.unknownPerson', 'The person it ran as')
+    const which = n.schedule.label || t('auth.notice.schedulePaused.unnamed', 'A scan schedule')
+    return t('auth.notice.schedulePaused.body', '{schedule} on your project “{project}” paused on {when}: {who} no longer has access to the project, and the schedule ran as them. It stays paused until you or a co-owner confirm it in the Scans tab; it then runs as whoever confirms it.', {
+      schedule: which, project: n.project.name, when, who,
+    })
   }
   if (n.type === 'project_transfer') {
     const who = `${n.by.name || n.by.email}${n.by.name && n.by.email ? ` (${n.by.email})` : ''}`
     if (n.direction === 'given') {
-      return `You gave your project "${n.project.name}" to ${who} on ${when}. `
-        + (n.oldOwnerRole === 'co-owner' ? 'You stay on it as a co-owner.' : 'You no longer have access to it.')
+      return t('auth.notice.projectTransfer.given', 'You gave your project “{project}” to {who} on {when}.', { project: n.project.name, who, when })
+        + ' ' + (n.oldOwnerRole === 'co-owner'
+          ? t('auth.notice.projectTransfer.coOwner', 'You stay on it as a co-owner.')
+          : t('auth.notice.projectTransfer.left', 'You no longer have access to it.'))
     }
     const repick = n.cleared > 0
-      ? ` ${n.cleared} setting${n.cleared === 1 ? '' : 's'} that used ${who}'s own providers, templates or token were cleared: the project shows which, to re-pick.`
+      ? t('auth.notice.projectTransfer.repick', '{count} setting(s) that used {who}’s own providers, templates or token were cleared: the project shows which, to re-pick.', { count: String(n.cleared), who })
       : ''
-    return `${who} gave you the project "${n.project.name}" on ${when}: you own it now, and its scans and agent runs use your keys.${repick}`
+    return t('auth.notice.projectTransfer.received', '{who} gave you the project “{project}” on {when}: you own it now, and its scans and agent runs use your keys.', { who, project: n.project.name, when }) + (repick ? ' ' + repick : '')
   }
-  const how = n.mode === 'link' ? 'with a reset link' : 'with a temporary password'
-  const why = n.reason ? `Reason: ${n.reason}.` : 'No reason was given.'
-  return `${n.by.name} (${n.by.email}) reset your password ${how} on ${when}. ${why} `
-    + 'If you did not ask for this, tell your administrator: whoever resets a password can sign in with it before you do.'
+  const how = n.mode === 'link'
+    ? t('auth.notice.passwordReset.link', 'with a reset link')
+    : t('auth.notice.passwordReset.temporary', 'with a temporary password')
+  const why = n.reason
+    ? t('auth.notice.reason', 'Reason: {reason}.', { reason: n.reason })
+    : t('auth.notice.noReason', 'No reason was given.')
+  return t('auth.notice.passwordReset.body', '{who} reset your password {how} on {when}. {why}', {
+    who: `${n.by.name} (${n.by.email})`, how, when, why,
+  }) + ' ' + t('auth.notice.passwordReset.guidance', 'If you did not ask for this, tell your administrator: whoever resets a password can sign in with it before you do.')
 }
 
 /**
@@ -166,13 +182,14 @@ export function noticeMessage(n: AccountNoticeView): string {
  * has closed them all. Outside the dialog provider it resolves at once: a notice never blocks a
  * sign-in (the account's activity list keeps it).
  */
-export async function showPendingNotices(alerts: Alerts, value: unknown): Promise<void> {
+export async function showPendingNotices(alerts: Alerts, value: unknown, translate?: (key: string) => string): Promise<void> {
   if (!alerts) return
-  for (const n of readNoticeViews(value)) await alerts.alertWarning(noticeMessage(n), TITLES[n.type])
+  for (const n of readNoticeViews(value)) await alerts.alertWarning(noticeMessage(n, translate), translate ? translate(TITLE_KEYS[n.type]) : ({ credentials_reset: 'Your password was reset', email_changed: 'Your sign-in email was changed', acted_as: 'An administrator acted as you', break_glass: 'Root opened break-glass access to your project', schedule_paused: 'A scan schedule on your project paused', project_transfer: 'A project changed owner' }[n.type]))
 }
 
 /** `showPendingNotices` bound to the app's dialog: for the pages that sign a person in (step 2.10). */
 export function usePendingNotices(): (value: unknown) => Promise<void> {
   const alerts = useOptionalAlertModal()
-  return useCallback((value: unknown) => showPendingNotices(alerts, value), [alerts])
+  const { t } = useI18n()
+  return useCallback((value: unknown) => showPendingNotices(alerts, value, t), [alerts, t])
 }
