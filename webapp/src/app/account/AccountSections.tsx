@@ -290,6 +290,7 @@ const when = (iso: string) => new Date(iso).toLocaleString()
 const byText = (by: { name: string; email: string } | null, t: ReturnType<typeof useI18n>['t']) => (by ? ` ${t('account.by')} ${by.name ? `${by.name} (${by.email})` : by.email}` : '')
 
 export function ActivitySection() {
+  const { t } = useI18n()
   const [state, setState] = useState<
     { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; notices: NoticeItem[]; events: EventItem[] }
   >({ kind: 'loading' })
