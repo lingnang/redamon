@@ -25,6 +25,7 @@ import {
   type TrafficDetail,
 } from './hooks/useTrafficData'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const SORT_COLUMNS = new Set(['startedAt', 'statusCode', 'host', 'tool', 'method', 'respBodySize', 'responseTimeMs', 'source'])
 
@@ -68,6 +69,7 @@ function toCurl(d: TrafficDetail): string {
 }
 
 export default function TrafficPage() {
+  const { t } = useI18n()
   const { projectId, isLoading: projectLoading } = useProject()
   const router = useRouter()
 
@@ -76,12 +78,12 @@ export default function TrafficPage() {
       <div className={styles.page}>
         <div className={styles.noProject}>
           <Network size={48} strokeWidth={1.5} />
-          <div className={styles.noProjectTitle}>No Project Selected</div>
+          <div className={styles.noProjectTitle}>{t('traffic.noProject')}</div>
           <div className={styles.noProjectText}>
-            Select a project from the header to view captured HTTP traffic.
+            {t('traffic.selectProject')}
           </div>
           <button className="primaryButton" onClick={() => router.push('/projects')}>
-            Go to Projects
+            {t('traffic.goProjects')}
           </button>
         </div>
       </div>
@@ -94,6 +96,7 @@ export default function TrafficPage() {
 }
 
 function TrafficBody() {
+  const { t } = useI18n()
   const { projectId, userId, currentProject } = useProject()
   const canManageCapture = useCan('platform:traffic_capture')
   // A read share with Raw data & files reads and exports the owner's traffic and deletes none (4.11).
@@ -116,8 +119,8 @@ function TrafficBody() {
 
   const copyWithToast = useCallback((text: string, what: string) => {
     copyText(text || '').then(
-      () => toast.success(`Copied ${what}`),
-      () => toast.error(`Could not copy ${what}`),
+      () => toast.success(`${t('traffic.copied')} ${what}`),
+      () => toast.error(`${t('traffic.couldNotCopy')} ${what}`),
     )
   }, [toast])
   const { dangerConfirm } = useAlertModal()
@@ -136,23 +139,23 @@ function TrafficBody() {
 
   const handleDeleteSelected = useCallback(async () => {
     if (selected.size === 0) return
-    const ok = await dangerConfirm(`Delete ${selected.size} selected transaction(s)? This cannot be undone.`, 'Delete traffic')
+    const ok = await dangerConfirm(t('traffic.confirmDeleteSelected').replace('{count}', String(selected.size)), t('traffic.deleteTraffic'))
     if (!ok) return
     try {
       const r = await del.mutateAsync({ ids: [...selected] })
       setSelected(new Set())
-      toast.success(`Deleted ${r.deleted} transaction(s)`)
-    } catch (err) { toast.error(errorMessage(err, 'Delete failed')) }
+      toast.success(t('traffic.deletedCount').replace('{count}', String(r.deleted)))
+    } catch (err) { toast.error(errorMessage(err, t('traffic.deleteFailed'))) }
   }, [selected, dangerConfirm, del, toast])
 
   const handleDeleteAllMatching = useCallback(async () => {
-    const ok = await dangerConfirm('Delete ALL transactions matching the current filters? This cannot be undone.', 'Delete all matching')
+    const ok = await dangerConfirm(t('traffic.confirmDeleteAll'), t('traffic.deleteAllMatching'))
     if (!ok) return
     try {
       const r = await del.mutateAsync({ filter: trafficFilterPayload(filters) })
       setSelected(new Set())
-      toast.success(`Deleted ${r.deleted} transaction(s)`)
-    } catch (err) { toast.error(errorMessage(err, 'Delete failed')) }
+      toast.success(t('traffic.deletedCount').replace('{count}', String(r.deleted)))
+    } catch (err) { toast.error(errorMessage(err, t('traffic.deleteFailed'))) }
   }, [filters, dangerConfirm, del, toast])
 
   // Any filter change resets to the first page.
@@ -211,13 +214,13 @@ function TrafficBody() {
         <div className={styles.title}>
           <Network size={18} /> TrafficMind
         </div>
-        <span className={styles.subtitle}>Captured HTTP transactions</span>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/TrafficMind" title="Open TrafficMind wiki page" />
+        <span className={styles.subtitle}>{t('traffic.capturedTransactions')}</span>
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/TrafficMind" title={t('traffic.openWiki')} />
         <div className={styles.spacer} />
         {projectId && (
           <TrafficCaptureStatus key={statusRead} projectId={projectId} projectName={currentProject?.name} />
         )}
-        <span className={styles.count}>{total.toLocaleString()} transactions</span>
+        <span className={styles.count}>{total.toLocaleString()} {t('traffic.transactions')}</span>
         <a className={styles.pageBtn} href={exportUrl('csv')}>Export CSV</a>
         <a className={styles.pageBtn} href={exportUrl('json')}>Export JSON</a>
         {selected.size > 0 && (
@@ -229,8 +232,8 @@ function TrafficBody() {
             title={deleteRefusal ?? undefined}>Delete all matching</button>
         )}
         {canManageCapture && (
-          <button className={styles.settingsBtn} onClick={() => setSettingsOpen(true)} title="TrafficMind global settings">
-            <Settings size={15} /> Settings
+          <button className={styles.settingsBtn} onClick={() => setSettingsOpen(true)} title={t('traffic.globalSettings')}>
+            <Settings size={15} /> {t('traffic.settings')}
           </button>
         )}
       </div>
@@ -247,54 +250,54 @@ function TrafficBody() {
       {/* Filters */}
       <div className={styles.filters}>
         <div className={styles.field}>
-          <label>From</label>
+          <label>{t('traffic.from')}</label>
           <input className={styles.input} type="date" value={filters.from}
             onChange={e => patch({ from: e.target.value })} />
         </div>
         <div className={styles.field}>
-          <label>To</label>
+          <label>{t('traffic.to')}</label>
           <input className={styles.input} type="date" value={filters.to}
             onChange={e => patch({ to: e.target.value })} />
         </div>
         <div className={styles.field}>
-          <label>Source</label>
+          <label>{t('traffic.source')}</label>
           <select className={styles.select} value={filters.source}
             onChange={e => patch({ source: e.target.value })}>
-            <option value="both">Both</option>
-            <option value="recon">Recon</option>
-            <option value="agent">Agent</option>
-            <option value="operator">Operator</option>
+            <option value="both">{t('traffic.both')}</option>
+            <option value="recon">{t('traffic.recon')}</option>
+            <option value="agent">{t('traffic.agent')}</option>
+            <option value="operator">{t('traffic.operator')}</option>
           </select>
         </div>
         <div className={styles.field}>
-          <label>Tool</label>
+          <label>{t('traffic.tool')}</label>
           <select className={styles.select} value={filters.tool[0] || ''}
             onChange={e => patch({ tool: e.target.value ? [e.target.value] : [] })}>
-            <option value="">All</option>
+            <option value="">{t('traffic.all')}</option>
             {(facets.data?.tools ?? []).map(t => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
         <div className={styles.field}>
-          <label>Host</label>
+          <label>{t('traffic.host')}</label>
           <select className={styles.select} value={filters.host}
             onChange={e => patch({ host: e.target.value })}>
-            <option value="">All</option>
+            <option value="">{t('traffic.all')}</option>
             {(facets.data?.hosts ?? []).map(h => <option key={h} value={h}>{h}</option>)}
           </select>
         </div>
         <div className={styles.field}>
-          <label>Method</label>
+          <label>{t('traffic.method')}</label>
           <select className={styles.select} value={filters.method}
             onChange={e => patch({ method: e.target.value })}>
-            <option value="">All</option>
+            <option value="">{t('traffic.all')}</option>
             {['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'].map(m => <option key={m} value={m}>{m}</option>)}
           </select>
         </div>
         <div className={styles.field}>
-          <label>Status</label>
+          <label>{t('traffic.status')}</label>
           <select className={styles.select} value={filters.statusClass}
             onChange={e => patch({ statusClass: e.target.value })}>
-            <option value="">All</option>
+            <option value="">{t('traffic.all')}</option>
             <option value="2xx">2xx</option>
             <option value="3xx">3xx</option>
             <option value="4xx">4xx</option>
@@ -302,23 +305,23 @@ function TrafficBody() {
           </select>
         </div>
         <div className={styles.field}>
-          <label>Run</label>
+          <label>{t('traffic.run')}</label>
           <select className={styles.select} value={filters.runId}
             onChange={e => patch({ runId: e.target.value })}>
-            <option value="">All</option>
+            <option value="">{t('traffic.all')}</option>
             {(facets.data?.runs ?? []).map(r => <option key={r} value={r}>{r.slice(0, 8)}</option>)}
           </select>
         </div>
         <div className={styles.field}>
-          <label>Search URL</label>
-          <input className={styles.input} type="text" placeholder="host / path"
+          <label>{t('traffic.searchUrl')}</label>
+          <input className={styles.input} type="text" placeholder={t('traffic.hostPath')}
             value={search.q} onChange={e => { const q = e.target.value; setSearch(s => ({ ...s, q })) }} />
         </div>
         <div className={styles.field}>
-          <label>Search bodies</label>
-          <input className={styles.input} type="text" placeholder="stack trace, AKIA…"
+          <label>{t('traffic.searchBodies')}</label>
+          <input className={styles.input} type="text" placeholder={t('traffic.searchBodyPlaceholder')}
             value={search.bodyq} onChange={e => { const bodyq = e.target.value; setSearch(s => ({ ...s, bodyq })) }}
-            title="Full-text search over response bodies (Google-style: quotes, -exclude)" />
+            title={t('traffic.searchBodiesHint')} />
         </div>
 
         <div className={styles.toggles}>
@@ -334,12 +337,12 @@ function TrafficBody() {
 
         {activeFilterCount > 0 && (
           <button className={styles.clearBtn} onClick={clearFilters}>
-            Clear ({activeFilterCount})
+            {t('traffic.clear')} ({activeFilterCount})
           </button>
         )}
         {facets.isError && (
           <span className={styles.facetsError} role="status">
-            Filter options unavailable: {errorMessage(facets.error, 'Failed to load facets')}
+            {t('traffic.filterOptionsUnavailable)} {errorMessage(facets.error, t('traffic.loadFacetsFailed'))}
           </span>
         )}
       </div>
@@ -359,17 +362,17 @@ function TrafficBody() {
                     return next
                   })} />
               </th>
-              <th className={styles.sortable} onClick={() => toggleSort('startedAt')}>Time{filters.sort === 'startedAt' ? (filters.dir === 'desc' ? ' ↓' : ' ↑') : ''}</th>
-              <th className={styles.sortable} onClick={() => toggleSort('source')}>Source</th>
-              <th className={styles.sortable} onClick={() => toggleSort('tool')}>Tool</th>
-              <th className={styles.sortable} onClick={() => toggleSort('method')}>Method</th>
-              <th className={styles.sortable} onClick={() => toggleSort('host')}>Host</th>
-              <th>Path</th>
-              <th className={styles.sortable} onClick={() => toggleSort('statusCode')}>Status</th>
-              <th className={styles.sortable} onClick={() => toggleSort('respBodySize')}>Length</th>
-              <th className={styles.sortable} onClick={() => toggleSort('responseTimeMs')}>Time (ms)</th>
-              <th>Flags</th>
-              <th aria-label="Details"></th>
+              <th className={styles.sortable} onClick={() => toggleSort('startedAt')}>{t('traffic.time')}{filters.sort === 'startedAt' ? (filters.dir === 'desc' ? ' ↓' : ' ↑') : ''}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('source')}>{t('traffic.source')}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('tool')}>{t('traffic.tool')}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('method')}>{t('traffic.method')}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('host')}>{t('traffic.host')}</th>
+              <th>{t('traffic.path')}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('statusCode')}>{t('traffic.status')}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('respBodySize')}>{t('traffic.length')}</th>
+              <th className={styles.sortable} onClick={() => toggleSort('responseTimeMs')}>{t('traffic.timeMs')}</th>
+              <th>{t('traffic.flags')}</th>
+              <th aria-label={t('traffic.details')}></th>
             </tr>
           </thead>
           <tbody>
@@ -431,8 +434,8 @@ function TrafficBody() {
                   <button
                     type="button"
                     className={styles.detailBtn}
-                    aria-label="Open request/response detail"
-                    title="Open detail"
+                    aria-label={t('traffic.openTransactionDetail')}
+                    title={t('traffic.openDetail')}
                     onClick={e => { e.stopPropagation(); setSelectedId(r.id) }}
                   >
                     <PanelRightOpen size={18} />
@@ -443,15 +446,15 @@ function TrafficBody() {
           </tbody>
         </table>
 
-        {list.isLoading && <div className={styles.loading}>Loading…</div>}
+        {list.isLoading && <div className={styles.loading}>{t('traffic.loading')}</div>}
         {list.isError && (
           <div className={styles.listError} role="alert">
-            Could not load traffic: {errorMessage(list.error, 'Failed to list traffic')}
+            {t('traffic.couldNotLoad')} {errorMessage(list.error, t('traffic.listFailed'))}
           </div>
         )}
         {!list.isLoading && !list.isError && rows.length === 0 && (
           <div className={styles.empty}>
-            No captured traffic yet. Enable capture on the project and run a recon scan.
+            {t('traffic.empty')}
           </div>
         )}
       </div>
@@ -459,13 +462,13 @@ function TrafficBody() {
       {/* Pagination */}
       <div className={styles.pagination}>
         <button className={styles.pageBtn} disabled={filters.page <= 0}
-          onClick={() => patch({ page: filters.page - 1 })}>Prev</button>
-        <span className={styles.pageInfo}>Page {filters.page + 1} of {pageCount}</span>
+          onClick={() => patch({ page: filters.page - 1 })}>{t('traffic.prev')}</button>
+        <span className={styles.pageInfo}>{t('traffic.page')} {filters.page + 1} {t('traffic.of')} {pageCount}</span>
         <button className={styles.pageBtn} disabled={filters.page + 1 >= pageCount}
-          onClick={() => patch({ page: filters.page + 1 })}>Next</button>
+          onClick={() => patch({ page: filters.page + 1 })}>{t('traffic.next')}</button>
         <select className={styles.select} value={filters.pageSize}
           onChange={e => patch({ pageSize: parseInt(e.target.value, 10) })}>
-          {[25, 50, 100, 200].map(s => <option key={s} value={s}>{s} / page</option>)}
+          {[25, 50, 100, 200].map(s => <option key={s} value={s}>{s} / {t('traffic.perPage')}</option>)}
         </select>
       </div>
 
@@ -478,9 +481,9 @@ function TrafficBody() {
         width={`${drawerWidth}px`}
         resizable
         onResize={setDrawerWidth}
-        title="Transaction detail"
+        title={t('traffic.transactionDetail')}
       >
-        {detail.isLoading && <div className={styles.loading}>Loading…</div>}
+        {detail.isLoading && <div className={styles.loading}>{t('traffic.loading')}</div>}
         {detail.isError && (
           <div className={styles.listError} role="alert">
             Could not load this transaction: {errorMessage(detail.error, 'Failed to load transaction')}
@@ -490,35 +493,35 @@ function TrafficBody() {
           <div className={styles.detail}>
             <div className={styles.detailSection}>
               <div className={styles.sectionHead}>
-                <span className={styles.detailLabel}>Request</span>
-                <button className={styles.copyBtn} onClick={() => copyWithToast(toCurl(detail.data as TrafficDetail), 'curl command')}>
-                  <Copy size={13} /> Copy as curl
+                <span className={styles.detailLabel}>{t('traffic.request')}</span>
+                <button className={styles.copyBtn} onClick={() => copyWithToast(toCurl(detail.data as TrafficDetail), t('traffic.curlCommand'))}>
+                  <Copy size={13} /> {t('traffic.copyCurl')}
                 </button>
               </div>
               <dl className={styles.kv}>
-                <dt>URL</dt>
+                <dt>{t('traffic.url')}</dt>
                 <dd className={styles.mono}>
                   <span className={styles.urlText}>{fullUrl(detail.data as TrafficDetail)}</span>
-                  <button className={styles.iconCopy} title="Copy URL" aria-label="Copy URL"
-                    onClick={() => copyWithToast(fullUrl(detail.data as TrafficDetail), 'URL')}>
+                  <button className={styles.iconCopy} title={t('traffic.copyUrl')} aria-label={t('traffic.copyUrl')}
+                    onClick={() => copyWithToast(fullUrl(detail.data as TrafficDetail), t('traffic.url'))}>
                     <Copy size={13} />
                   </button>
                 </dd>
-                <dt>Method</dt><dd className={styles.mono}>{detail.data.method}</dd>
-                <dt>Source</dt><dd>{detail.data.source}{detail.data.tool ? ` · ${detail.data.tool}` : ''}</dd>
-                {detail.data.runId && (<><dt>Run</dt><dd className={styles.mono}>{detail.data.runId}</dd></>)}
-                {detail.data.sessionId && (<><dt>Session</dt><dd className={styles.mono}>{detail.data.sessionId}</dd></>)}
-                {detail.data.targetIp && (<><dt>Target IP</dt><dd className={styles.mono}>{detail.data.targetIp}</dd></>)}
-                {detail.data.tlsVersion && (<><dt>TLS</dt><dd>{detail.data.tlsVersion}</dd></>)}
+                <dt>{t('traffic.method')}</dt><dd className={styles.mono}>{detail.data.method}</dd>
+                <dt>{t('traffic.source')}</dt><dd>{detail.data.source}{detail.data.tool ? ` · ${detail.data.tool}` : ''}</dd>
+                {detail.data.runId && (<><dt>{t('traffic.run')}</dt><dd className={styles.mono}>{detail.data.runId}</dd></>)}
+                {detail.data.sessionId && (<><dt>{t('traffic.session')}</dt><dd className={styles.mono}>{detail.data.sessionId}</dd></>)}
+                {detail.data.targetIp && (<><dt>{t('traffic.targetIp')}</dt><dd className={styles.mono}>{detail.data.targetIp}</dd></>)}
+                {detail.data.tlsVersion && (<><dt>{t('traffic.tls')}</dt><dd>{detail.data.tlsVersion}</dd></>)}
               </dl>
             </div>
 
             {detail.data.reqHeaders && Object.keys(detail.data.reqHeaders).length > 0 && (
               <div className={styles.detailSection}>
                 <div className={styles.sectionHead}>
-                  <span className={styles.detailLabel}>Request headers</span>
-                  <button className={styles.iconCopy} title="Copy request headers" aria-label="Copy request headers"
-                    onClick={() => copyWithToast(JSON.stringify(detail.data!.reqHeaders ?? {}, null, 2), 'request headers')}>
+                  <span className={styles.detailLabel}>{t('traffic.requestHeaders')}</span>
+                  <button className={styles.iconCopy} title={t('traffic.copyRequestHeaders')} aria-label={t('traffic.copyRequestHeaders')}
+                    onClick={() => copyWithToast(JSON.stringify(detail.data!.reqHeaders ?? {}, null, 2), t('traffic.requestHeadersLower'))}>
                     <Copy size={13} />
                   </button>
                 </div>
@@ -529,9 +532,9 @@ function TrafficBody() {
             {detail.data.reqBody && (
               <div className={styles.detailSection}>
                 <div className={styles.sectionHead}>
-                  <span className={styles.detailLabel}>Request body</span>
-                  <button className={styles.iconCopy} title="Copy request body" aria-label="Copy request body"
-                    onClick={() => copyWithToast(detail.data!.reqBody ?? '', 'request body')}>
+                  <span className={styles.detailLabel}>{t('traffic.requestBody')}</span>
+                  <button className={styles.iconCopy} title={t('traffic.copyRequestBody')} aria-label={t('traffic.copyRequestBody')}
+                    onClick={() => copyWithToast(detail.data!.reqBody ?? '', t('traffic.requestBodyLower'))}>
                     <Copy size={13} />
                   </button>
                 </div>
@@ -542,30 +545,30 @@ function TrafficBody() {
 
             <div className={styles.detailSection}>
               <div className={styles.detailLabel}>
-                Response - {detail.data.statusCode ?? (detail.data.blocked ? 'blocked' : 'no status')}
+                {t('traffic.response')} - {detail.data.statusCode ?? (detail.data.blocked ? t('traffic.blocked') : t('traffic.noStatus'))}
                 {' · '}{fmtBytes(detail.data.respBodySize)}
                 {detail.data.respContentType ? ` · ${detail.data.respContentType}` : ''}
               </div>
               <div className={styles.sectionHead}>
-                <span className={styles.detailLabel}>Response headers</span>
-                <button className={styles.iconCopy} title="Copy response headers" aria-label="Copy response headers"
-                  onClick={() => copyWithToast(JSON.stringify(detail.data!.respHeaders ?? {}, null, 2), 'response headers')}>
+                <span className={styles.detailLabel}>{t('traffic.responseHeaders')}</span>
+                <button className={styles.iconCopy} title={t('traffic.copyResponseHeaders')} aria-label={t('traffic.copyResponseHeaders')}
+                  onClick={() => copyWithToast(JSON.stringify(detail.data!.respHeaders ?? {}, null, 2), t('traffic.responseHeadersLower'))}>
                   <Copy size={13} />
                 </button>
               </div>
               <pre className={styles.pre}>{JSON.stringify(detail.data.respHeaders ?? {}, null, 2)}</pre>
               <div className={styles.sectionHead}>
                 <span className={styles.detailLabel}>
-                  Response body{detail.data.respBodyRef ? ' (offloaded - Phase 1)' : ''}
+                  {t('traffic.responseBody')}{detail.data.respBodyRef ? ' (offloaded - Phase 1)' : ''}
                 </span>
-                <button className={styles.iconCopy} title="Copy response body" aria-label="Copy response body"
+                <button className={styles.iconCopy} title={t('traffic.copyResponseBody')} aria-label={t('traffic.copyResponseBody')}
                   disabled={!detail.data.respBody}
-                  onClick={() => copyWithToast(detail.data!.respBody ?? '', 'response body')}>
+                  onClick={() => copyWithToast(detail.data!.respBody ?? '', t('traffic.responseBodyLower'))}>
                   <Copy size={13} />
                 </button>
               </div>
               {/* Rendered as inert text - never HTML. Captured bodies are attacker-controlled (§15.6). */}
-              <pre className={styles.pre}>{detail.data.respBody ?? (detail.data.respBodyRef ? '[body stored on disk]' : '[no body]')}</pre>
+              <pre className={styles.pre}>{detail.data.respBody ?? (detail.data.respBodyRef ? t('traffic.bodyOnDisk') : t('traffic.noBody'))}</pre>
             </div>
           </div>
         )}
