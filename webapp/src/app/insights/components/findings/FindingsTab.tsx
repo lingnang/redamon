@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { InsightsSummary } from '@/lib/insights/types'
 import { cx } from '../../ui/cx'
@@ -19,6 +20,7 @@ export function FindingsTab({ projectId, s, rows, boardState, boardTotal, leadsK
   boardTotal: number; leadsKnown: boolean; state: InsightsState; set: (p: StatePatch, o?: { replace?: boolean }) => void
   onOpen: (r: WorkRow) => void; proofKinds?: Map<string, string>; c: ChartColors
 }) {
+  const { t } = useI18n()
   if (boardState === 'forbidden') return <Card><BoardAccessNotice /></Card>
   // A chart replaces the facet filters with its own and scrolls to the list, so a click below it still shows its effect.
   const filter = (filters: Parameters<typeof drillPatch>[0]) => {
@@ -32,8 +34,8 @@ export function FindingsTab({ projectId, s, rows, boardState, boardTotal, leadsK
   return (
     <div className={cx('col')}>
       <FindingsStrip projectId={projectId} c={c} filter={filter} />
-      {boardState === 'loading' ? <Card><div className={cx('loading')}>Reading the Priority Board…</div></Card>
-        : boardState === 'error' ? <Card><div className={cx('err')}>The Priority Board rows could not be read.</div></Card>
+      {boardState === 'loading' ? <Card><div className={cx('loading')}>{t('insights.readingPriorityBoard')}</div></Card>
+        : boardState === 'error' ? <Card><div className={cx('err')}>{t('insights.priorityRowsUnreadable')}</div></Card>
           : <Worklist projectId={projectId} rows={rows} boardTotal={boardTotal} showLeadsToggle={leadsKnown} s={s}
               state={state} set={set} onOpen={onOpen} proofKinds={proofKinds} />}
       <FindingsAnalysis projectId={projectId} c={c} filter={filter} open={openById} />
