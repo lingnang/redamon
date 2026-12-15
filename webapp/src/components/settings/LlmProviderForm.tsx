@@ -92,7 +92,6 @@ const EMPTY_PROVIDER: ProviderData = {
 
 export function LlmProviderForm({ userId, provider, existingProviderTypes = [], onSave, onCancel, onDirtyChange, lockedType, embedded = false }: LlmProviderFormProps) {
   const { t } = useI18n()
-  const { t } = useI18n()
   const isEditing = !!provider?.id
   const toast = useToast()
   const queryClient = useQueryClient()
