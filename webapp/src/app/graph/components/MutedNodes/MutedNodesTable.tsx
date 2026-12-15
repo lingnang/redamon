@@ -27,7 +27,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { downloadBlob, timestampSlug, toGuardedCsv, CSV_MIME } from '../../utils/exportHelpers'
 import {
   EMPTY_FILTERS, EXPORT_COLUMNS, EXPORT_MAX, PAGE_SIZE,
-  exportRows, focusFilters, hasFilters, kindLabel, mutedQuery, stateText,
+  exportRows, focusFilters, hasFilters, kindLabel, mutedQuery,
   type MutedFacets, type MutedFilters, type MutedNodesFocus, type MutedRow, type MutedVia,
 } from './mutedNodes'
 import { NodeIdCell, NodeIdTh } from '../RedZoneTables/nodeId'
@@ -478,7 +478,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
                     </td>
                     <td className={styles.nowrap}>{fmtWhen(row.muted_at)}</td>
                     <td>
-                      {row.stale_since ? <span className={styles.resolved}>{stateText(row)}</span> : '-'}
+                      {row.stale_since ? <span className={styles.resolved}>{t('graph.mutedNodes.resolvedState')}</span> : '-'}
                     </td>
                     <td>
                       <button
