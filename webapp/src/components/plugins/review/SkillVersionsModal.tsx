@@ -101,7 +101,7 @@ export function SkillVersionsModal({
     if (!skill || skill.startsWith(USER_PREFIX)) return
     setModel(null)
     setError(null)
-    fetchVersions(skill, projectId).then(setModel, (e) => setError(errorMessage(e, t('pluginVersions.actionFailed'))))
+    fetchVersions(skill, projectId).then(setModel, (e) => setError(errorMessage(e, t('pluginVersions.loadFailed'))))
   }, [skill, projectId, t])
   useEffect(() => load(), [load])
 
@@ -113,7 +113,7 @@ export function SkillVersionsModal({
         toast.success(ok)
         load()
       } catch (e) {
-        toast.error(errorMessage(e, t('pluginVersions.loading')))
+        toast.error(errorMessage(e, t('pluginVersions.actionFailed')))
       } finally {
         setBusy(false)
       }
