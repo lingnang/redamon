@@ -44,6 +44,7 @@ const selectLibrarianModel = (data: Record<string, unknown>) => selectFeatureMod
  * unknown, never missing.
  */
 export function useLibrarianModel(userId: string, { checkUsable = false }: { checkUsable?: boolean } = {}): { state: LibrarianModelState; choose: () => void } {
+  const { t } = useI18n()
   const gate = useFeatureModelGate()
   const saved = useUserSettings(userId, { select: selectLibrarianModel })
   const model = saved.data ?? ''
@@ -51,7 +52,7 @@ export function useLibrarianModel(userId: string, { checkUsable = false }: { che
   const usable = !model || !checkUsable || !listed.data ? null
     : modelAllowedForFeature(LIBRARIAN_FEATURE, model) && Object.values(listed.data).some(list => list.some(m => m.id === model))
   const state: LibrarianModelState = saved.isPending ? { kind: 'loading' }
-    : saved.isError ? { kind: 'error', text: toApiError(saved.error, "Couldn't read your librarian model").message }
+    : saved.isError ? { kind: 'error', text: toApiError(saved.error, t('settings.librarianLoadFailed')).message }
       : { kind: 'ready', model, usable }
   return { state, choose: () => void gate.ensureFeatureModel(LIBRARIAN_FEATURE, { force: true, ...LIBRARIAN_SUGGESTION }) }
 }
