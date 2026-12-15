@@ -434,7 +434,7 @@ function GlobalSettings() {
   const [editingChatSkillId, setEditingChatSkillId] = useState('')
   const [editingChatSkillDescription, setEditingChatSkillDescription] = useState('')
   const [editChatDescSaving, setEditChatDescSaving] = useState(false)
-  // Import from Community (Chat Skills)
+  // {t('settings.importFromCommunity')} (Chat Skills)
   const [importingChatSkills, setImportingChatSkills] = useState(false)
   // Fetch chat skills
   const fetchChatSkills = useCallback(async () => {
@@ -1027,13 +1027,13 @@ function GlobalSettings() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <span>{t('settings.llmProviders')}</span>
-            <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/AI-Model-Providers" title="Open AI Model Providers wiki page" />
+            <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/AI-Model-Providers" title={t('settings.openModelProvidersWiki')} />
           </h2>
           <div className={styles.sectionHeaderActions}>
             <ApiUsageControls controller={apiUsage} buttonClassName={styles.sectionHeaderBtn} />
             {!providerFormOpen && (
               <button className="primaryButton" onClick={() => setShowProviderForm(true)}>
-                <Plus size={14} /> Add Provider
+                <Plus size={14} /> {t('settings.addProvider')}
               </button>
             )}
           </div>
@@ -1063,14 +1063,14 @@ function GlobalSettings() {
         {/* Provider list */}
         {!providerFormOpen && (
           providersLoading ? (
-            <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> Loading...</div>
+            <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loadingProviders')}</div>
           ) : providersError ? (
             <div className={styles.emptyState} role="alert">
               {providersError}.{' '}
-              <button type="button" className="textButton" onClick={retryProviders}>Retry</button>
+              <button type="button" className="textButton" onClick={retryProviders}>{t('settings.retry')}</button>
             </div>
           ) : chatProviders.length === 0 ? (
-            <div className={styles.emptyState}>No providers configured. Add one to get started.</div>
+            <div className={styles.emptyState}>{t('settings.noProvidersConfigured')}</div>
           ) : (
             <div className={styles.providerList}>
               {chatProviders.map((p: ProviderData) => {
@@ -1089,7 +1089,7 @@ function GlobalSettings() {
                     {p.id && <ApiUsageLlmChip report={apiUsage.meta?.report} providerId={p.id} hint={llmUsageHints[p.id]} />}
                   </div>
                   <div className={styles.providerActions}>
-                    <button className="iconButton" title="Edit" onClick={() => setEditingProvider(p)}>
+                    <button className="iconButton" title={t('settings.edit')} onClick={() => setEditingProvider(p)}>
                       <Pencil size={14} />
                     </button>
                     <button className="iconButton" title={t('settings.delete')} onClick={() => deleteProvider(p.id!)}>
@@ -1146,8 +1146,8 @@ function GlobalSettings() {
       {activeTab === 'chat-skills' && <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <BookOpen size={16} /> Chat Skills
-            <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Chat-Skills" title="Open Chat Skills wiki page" />
+            <BookOpen size={16} /> {t('settings.chatSkills')}
+            <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Chat-Skills" title={t('settings.openChatSkillsWiki')} />
           </h2>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <button
@@ -1159,7 +1159,7 @@ function GlobalSettings() {
               Import from Community
             </button>
             <label className="primaryButton" style={{ cursor: 'pointer' }}>
-              <Upload size={14} /> Upload Skill (.md)
+              <Upload size={14} /> {t('settings.uploadSkillMarkdown')}
               <input
                 type="file"
                 accept=".md"
@@ -1572,7 +1572,7 @@ function GlobalSettings() {
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <span>Tunneling</span>
+            <span>{t('settings.tunneling')}</span>
             <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Reverse-Shells" title="Open Reverse Shells wiki page" />
           </h2>
         </div>
@@ -1599,7 +1599,7 @@ function GlobalSettings() {
                   checked={settings.tunnelsEnabled}
                   onChange={e => { setTunnelToggled(true); updateSetting('tunnelsEnabled', e.target.checked) }}
                 />
-                <span>Enable tunnels</span>
+                <span>{t('settings.enableTunnels')}</span>
               </label>
               <span className="formHint">{TUNNEL_ENABLE_HINT}</span>
             </div>
@@ -1613,13 +1613,13 @@ function GlobalSettings() {
               onChange={v => updateSetting('ngrokAuthtoken', v)}
             />
             <div className="formGroup">
-              <label className="formLabel">Chisel Server URL</label>
+              <label className="formLabel">{t('settings.chiselServerUrl')}</label>
               <input
                 className="textInput"
                 type="text"
                 value={settings.chiselServerUrl}
                 onChange={e => updateSetting('chiselServerUrl', e.target.value)}
-                placeholder="e.g. http://your-vps.com:9090"
+                placeholder={t('settings.chiselServerPlaceholder')}
               />
               <span className="formHint">
                 Your VPS chisel server URL. Run on VPS: <code>chisel server -p 9090 --reverse</code>. {CHISEL_FORWARDS}
@@ -1681,7 +1681,7 @@ function GlobalSettings() {
             type="text"
             value={pendingChatSkillName}
             onChange={(e) => setPendingChatSkillName(e.target.value)}
-            placeholder="e.g. OWASP Top 10 Reference"
+            placeholder={t('settings.skillNamePlaceholder')}
             autoFocus
           />
         </div>
@@ -1692,11 +1692,11 @@ function GlobalSettings() {
             rows={3}
             value={pendingChatSkillDescription}
             onChange={(e) => setPendingChatSkillDescription(e.target.value)}
-            placeholder="e.g. Quick reference for OWASP Top 10 vulnerability categories"
+            placeholder={t('settings.skillDescriptionPlaceholder')}
             maxLength={500}
           />
           <span className="formHint">
-            Optional. Helps you remember what this skill covers.
+            {t('settings.optionalSkillDescription')}
           </span>
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
@@ -1724,7 +1724,7 @@ function GlobalSettings() {
             <option value="reporting">reporting</option>
           </select>
           <span className="formHint">
-            Categorize this skill for easier browsing.
+            {t('settings.categorizeSkillHint')}
           </span>
         </div>
       </Modal>
