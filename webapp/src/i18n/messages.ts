@@ -5340,6 +5340,12 @@
   },
 
   'zh-CN': {
+    'auth.identity.root': '根管理员',
+    'auth.identity.admin': '管理员',
+    'auth.identity.member': '成员',
+    'auth.identity.roleAdmin': '管理员',
+    'auth.identity.roleStandard': '普通用户'
+
     'graph.viewTabs.viewMode': "视图模式",
     'graph.viewTabs.surfaceShaper': "攻击面筛选器",
     'graph.viewTabs.activeSurface': "当前攻击面",
