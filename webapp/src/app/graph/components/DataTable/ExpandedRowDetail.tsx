@@ -2,6 +2,7 @@
 
 import { memo, useMemo, useState, type ReactNode } from 'react'
 import { ExternalLink } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { NODE_COLORS } from '../../config'
 import { renderPropertyValue } from '../../utils/renderPropertyValue'
 import { getNodeUrl, getUrlForTypeName, HIDDEN_KEYS } from '../../utils'
@@ -17,6 +18,7 @@ interface ExpandedRowDetailProps {
 export const CONN_LIST_CAP = 200
 
 function CappedList<T>({ items, renderItem }: { items: readonly T[]; renderItem: (item: T, index: number) => ReactNode }) {
+  const { t } = useI18n()
   const [all, setAll] = useState(false)
   const shown = all ? items : items.slice(0, CONN_LIST_CAP)
   return (
@@ -24,7 +26,7 @@ function CappedList<T>({ items, renderItem }: { items: readonly T[]; renderItem:
       <div className={styles.connList}>{shown.map(renderItem)}</div>
       {shown.length < items.length && (
         <button type="button" className={styles.showAll} onClick={() => setAll(true)}>
-          Showing {shown.length} of {items.length} - Show all
+          {t('graph.dataTable.showingItems').replace('{shown}', String(shown.length)).replace('{total}', String(items.length))} — {t('graph.dataTable.showAll')}
         </button>
       )}
     </>
@@ -32,6 +34,7 @@ function CappedList<T>({ items, renderItem }: { items: readonly T[]; renderItem:
 }
 
 export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: ExpandedRowDetailProps) {
+  const { t } = useI18n()
   const properties = Object.entries(row.node.properties)
     .filter(([key]) => !HIDDEN_KEYS.has(key))
     .sort(([a], [b]) => a.localeCompare(b))
@@ -68,7 +71,7 @@ export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: Expand
             so a section after Properties starts off-screen. */}
         {routeExposure.length > 0 && (
           <div className={styles.section} data-testid="route-exposure-detail">
-            <h4 className={styles.sectionTitle}>Route exposure</h4>
+            <h4 className={styles.sectionTitle}>{t('graph.dataTable.routeExposure')}</h4>
             <div className={styles.propsGrid}>
               {routeExposure.map(({ label, value }) => (
                 <div key={label} className={styles.propRow}>
@@ -82,9 +85,9 @@ export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: Expand
 
         {/* Properties */}
         <div className={styles.section}>
-          <h4 className={styles.sectionTitle}>Properties</h4>
+          <h4 className={styles.sectionTitle}>{t('graph.dataTable.properties')}</h4>
           {properties.length === 0 ? (
-            <p className={styles.empty}>No properties</p>
+            <p className={styles.empty}>{t('graph.dataTable.noProperties')}</p>
           ) : (
             <div className={styles.propsGrid}>
               {properties.map(([key, value]) => (
@@ -101,14 +104,14 @@ export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: Expand
           )}
         </div>
 
-        {/* Connections In */}
+        {/* {t('graph.dataTable.connectionsIn')} */}
         <div className={styles.section}>
           <h4 className={styles.sectionTitle}>
-            Connections In
+            {t('graph.dataTable.connectionsIn')}
             <span className={styles.connCount}>{row.connectionsIn.length}</span>
           </h4>
           {row.connectionsIn.length === 0 ? (
-            <p className={styles.empty}>No incoming connections</p>
+            <p className={styles.empty}>{t('graph.dataTable.noIncoming')}</p>
           ) : (
             <CappedList items={row.connectionsIn} renderItem={(conn, i) => (
               <div key={`${conn.nodeId}-${conn.relationType}-${i}`} className={styles.connItem}>
@@ -124,14 +127,14 @@ export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: Expand
           )}
         </div>
 
-        {/* Connections Out */}
+        {/* {t('graph.dataTable.connectionsOut')} */}
         <div className={styles.section}>
           <h4 className={styles.sectionTitle}>
-            Connections Out
+            {t('graph.dataTable.connectionsOut')}
             <span className={styles.connCount}>{row.connectionsOut.length}</span>
           </h4>
           {row.connectionsOut.length === 0 ? (
-            <p className={styles.empty}>No outgoing connections</p>
+            <p className={styles.empty}>{t('graph.dataTable.noOutgoing')}</p>
           ) : (
             <CappedList items={row.connectionsOut} renderItem={(conn, i) => (
               <div key={`${conn.nodeId}-${conn.relationType}-${i}`} className={styles.connItem}>
@@ -150,11 +153,11 @@ export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: Expand
         {/* Level 2 */}
         <div className={styles.section}>
           <h4 className={styles.sectionTitle}>
-            Level 2 (2 hops)
+            {t('graph.dataTable.levelTwo')}
             <span className={styles.connCount}>{level2.length}</span>
           </h4>
           {level2.length === 0 ? (
-            <p className={styles.empty}>No 2nd-level connections</p>
+            <p className={styles.empty}>{t('graph.dataTable.noLevelTwo')}</p>
           ) : (
             <CappedList items={level2} renderItem={(conn, i) => (
               <div key={`l2-${conn.nodeId}-${i}`} className={styles.connItem}>
@@ -172,11 +175,11 @@ export const ExpandedRowDetail = memo(function ExpandedRowDetail({ row }: Expand
         {/* Level 3 */}
         <div className={styles.section}>
           <h4 className={styles.sectionTitle}>
-            Level 3 (3 hops)
+            {t('graph.dataTable.levelThree')}
             <span className={styles.connCount}>{level3.length}</span>
           </h4>
           {level3.length === 0 ? (
-            <p className={styles.empty}>No 3rd-level connections</p>
+            <p className={styles.empty}>{t('graph.dataTable.noLevelThree')}</p>
           ) : (
             <CappedList items={level3} renderItem={(conn, i) => (
               <div key={`l3-${conn.nodeId}-${i}`} className={styles.connItem}>
