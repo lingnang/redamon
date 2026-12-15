@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Modal, useToast, WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { NodeFilterDoc, NodeFilterMode } from '@/lib/nodeFilters/model'
 import { PRESET_LIMITS } from '@/lib/nodeFilters/presets'
 import { readApiError, toApiError } from '@/lib/apiError'
@@ -17,6 +18,7 @@ interface PresetSaveModalProps {
 }
 
 export function PresetSaveModal({ isOpen, onClose, mode, rules, counts }: PresetSaveModalProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -41,13 +43,13 @@ export function PresetSaveModal({ isOpen, onClose, mode, rules, counts }: Preset
         body: JSON.stringify({ name, description, mode, rules }),
       })
       if (!res.ok) {
-        const err = await readApiError(res, 'Save failed')
+        const err = await readApiError(res, t('graph.nodeFilters.saveFailed'))
         // Every rule error, as before: ApiError.details keeps only the first ten.
         const ruleErrors = Array.isArray(err.body?.errors) ? err.body.errors as string[] : []
         setErrors([err.message, ...ruleErrors])
         return
       }
-      toast.success(`Preset "${name.trim()}" saved.`, 'Mute rules')
+      toast.success(t('graph.nodeFilters.presetSaved').replace('{name}', name.trim()), t('graph.nodeFilters.title'))
       onClose()
     } catch (e) {
       setErrors([toApiError(e, 'Save failed').message])
@@ -56,35 +58,33 @@ export function PresetSaveModal({ isOpen, onClose, mode, rules, counts }: Preset
     }
   }
 
-  const ruleWord = counts.rules === 1 ? 'rule' : 'rules'
-  const kindWord = counts.kinds === 1 ? 'kind' : 'kinds'
+  const ruleWord = t('graph.nodeFilters.activeRules')
+  const kindWord = t('graph.nodeFilters.kinds')
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Save as preset"
+      title={t('graph.nodeFilters.saveAsPreset')}
       // As the recon Save as Preset dialog: a stray click must not lose what was typed.
       closeOnOverlayClick={false}
       closeOnEscape={false}
       headerActions={<WikiInfoButton target="NodeFilters" />}
       footer={
         <>
-          <button type="button" className="secondaryButton" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={onClose} disabled={saving}>{t('graph.nodeFilters.cancel')}</button>
           <button type="button" className="primaryButton" onClick={() => void save()} disabled={saving || !name.trim()}>
-            {saving ? <><Loader2 size={14} className={styles.spin} /> Saving…</> : 'Save preset'}
+            {saving ? <><Loader2 size={14} className={styles.spin} /> {t('graph.nodeFilters.saving')}</> : t('graph.nodeFilters.savePreset')}}
           </button>
         </>
       }
     >
       <div className={styles.presetForm}>
         <p className={styles.presetSummary}>
-          Saves the rules on screen: <strong>{mode}</strong> mode, {counts.rules} active {ruleWord} in{' '}
-          {counts.kinds} {kindWord}, plus every rule and kind that is switched off. Not included: whether the
-          rules run on new scans, and the findings an operator exempted. Those stay with the project.
+          {t('graph.nodeFilters.presetSummary').replace('{mode}', mode === 'denylist' ? t('graph.nodeFilters.denylistShort') : t('graph.nodeFilters.allowlistShort')).replace('{rules}', String(counts.rules)).replace('{kinds}', String(counts.kinds))}
         </p>
         <label className={styles.presetField}>
-          <span className={styles.presetFieldLabel}>Name</span>
+          <span className={styles.presetFieldLabel}>{t('graph.nodeFilters.name')}</span>
           <input
             type="text"
             className="textInput"
@@ -92,18 +92,18 @@ export function PresetSaveModal({ isOpen, onClose, mode, rules, counts }: Preset
             maxLength={PRESET_LIMITS.name}
             onChange={e => setName(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && name.trim() && !saving) void save() }}
-            placeholder="e.g. Quiet external perimeter"
+            placeholder={t('graph.nodeFilters.presetNameExample')}
             autoFocus
           />
         </label>
         <label className={styles.presetField}>
-          <span className={styles.presetFieldLabel}>Description</span>
+          <span className={styles.presetFieldLabel}>{t('graph.nodeFilters.description')}</span>
           <textarea
             className="textarea"
             value={description}
             maxLength={PRESET_LIMITS.description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="Optional: what this preset mutes and when to use it"
+            placeholder={t('graph.nodeFilters.presetDescriptionPlaceholder')}
             rows={3}
           />
         </label>
