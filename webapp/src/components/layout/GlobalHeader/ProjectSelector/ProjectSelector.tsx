@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { ChevronDown, FolderOpen, Plus, RotateCw, Settings, Share2 } from 'lucide-react'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useOptionalAuth } from '@/providers/AuthProvider'
 import { useProjects, type ProjectListItem } from '@/hooks/useProjects'
 import { useRefusal } from '@/hooks/useRefusal'
@@ -15,6 +16,7 @@ import { useGuardedRouter, useNavigationGuard } from '@/context/NavigationGuardC
 import styles from './ProjectSelector.module.css'
 
 export function ProjectSelector() {
+  const { t } = useI18n()
   const router = useGuardedRouter()
   const guard = useNavigationGuard()
   const pathname = usePathname()
@@ -78,11 +80,11 @@ export function ProjectSelector() {
         <button
           className={styles.trigger}
           onClick={() => setIsOpen(!isOpen)}
-          title="Select Project"
+          title={t('layout.projectSelector.selectProject')}
         >
           <FolderOpen size={14} />
           <span className={styles.projectName}>
-            {currentProject?.name || 'No Project'}
+            {currentProject?.name || t('layout.projectSelector.noProject')}
           </span>
           <ChevronDown size={12} className={isOpen ? styles.iconOpen : ''} />
         </button>
@@ -92,8 +94,8 @@ export function ProjectSelector() {
             type="button"
             className={styles.settingsIconButton}
             onClick={() => window.location.reload()}
-            title={`Could not reach the server: ${projectLoadError.message}. Retry reloads the page.`}
-            aria-label="Retry loading the project"
+            title={t('layout.projectSelector.serverError').replace('{error}', projectLoadError.message)}
+            aria-label={t('layout.projectSelector.retryLoading')}
           >
             <RotateCw size={13} />
           </button>
@@ -102,7 +104,7 @@ export function ProjectSelector() {
           <button
             className={styles.settingsIconButton}
             onClick={handleSettings}
-            title="Project Settings"
+            title={t('layout.projectSelector.projectSettings')}
           >
             <Settings size={13} />
           </button>
@@ -112,8 +114,8 @@ export function ProjectSelector() {
             type="button"
             className={styles.settingsIconButton}
             onClick={() => { if (!shareRefusal) setShareOpen(true) }}
-            title={shareRefusal ? shareRefusal.text : 'Share this project'}
-            aria-label={`Share ${currentProject.name}`}
+            title={shareRefusal ? shareRefusal.text : t('layout.projectSelector.shareProject')}
+            aria-label={t('layout.projectSelector.shareProjectNamed').replace('{name}', currentProject.name)}
             aria-disabled={shareRefusal ? true : undefined}
           >
             <Share2 size={13} />
@@ -139,12 +141,12 @@ export function ProjectSelector() {
       {isOpen && (
         <div className={styles.dropdown}>
           <div className={styles.header}>
-            <span className={styles.headerTitle}>Projects</span>
+            <span className={styles.headerTitle}>{t('layout.projectSelector.projects')}</span>
             {currentProject && (
               <button
                 className={styles.settingsButton}
                 onClick={handleSettings}
-                title="Project Settings"
+                title={t('layout.projectSelector.projectSettings')}
               >
                 <Settings size={12} />
               </button>
@@ -154,7 +156,7 @@ export function ProjectSelector() {
           <div className={styles.list}>
             {!userId ? (
               <div className={styles.empty}>
-                Select a user to view projects
+                {t('layout.projectSelector.selectUser')}
               </div>
             ) : projects && projects.length > 0 ? (
               projects.map((project) => (
@@ -171,7 +173,7 @@ export function ProjectSelector() {
               ))
             ) : (
               <div className={styles.empty}>
-                No projects yet
+                {t('layout.projectSelector.noProjects')}
               </div>
             )}
           </div>
@@ -179,7 +181,7 @@ export function ProjectSelector() {
           <div className={styles.footer}>
             <button className={styles.footerButton} onClick={handleNewProject} disabled={!userId}>
               <Plus size={12} />
-              New Project
+              {t('layout.projectSelector.newProject')}
             </button>
             <button className={styles.footerButton} onClick={handleViewAll}>
               Manage Projects
