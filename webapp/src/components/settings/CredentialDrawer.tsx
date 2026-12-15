@@ -26,10 +26,10 @@ interface CredentialDrawerProps {
   onChange: (name: string, value: string) => void
 }
 
-const REQUIREMENT_CHIP: Record<CredentialRequirement, { label: string; className: string }> = {
-  required: { label: 'Required', className: styles.chipRequired },
-  conditional: { label: 'Sometimes required', className: styles.chipConditional },
-  optional: { label: 'Optional', className: styles.chipOptional },
+const REQUIREMENT_CHIP: Record<CredentialRequirement, { labelKey: string; className: string }> = {
+  required: { labelKey: 'settings.credentialRequired', className: styles.chipRequired },
+  conditional: { labelKey: 'settings.credentialSometimesRequired', className: styles.chipConditional },
+  optional: { labelKey: 'settings.credentialOptional', className: styles.chipOptional },
 }
 
 /**
@@ -152,7 +152,7 @@ export function CredentialDrawer({
                           <span className={styles.also}> + {group.alsoUsedBy.join(', ')}</span>
                         )}
                       </span>
-                      <span className={`${styles.chip} ${chip.className}`}>{chip.label}</span>
+                      <span className={`${styles.chip} ${chip.className}`}>{t(chip.labelKey as Parameters<typeof t>[0])}</span>
                       <span className={styles.spacer} />
                       <span className={styles.count}>{t('settings.keysSetCount').replace('{set}', String(set)).replace('{total}', String(group.fields.length))}</span>
                     </header>
@@ -199,7 +199,7 @@ function KeyRow({
   field: GroupField
   label: string
   note: string
-  chip: { label: string; className: string } | null
+  chip: { labelKey: string; className: string } | null
   value: string
   visible: boolean
   onToggleVisibility: () => void
@@ -224,7 +224,7 @@ function KeyRow({
             {label}
             {note && <span className={styles.also}> + {note}</span>}
           </label>
-          {chip && <span className={`${styles.chip} ${chip.className}`}>{chip.label}</span>}
+          {chip && <span className={`${styles.chip} ${chip.className}`}>{t(chip.labelKey as Parameters<typeof t>[0])}</span>}
         </div>
         <p className={styles.rowHint}>
           {field.hint}
