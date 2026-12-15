@@ -1,6 +1,7 @@
 'use client'
 
 import type { CSSProperties } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import Link from 'next/link'
 import { ArrowRight, Bug, CircleDashed, Crosshair, ExternalLink, Info, Lock, ShieldCheck, Workflow } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
@@ -16,25 +17,27 @@ export function ActNowTable({ rows, total, onOpen, onAll, proofKinds, boardState
   rows: WorkRow[]; total: number | null; onOpen: (r: WorkRow) => void; onAll: () => void
   proofKinds?: Map<string, string>; boardState: 'ok' | 'loading' | 'forbidden' | 'error'
 }) {
+  const { t } = useI18n()
   return (
-    <Card icon={ShieldCheck} title="Act on these first" flush
-      sub="Reportable findings, then Act now and Act soon candidates, in Priority Board order. Open one to read its proof."
-      actions={<button type="button" className={cx('link')} onClick={onAll}>All {fmt(total)} findings <ArrowRight size={12} /></button>}>
+    <Card icon={ShieldCheck} title={t('insights.actOnFirst')} flush
+      sub={t('insights.actOnFirstSub')}
+      actions={<button type="button" className={cx('link')} onClick={onAll}>{t('insights.allCountedFindings').replace('{count}', fmt(total))} <ArrowRight size={12} /></button>}>
       {boardState === 'forbidden' ? <BoardAccessNotice />
         : boardState === 'loading' ? <div className={cx('loading')}>Reading the Priority Board…</div>
           : boardState === 'error' ? <div className={cx('err')}>The Priority Board rows could not be read.</div>
             : rows.length ? <WorkTable rows={rows} onOpen={onOpen} proofKinds={proofKinds} />
-              : <div className={cx('empty')}><ShieldCheck size={22} /><b>Nothing ranked yet</b>Run triage on the Priority Board to rank these findings.</div>}
+              : <div className={cx('empty')}><ShieldCheck size={22} /><b>{t('insights.nothingRanked')}</b>{t('insights.runTriageRank')}</div>}
     </Card>
   )
 }
 
 /** Shown in place of board data to a member who holds graph:read but not triage:read. */
 export function BoardAccessNotice() {
+  const { t } = useI18n()
   return (
     <div className={cx('notice')} role="note">
       <Lock size={14} />
-      <span><b>The worklist needs Priority Board read access.</b> Your access to this project shows the counts and the graph charts, not the board&apos;s rows.</span>
+      <span><b>{t('insights.worklistNeedsAccess')}</b> {t('insights.projectAccessBoardRows')}</span>
     </div>
   )
 }
