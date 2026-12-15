@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useState, useEffect, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react'
 import { Save, X, Loader2, Download, ShieldAlert, Zap, Bookmark, FolderOpen, List, GitBranch, Play, Check, History } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -239,7 +240,7 @@ type PresetSource =
   | { kind: 'builtin'; preset: ReconPreset }
   | { kind: 'user'; id: string; name: string }
 
-function PresetLoadWarning({ saves, documentKeys = [], t }: { saves: boolean; documentKeys?: string[]; t: (key: any) => string }) {
+function PresetLoadWarning({ saves, documentKeys = [], t }: { saves: boolean; documentKeys?: string[]; t: (key: MessageKey) => string }) {
   return (
     <>
       {documentKeys.length > 0 && (
@@ -295,7 +296,7 @@ function firstHardBlockedTarget(
 // Fetch defaults from the recon backend (single source of truth). On a failure
 // the form still opens on the minimal fallback, and `error` says why, so the
 // person knows the values are not the backend's.
-async function fetchDefaults(t: (key: any) => string): Promise<{ defaults: Partial<ProjectFormData>; error: string | null }> {
+async function fetchDefaults(t: (key: MessageKey) => string): Promise<{ defaults: Partial<ProjectFormData>; error: string | null }> {
   try {
     const defaults = await fetchJson<Partial<ProjectFormData>>('/api/projects/defaults', undefined, t('projects.reconDefaultsLoadFailed'))
     // Merge with minimal defaults to ensure required fields exist

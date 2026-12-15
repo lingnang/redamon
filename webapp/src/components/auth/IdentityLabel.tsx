@@ -1,3 +1,4 @@
+import type { MessageKey } from '@/i18n/messages'
 import styles from './IdentityLabel.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
@@ -33,7 +34,7 @@ interface IdentityLabelProps {
 }
 
 /** The words a screen reader says for an account: "name, email, type". */
-export function identityText({ name, email, accountType, role }: Omit<IdentityLabelProps, 'className'>, translate?: (key: any) => string): string {
+export function identityText({ name, email, accountType, role }: Omit<IdentityLabelProps, 'className'>, translate?: (key: MessageKey) => string): string {
   const type = accountType ? (translate ? translate(`auth.identity.${accountType}`) : ACCOUNT_TYPE_LABEL[accountType]) : role
   return [name || null, email, type || null].filter(Boolean).join(', ')
 }

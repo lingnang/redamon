@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { Trash2, Plus } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
 import styles from '../Navigator.module.css'
@@ -10,7 +11,7 @@ export interface ThreadItem {
   lastMessageAt: string
 }
 
-function relative(iso: string, t: (key: any) => string): string {
+function relative(iso: string, t: (key: MessageKey) => string): string {
   const ms = Date.now() - new Date(iso).getTime()
   const min = Math.round(ms / 60_000)
   if (min < 1) return t('navigator.justNow')

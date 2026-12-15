@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { ApiError } from '@/lib/apiError'
 import { PERMISSIONS, isPermissionId } from '@/lib/authz/permissions'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -16,7 +17,7 @@ export function forbiddenPermission(error: unknown): string | null {
 }
 
 /** The notice as one line, for a control too small to hold it: a disabled button's title. */
-export function forbiddenNoticeText(permission: string, translate?: (key: any) => string): string {
+export function forbiddenNoticeText(permission: string, translate?: (key: MessageKey) => string): string {
   const description = isPermissionId(permission)
     ? (translate ? translate(`admin.permissionDescription.${permission}`) : PERMISSIONS[permission].description)
     : null

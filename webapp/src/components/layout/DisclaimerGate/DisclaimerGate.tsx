@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -272,7 +273,7 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
                   onChange={() => handleToggle(index)}
                   className={styles.checkbox}
                 />
-                <span className={styles.checkboxLabel}>{t(`disclaimer.checkbox.${item}` as any)}</span>
+                <span className={styles.checkboxLabel}>{t(`disclaimer.checkbox.${item}` as MessageKey)}</span>
               </label>
             ))}
           </div>

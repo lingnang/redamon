@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useState } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { ExternalLink, Upload } from 'lucide-react'
@@ -27,7 +28,7 @@ const DETAILS_SHOWN = 5
  * proxy's page instead of ours, the operation may still finish (reconcile reclaims its
  * lease), and one that says `committed` took effect.
  */
-export function operationFailure(err: PluginApiError, t: (key: any) => string): { title: string; message: string } {
+export function operationFailure(err: PluginApiError, t: (key: MessageKey) => string): { title: string; message: string } {
   const details = err.details?.length ? `\n${err.details.slice(0, DETAILS_SHOWN).map((d) => `• ${d}`).join('\n')}` : ''
   if (err.body?.committed === true) return { title: t('plugins.operationTookEffect'), message: err.message }
   const unread = err.status === 0 || err.code === 'non_json_response' || err.code === 'empty_response'
