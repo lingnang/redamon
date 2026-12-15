@@ -246,13 +246,14 @@ const DiffBlockEntry = memo(function DiffBlockEntry({
 /* ── Fix plan card ─────────────────────────────────── */
 
 const PlanEntry = memo(function PlanEntry({ plan }: { plan: FixPlanPayload }) {
+  const { t } = useI18n()
   const [expanded, setExpanded] = useState(true)
 
   return (
     <div className={styles.planEntry}>
       <div className={styles.planHeader} onClick={() => setExpanded(!expanded)} style={{ cursor: 'pointer' }}>
         <ClipboardList size={14} />
-        Fix Plan
+        {t('cypherfix.fixPlan')}
         <span style={{ marginLeft: 'auto' }}>
           <ChevronDown size={12} style={{ transform: expanded ? undefined : 'rotate(-90deg)', transition: 'transform 0.15s' }} />
         </span>
@@ -279,13 +280,14 @@ const PlanEntry = memo(function PlanEntry({ plan }: { plan: FixPlanPayload }) {
 /* ── PR created card ─────────────────────────────────── */
 
 function PREntry({ pr }: { pr: PRCreatedPayload }) {
+  const { t } = useI18n()
   return (
     <div className={styles.prEntry}>
       <GitPullRequest size={20} />
       <div className={styles.prInfo}>
         <span className={styles.prTitle}>{pr.title}</span>
         <span className={styles.prMeta}>
-          {pr.files_changed} files changed, +{pr.additions} -{pr.deletions}
+          {t('cypherfix.filesChanged').replace('{count}', String(pr.files_changed))}, +{pr.additions} -{pr.deletions}
         </span>
       </div>
       <a
@@ -294,7 +296,7 @@ function PREntry({ pr }: { pr: PRCreatedPayload }) {
         rel="noopener noreferrer"
         className={styles.prLink}
       >
-        View PR
+        {t('cypherfix.viewPr')}
         <ExternalLink size={12} />
       </a>
     </div>
