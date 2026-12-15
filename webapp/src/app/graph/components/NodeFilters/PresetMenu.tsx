@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, ChevronDown, FolderOpen, Settings2 } from 'lucide-react'
 import styles from './NodeFilters.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface PresetMenuProps {
   disabled?: boolean
@@ -14,6 +15,7 @@ interface PresetMenuProps {
 }
 
 export function PresetMenu({ disabled, saveBlockedReason, onSave, onLoad, onManage }: PresetMenuProps) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -46,7 +48,7 @@ export function PresetMenu({ disabled, saveBlockedReason, onSave, onLoad, onMana
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Bookmark size={12} /> Presets <ChevronDown size={12} />
+        <Bookmark size={12} /> {t('graph.nodeFilters.presets')} <ChevronDown size={12} />
       </button>
       {open && (
         <div className={styles.menu} role="menu">
@@ -58,13 +60,13 @@ export function PresetMenu({ disabled, saveBlockedReason, onSave, onLoad, onMana
             disabled={saveBlockedReason !== null}
             title={saveBlockedReason ?? undefined}
           >
-            <Bookmark size={12} /> Save as preset…
+            <Bookmark size={12} /> {t('graph.nodeFilters.saveAsPreset')}
           </button>
           <button type="button" role="menuitem" className={`${styles.menuItem} ${styles.presetMenuItem}`} onClick={pick(onLoad)}>
-            <FolderOpen size={12} /> Load preset…
+            <FolderOpen size={12} /> {t('graph.nodeFilters.loadPresetEllipsis')}
           </button>
           <button type="button" role="menuitem" className={`${styles.menuItem} ${styles.presetMenuItem}`} onClick={pick(onManage)}>
-            <Settings2 size={12} /> Manage presets…
+            <Settings2 size={12} /> {t('graph.nodeFilters.managePresetsEllipsis')}
           </button>
         </div>
       )}
