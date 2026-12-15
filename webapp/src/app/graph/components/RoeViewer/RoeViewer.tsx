@@ -17,7 +17,7 @@ import { clearRoeEntry, setRoeEntry, useRoeEntry, useRoeMounted } from '@/compon
 import { roeAppliedSummary } from '@/components/roe/roeAppliedSummary'
 import styles from './RoeViewer.module.css'
 import { type ScopeGroup, groupLabel } from '@/lib/scopeGroups'
-import { IP_HOSTNAME_SECTION_LABEL, ipHostnameModeLabel } from '@/components/projects/ProjectForm/ipHostnameModes'
+
 
 /**
  * The read-only engagement panel, split the way the model is.
@@ -101,6 +101,16 @@ function Section({ title, icon, children, fullWidth }: { title: string; icon: Re
       <div className={styles.cardBody}>{children}</div>
     </div>
   )
+}
+
+function hostnameModeLabel(mode: unknown, t: (key: any) => string): string {
+  switch (mode) {
+    case 'record_only': return t('graph.roe.hostnameMode.recordOnly')
+    case 'record_filter': return t('graph.roe.hostnameMode.recordFilter')
+    case 'scan_all': return t('graph.roe.hostnameMode.scanAll')
+    case 'ip_only':
+    default: return t('graph.roe.hostnameMode.ipOnly')
+  }
 }
 
 function engagementTypeLabel(value: string, t: (key: any) => string): string {
@@ -398,11 +408,11 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
               guessing "IP only" would misstate what the scan reaches. */}
           {project.ipMode === true && typeof project.ipHostnameMode === 'string' && (
             <div className={styles.row} data-testid="roe-ip-hostname-mode">
-              <span>{IP_HOSTNAME_SECTION_LABEL}</span>
+              <span>{t('graph.roe.hostnameMode.section')}</span>
               <strong>
-                {ipHostnameModeLabel(project.ipHostnameMode)}
+                {hostnameModeLabel(project.ipHostnameMode, t)}
                 {project.ipHostnameMode === 'record_filter' &&
-                  ` · include ${(project.ipHostnameInclude ?? []).length}, exclude ${(project.ipHostnameExclude ?? []).length}`}
+                  ` · ${t('graph.roe.hostnameMode.include')} ${(project.ipHostnameInclude ?? []).length}, ${t('graph.roe.hostnameMode.exclude')} ${(project.ipHostnameExclude ?? []).length}`}
               </strong>
             </div>
           )}
