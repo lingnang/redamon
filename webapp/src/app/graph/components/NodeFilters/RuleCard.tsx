@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from 'lucide-react'
 import { Toggle } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { CatalogKind, NodeFilterCatalog } from '@/lib/nodeFilters/catalog'
 import type { NodeFilterCondition, NodeFilterMode, NodeFilterRule } from '@/lib/nodeFilters/model'
 import { ConditionEditor } from './ConditionEditor'
@@ -26,6 +27,7 @@ interface RuleCardProps {
 export function RuleCard({
   catalog, kind, rule, mode, matched, partial, samples, errors, highlighted, onChange, onRemove,
 }: RuleCardProps) {
+  const { t } = useI18n()
   const setCondition = (i: number, next: NodeFilterCondition) =>
     onChange({ all: rule.all.map((c, j) => (j === i ? next : c)) })
   const removeCondition = (i: number) => onChange({ all: rule.all.filter((_, j) => j !== i) })
@@ -33,7 +35,7 @@ export function RuleCard({
     const [name, field] = Object.entries(kind.fields)[0]
     onChange({ all: [...rule.all, defaultCondition(name, field, catalog.operators[field.type] ?? [])] })
   }
-  const verb = mode === 'allowlist' ? 'kept' : 'muted'
+  const verb = mode === 'allowlist' ? t('graph.nodeFilters.kept') : t('graph.nodeFilters.muted')
 
   return (
     <div
@@ -47,28 +49,28 @@ export function RuleCard({
           value={rule.name}
           maxLength={80}
           onChange={e => onChange({ name: e.target.value })}
-          aria-label="Rule name"
+          aria-label={t('graph.nodeFilters.ruleName')}
         />
-        <span className={styles.ruleMatched} title={`Nodes this rule ${verb === 'kept' ? 'keeps' : 'mutes'} on the active version`}>
+        <span className={styles.ruleMatched} title={t('graph.nodeFilters.ruleMatchedHint').replace('{verb}', verb)}>
           {matched === null ? '·' : `${partial ? '≥ ' : ''}${matched.toLocaleString()}`}
         </span>
         <Toggle
           checked={rule.enabled}
           onChange={enabled => onChange({ enabled })}
           size="small"
-          aria-label={`Enable ${rule.name}`}
+          aria-label={t('graph.nodeFilters.enableRule').replace('{name}', rule.name)}
         />
-        <button type="button" className={styles.iconButton} onClick={onRemove} aria-label="Delete rule" title="Delete rule">
+        <button type="button" className={styles.iconButton} onClick={onRemove} aria-label={t('graph.nodeFilters.deleteRule')} title={t('graph.nodeFilters.deleteRule')}>
           <Trash2 size={12} />
         </button>
       </div>
       <div className={styles.ruleBody}>
         {rule.match_all ? (
-          <span className={styles.conditionText}>Every node of this kind</span>
+          <span className={styles.conditionText}>{t('graph.nodeFilters.everyNodeOfKind')}</span>
         ) : (
           rule.all.map((cond, i) => (
             <div key={i}>
-              {i > 0 && <span className={styles.and}>AND</span>}
+              {i > 0 && <span className={styles.and}>{t('graph.nodeFilters.and')}</span>}
               <ConditionEditor
                 catalog={catalog}
                 kind={kind}
@@ -82,14 +84,14 @@ export function RuleCard({
         {!rule.match_all && rule.all.length < catalog.limits.conditions_per_rule && (
           <div>
             <button type="button" className={styles.linkButton} onClick={addCondition}>
-              <Plus size={10} /> condition
+              <Plus size={10} /> {t('graph.nodeFilters.condition')}
             </button>
           </div>
         )}
         {errors.map(e => <p key={e} className={styles.ruleError}>{e}</p>)}
       </div>
       {samples.length > 0 && (
-        <ul className={styles.samples} aria-label="Examples">
+        <ul className={styles.samples} aria-label={t('graph.nodeFilters.examples')}>
           {samples.map(s => (
             <li key={s.key}>
               <span className={styles.sampleName}>{s.name || s.key}</span>
