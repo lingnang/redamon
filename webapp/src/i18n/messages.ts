@@ -1220,6 +1220,13 @@ export const messages = {
     'graph.multiMute.selectedInGroups': "{count} selected in {groups} groups",
     'graph.multiMute.muteAllSelected': "Mute all selected ({count})",
     'graph.reconDelta.compareFailed': "Failed to compare versions",
+    'graph.supplyChain.orgBatchTitle': 'Supply-chain organization batch',
+    'graph.supplyChain.orgBatchStartFailed': 'Could not start the organization batch.',
+    'graph.supplyChain.orgBatchQueued': 'Queued {count} repository scans for {org} on {host}. They run as capacity frees up. Follow them in Scans → Scan queue.',
+    'graph.supplyChain.orgBatchSetOrg': 'Set the organization to enumerate in project settings first',
+    'graph.supplyChain.orgBatchQueueHint': 'Queue one scan per repository',
+    'graph.supplyChain.orgBatchQueuing': 'Queuing…',
+    'graph.supplyChain.orgBatchQueue': 'Queue organization batch'
     'graph.routeExposure.pending': 'Pending',
     'graph.routeExposure.confirmed': 'Confirmed',
     'graph.routeExposure.finding': 'Finding',
@@ -8734,6 +8741,13 @@ export const messages = {
 
     'graph.mutedNodes.resolvedState': '已解决：不再报告',
     'graph.reconDelta.compareFailed': "比较版本失败",
+    'graph.supplyChain.orgBatchTitle': '供应链组织批量扫描',
+    'graph.supplyChain.orgBatchStartFailed': '无法启动组织批量扫描。',
+    'graph.supplyChain.orgBatchQueued': '已为 {org} 在 {host} 排队 {count} 个仓库扫描任务。任务将在资源空闲时依次执行。请前往“扫描 → 扫描队列”查看。',
+    'graph.supplyChain.orgBatchSetOrg': '请先在项目设置中填写要枚举的组织',
+    'graph.supplyChain.orgBatchQueueHint': '为每个仓库排队一个扫描任务',
+    'graph.supplyChain.orgBatchQueuing': '正在排队…',
+    'graph.supplyChain.orgBatchQueue': '排队组织批量扫描'
     'graph.routeExposure.pending': '待确认',
     'graph.routeExposure.confirmed': '已确认',
     'graph.routeExposure.finding': '发现项',
