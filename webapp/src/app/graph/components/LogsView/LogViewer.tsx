@@ -229,7 +229,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     }
     void finish()
     return () => ctrl.abort()
-  }, [live, ready, readOn])
+  }, [live, ready, readOn, failedMessage])
 
   const loadEarlier = useCallback(async () => {
     const current = loadRef.current
