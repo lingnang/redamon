@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, ArrowRight, Plus, Minus, RefreshCw, ShieldAlert, Download, X } from 'lucide-react'
 import type { ScanVersionSummary } from '../../hooks/useScanVersions'
 import type { GraphNode, DeltaState } from '../../types'
@@ -117,6 +118,7 @@ function describe(n: DeltaNode): string {
  * derived from the same diff, so they cost nothing extra to show.
  */
 export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDeltaTableProps) {
+  const { t } = useI18n()
   const current = versions.find(v => v.isCurrent)
   const comparable = useMemo(
     () => versions.filter(v => v.isCurrent || v.activatable),
@@ -190,17 +192,16 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
   if (comparable.length < 2) {
     return (
       <div className={styles.empty}>
-        <p>Recon Delta needs at least two versions to compare.</p>
+        <p>{t('graph.reconDelta.needTwoVersions')}</p>
         <p className={styles.emptyNote}>
-          Run another scan with “Create a new version”, or save the current graph as a version
-          from the version manager.
+          {t('graph.reconDelta.createAnotherVersionHint')}
         </p>
       </div>
     )
   }
 
   const options = [
-    ...(current ? [{ id: CURRENT, label: `${current.label} (current)` }] : [{ id: CURRENT, label: 'Current' }]),
+    ...(current ? [{ id: CURRENT, label: `${current.label} (${t('graph.reconDelta.current')})` }] : [{ id: CURRENT, label: t('graph.reconDelta.current') }]),
     ...comparable.filter(v => !v.isCurrent).map(v => ({ id: v.id, label: v.label })),
   ]
 
@@ -230,11 +231,11 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
         {loading && <Loader2 size={14} className={styles.spinner} />}
         {data && (
           <div className={styles.totalsBar}>
-            <span className={styles.totalAdded}><Plus size={12} />{data.totals.added} added</span>
-            <span className={styles.totalRemoved}><Minus size={12} />{data.totals.removed} removed</span>
-            <span className={styles.totalChanged}><RefreshCw size={12} />{data.totals.changed} changed</span>
-            <span className={styles.totalStable}>{data.totals.stable} unchanged</span>
-            <span className={styles.totalStable}>{data.totals.fromNodes} → {data.totals.toNodes} nodes</span>
+            <span className={styles.totalAdded}><Plus size={12} />{data.totals.added} {t('graph.reconDelta.added')}</span>
+            <span className={styles.totalRemoved}><Minus size={12} />{data.totals.removed} {t('graph.reconDelta.removed')}</span>
+            <span className={styles.totalChanged}><RefreshCw size={12} />{data.totals.changed} {t('graph.reconDelta.changed')}</span>
+            <span className={styles.totalStable}>{data.totals.stable} {t('graph.reconDelta.unchanged')}</span>
+            <span className={styles.totalStable}>{data.totals.fromNodes} → {data.totals.toNodes} {t('graph.reconDelta.nodes')}</span>
           </div>
         )}
         {data && section === 'overlay' && (
@@ -244,11 +245,11 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
               checked={!changesOnly}
               onChange={e => setChangesOnly(!e.target.checked)}
             />
-            Show unchanged
+            {t('graph.reconDelta.showUnchanged')}
           </label>
         )}
         {data && (
-          <button className={styles.exportBtn} onClick={exportJson} title="Export this diff as JSON">
+          <button className={styles.exportBtn} onClick={exportJson} title={t('graph.reconDelta.exportDiffJson')}>
             <Download size={12} /> JSON
           </button>
         )}
@@ -256,18 +257,17 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
             to the right edge of the controls bar. */}
         <WikiInfoButton
           target="ReconDelta"
-          title="Open the Recon Delta wiki page"
+          title={t('graph.reconDelta.openWiki')}
           className={styles.wikiLink}
         />
       </div>
 
-      {from === to && <div className={styles.note}>Pick two different versions to compare.</div>}
+      {from === to && <div className={styles.note}>{t('graph.reconDelta.pickDifferentVersions')}</div>}
       {error && <div className={styles.error}>{error}</div>}
 
       {data && data.coverage && data.coverage.sources.length > 0 && (
         <div className={styles.coverageBanner}>
-          Coverage was partial in the newer version: {data.coverage.sources.join(', ')};
-          removed counts may include skipped work.
+          {t('graph.reconDelta.partialCoverage').replace('{sources}', data.coverage.sources.join(', '))}
         </div>
       )}
 
@@ -286,19 +286,19 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
                   </span>
                 ))}
               {data.scorecard.every(s => !s.added && !s.removed && !s.changed) && (
-                <span className={styles.chip}>No differences</span>
+                <span className={styles.chip}>{t('graph.reconDelta.noDifferences')}</span>
               )}
             </div>
           </div>
 
           <div className={styles.tabs} role="tablist">
             {([
-              ['added', `New (${data.totals.added})`],
-              ['removed', `Removed (${data.totals.removed})`],
-              ['changed', `Changed (${data.totals.changed})`],
-              ['links', `Relationships (${data.totals.addedLinks + data.totals.removedLinks})`],
-              ['security', `Security (${securityCount})`],
-              ['overlay', 'Graph overlay'],
+              ['added', `${t('graph.reconDelta.new')} (${data.totals.added})`],
+              ['removed', `${t('graph.reconDelta.removed')} (${data.totals.removed})`],
+              ['changed', `${t('graph.reconDelta.changed')} (${data.totals.changed})`],
+              ['links', `${t('graph.reconDelta.relationships')} (${data.totals.addedLinks + data.totals.removedLinks})`],
+              ['security', `${t('graph.reconDelta.security')} (${securityCount})`],
+              ['overlay', t('graph.reconDelta.graphOverlay')],
             ] as Array<[Section, string]>).map(([id, label]) => (
               <button
                 key={id}
@@ -319,7 +319,7 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
             {section === 'links' && (
               <table className={styles.table}>
                 <thead>
-                  <tr><th></th><th>Relationship</th><th>From</th><th>To</th></tr>
+                  <tr><th></th><th>{t('graph.reconDelta.relationship')}</th><th>{t('graph.reconDelta.from')}</th><th>{t('graph.reconDelta.to')}</th></tr>
                 </thead>
                 <tbody>
                   {data.addedLinks.map((l, i) => (
@@ -333,7 +333,7 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
                     </tr>
                   ))}
                   {data.addedLinks.length + data.removedLinks.length === 0 && (
-                    <tr><td colSpan={4} className={styles.emptyRow}>No relationship changes.</td></tr>
+                    <tr><td colSpan={4} className={styles.emptyRow}>{t('graph.reconDelta.noRelationshipChanges')}</td></tr>
                   )}
                 </tbody>
               </table>
@@ -352,17 +352,17 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
             )}
             {section === 'security' && lenses && (
               <div className={styles.lenses}>
-                <Lens title="Newly exposed ports" icon nodes={lenses.newlyExposedPorts} tone="bad" />
-                <Lens title="New vulnerabilities" icon nodes={lenses.newVulnerabilities} tone="bad" />
-                <Lens title="New CVEs" icon nodes={lenses.newCves} tone="bad" />
-                <Lens title="Resolved vulnerabilities" nodes={lenses.resolvedVulnerabilities} tone="good" />
-                <Lens title="Closed ports" nodes={lenses.closedPorts} tone="good" />
-                <Lens title="New parameters / inputs" nodes={lenses.newParameters} tone="neutral" />
-                <Lens title="Certificate changes" nodes={lenses.certificateChanges} tone="neutral" />
+                <Lens title={t('graph.reconDelta.newlyExposedPorts')} icon nodes={lenses.newlyExposedPorts} tone="bad" />
+                <Lens title={t('graph.reconDelta.newVulnerabilities')} icon nodes={lenses.newVulnerabilities} tone="bad" />
+                <Lens title={t('graph.reconDelta.newCves')} icon nodes={lenses.newCves} tone="bad" />
+                <Lens title={t('graph.reconDelta.resolvedVulnerabilities')} nodes={lenses.resolvedVulnerabilities} tone="good" />
+                <Lens title={t('graph.reconDelta.closedPorts')} nodes={lenses.closedPorts} tone="good" />
+                <Lens title={t('graph.reconDelta.newParameters')} nodes={lenses.newParameters} tone="neutral" />
+                <Lens title={t('graph.reconDelta.certificateChanges')} nodes={lenses.certificateChanges} tone="neutral" />
                 <div className={styles.lens}>
-                  <h4 className={styles.lensTitle}>Technology version changes</h4>
+                  <h4 className={styles.lensTitle}>{t('graph.reconDelta.technologyVersionChanges')}</h4>
                   {lenses.technologyVersionChanges.length === 0 ? (
-                    <p className={styles.lensEmpty}>None</p>
+                    <p className={styles.lensEmpty}>{t('graph.reconDelta.none')}</p>
                   ) : (
                     <ul className={styles.lensList}>
                       {lenses.technologyVersionChanges.map(t => {
@@ -388,12 +388,13 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
 function NodeList({ nodes, kind, sortDir, onToggleSort }: {
   nodes: DeltaNode[]; kind: 'added' | 'removed'; sortDir: SortDir; onToggleSort: () => void
 }) {
+  const { t } = useI18n()
   if (nodes.length === 0) {
-    return <p className={styles.emptyRow}>Nothing {kind}.</p>
+    return <p className={styles.emptyRow}>{kind === 'added' ? t('graph.reconDelta.nothingAdded') : t('graph.reconDelta.nothingRemoved')}</p>
   }
   return (
     <table className={styles.table}>
-      <thead><tr><th></th><NodeIdTh /><th>Type</th><th>Asset</th><th>Details</th>
+      <thead><tr><th></th><NodeIdTh /><th>{t('graph.reconDelta.type')}</th><th>{t('graph.reconDelta.asset')}</th><th>{t('graph.reconDelta.details')}</th>
         <UpdatedAtTh dir={sortDir} onToggle={onToggleSort} />
       </tr></thead>
       <tbody>
@@ -423,10 +424,11 @@ function NodeList({ nodes, kind, sortDir, onToggleSort }: {
 function ChangedList({ nodes, sortDir, onToggleSort }: {
   nodes: ChangedNode[]; sortDir: SortDir; onToggleSort: () => void
 }) {
-  if (nodes.length === 0) return <p className={styles.emptyRow}>Nothing changed.</p>
+  const { t } = useI18n()
+  if (nodes.length === 0) return <p className={styles.emptyRow}>{t('graph.reconDelta.nothingChanged')}</p>
   return (
     <table className={styles.table}>
-      <thead><tr><NodeIdTh /><th>Type</th><th>Asset</th><th>Field</th><th>Before</th><th>After</th>
+      <thead><tr><NodeIdTh /><th>{t('graph.reconDelta.type')}</th><th>{t('graph.reconDelta.asset')}</th><th>{t('graph.reconDelta.field')}</th><th>{t('graph.reconDelta.before')}</th><th>{t('graph.reconDelta.after')}</th>
         <UpdatedAtTh dir={sortDir} onToggle={onToggleSort} />
       </tr></thead>
       <tbody>
@@ -456,13 +458,14 @@ function ChangedList({ nodes, sortDir, onToggleSort }: {
 function Lens({
   title, nodes, tone, icon,
 }: { title: string; nodes: DeltaNode[]; tone: 'bad' | 'good' | 'neutral'; icon?: boolean }) {
+  const { t } = useI18n()
   return (
     <div className={styles.lens}>
       <h4 className={`${styles.lensTitle} ${tone === 'bad' ? styles.lensBad : tone === 'good' ? styles.lensGood : ''}`}>
         {icon && <ShieldAlert size={12} />} {title}
       </h4>
       {nodes.length === 0 ? (
-        <p className={styles.lensEmpty}>None</p>
+        <p className={styles.lensEmpty}>{t('graph.reconDelta.none')}</p>
       ) : (
         <ul className={styles.lensList}>
           {nodes.map(n => <li key={n.key}>{describe(n)}</li>)}
@@ -497,6 +500,7 @@ function DeltaOverlay({
   // overlay tab is open, so a useDimensions() call in ReconDeltaTable would set up
   // its ResizeObserver on a null ref and the canvas would stay stuck at the 800x600
   // default. Mounting the hook with the div makes it observe the real box.
+  const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const size = useDimensions(containerRef)
 
@@ -557,7 +561,7 @@ function DeltaOverlay({
           <aside className={styles.overlayPanel}>
             <div className={styles.overlayPanelHead}>
               <span>{selectedNode.name || selectedNode.type}</span>
-              <button className={styles.overlayPanelClose} onClick={() => onSelectNode(null)} title="Close">
+              <button className={styles.overlayPanelClose} onClick={() => onSelectNode(null)} title={t('graph.reconDelta.close')}>
                 <X size={13} />
               </button>
             </div>
@@ -566,7 +570,7 @@ function DeltaOverlay({
             </p>
             {changes.length > 0 ? (
               <table className={styles.table}>
-                <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+                <thead><tr><th>{t('graph.reconDelta.field')}</th><th>{t('graph.reconDelta.before')}</th><th>{t('graph.reconDelta.after')}</th></tr></thead>
                 <tbody>
                   {changes.map(c => (
                     <tr key={c.field}>
@@ -578,7 +582,7 @@ function DeltaOverlay({
                 </tbody>
               </table>
             ) : (
-              <p className={styles.lensEmpty}>No field-level changes.</p>
+              <p className={styles.lensEmpty}>{t('graph.reconDelta.noFieldChanges')}</p>
             )}
           </aside>
         )}
