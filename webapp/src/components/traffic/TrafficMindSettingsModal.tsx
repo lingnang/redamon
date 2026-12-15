@@ -42,43 +42,32 @@ type EgressToggleKey =
   | 'captureEgressBlockLinkLocal' | 'captureEgressBlockCgnat' | 'captureEgressBlockReserved'
   | 'captureEgressBlockMulticast' | 'captureEgressBlockUnspecified'
 
-const EGRESS_TOGGLES: { key: EgressToggleKey; title: string; tip: string; danger?: boolean }[] = [
-  { key: 'captureEgressBlockPrivate', title: 'Private IPs (RFC1918)', danger: true,
-    tip: 'Refuse 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 and IPv6 ULA (fc00::/7). Turn OFF to let the proxy reach internal / lab targets on a private network (e.g. Docker 172.x). WARNING: this also exposes RedAmon’s own services on those ranges; keep their IPs in the always-on blocked-IPs denylist (CAPTURE_BLOCKED_IPS) so they stay refused.' },
-  { key: 'captureEgressBlockLinkLocal', title: 'Link-local IPs',
-    tip: 'Refuse 169.254.0.0/16 and fe80::/10. Includes the cloud metadata endpoint 169.254.169.254, a classic SSRF credential-theft target. Leave on unless you specifically need it.' },
-  { key: 'captureEgressBlockLoopback', title: 'Loopback IPs',
-    tip: 'Refuse 127.0.0.0/8 and ::1 (the proxy host itself). Prevents the proxy being used to reach services bound to localhost inside its own container.' },
-  { key: 'captureEgressBlockCgnat', title: 'CGNAT (100.64/10)',
-    tip: 'Refuse 100.64.0.0/10, the carrier-grade NAT shared address space.' },
-  { key: 'captureEgressBlockReserved', title: 'Reserved ranges',
-    tip: 'Refuse IANA-reserved address ranges (e.g. 240.0.0.0/4 and other non-routable reserved blocks).' },
-  { key: 'captureEgressBlockMulticast', title: 'Multicast',
-    tip: 'Refuse 224.0.0.0/4 and ff00::/8 multicast destinations.' },
-  { key: 'captureEgressBlockUnspecified', title: 'Unspecified (0.0.0.0 / ::)',
-    tip: 'Refuse the unspecified addresses 0.0.0.0 and :: .' },
-  { key: 'captureEgressBlockHardGuardrail', title: 'Sensitive hostnames',
-    tip: 'Refuse .gov / .mil / .edu / .int domains and the built-in hard-guardrail denylist. Stops the proxy reaching protected / government hosts.' },
-  { key: 'captureEgressBlockUnresolvable', title: 'Unresolvable hosts',
-    tip: 'Refuse hosts that do not resolve in DNS or have an invalid IDNA label. Structural: with no IP there is nothing to connect to, so these are never forwarded regardless of this toggle.' },
-  { key: 'captureEgressBlockEmptyHost', title: 'Empty host',
-    tip: 'Refuse requests with no Host. Structural: there is no target to forward to, so these are never sent regardless of this toggle.' },
-  { key: 'captureEgressFailClosed', title: 'Fail closed on guard error', danger: true,
-    tip: 'If the egress guard itself throws an error, refuse the request (fail closed, safe). Turning this OFF makes it FAIL-OPEN: the request is forwarded WITHOUT vetting or IP pinning. Dangerous; leave on.' },
+const EGRESS_TOGGLES: { key: EgressToggleKey; tipKey: string; danger?: boolean }[] = [
+  { key: 'captureEgressBlockPrivate', tipKey: 'traffic.egressTipPrivate', danger: true },
+  { key: 'captureEgressBlockLinkLocal', tipKey: 'traffic.egressTipLinkLocal' },
+  { key: 'captureEgressBlockLoopback', tipKey: 'traffic.egressTipLoopback' },
+  { key: 'captureEgressBlockCgnat', tipKey: 'traffic.egressTipCgnat' },
+  { key: 'captureEgressBlockReserved', tipKey: 'traffic.egressTipReserved' },
+  { key: 'captureEgressBlockMulticast', tipKey: 'traffic.egressTipMulticast' },
+  { key: 'captureEgressBlockUnspecified', tipKey: 'traffic.egressTipUnspecified' },
+  { key: 'captureEgressBlockHardGuardrail', tipKey: 'traffic.egressTipSensitiveHosts' },
+  { key: 'captureEgressBlockUnresolvable', tipKey: 'traffic.egressTipUnresolvable' },
+  { key: 'captureEgressBlockEmptyHost', tipKey: 'traffic.egressTipEmptyHost' },
+  { key: 'captureEgressFailClosed', tipKey: 'traffic.egressTipFailClosed', danger: true },
 ]
 
 // ── Body-storage policy matrix (mirror capture_lib.DEFAULT_BODY_RULES).
-const BODY_FAMILIES: { key: BodyFamily; title: string; tip: string }[] = [
-  { key: 'text', title: 'HTML / CSS / text', tip: 'text/html, text/css, text/plain, xml, csv.' },
-  { key: 'json', title: 'JSON / API data', tip: 'application/json, form-urlencoded, graphql - the highest-value bodies.' },
-  { key: 'script', title: 'Scripts (JS)', tip: 'application/javascript, ecmascript.' },
-  { key: 'image', title: 'Images', tip: 'image/* - usually render noise.' },
-  { key: 'font', title: 'Fonts', tip: 'font/*, woff/woff2/ttf/otf (incl. octet-stream mislabeled by extension).' },
-  { key: 'video', title: 'Video', tip: 'video/* - large render noise.' },
-  { key: 'audio', title: 'Audio', tip: 'audio/*.' },
-  { key: 'document', title: 'Documents', tip: 'pdf / office / rtf - often leak evidence; agent cannot read, human can.' },
-  { key: 'archive', title: 'Archives', tip: 'zip / gzip / tar / 7z - source or backup disclosure.' },
-  { key: 'binary', title: 'Binary / downloads', tip: 'octet-stream / wasm / serialized blobs - deserialization & file downloads.' },
+const BODY_FAMILIES: { key: BodyFamily; tipKey: string }[] = [
+  { key: 'text', tipKey: 'traffic.bodyTipText' },
+  { key: 'json', tipKey: 'traffic.bodyTipJson' },
+  { key: 'script', tipKey: 'traffic.bodyTipScript' },
+  { key: 'image', tipKey: 'traffic.bodyTipImage' },
+  { key: 'font', tipKey: 'traffic.bodyTipFont' },
+  { key: 'video', tipKey: 'traffic.bodyTipVideo' },
+  { key: 'audio', tipKey: 'traffic.bodyTipAudio' },
+  { key: 'document', tipKey: 'traffic.bodyTipDocument' },
+  { key: 'archive', tipKey: 'traffic.bodyTipArchive' },
+  { key: 'binary', tipKey: 'traffic.bodyTipBinary' },
 ]
 const BODY_RULES_MINIMAL: Record<string, BodyPolicy> = {
   text: 'auto', json: 'auto', script: 'meta', image: 'meta', font: 'meta',
@@ -92,16 +81,16 @@ const BODY_RULES_EVERYTHING: Record<string, BodyPolicy> = {
   text: 'auto', json: 'auto', script: 'auto', image: 'disk', font: 'disk',
   video: 'disk', audio: 'disk', document: 'disk', archive: 'disk', binary: 'disk',
 }
-const BODY_PRESETS: { name: string; rules: Record<string, BodyPolicy> }[] = [
-  { name: 'Minimal', rules: BODY_RULES_MINIMAL },
-  { name: 'Recommended', rules: BODY_RULES_RECOMMENDED_UI },
-  { name: 'Everything', rules: BODY_RULES_EVERYTHING },
+const BODY_PRESETS: { name: string; labelKey: string; rules: Record<string, BodyPolicy> }[] = [
+  { name: 'Minimal', labelKey: 'traffic.bodyPresetMinimal', rules: BODY_RULES_MINIMAL },
+  { name: 'Recommended', labelKey: 'traffic.bodyPresetRecommended', rules: BODY_RULES_RECOMMENDED_UI },
+  { name: 'Everything', labelKey: 'traffic.bodyPresetEverything', rules: BODY_RULES_EVERYTHING },
 ]
-const BODY_POLICY_TABLE: { policy: BodyPolicy; kept: string; bytes: string }[] = [
-  { policy: 'auto', kept: 'size-based: small text → DB, else disk', bytes: 'kept' },
-  { policy: 'inline', kept: 'forced into the database column', bytes: 'kept' },
-  { policy: 'disk', kept: 'full bytes offloaded to /bodies/<sha>', bytes: 'kept' },
-  { policy: 'meta', kept: 'only size + sha256', bytes: 'dropped' },
+const BODY_POLICY_TABLE: { policy: BodyPolicy; keptKey: string; bytes: string }[] = [
+  { policy: 'auto', keptKey: 'traffic.bodyPolicyAuto', bytes: 'kept' },
+  { policy: 'inline', keptKey: 'traffic.bodyPolicyInline', bytes: 'kept' },
+  { policy: 'disk', keptKey: 'traffic.bodyPolicyDisk', bytes: 'kept' },
+  { policy: 'meta', keptKey: 'traffic.bodyPolicyMeta', bytes: 'dropped' },
 ]
 function activeBodyPreset(rules: Record<string, string> | undefined): string | null {
   const hit = BODY_PRESETS.find((p) =>
@@ -317,7 +306,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
           {s.captureProxyEnabled && (
             <div style={{ marginTop: 18, borderTop: '1px solid var(--border-default)', paddingTop: 16 }}>
               <h4 style={{ margin: '0 0 4px', color: 'var(--text-primary)', fontSize: 'var(--text-md, 14px)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                Body storage
+                {t('traffic.bodyStorage')}
                 <Tooltip position="top" maxWidth={460} content={
                   <div style={{ fontSize: 12, lineHeight: 1.45, textAlign: 'left' }}>
                     <div style={{ marginBottom: 6 }}>{t('traffic.bodyPolicyDescription')}</div>
@@ -333,7 +322,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                         {BODY_POLICY_TABLE.map((r) => (
                           <tr key={r.policy}>
                             <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}><code>{r.policy}</code></td>
-                            <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}>{r.kept}</td>
+                            <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}>{t(r.keptKey as never)}</td>
                             <td style={{ padding: '3px 0', verticalAlign: 'top', color: r.bytes === 'dropped' ? 'var(--danger, #e5484d)' : 'var(--text-secondary)' }}>{r.bytes === 'dropped' ? t('traffic.dropped') : t('traffic.kept')}</td>
                           </tr>
                         ))}
@@ -357,7 +346,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                       <button key={preset.name} type="button" role="tab" aria-selected={active}
                         className={`${styles.segmentedOption} ${active ? styles.segmentedOptionActive : ''}`}
                         onClick={() => { if (activeBodyPreset(s.captureProxyBodyRules) !== preset.name) setField('captureProxyBodyRules', { ...preset.rules }) }}>
-                        {preset.name}
+                        {t(preset.labelKey as never)}
                       </button>
                     )
                   })}
@@ -373,7 +362,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                     <div key={fam.key} style={row13}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         <span>{t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary' } as const)[fam.key])}</span>
-                        <Tooltip content={fam.tip} position="top" maxWidth={420}>
+                        <Tooltip content={t(fam.tipKey as never)} position="top" maxWidth={420}>
                           <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                         </Tooltip>
                       </span>
@@ -406,7 +395,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       <span>{t(({ captureEgressBlockPrivate: 'traffic.egressPrivate', captureEgressBlockLinkLocal: 'traffic.egressLinkLocal', captureEgressBlockLoopback: 'traffic.egressLoopback', captureEgressBlockCgnat: 'traffic.egressCgnat', captureEgressBlockReserved: 'traffic.egressReserved', captureEgressBlockMulticast: 'traffic.egressMulticast', captureEgressBlockUnspecified: 'traffic.egressUnspecified', captureEgressBlockHardGuardrail: 'traffic.egressSensitiveHosts', captureEgressBlockUnresolvable: 'traffic.egressUnresolvable', captureEgressBlockEmptyHost: 'traffic.egressEmptyHost', captureEgressFailClosed: 'traffic.egressFailClosed' } as const)[toggle.key])}</span>
                       {toggle.danger && <span title={t('traffic.securityCost')} style={{ color: 'var(--danger, #e5484d)', fontSize: 12, lineHeight: 1 }}>⚠</span>}
-                      <Tooltip content={toggle.tip} position="top" maxWidth={480}>
+                      <Tooltip content={t(toggle.tipKey as never)} position="top" maxWidth={480}>
                         <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                       </Tooltip>
                     </span>
