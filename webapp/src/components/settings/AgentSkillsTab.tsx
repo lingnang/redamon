@@ -18,6 +18,7 @@ import { nameCheckMessage, useSkillNameCheck } from './useSkillNameCheck'
 import { offerCommunityUpdates } from './communitySkillUpdates'
 import { markProjectsStale } from '@/lib/projectStale'
 import styles from './Settings.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import own from './AgentSkillsTab.module.css'
 
 /** A row of GET /api/users/[id]/attack-skills. */
@@ -275,7 +276,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
     try {
       const resp = await fetch(`/api/users/${userId}/attack-skills/import-community`, { method: 'POST' })
       if (!resp.ok) {
-        alertError((await readApiError(resp, 'Failed to import community skills')).message)
+        alertError((await readApiError(resp, 'Failed to import {t('settings.communitySkills')}')).message)
         return
       }
       // Skills may have landed even when the answer cannot be read.
@@ -316,26 +317,24 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
     <div className={styles.section}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <Swords size={16} /> Agent Skills
-          <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title="Open Agent Skills wiki page" />
+          <Swords size={16} /> {t('settings.agentSkills')}
+          <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title={t('settings.openAgentSkillsWiki')} />
         </h2>
         <div className={own.headerActions}>
           <button className="secondaryButton" onClick={importCommunity} disabled={importing || atLimit}>
             {importing ? <Loader2 size={14} className={styles.spin} /> : <Download size={14} />}
-            Import from Community
+            {t('settings.importFromCommunity')}
           </button>
           <button type="button" className="secondaryButton" onClick={upload.openBatch} disabled={uploadDisabled} title={uploadTitle}>
-            <Files size={14} /> Upload Batch
+            <Files size={14} /> {t('settings.uploadBatch')}
           </button>
           <button type="button" className="primaryButton" onClick={upload.openSingle} disabled={uploadDisabled} title={uploadTitle}>
-            <Upload size={14} /> Upload Skill
+            <Upload size={14} /> {t('settings.uploadSkill')}
           </button>
         </div>
       </div>
       <p className={styles.sectionHint}>
-        Upload .md files defining custom attack skill workflows, one at a time or in a batch. A file can declare
-        its name and description in a frontmatter block; the upload dialog fills in what it finds and can write
-        the rest with AI. Skills become available as toggles in all project settings.
+        {t('settings.agentSkillsDescription')}
         {' '}Browse <a href="https://github.com/samugit83/redamon/wiki/Agent-Skills#community-skills" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}>community skills</a> for ready-to-use templates.
       </p>
 
@@ -345,21 +344,21 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
           <input
             className="textInput"
             type="search"
-            placeholder="Search by name or description"
+            placeholder={t('settings.searchSkillsPlaceholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search your skills"
+            aria-label={t('settings.searchSkillsLabel')}
           />
         </label>
         <span className={own.count} data-testid="skill-count">{skills.length} of {MAX_SKILLS_PER_USER}</span>
       </div>
 
       {loading ? (
-        <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> Loading...</div>
+        <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
       ) : skills.length === 0 && loadError !== null ? (
         <div className={styles.emptyState} role="alert">{LOAD_FAILED}{loadError}. Reload the page.</div>
       ) : skills.length === 0 ? (
-        <div className={styles.emptyState}>No custom skills uploaded yet. Upload a .md file, or a batch of them, to get started.</div>
+        <div className={styles.emptyState}>{t('settings.noCustomSkills')}</div>
       ) : visible.length === 0 ? (
         <div className={styles.emptyState}>No skill matches “{query}”.</div>
       ) : (
@@ -387,21 +386,21 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
                     )}
                   </div>
                   <div className={styles.providerMeta}>
-                    {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>No description</span>}
+                    {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>{t('settings.noDescription')}</span>}
                   </div>
                   <div className={styles.providerMeta}>
-                    Uploaded {new Date(skill.createdAt).toLocaleDateString()}
+                    {t('settings.uploaded')} {new Date(skill.createdAt).toLocaleDateString()}
                   </div>
                   {skill.quarantinedAt && (
                     <div className={own.quarantine} role="status">
                       <ShieldOff size={14} aria-hidden />
                       <div>
-                        <strong>Quarantined.</strong>{' '}
-                        {QUARANTINE_TEXT[skill.quarantineReason ?? ''] ?? 'It was turned off in every project.'}
-                        {' '}Read it before you release it.
+                        <strong>{t('settings.quarantined')}</strong>{' '}
+                        {QUARANTINE_TEXT[skill.quarantineReason ?? ''] ?? t('settings.quarantineDefault')}
+                        {' '}{t('settings.readBeforeRelease')}
                         <div className={own.quarantineActions}>
-                          <button type="button" className="secondaryButton" onClick={() => download(skill)}><Download size={13} /> Read (download)</button>
-                          <button type="button" className="secondaryButton" onClick={() => release(skill)}>Release</button>
+                          <button type="button" className="secondaryButton" onClick={() => download(skill)}><Download size={13} /> {t('settings.readDownload')}</button>
+                          <button type="button" className="secondaryButton" onClick={() => release(skill)}>{t('settings.release')}</button>
                           <button type="button" className="secondaryButton" onClick={() => remove(skill)}><Trash2 size={13} /> Delete</button>
                         </div>
                       </div>
@@ -409,13 +408,13 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
                   )}
                 </div>
                 <div className={styles.providerActions}>
-                  <button className="iconButton" title="Edit name and description" onClick={() => openEdit(skill)}>
+                  <button className="iconButton" title={t('settings.editNameDescription')} onClick={() => openEdit(skill)}>
                     <Pencil size={14} />
                   </button>
-                  <button className="iconButton" title="Download" onClick={() => download(skill)}>
+                  <button className="iconButton" title={t('settings.download')} onClick={() => download(skill)}>
                     <Download size={14} />
                   </button>
-                  <button className="iconButton" title="Delete" onClick={() => remove(skill)}>
+                  <button className="iconButton" title={t('settings.delete')} onClick={() => remove(skill)}>
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -428,11 +427,11 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       <Modal
         isOpen={!!edit}
         onClose={() => setEdit(null)}
-        title="Edit Skill"
+        title={t('settings.editSkill')}
         size="default"
         footer={
           <>
-            <button className="secondaryButton" onClick={() => setEdit(null)}>Cancel</button>
+            <button className="secondaryButton" onClick={() => setEdit(null)}>{t('settings.cancel')}</button>
             <button
               className="primaryButton"
               disabled={editSaving || !edit?.name.trim() || editCheck.state === 'taken' || editCheck.state === 'invalid'}
@@ -445,7 +444,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
         }
       >
         <div className="formGroup">
-          <label className="formLabel" htmlFor="skill-edit-name">Name</label>
+          <label className="formLabel" htmlFor="skill-edit-name">{t('settings.skillName')}</label>
           <input
             id="skill-edit-name"
             className="textInput"
@@ -456,22 +455,22 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
             autoFocus
           />
           <span className="formHint" role={editError || nameCheckMessage(editCheck) ? 'alert' : undefined}>
-            {editError || nameCheckMessage(editCheck) || 'Names are unique among your skills, ignoring case and spacing.'}
+            {editError || nameCheckMessage(editCheck) || '{t('settings.skillNameUniqueHint')}'}
           </span>
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
-          <label className="formLabel" htmlFor="skill-edit-description">Description</label>
+          <label className="formLabel" htmlFor="skill-edit-description">{t('settings.description')}</label>
           <textarea
             id="skill-edit-description"
             className="textInput"
             rows={3}
             value={edit?.description ?? ''}
             onChange={(e) => setEdit((x) => (x ? { ...x, description: e.target.value } : x))}
-            placeholder="e.g. SQL injection testing against web app parameters using sqlmap"
+            placeholder={t('settings.skillDescriptionPlaceholder')}
             maxLength={DESCRIPTION_MAX_CHARS}
           />
           <span className="formHint">
-            Helps the agent understand when to use this skill. Without a description, the first 500 characters of the markdown are used instead - a good description improves classification accuracy.
+            {t('settings.skillDescriptionHint')}
           </span>
         </div>
         <div className={own.generate}>
@@ -480,10 +479,10 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
             className="secondaryButton aiGenerateButton"
             onClick={() => void generateEdit()}
             disabled={!editEmptyField || editSaving || editGenerating === edit?.id}
-            title={editEmptyField ? 'Write the empty name or description with AI' : 'The name and description are both filled'}
+            title={editEmptyField ? t('settings.generateSkillMetadata') : t('settings.skillMetadataFilled')}
           >
             {editGenerating === edit?.id ? <Loader2 size={14} className={styles.spin} /> : <Sparkles size={14} />}
-            Generate with AI
+            {t('settings.generateWithAi')}
           </button>
           <FeatureModelLine featureId="skill_metadata" />
         </div>
