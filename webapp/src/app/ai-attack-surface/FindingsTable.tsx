@@ -57,7 +57,7 @@ export const FindingsTable = memo(function FindingsTable({ findings, projectId }
               <td className={styles.ev}>{f.evidence}</td>
               <td>{f.transcriptRef && projectId
                 ? <a href={`/api/ai-attack-surface/${projectId}/transcript?ref=${encodeURIComponent(f.transcriptRef)}`}
-                     target="_blank" rel="noopener noreferrer"{t('gauntlet.view')}</a>
+                     target="_blank" rel="noopener noreferrer">{t('gauntlet.view')}</a>
                 : '-'}</td>
               <td><UpdatedAtCell value={(f as { updatedAt?: unknown }).updatedAt} /></td>
             </tr>
