@@ -37,7 +37,7 @@ function PipelineLine({ name, st }: { name: string; st: PipelineState | null | u
       <span className={cx('v')}>
         {unreachable ? <span className={cx('status', 'unknown')}>{t('insights.unknown')} · {(st as { code: string }).code}</span>
           : status ? <span className={cx('status', status)}>{status}{completedAt ? ` · ${ago(completedAt)}` : ''}</span>
-            : <span className={cx('status', 'unknown')}{t('insights.coverageUnknown')}</span>}
+            : <span className={cx('status', 'unknown')}>{t('insights.coverageUnknown')}</span>}
       </span>
     </div>
   )
@@ -50,7 +50,7 @@ function CoverageRow({ module, x, c, compact }: { module: string; x: CoverageCou
     return (
       <div className={cx('kv')}>
         <span className={cx('k')}>{label}</span>
-        <span className={cx('v')}><span className={cx('status', 'unknown')}{t('insights.coverageNotRecorded')}</span></span>
+        <span className={cx('v')}><span className={cx('status', 'unknown')}>{t('insights.coverageNotRecorded')}</span></span>
       </div>
     )
   }
