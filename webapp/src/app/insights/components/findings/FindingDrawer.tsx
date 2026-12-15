@@ -44,6 +44,20 @@ const FACTOR_KEY = {
   R: 'findingDrawer.factorReach',
 } as const
 
+const GATE_BLOCKER_KEY = {
+  reachable_now: { failed: 'findingDrawer.gateFailedReachable', unknown: 'findingDrawer.gateUnknownReachable' },
+  attributed: { failed: 'findingDrawer.gateFailedAttributed', unknown: 'findingDrawer.gateUnknownAttributed' },
+  controlled: { failed: 'findingDrawer.gateFailedControlled', unknown: 'findingDrawer.gateUnknownControlled' },
+  impactful: { failed: 'findingDrawer.gateFailedImpact', unknown: 'findingDrawer.gateUnknownImpact' },
+} as const
+
+const REVIEW_VERDICT_KEY = {
+  real: 'findingDrawer.reviewVerdictReal',
+  doubtful: 'findingDrawer.reviewVerdictDoubtful',
+  false_positive: 'findingDrawer.reviewVerdictFalsePositive',
+  unclear: 'findingDrawer.reviewVerdictUnclear',
+} as const
+
 const SECTION_KEY = [
   'findingDrawer.sectionRanked',
   'findingDrawer.sectionNotTriaged',
@@ -201,7 +215,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
                           const v = gates[g]
                           return (
                             <div key={g} className={cx('gate', v === true ? 'pass' : v === false ? 'fail' : 'unk')}
-                              title={v === false ? GATE_BLOCKERS[g].failed : v === null ? GATE_BLOCKERS[g].unknown : undefined}>
+                              title={v === false ? t(GATE_BLOCKER_KEY[g].failed) : v === null ? t(GATE_BLOCKER_KEY[g].unknown) : undefined}>
                               <span className={cx('gi')}>{v === true ? <Check size={11} /> : v === false ? <Minus size={11} /> : <HelpCircle size={11} />}</span>
                               {t(GATE_KEY[g as keyof typeof GATE_KEY])}{v === null && <span className={cx('faint')} style={{ marginLeft: 'auto', fontSize: 11 }}>{t('findingDrawer.unknown')}</span>}
                             </div>
@@ -214,7 +228,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             <section className={cx('drawer-sec')}>
               <h4>{t('findingDrawer.reviewHeading').replace('{source}', reviewVia === 'mcp' ? t('findingDrawer.reviewExternalAgent') : t('findingDrawer.reviewBuiltInAI')).replace('{final}', f.triage_decided_by === 'review' ? t('findingDrawer.reviewFinalValues') : '')}</h4>
               <p className={cx('para')}>
-                <span className={cx('chip', verdict === 'real' ? 'T1' : verdict === 'doubtful' ? 'T3' : '')}>{REVIEW_VERDICT_LABELS[verdict]}</span>{' '}
+                <span className={cx('chip', verdict === 'real' ? 'T1' : verdict === 'doubtful' ? 'T3' : '')}>{t(REVIEW_VERDICT_KEY[verdict as keyof typeof REVIEW_VERDICT_KEY] ?? 'findingDrawer.reviewVerdictUnclear')}</span>{' '}
                 {f.triage_ai_why}
                 {f.review_state === 'stale' && <span className={cx('faint')}>{t('findingDrawer.reviewStale')}</span>}
               </p>
