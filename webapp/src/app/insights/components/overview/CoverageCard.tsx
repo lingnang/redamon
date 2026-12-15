@@ -35,7 +35,7 @@ function PipelineLine({ name, st }: { name: string; st: PipelineState | null | u
     <div className={cx('kv')}>
       <span className={cx('k')}>{name}</span>
       <span className={cx('v')}>
-        {unreachable ? <span className={cx('status', 'unknown')}>unknown · {(st as { code: string }).code}</span>
+        {unreachable ? <span className={cx('status', 'unknown')}>{t('insights.unknown')} · {(st as { code: string }).code}</span>
           : status ? <span className={cx('status', status)}>{status}{completedAt ? ` · ${ago(completedAt)}` : ''}</span>
             : <span className={cx('status', 'unknown')}{t('insights.coverageUnknown')}</span>}
       </span>
@@ -45,7 +45,7 @@ function PipelineLine({ name, st }: { name: string; st: PipelineState | null | u
 
 function CoverageRow({ module, x, c, compact }: { module: string; x: CoverageCounts | undefined; c: ChartColors; compact?: boolean }) {
   const { t } = useI18n()
-  const label = COVERAGE_LABEL[module] ?? module
+  const label = t(module === 'nuclei' ? 'insights.coverageNuclei' : module === 'js_recon' ? 'insights.coverageJsAnalysis' : 'insights.coverageOther')
   if (!x || !x.recorded) {
     return (
       <div className={cx('kv')}>
@@ -98,9 +98,9 @@ export function CoverageCard({ s, pipelines, pipelineError, c }: {
     <Card icon={Radar} title={t('insights.collectionCoverage')} sub={t('insights.collectionCoverageSub')} flush>
       {pipelineError ? <div className={cx('kv')}><span className={cx('k')}>{t('insights.collectionStatus')}</span><span className={cx('v')}><span className={cx('status', 'unknown')}>{t('insights.unknownUnreadable')}</span></span></div> : (
         <>
-          <PipelineLine name="Recon" st={pipelines?.recon} />
+          <PipelineLine name={t('insights.recon')} st={pipelines?.recon} />
           <PipelineLine name="GVM" st={pipelines?.gvm} />
-          <PipelineLine name="GitHub hunt" st={pipelines?.githubHunt} />
+          <PipelineLine name={t('insights.githubHunt')} st={pipelines?.githubHunt} />
         </>
       )}
       {s.coverage === null ? (
