@@ -20,20 +20,21 @@ export function modeOf(p: { ipMode?: boolean | null; domainBatchMode?: boolean |
 
 /** The run chip: the latest published run, its score model and how it ended (plan §3 states). */
 export function RunChip({ s }: { s: InsightsSummary | undefined }) {
+  const { t } = useI18n()
   if (!s) return null
   if (s.liveRun) {
-    return <span className={cx('ins-run', 'live')}><span className={cx('dot')} />Triage running · {s.liveRun.phase ?? s.liveRun.status}</span>
+    return <span className={cx('ins-run', 'live')}><span className={cx('dot')} />{t('insights.triageRunning').replace('{phase}', s.liveRun.phase ?? s.liveRun.status)}</span>
   }
-  if (s.triaged === null) return <span className={cx('ins-run', 'none')}><span className={cx('dot')} />Triage state unknown</span>
-  if (!s.triaged) return <span className={cx('ins-run', 'none')}><span className={cx('dot')} />No triage run yet</span>
+  if (s.triaged === null) return <span className={cx('ins-run', 'none')}><span className={cx('dot')} />{t('insights.triageUnknown')}</span>
+  if (!s.triaged) return <span className={cx('ins-run', 'none')}><span className={cx('dot')} />{t('insights.noTriageRun')}</span>
   const r = s.run
   // Triaged rows without a TriageRun row: an imported project, or runs trimmed by retention.
-  if (!r) return <span className={cx('ins-run')}><span className={cx('dot')} />Triaged · run record not kept</span>
+  if (!r) return <span className={cx('ins-run')}><span className={cx('dot')} />{t('insights.triagedNoRunRecord')}</span>
   const partial = r.status === 'completed_partial'
   return (
     <span className={cx('ins-run', partial && 'partial')} title={`Triage run ${r.id} · ${r.status}`}>
-      <span className={cx('dot')} />Triage run · {ago(r.finishedAt ?? r.startedAt)}{partial ? ' · partial' : ''}
-      {r.scoreModelVersion ? ` · score model ${r.scoreModelVersion}` : ''}
+      <span className={cx('dot')} />{t('insights.triageRun').replace('{ago}', ago(r.finishedAt ?? r.startedAt))}{partial ? ` · ${t('insights.partial')}` : ''}
+      {r.scoreModelVersion ? ` · ${t('insights.scoreModel').replace('{version}', r.scoreModelVersion)}` : ''}
     </span>
   )
 }
@@ -50,10 +51,10 @@ export function InsightsHeader({ projectId, name, mode, target, summary, project
   return (
     <>
       <div className={cx('ins-titlebar')}>
-        <h1 className={cx('ins-title')}>Insights</h1>
-        <WikiInfoButton target="insights" title="Insights in the wiki" />
+        <h1 className={cx('ins-title')}>{t('insights.insights')}</h1>
+        <WikiInfoButton target="insights" title={t('insights.insightsWiki')} />
         <span className={cx('ins-crumb')}>
-          <ModeIcon size={14} aria-label={MODE_LABEL[mode]} />
+          <ModeIcon size={14} aria-label={mode === 'domain' ? 'Single domain' : mode === 'batch' ? 'Domain batch' : 'IP targets'} />
           <span>{name}</span>
           {target && <><span className={cx('sep')}>/</span><span className={cx('crumb-target')}>{target}</span></>}
         </span>
@@ -68,9 +69,9 @@ export function InsightsHeader({ projectId, name, mode, target, summary, project
         <button type="button" className={cx('btn')} onClick={onPortfolio}><Layers size={13} />{t('insights.portfolio')}</button>
         {access && (
           <span className={cx('access-chip')} title={access.raw
-            ? 'Your access reaches raw data (R*): agent step content is shown.'
-            : 'Below raw-data access (R*): agent step content is not sent to this page.'}>
-            <KeyRound size={12} />{LEVEL[access.level] ?? access.level}{access.raw ? '' : ' · raw data hidden'}
+            ? t('insights.rawAccessTitle')
+            : t('insights.noRawAccessTitle')}>
+            <KeyRound size={12} />{LEVEL[access.level] ?? access.level}{access.raw ? '' : t('insights.rawHidden')}
           </span>
         )}
         <span className={cx('grow')} style={{ flex: 1 }} />
