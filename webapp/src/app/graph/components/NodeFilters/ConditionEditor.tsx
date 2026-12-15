@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { NO_VALUE_OPS, type CatalogKind, type NodeFilterCatalog } from '@/lib/nodeFilters/catalog'
 import type { NodeFilterCondition } from '@/lib/nodeFilters/model'
 import { LIST_OPS, fieldLabel, opLabel } from './describeCondition'
@@ -24,6 +25,7 @@ function splitList(text: string): string[] {
 function ListInput({ value, onChange, placeholder }: {
   value: unknown; onChange: (v: string[]) => void; placeholder: string
 }) {
+  const { t } = useI18n()
   const list = Array.isArray(value) ? value.map(String) : []
   const [text, setText] = useState(list.join(', '))
   useEffect(() => {
@@ -37,12 +39,13 @@ function ListInput({ value, onChange, placeholder }: {
       value={text}
       placeholder={placeholder}
       onChange={e => { setText(e.target.value); onChange(splitList(e.target.value)) }}
-      aria-label="Values, comma separated"
+      aria-label={t('graph.nodeFilters.valuesCommaSeparated')}
     />
   )
 }
 
 export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }: ConditionEditorProps) {
+  const { t } = useI18n()
   const field = kind.fields[condition.field]
   const type = field?.type ?? 'text'
   const operators = catalog.operators[type] ?? []
@@ -109,8 +112,8 @@ export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }
     )
   } else if (type === 'ordinal') {
     valueInput = (
-      <select className={styles.select} value={String(condition.value ?? '')} onChange={e => setValue(e.target.value)} aria-label="Value">
-        <option value="" disabled>choose</option>
+      <select className={styles.select} value={String(condition.value ?? '')} onChange={e => setValue(e.target.value)} aria-label={t('graph.nodeFilters.value')}>
+        <option value="" disabled>{t('graph.nodeFilters.choose')}</option>
         {scale.map(s => <option key={s} value={s}>{s}</option>)}
       </select>
     )
@@ -119,10 +122,10 @@ export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }
     valueInput = (
       <>
         <input type="number" className={`${styles.input} ${styles.numberInput}`} value={String(pair[0] ?? '')}
-          onChange={e => setValue([Number(e.target.value), pair[1]])} aria-label="From" />
-        <span className={styles.and}>AND</span>
+          onChange={e => setValue([Number(e.target.value), pair[1]])} aria-label={t('graph.nodeFilters.from')} />
+        <span className={styles.and}>{t('graph.nodeFilters.and')}</span>
         <input type="number" className={`${styles.input} ${styles.numberInput}`} value={String(pair[1] ?? '')}
-          onChange={e => setValue([pair[0], Number(e.target.value)])} aria-label="To" />
+          onChange={e => setValue([pair[0], Number(e.target.value)])} aria-label={t('graph.nodeFilters.to')} />
       </>
     )
   } else if (type === 'number' || op === 'older_than_days' || op === 'newer_than_days') {
@@ -134,7 +137,7 @@ export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }
   } else if (type === 'date') {
     valueInput = (
       <input type="date" className={styles.input} value={String(condition.value ?? '')}
-        onChange={e => setValue(e.target.value)} aria-label="Date" />
+        onChange={e => setValue(e.target.value)} aria-label={t('graph.nodeFilters.date')} />
     )
   } else {
     valueInput = (
@@ -146,18 +149,18 @@ export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }
 
   return (
     <div className={styles.conditionRow}>
-      <select className={styles.select} value={condition.field} onChange={e => setField(e.target.value)} aria-label="Field">
-        {!field && <option value={condition.field}>{condition.field} (unknown)</option>}
+      <select className={styles.select} value={condition.field} onChange={e => setField(e.target.value)} aria-label={t('graph.nodeFilters.field')}>
+        {!field && <option value={condition.field}>{condition.field} ({t('graph.nodeFilters.unknown')})</option>}
         {Object.entries(kind.fields).map(([name, f]) => (
           <option key={name} value={name}>{fieldLabel(name, f)}</option>
         ))}
       </select>
-      <select className={styles.select} value={op} onChange={e => setOp(e.target.value)} aria-label="Operator">
+      <select className={styles.select} value={op} onChange={e => setOp(e.target.value)} aria-label={t('graph.nodeFilters.operator')}>
         {!operators.includes(op) && <option value={op}>{op}</option>}
         {operators.map(o => <option key={o} value={o}>{opLabel(o, type)}</option>)}
       </select>
       {valueInput}
-      <button type="button" className={styles.iconButton} onClick={onRemove} aria-label="Remove condition" title="Remove condition">
+      <button type="button" className={styles.iconButton} onClick={onRemove} aria-label={t('graph.nodeFilters.removeCondition')} title={t('graph.nodeFilters.removeCondition')}>
         <X size={12} />
       </button>
     </div>
