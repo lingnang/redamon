@@ -4,6 +4,7 @@ import { Gauge, History, Loader2 } from 'lucide-react'
 import type { ApiUsageController } from './useApiUsageReport'
 import { formatDateTime } from './format'
 import styles from './ApiUsageReportModal.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface Props {
   controller: ApiUsageController
@@ -23,14 +24,15 @@ function timeOf(iso: string | null): string {
  * readable in the tooltip.
  */
 export function ApiUsageControls({ controller, buttonClassName }: Props) {
+  const { t } = useI18n()
   const { meta, running, runStartedAt, startCheck, openReport } = controller
   const keyCount = controller.summary.keys
   const disabledReason = !meta
     ? null
     : !meta.enabled
-      ? 'API usage checks are disabled on this host: API_USAGE_CHECK_ENABLED=false'
+      ? t('settings.apiUsage.disabledHost')
       : keyCount === 0 && !running
-        ? 'No key is saved'
+        ? t('settings.apiUsage.noKey')
         : null
   const loading = !meta
 
@@ -41,8 +43,8 @@ export function ApiUsageControls({ controller, buttonClassName }: Props) {
   }
 
   const label = running
-    ? `Checking… since ${timeOf(runStartedAt)}`
-    : `Check API usage${meta ? ` (${keyCount} key${keyCount === 1 ? '' : 's'})` : ''}`
+    ? t('settings.apiUsage.checkingSince').replace('{time}', timeOf(runStartedAt))
+    : meta ? t('settings.apiUsage.checkCount').replace('{count}', String(keyCount)).replace('{unit}', keyCount === 1 ? t('settings.apiUsage.key') : t('settings.apiUsage.keys')) : t('settings.apiUsage.check')
 
   return (
     <>
@@ -52,15 +54,15 @@ export function ApiUsageControls({ controller, buttonClassName }: Props) {
         onClick={onCheck}
         aria-disabled={!!disabledReason || loading}
         title={disabledReason ?? (running
-          ? 'A check is running; click to follow it'
-          : 'Check every saved key: plan, usage and what is left. Calls only account and usage endpoints.')}
+          ? t('settings.apiUsage.running')
+          : t('settings.apiUsage.checkAll'))}
       >
         {running ? <Loader2 size={13} className={styles.spin} /> : <Gauge size={13} />}
         {label}
       </button>
       {meta?.report && (
-        <button type="button" className={buttonClassName} onClick={openReport} title="Open the saved API usage report">
-          <History size={13} /> Last report · {formatDateTime(meta.report.finishedAt)}
+        <button type="button" className={buttonClassName} onClick={openReport} title={t('settings.apiUsage.openReport')}>
+          <History size={13} /> {t('settings.apiUsage.lastReport')} · {formatDateTime(meta.report.finishedAt)}
         </button>
       )}
     </>
