@@ -190,11 +190,11 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             </section>
           )}
           <section className={cx('drawer-sec')}>
-            <h4>Report gates</h4>
-            {notTriaged ? <p className={cx('para')}>Not measured: no triage run has scored this finding yet.</p>
-              : r.section === 3 ? <p className={cx('para')}>Not read: a resolved finding has no blocker.</p>
-                : gates === null ? <p className={cx('para')}>Not recorded on this finding.</p>
-                  : gates === 'none' ? <p className={cx('para')}>Scored before the report gates existed (score model v3.10).</p>
+            <h4>{t('findingDrawer.reportGates')}</h4>
+            {notTriaged ? <p className={cx('para')}>{t('findingDrawer.notMeasured')}</p>
+              : r.section === 3 ? <p className={cx('para')}>{t('findingDrawer.noBlocker')}</p>
+                : gates === null ? <p className={cx('para')}>{t('findingDrawer.notRecorded')}</p>
+                  : gates === 'none' ? <p className={cx('para')}>{t('findingDrawer.scoredBeforeGates')}</p>
                     : (
                       <div className={cx('gates')}>
                         {GATES.map(g => {
@@ -203,7 +203,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
                             <div key={g} className={cx('gate', v === true ? 'pass' : v === false ? 'fail' : 'unk')}
                               title={v === false ? GATE_BLOCKERS[g].failed : v === null ? GATE_BLOCKERS[g].unknown : undefined}>
                               <span className={cx('gi')}>{v === true ? <Check size={11} /> : v === false ? <Minus size={11} /> : <HelpCircle size={11} />}</span>
-                              {GATE_NAME[g]}{v === null && <span className={cx('faint')} style={{ marginLeft: 'auto', fontSize: 11 }}>unknown</span>}
+                              {t(GATE_KEY[g as keyof typeof GATE_KEY])}{v === null && <span className={cx('faint')} style={{ marginLeft: 'auto', fontSize: 11 }}>{t('findingDrawer.unknown')}</span>}
                             </div>
                           )
                         })}
