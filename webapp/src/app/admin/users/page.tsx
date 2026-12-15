@@ -170,7 +170,7 @@ export default function AdminUsersPage() {
         <button type="submit" className={pageStyles.actionButton}>{t('admin.search')}</button>
         {filtered && (
           <button type="button" className={pageStyles.actionButton} onClick={() => { setSearch(''); apply({ q: '', status: '', type: '', set: '' }) }}>
-            Clear filters
+            {t('admin.clearFilters')}
           </button>
         )}
       </form>
