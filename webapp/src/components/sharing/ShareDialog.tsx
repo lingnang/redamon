@@ -14,10 +14,7 @@ import { CollaboratorList, displayName, type SharePatch } from './CollaboratorLi
 import { TransferSection } from '@/components/projects/OwnershipTransfer/TransferSection'
 import { NavigatorPolicyToggle } from './NavigatorPolicyToggle'
 import {
-  COPY_WARNING,
   NOTE_MAX_CHARS,
-  RAW_DATA_WARNING,
-  READ_SHOWS_FINDINGS_WARNING,
   consentNeeded,
   copyWarningApplies,
   endOfDayIso,
@@ -262,14 +259,14 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       <div className={styles.dialog}>
         {readOnly && (
           <p className={styles.callout} role="note">
-            {t('sharing.dialog.actingAs').replace('{account}', actingAs?.name || actingAs?.email || t('sharing.collab.none))}
+            {t('sharing.dialog.actingAs').replace('{account}', actingAs?.name || actingAs?.email || t('sharing.collab.none'))}
           </p>
         )}
         {list.kind === 'denied' ? (
           <ForbiddenNotice permission={list.permission} />
         ) : list.kind === 'unavailable' ? (
           <p className={styles.error} role="alert">
-            Sharing is not available for this project now: it was turned off, or the project is not yours to share.
+            {t('sharing.dialog.unavailable')}
           </p>
         ) : (
           <>
