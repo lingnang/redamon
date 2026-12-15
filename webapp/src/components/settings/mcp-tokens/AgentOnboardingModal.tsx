@@ -34,7 +34,7 @@ import styles from './McpTokensTab.module.css'
 import { MAX_REVIEW_BUDGET, MCP_RUNS_PER_DAY } from '@/lib/triage/limits'
 import { LOOP_PROFILE_ID, profileOffered } from '@/lib/agentInTheLoop'
 import type { LoopClient } from '@/lib/mcp/loopSkill'
-import { loopTokenWarning } from '@/lib/mcp/loopScopes'
+import { loopTokenProblem, LOOP_SCOPE, loopTokenWarning } from '@/lib/mcp/loopScopes'
 
 interface GeneratedFile {
   path: string
@@ -93,7 +93,7 @@ function shapeWarnings(scopes: McpScope[], t: (key: any) => string): string[] {
     out.push(t('settings.mcpTokens.warningKaliExec'))
   }
   const loopWarning = loopTokenWarning(scopes)
-  if (loopWarning) out.push(loopWarning)
+  if (loopWarning) out.push(t('settings.mcpTokens.loopTokenWarning').replace('{scopes}', loopTokenProblem(scopes).join(', ')))
   return out
 }
 
