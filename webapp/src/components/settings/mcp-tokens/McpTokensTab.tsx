@@ -591,7 +591,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
           >
             Re-export onboarding
           </button>
-          <button className={styles.linkBtn} onClick={() => setReExport(null)}>Dismiss</button>
+          <button className={styles.linkBtn} onClick={() => setReExport(null)}>{tr('settings.mcpTokens.dismiss')}</button>
         </div>
       )}
 
@@ -632,7 +632,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               </button>
             </>
           )}
-          <button className={styles.linkBtn} onClick={() => setMinted(null)}>I have saved it - dismiss</button>
+          <button className={styles.linkBtn} onClick={() => setMinted(null)}>{tr('settings.mcpTokens.savedDismiss')}</button>
         </div>
       )}
 
@@ -783,7 +783,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
 
           <div className={styles.formBody}>
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpEditName">Name</label>
+              <label className="formLabel" htmlFor="mcpEditName">{tr('settings.mcpTokens.name')}</label>
               <input
                 id="mcpEditName"
                 className={`textInput ${styles.control}`}
@@ -794,7 +794,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             </div>
 
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpEditProfile">Agent Profile</label>
+              <label className="formLabel" htmlFor="mcpEditProfile">{tr('settings.mcpTokens.agentProfile')}</label>
               <select
                 id="mcpEditProfile"
                 className={`select ${styles.control}`}
@@ -810,7 +810,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             </div>
 
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpEditExpiry">Expires</label>
+              <label className="formLabel" htmlFor="mcpEditExpiry">{tr('settings.mcpTokens.expires')}</label>
               <select
                 id="mcpEditExpiry"
                 className={`select ${styles.control}`}
@@ -904,7 +904,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
 
             {editNeedsPassword && canMint && (
               <div className={`formGroup ${styles.field}`}>
-                <label className="formLabel" htmlFor="mcpEditPassword">Confirm your password</label>
+                <label className="formLabel" htmlFor="mcpEditPassword">{tr('settings.mcpTokens.confirmPassword')}</label>
                 <input
                   id="mcpEditPassword"
                   type="password"
