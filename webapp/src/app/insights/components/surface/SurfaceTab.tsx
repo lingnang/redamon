@@ -9,7 +9,7 @@ import { Card, Legend, SegBar, fmt } from '../../ui/primitives'
 import { cx } from '../../ui/cx'
 import { ChartCard, HBars, HStack, type Series } from '../charts/ChartKit'
 import { AssetPath } from '../overview/AssetPath'
-import { COVERAGE_LABEL, COVERAGE_PARTS, ReconGapsList } from '../overview/CoverageCard'
+import { COVERAGE_PARTS, ReconGapsList } from '../overview/CoverageCard'
 
 const PORT_CLASS = { web: 'insights.portClassWeb', admin: 'insights.portClassAdmin', database: 'insights.portClassDatabase', other: 'insights.portClassOther' } as const
 
@@ -78,8 +78,8 @@ export function SurfaceTab({ projectId, s, surface, state, c }: {
         <div className={cx('chart-grid')}>
           <ChartCard span={5} source="Recon" q={t('insights.portsOnMostHosts')} id="chart-ports"
             sub={t('insights.portNodesDescription')}
-            legend={(Object.keys(PORT_CLASS) as (keyof typeof PORT_CLASS)[]).map(k => ({ label: PORT_CLASS[k], color: portCls[k] }))}
-            table={{ cols: [t('insights.port'), t('insights.service'), t('insights.class'), t('insights.hosts'), t('insights.passiveOnly')], rows: surface.ports.map(p => [p.number, p.service, PORT_CLASS[p.cls], p.hosts, p.passiveOnly]) }}>
+            legend={(Object.keys(PORT_CLASS) as (keyof typeof PORT_CLASS)[]).map(k => ({ label: t(PORT_CLASS[k]), color: portCls[k] }))}
+            table={{ cols: [t('insights.port'), t('insights.service'), t('insights.class'), t('insights.hosts'), t('insights.passiveOnly')], rows: surface.ports.map(p => [p.number, p.service, t(PORT_CLASS[p.cls]), p.hosts, p.passiveOnly]) }}>
             {surface.ports.length ? <HBars c={c} data={surface.ports.map(p => ({ ...p, label: `${p.number} · ${p.service}` }))} cat="label" val="hosts"
               colorOf={p => portCls[p.cls as keyof typeof PORT_CLASS]} catWidth={120} name={t('insights.hosts')} />
               : <div className={cx('empty')}>{t('insights.noOpenPort')}</div>}
