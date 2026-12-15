@@ -80,7 +80,7 @@ export function AuditRetentionPanel({ settings, unconfirmedRoot, onSaved }: {
       </span>
       {canEdit && (
         <button type="button" className="secondaryButton" onClick={() => setAsking({ days: retention.days, cancel: true })}>
-          Cancel the waiting change
+          {t('admin.cancelWaitingChange')}
         </button>
       )}
     </div>
