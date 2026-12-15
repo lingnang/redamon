@@ -45,8 +45,8 @@ export function BoardAccessNotice() {
 export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c: ChartColors; onHost: (host: string) => void }) {
   const { t } = useI18n()
   return (
-    <Card icon={Crosshair} title=t('insights.highSignalTargets') flush
-      sub=t('insights.highSignalTargetsSub')
+    <Card icon={Crosshair} title={t('insights.highSignalTargets')} flush
+      sub={t('insights.highSignalTargetsSub')}
       actions={<span className={cx('count-pill')}>{targets.length} hosts</span>}>
       {targets.length ? (
         <div className={cx('targets')}>
@@ -112,8 +112,8 @@ export function BoardStatus({ s, c, projectId }: { s: InsightsSummary; c: ChartC
 export function BlockersCard({ blockers, onBlocker }: { blockers: InsightsSummary['blockers']; onBlocker: (b: string) => void }) {
   const { t } = useI18n()
   return (
-    <Card icon={CircleDashed} title=t('insights.validationBlockers') flush
-      sub=t('insights.validationBlockersSub')
+    <Card icon={CircleDashed} title={t('insights.validationBlockers')} flush
+      sub={t('insights.validationBlockersSub')}
       foot={<span>An AI review alone never excludes a finding.</span>}>
       {blockers === null ? <div className={cx('note')}><Info size={13} />Blockers could not be read.</div>
         : blockers.length ? blockers.slice(0, 6).map(b => (
@@ -137,7 +137,7 @@ export function CveSignalsCard({ s, onOpen }: { s: InsightsSummary; onOpen: () =
     ['Association only', v?.associationOnly],
   ]
   return (
-    <Card icon={Bug} title=t('insights.cvesExploitEvidence') sub=t('insights.cveSignalsSub') flush
+    <Card icon={Bug} title={t('insights.cvesExploitEvidence')} sub={t('insights.cveSignalsSub')} flush
       foot={<span>A CVE on a detected version is a lead, not a vulnerability.</span>}>
       {rows.map(([k, n, proof]) => (
         <div className={cx('kv', 'click')} key={k} role="button" tabIndex={0} onClick={onOpen} onKeyDown={activate(onOpen)}>
