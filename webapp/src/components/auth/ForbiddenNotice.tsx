@@ -2,6 +2,7 @@
 
 import { ApiError } from '@/lib/apiError'
 import { PERMISSIONS, isPermissionId } from '@/lib/authz/permissions'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ForbiddenNotice.module.css'
 
 /**
@@ -31,14 +32,17 @@ interface ForbiddenNoticeProps {
  * change it. Says nothing about the resource, so it adds nothing to what the 403 already told.
  */
 export function ForbiddenNotice({ permission, className }: ForbiddenNoticeProps) {
-  const description = isPermissionId(permission) ? PERMISSIONS[permission].description : null
+  const { t } = useI18n()
+  const description = isPermissionId(permission)
+    ? t(`admin.permissionDescription.${permission}` as Parameters<typeof t>[0])
+    : null
   return (
     <div role="alert" className={className ? `${styles.notice} ${className}` : styles.notice}>
-      <p className={styles.title}>You do not have the permission this needs.</p>
+      <p className={styles.title}>{t('admin.missingPermission')}</p>
       <p className={styles.body}>
         <code className={styles.id}>{permission}</code>
         {description && <>: {description}</>}
-        {' '}Ask an administrator to grant it to you.
+        {' '}{t('admin.askAdmin')}
       </p>
     </div>
   )
@@ -60,7 +64,7 @@ export function RefusalNotice({ refusal, className }: RefusalNoticeProps) {
   return (
     <div role="status" className={className ? `${styles.notice} ${className}` : styles.notice}>
       <p className={styles.title}>{refusal.text}.</p>
-      <p className={styles.body}>You can see this project but not change it.</p>
+      <p className={styles.body}>{t('admin.projectReadOnly')}</p>
     </div>
   )
 }
