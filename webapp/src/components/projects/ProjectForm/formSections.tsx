@@ -16,6 +16,7 @@ import dynamic from 'next/dynamic'
 import { loadChunk } from '@/components/ui/LazyChunk/LazyChunk'
 import { sliceMemo } from './sliceMemo'
 import styles from './ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import { TargetSection as TargetRaw } from './sections/TargetSection'
 import { AuthenticationSection as AuthenticationRaw } from './sections/AuthenticationSection'
 import { ScanModulesSection as ScanModulesRaw } from './sections/ScanModulesSection'
@@ -71,7 +72,8 @@ export const SECTION_LOADERS = {
 }
 
 function SectionLoading() {
-  return <div className={styles.sectionLoading}>Loading settings...</div>
+  const { t } = useI18n()
+  return <div className={styles.sectionLoading}>{t('projects.loadingSettings')}</div>
 }
 
 function lazySection<P extends { data: object }>(load: () => Promise<ComponentType<P>>, label: string): ComponentType<P> {
