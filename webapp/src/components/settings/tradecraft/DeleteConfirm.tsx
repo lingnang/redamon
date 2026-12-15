@@ -3,28 +3,30 @@
 import type { ResourceView } from '@/lib/tradecraft/client'
 import { isRunning } from '@/lib/tradecraft/client'
 import css from './tradecraft.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * What deleting a 2.0 resource removes (R-196), shown in the danger confirmation. Every item
  * the resource holds is named, so nobody deletes stored pages or a login without being told.
  */
 export function DeleteConfirm({ resource }: { resource: ResourceView }) {
+  const { t } = useI18n()
   const goes: string[] = []
   goes.push(resource.storageMode === 'stored'
-    ? `its map and the ${resource.entryCount} stored ${resource.entryCount === 1 ? 'page' : 'pages'}`
-    : `its map (${resource.entryCount} ${resource.entryCount === 1 ? 'entry' : 'entries'})`)
-  goes.push('its summary and its ingestion report')
-  if (isRunning(resource.job)) goes.push('the job running now, which is cancelled first')
-  if (resource.hasLogin) goes.push('its site login')
-  if (resource.githubTokenOverride) goes.push('its GitHub token')
-  goes.push('the choices every project made for it')
+    ? t('settings.deletedMapPages').replace('{count}', String(resource.entryCount)).replace('{pages}', t(resource.entryCount === 1 ? 'settings.page' : 'settings.pages'))
+    : t('settings.deletedMapEntries').replace('{count}', String(resource.entryCount)).replace('{entries}', t(resource.entryCount === 1 ? 'settings.entry' : 'settings.entries')))
+  goes.push(t('settings.deletedSummaryReport'))
+  if (isRunning(resource.job)) goes.push(t('settings.deletedRunningJob'))
+  if (resource.hasLogin) goes.push(t('settings.deletedSiteLogin'))
+  if (resource.githubTokenOverride) goes.push(t('settings.deletedGithubToken'))
+  goes.push(t('settings.deletedProjectChoices'))
   return (
     <div>
-      <p>Delete &quot;{resource.name}&quot;? This removes, from every project:</p>
-      <ul className={css.goes} aria-label="What is deleted">
+      <p>{t('settings.deleteResourceQuestion').replace('{name}', resource.name)}</p>
+      <ul className={css.goes} aria-label={t('settings.whatIsDeleted')}>
         {goes.map(item => <li key={item}>{item}</li>)}
       </ul>
-      <p>Conversations that quoted its pages keep their text.</p>
+      <p>{t('settings.deletedConversationText')}</p>
     </div>
   )
 }
