@@ -225,7 +225,7 @@ function TrafficBody() {
         <a className={styles.pageBtn} href={exportUrl('json')}>{t('traffic.exportJson')}</a>
         {selected.size > 0 && (
           <button className={styles.clearBtn} onClick={handleDeleteSelected} disabled={!!deleteRefusal}
-            title={deleteRefusal ?? undefined}>Delete selected ({selected.size})</button>
+            title={deleteRefusal ?? undefined} >{t('traffic.deleteSelected').replace('{count}', String(selected.size))}</button>
         )}
         {total > 0 && (
           <button className={styles.clearBtn} onClick={handleDeleteAllMatching} disabled={!!deleteRefusal}
@@ -327,11 +327,11 @@ function TrafficBody() {
         <div className={styles.toggles}>
           <label className={styles.toggleItem}>
             <input type="checkbox" checked={filters.hasSetCookie}
-              onChange={e => patch({ hasSetCookie: e.target.checked })} /> Set-Cookie
+              onChange={e => patch({ hasSetCookie: e.target.checked })} /> {t('traffic.setCookieFilter')}
           </label>
           <label className={styles.toggleItem}>
             <input type="checkbox" checked={filters.only5xx}
-              onChange={e => patch({ only5xx: e.target.checked, statusClass: '' })} /> 5xx only
+              onChange={e => patch({ only5xx: e.target.checked, statusClass: '' })} /> {t('traffic.only5xx')}
           </label>
         </div>
 
