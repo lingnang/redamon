@@ -87,6 +87,13 @@ const BODY_PRESETS: { name: string; labelKey: string; rules: Record<string, Body
   { name: 'Recommended', labelKey: 'traffic.bodyPresetRecommended', rules: BODY_RULES_RECOMMENDED_UI },
   { name: 'Everything', labelKey: 'traffic.bodyPresetEverything', rules: BODY_RULES_EVERYTHING },
 ]
+const BODY_POLICY_LABELS: Record<BodyPolicy, string> = {
+  auto: 'traffic.policyAuto',
+  inline: 'traffic.policyInline',
+  disk: 'traffic.policyDisk',
+  meta: 'traffic.policyMeta',
+}
+
 const BODY_POLICY_TABLE: { policy: BodyPolicy; keptKey: string; bytes: string }[] = [
   { policy: 'auto', keptKey: 'traffic.bodyPolicyAuto', bytes: 'kept' },
   { policy: 'inline', keptKey: 'traffic.bodyPolicyInline', bytes: 'kept' },
@@ -322,7 +329,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                       <tbody>
                         {BODY_POLICY_TABLE.map((r) => (
                           <tr key={r.policy}>
-                            <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}><code>{r.policy}</code></td>
+                            <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}><code>{t(BODY_POLICY_LABELS[r.policy] as never)}</code></td>
                             <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}>{t(r.keptKey as never)}</td>
                             <td style={{ padding: '3px 0', verticalAlign: 'top', color: r.bytes === 'dropped' ? 'var(--danger, #e5484d)' : 'var(--text-secondary)' }}>{r.bytes === 'dropped' ? t('traffic.dropped') : t('traffic.kept')}</td>
                           </tr>
@@ -370,7 +377,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                       <select className="select" style={{ maxWidth: 110 }} value={current}
                         onChange={(e) => setField('captureProxyBodyRules', { ...s.captureProxyBodyRules, [fam.key]: e.target.value })}
                         aria-label={`${t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary', other: 'traffic.familyOther' } as const)[fam.key])} ${t('traffic.storagePolicy')}`}>
-                        {BODY_POLICIES.map((p) => <option key={p} value={p}>{p}</option>)}
+                        {BODY_POLICIES.map((p) => <option key={p} value={p}>{t(BODY_POLICY_LABELS[p] as never)}</option>)}
                       </select>
                     </div>
                   )
