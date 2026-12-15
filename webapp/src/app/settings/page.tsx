@@ -230,12 +230,12 @@ function getProviderLabel(providerType: string): string {
   return PROVIDER_TYPES.find(p => p.id === providerType)?.name || providerType
 }
 
-const PROVIDERS_LOAD_FAILED = "Couldn't load your providers"
+
 const NO_PROVIDERS: ProviderData[] = []
 const providerRowsOf = (rows: unknown): ProviderData[] => (Array.isArray(rows) ? rows as ProviderData[] : NO_PROVIDERS)
-const SETTINGS_LOAD_FAILED = "Couldn't load your saved keys"
-const CHAT_SKILLS_LOAD_FAILED = "Couldn't load your chat skills"
-const TUNNEL_OFF_FAILED = 'Your tunnel was not turned off'
+
+
+
 
 // MAX_SKILLS_PER_USER in the chat-skills routes; agent skills have their own, larger cap.
 const CHAT_SKILLS_PER_USER = 50
@@ -243,18 +243,18 @@ const CHAT_SKILLS_PER_USER = 50
 type ChatSkipReason = 'duplicate' | 'limit' | 'fetchFailed' | 'tooLarge' | 'invalid' | 'saveFailed'
 
 /** The chat-skill community import's answer, with each reason a skill was skipped said apart. */
-function chatImportSummary(data: { imported?: number; message?: string; skippedBy?: Partial<Record<ChatSkipReason, number>> }): string {
+function chatImportSummary(data: { imported?: number; message?: string; skippedBy?: Partial<Record<ChatSkipReason, number>> }, t: ReturnType<typeof useI18n>['t']): string {
   if (data.message) return data.message
   const by = data.skippedBy ?? {}
   const parts = [
-    by.duplicate ? `${by.duplicate} already in your chat skills` : '',
-    by.limit ? `${by.limit} over your ${CHAT_SKILLS_PER_USER}-chat-skill limit` : '',
-    by.tooLarge ? `${by.tooLarge} too large` : '',
-    by.fetchFailed ? `${by.fetchFailed} could not be fetched` : '',
-    by.invalid ? `${by.invalid} not valid` : '',
-    by.saveFailed ? `${by.saveFailed} could not be saved` : '',
+    by.duplicate ? t('settings.chatImport.duplicate').replace('{count}', String(by.duplicate)) : '',
+    by.limit ? t('settings.chatImport.limit').replace('{count}', String(by.limit)).replace('{limit}', String(CHAT_SKILLS_PER_USER)) : '',
+    by.tooLarge ? t('settings.chatImport.tooLarge').replace('{count}', String(by.tooLarge)) : '',
+    by.fetchFailed ? t('settings.chatImport.fetchFailed').replace('{count}', String(by.fetchFailed)) : '',
+    by.invalid ? t('settings.chatImport.invalid').replace('{count}', String(by.invalid)) : '',
+    by.saveFailed ? t('settings.chatImport.saveFailed').replace('{count}', String(by.saveFailed)) : '',
   ].filter(Boolean)
-  return `Imported ${data.imported ?? 0} community chat skill(s)` + (parts.length ? `; skipped ${parts.join(', ')}.` : '.')
+  return t('settings.chatImport.summary').replace('{count}', String(data.imported ?? 0)).replace('{details}', parts.length ? `；${t('settings.chatImport.skipped')} ${parts.join('、')}。` : '。')
 }
 
 /** The form's fields from the settings answer (masked keys, tunnel and capture flags). */
@@ -356,7 +356,7 @@ function GlobalSettings() {
   // The instance LLM providers the account may use (step 6.11): they open "Models by feature" too.
   const [instanceProviderCount, setInstanceProviderCount] = useState(0)
   // A failed fetch must not read as "no providers" (or "no Jev providers"); holds the cause to show.
-  const providersError = providersRead.isError && !providersLoading ? failureText(PROVIDERS_LOAD_FAILED, providersRead.error) : null
+  const providersError = providersRead.isError && !providersLoading ? failureText(t('settings.providersLoadFailed'), providersRead.error) : null
   const [showProviderForm, setShowProviderForm] = useState(false)
   const [editingProvider, setEditingProvider] = useState<ProviderData | null>(null)
   const [jevFormOpen, setJevFormOpen] = useState(false)
@@ -445,11 +445,11 @@ function GlobalSettings() {
         setChatSkills(await resp.json())
         setChatSkillsError(null)
       } else {
-        setChatSkillsError(failureText(CHAT_SKILLS_LOAD_FAILED, await readApiError(resp, CHAT_SKILLS_LOAD_FAILED)))
+        setChatSkillsError(failureText(t('settings.chatSkillsLoadFailed'), await readApiError(resp, t('settings.chatSkillsLoadFailed'))))
       }
     } catch (err) {
       console.error('Failed to fetch chat skills:', err)
-      setChatSkillsError(failureText(CHAT_SKILLS_LOAD_FAILED, err))
+      setChatSkillsError(failureText(t('settings.chatSkillsLoadFailed'), err))
     } finally {
       setChatSkillsLoading(false)
     }
@@ -599,17 +599,17 @@ function GlobalSettings() {
       if (resp.ok) {
         const data = await resp.json().catch(() => ({}))
         fetchChatSkills()
-        showAlert(chatImportSummary(data))
+        showAlert(chatImportSummary(data, t))
       } else {
-        alertError((await readApiError(resp, 'Failed to import community chat skills')).message)
+        alertError((await readApiError(resp, t('settings.chatSkillsImportFailed'))).message)
       }
     } catch (err) {
       console.error('Failed to import community chat skills:', err)
-      alertError(failureText('Failed to import community chat skills', err))
+      alertError(failureText(t('settings.chatSkillsImportFailed'), err))
     } finally {
       setImportingChatSkills(false)
     }
-  }, [userId, fetchChatSkills])
+  }, [userId, fetchChatSkills, t])
 
   const { refetch: refetchProviders } = providersRead
   const retryProviders = useCallback(() => { void refetchProviders() }, [refetchProviders])
@@ -658,8 +658,8 @@ function GlobalSettings() {
     if (!userId) return false
     if (!settingsLoaded) {
       toast.error(settingsLoadError
-        ? `${settingsLoadError}. Nothing was saved, so your stored keys are unchanged; reload them first.`
-        : 'Your saved keys are still loading. Nothing was saved.')
+        ? t('settings.saveBlockedAfterLoadFailure').replace('{error}', settingsLoadError)
+        : t('settings.savedKeysStillLoading'))
       return false
     }
     setSettingsSaving(true)
@@ -759,7 +759,7 @@ function GlobalSettings() {
         body: JSON.stringify({ tunnelsEnabled: false }),
       })
       if (!resp.ok) {
-        toast.error((await readApiError(resp, TUNNEL_OFF_FAILED)).message)
+        toast.error((await readApiError(resp, t('settings.tunnelOffFailed'))).message)
         return
       }
       const data = await resp.json()
@@ -1120,7 +1120,7 @@ function GlobalSettings() {
               if (saved) notifyJevProviderChanged()
             }}
             onDelete={id => deleteProvider(
-              id, 'Delete this Jev provider? All projects selecting it will be cleared and their Jev hooks will use deterministic fallbacks.')}
+              id, t('settings.deleteJevProviderConfirm'))}
             onDirtyChange={setChildDirty}
             usageChip={provider => provider.id
               ? <ApiUsageLlmChip report={apiUsage.meta?.report} providerId={provider.id} hint={llmUsageHints[provider.id]} />
@@ -1788,13 +1788,13 @@ function GlobalSettings() {
       <Modal
         isOpen={!!rotationModal}
         onClose={closeRotationModal}
-        title={`Key Rotation - ${rotationModal || ''}`}
+        title={`${t('settings.keyRotation')} - ${rotationModal || ''}`}
         size="small"
         footer={
           <>
             {rotationConfigs[rotationModal || '']?.extraKeyCount > 0 && !rotationDraftDirty && (
               <button className="secondaryButton" onClick={clearRotationConfig} style={{ marginRight: 'auto' }}>
-                Clear All Extra Keys
+                {t('settings.clearAllExtraKeys')}
               </button>
             )}
             <button className="secondaryButton" onClick={closeRotationModal}>{t('settings.cancel')}</button>
@@ -1803,7 +1803,7 @@ function GlobalSettings() {
               onClick={saveRotationDraft}
               disabled={!rotationDraftDirty && rotationDraft.rotateEveryN === (rotationConfigs[rotationModal || '']?.rotateEveryN ?? 10)}
             >
-              Save
+              {t('settings.save')}
             </button>
           </>
         }
@@ -2140,6 +2140,7 @@ function SecretField({
   onConfigureRotation?: () => void
   rotationInfo?: RotationInfo | null
 }) {
+  const { t } = useI18n()
   const mainKeyCount = value && !value.startsWith('••••') ? 1 : value ? 1 : 0
   const totalKeys = mainKeyCount + (rotationInfo?.extraKeyCount || 0)
 
@@ -2161,7 +2162,7 @@ function SecretField({
             type={visible ? 'text' : 'password'}
             value={value ?? ''}
             onChange={e => onChange(e.target.value)}
-            placeholder={`Enter ${label.toLowerCase()}`}
+            placeholder={t('settings.enterField').replace('{field}', label.toLowerCase())}
           />
           <button className={styles.secretToggle} onClick={onToggle} type="button">
             {visible ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -2189,7 +2190,7 @@ function SecretField({
             }}
           >
             <RotateCw size={12} />
-            Key Rotation
+            {t('settings.keyRotation')}
           </button>
         )}
       </div>
@@ -2199,7 +2200,7 @@ function SecretField({
           <>
             {' - '}
             <a href={signupUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)' }}>
-              Get API key
+              {t('settings.getApiKey')}
             </a>
           </>
         )}
@@ -2216,7 +2217,7 @@ function SecretField({
           marginTop: '4px',
           letterSpacing: '0.02em',
         }}>
-          {totalKeys} keys total, rotate every {rotationInfo.rotateEveryN} calls
+          {t('settings.rotationSummary').replace('{count}', String(totalKeys)).replace('{interval}', String(rotationInfo.rotateEveryN))}
         </span>
       )}
     </div>
