@@ -12,6 +12,7 @@ import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { citationUrlAllowed } from '@/lib/navigator/events'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { CopyButton } from '@/components/ui/CopyButton'
 import type { ChatMessage, CitationView } from './useNavigatorChat'
 import { RouteBadges } from './RouteBadges'
@@ -33,7 +34,7 @@ function textOf(children: React.ReactNode): string {
   return ''
 }
 
-export function markdownComponents(citations: readonly CitationView[]): Components {
+export function markdownComponents(citations: readonly CitationView[], t: (key: MessageKey) => string): Components {
   const byId = new Map(citations.map((c) => [c.id, c]))
   // The allowlist covers any GitHub wiki page name, pages anyone with wiki access can write: a
   // link is clickable only at a URL the server built from the index for this answer.
@@ -81,7 +82,8 @@ export const SafeNavigatorMarkdown = memo(function SafeNavigatorMarkdown({ text,
   text: string
   citations: readonly CitationView[]
 }) {
-  const components = useMemo(() => markdownComponents(citations), [citations])
+  const { t } = useI18n()
+  const components = useMemo(() => markdownComponents(citations, t), [citations, t])
   return (
     <ReactMarkdown remarkPlugins={REMARK_PLUGINS} skipHtml disallowedElements={DISALLOWED} components={components}>
       {linkCitationMarkers(text)}
