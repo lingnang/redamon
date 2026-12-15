@@ -486,7 +486,7 @@ function TrafficBody() {
         {detail.isLoading && <div className={styles.loading}>{t('traffic.loading')}</div>}
         {detail.isError && (
           <div className={styles.listError} role="alert">
-            Could not load this transaction: {errorMessage(detail.error, 'Failed to load transaction')}
+            {t('traffic.couldNotLoadTransaction')}: {errorMessage(detail.error, t('traffic.failedLoadTransaction'))}
           </div>
         )}
         {detail.data && (
