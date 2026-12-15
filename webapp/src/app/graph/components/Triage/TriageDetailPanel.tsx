@@ -844,7 +844,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
         </>
       )}
       <div className={styles.decisionButtons}>
-        <button type="button" className={styles.button} onClick={onCancel} disabled={busy}>Cancel</button>
+        <button type="button" className={styles.button} onClick={onCancel} disabled={busy}>{t('triage.detail.cancel')}</button>
       </div>
     </div>
   )
@@ -860,7 +860,7 @@ function AgentDuplicatesSection({ projectId, duplicates, onOpenFinding }: {
   return (
     <Section title={t('triage.detail.alsoFoundByAgent')}>
       <p className={styles.muted}>
-        A person marked these agent findings the same as this one, so they are counted here and not on their own.
+        {t('triage.detail.agentDuplicatesHint')}
       </p>
       <ul className={styles.groupList} data-testid="agent-duplicates">
         {duplicates.map(d => (
