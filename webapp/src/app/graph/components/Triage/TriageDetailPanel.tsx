@@ -134,11 +134,9 @@ async function readJson(res: Response): Promise<Record<string, unknown>> {
   return (await res.json().catch(() => ({}))) as Record<string, unknown>
 }
 
-function failureText(body: Record<string, unknown>, what: string, status: number): string {
-  return triageBodyErrorText(body, status, `The ${what} could not be loaded.`)
+function failureText(body: Record<string, unknown>, status: number, fallback: string): string {
+  return triageBodyErrorText(body, status, fallback)
 }
-
-const NO_ANSWER = 'The findings service did not answer.'
 
 export function TriageDetailPanel({
   projectId, target, row, onClose, onVerdict, onGone, onReload, openChat, onOpenFinding,
@@ -210,7 +208,7 @@ export function TriageDetailPanel({
         }
         setEvidence({ kind: 'ready', data: body as unknown as EvidenceAnswer })
       } catch (e) {
-        if (live) setEvidence({ kind: 'error', message: toApiError(e, NO_ANSWER).message })
+        if (live) setEvidence({ kind: 'error', message: toApiError(e, t('triage.detail.noAnswer')).message })
       }
     })()
     return () => { live = false }
