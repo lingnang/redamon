@@ -11714,7 +11714,7 @@
     'admin.legacyGrantCannotBeRestored': "此版本无法重新授予已经移除的旧权限。",
     'admin.legacyTerminalCloseNotConfirmed': "权限已移除，但智能体未确认已关闭活动中的 Kali 终端（{error}）。此权限将无法再打开新终端。",
     'admin.terminalCloseNotConfirmedTitle': "未确认终端已关闭",
-    'admin.removeLegacyGrantConfirm': "确定从 {name} 移除{grant}吗？该权限会立即失效{terminal}。{restore}",
+    'admin.removeLegacyGrantConfirm': "确定从 {name} 移除{grant}吗？{name} 将立即失去该权限{terminal}。{restore}",
     'admin.openKaliTerminalClosed': "，活动中的 Kali 终端也会关闭",
     'admin.removeLegacyAccess': "移除旧版权限",
     'admin.keptFromPreviousVersion': "从上一版本保留的权限",
