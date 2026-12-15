@@ -299,10 +299,10 @@ export function NavigatorPanel({
             <button type="button" className={styles.linkButton} onClick={newConversation}>{t('navigator.newConversation')}</button>
           )}
           {chat.error?.phase === 'load' && chat.threadId && (
-            <button type="button" className={styles.linkButton} onClick={() => void openThread(chat.threadId)}>Retry</button>
+            <button type="button" className={styles.linkButton} onClick={() => void openThread(chat.threadId)}>{t('navigator.retry')}</button>
           )}
           {chat.error?.retryText && !NO_RETRY.has(chat.error.code ?? '') && (
-            <button type="button" className={styles.linkButton} onClick={() => void send(chat.error!.retryText!)}>Retry</button>
+            <button type="button" className={styles.linkButton} onClick={() => void send(chat.error!.retryText!)}>{t('navigator.retry')}</button>
           )}
           {chat.error?.code === 'busy' && chat.error.threadId && (
             <button type="button" className={styles.linkButton} onClick={() => {
