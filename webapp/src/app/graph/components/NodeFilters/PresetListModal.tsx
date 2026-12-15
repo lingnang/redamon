@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Check, FolderOpen, Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { Modal, useAlertModal, useToast, WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { PRESET_LIMITS, type MuteRulesPresetSummary } from '@/lib/nodeFilters/presets'
 import { fetchJson, formatApiError, readApiError, toApiError } from '@/lib/apiError'
 import styles from './NodeFilters.module.css'
@@ -22,12 +23,13 @@ function fmtDate(value: string | Date): string {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function describe(p: MuteRulesPresetSummary): string {
+function describe(p: MuteRulesPresetSummary, t: ReturnType<typeof useI18n>['t']): string {
   const { rules, kinds } = p.counts
-  return `${p.mode} · ${rules} active rule${rules === 1 ? '' : 's'} in ${kinds} kind${kinds === 1 ? '' : 's'}`
+  return `${p.mode === 'denylist' ? t('graph.nodeFilters.denylistShort') : t('graph.nodeFilters.allowlistShort')} · ${rules} ${t('graph.nodeFilters.activeRules')} · ${kinds} ${t('graph.nodeFilters.kinds')}`
 }
 
 export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListModalProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const { dangerConfirm } = useAlertModal()
   const [presets, setPresets] = useState<MuteRulesPresetSummary[]>([])
@@ -40,13 +42,13 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
     setLoading(true)
     setError(null)
     try {
-      setPresets(await fetchJson<MuteRulesPresetSummary[]>('/api/mute-rule-presets', undefined, 'Could not load the presets'))
+      setPresets(await fetchJson<MuteRulesPresetSummary[]>('/api/mute-rule-presets', undefined, t('graph.nodeFilters.presetsLoadFailed')))
     } catch (e) {
       setError(toApiError(e, 'Could not load the presets').message)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     if (!isOpen) return
@@ -73,14 +75,14 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
         body: JSON.stringify({ name: editing.name, description: editing.description }),
       })
       if (!res.ok) {
-        const err = await readApiError(res, 'Rename failed')
+        const err = await readApiError(res, t('graph.nodeFilters.renameFailed'))
         setEditing(prev => (prev ? { ...prev, error: err.message } : prev))
         return
       }
       const body = await res.json()
       setPresets(prev => prev.map(p => (p.id === editing.id ? body : p)))
       setEditing(null)
-      toast.success(`Preset "${body.name}" updated.`, 'Mute rules')
+      toast.success(t('graph.nodeFilters.presetUpdated').replace('{name}', body.name), t('graph.nodeFilters.title'))
     } catch (e) {
       const message = toApiError(e, 'Rename failed').message
       setEditing(prev => (prev ? { ...prev, error: message } : prev))
@@ -91,20 +93,20 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
 
   const remove = async (preset: MuteRulesPresetSummary) => {
     const ok = await dangerConfirm(
-      `Delete the preset "${preset.name}"? Projects keep the rules they loaded from it.`,
-      'Delete preset',
-      { confirmLabel: 'Delete' },
+      t('graph.nodeFilters.deletePresetConfirm').replace('{name}', preset.name),
+      t('graph.nodeFilters.deletePreset'),
+      { confirmLabel: t('graph.nodeFilters.delete') },
     )
     if (!ok) return
     setBusyId(preset.id)
     try {
       const res = await fetch(`/api/mute-rule-presets/${encodeURIComponent(preset.id)}`, { method: 'DELETE' })
-      if (!res.ok) throw await readApiError(res, 'could not be deleted')
+      if (!res.ok) throw await readApiError(res, t('graph.nodeFilters.deleteFailed'))
       setPresets(prev => prev.filter(p => p.id !== preset.id))
-      toast.success(`Preset "${preset.name}" deleted.`, 'Mute rules')
+      toast.success(t('graph.nodeFilters.presetDeleted').replace('{name}', preset.name), t('graph.nodeFilters.title'))
     } catch (e) {
       const err = toApiError(e, 'could not be deleted')
-      toast.error(`${formatApiError({ ...err, reason: `Preset "${preset.name}" could not be deleted` })}.`, 'Mute rules')
+      toast.error(`${formatApiError({ ...err, reason: t('graph.nodeFilters.presetCouldNotDelete').replace('{name}', preset.name) })}.`, t('graph.nodeFilters.title'))
     } finally {
       setBusyId(null)
     }
@@ -116,7 +118,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={mode === 'load' ? 'Load preset' : 'Manage presets'}
+      title={mode === 'load' ? t('graph.nodeFilters.loadPreset') : t('graph.nodeFilters.managePresets')}
       closeOnOverlayClick={!busy}
       closeOnEscape={!busy && !editing}
       headerActions={<WikiInfoButton target="NodeFilters" />}
@@ -126,13 +128,13 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
       ) : error ? (
         <div className={styles.presetEmpty}>
           <p>{error}</p>
-          <button type="button" className={styles.button} onClick={() => void fetchPresets()}>Retry</button>
+          <button type="button" className={styles.button} onClick={() => void fetchPresets()}>{t('graph.nodeFilters.retry')}</button>
         </div>
       ) : presets.length === 0 ? (
         <div className={styles.presetEmpty}>
           <FolderOpen size={28} />
-          <p>No saved presets yet.</p>
-          <p>Use Presets → Save as preset to keep the rules on screen.</p>
+          <p>{t('graph.nodeFilters.noSavedPresets')}</p>
+          <p>{t('graph.nodeFilters.saveAsPresetHint')}</p>
         </div>
       ) : (
         <ul className={styles.presetList}>
@@ -143,7 +145,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                   <input
                     type="text"
                     className="textInput"
-                    aria-label="Preset name"
+                    aria-label={t('graph.nodeFilters.presetName')}
                     value={editing.name}
                     maxLength={PRESET_LIMITS.name}
                     onChange={e => setEditing({ ...editing, name: e.target.value, error: undefined })}
@@ -155,7 +157,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                   />
                   <textarea
                     className="textarea"
-                    aria-label="Preset description"
+                    aria-label={t('graph.nodeFilters.presetDescription')}
                     value={editing.description}
                     maxLength={PRESET_LIMITS.description}
                     onChange={e => setEditing({ ...editing, description: e.target.value, error: undefined })}
@@ -164,7 +166,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                   {editing.error && <p className={styles.ruleError}>{editing.error}</p>}
                   <div className={styles.presetRowActions}>
                     <button type="button" className={styles.button} onClick={() => setEditing(null)} disabled={busy}>
-                      <X size={12} /> Cancel
+                      <X size={12} /> {t('graph.nodeFilters.cancel')}
                     </button>
                     <button
                       type="button"
@@ -172,7 +174,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                       onClick={() => void rename()}
                       disabled={busy || !editing.name.trim()}
                     >
-                      {busyId === p.id ? <Loader2 size={12} className={styles.spin} /> : <Check size={12} />} Save
+                      {busyId === p.id ? <Loader2 size={12} className={styles.spin} /> : <Check size={12} />} {t('graph.nodeFilters.save')}
                     </button>
                   </div>
                 </div>
@@ -181,7 +183,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                   <div className={styles.presetRowMain}>
                     <span className={styles.presetRowName}>{p.name}</span>
                     {p.description && <span className={styles.presetRowDesc}>{p.description}</span>}
-                    <span className={styles.presetRowMeta}>{describe(p)} · updated {fmtDate(p.updatedAt)}</span>
+                    <span className={styles.presetRowMeta}>{describe(p, t)} · {t('graph.nodeFilters.updated')} {fmtDate(p.updatedAt)}</span>
                   </div>
                   <div className={styles.presetRowActions}>
                     {mode === 'load' ? (
@@ -191,7 +193,7 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                         onClick={() => void load(p)}
                         disabled={busy}
                       >
-                        {busyId === p.id && <Loader2 size={12} className={styles.spin} />} Load
+                        {busyId === p.id && <Loader2 size={12} className={styles.spin} />} {t('graph.nodeFilters.load')}
                       </button>
                     ) : (
                       <>
@@ -200,8 +202,8 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                           className={styles.iconButton}
                           onClick={() => setEditing({ id: p.id, name: p.name, description: p.description })}
                           disabled={busy || !!editing}
-                          aria-label={`Rename ${p.name}`}
-                          title="Rename"
+                          aria-label={t('graph.nodeFilters.renamePreset').replace('{name}', p.name)}
+                          title={t('graph.nodeFilters.rename')}
                         >
                           <Pencil size={12} />
                         </button>
@@ -210,8 +212,8 @@ export function PresetListModal({ isOpen, mode, onClose, onLoad }: PresetListMod
                           className={styles.iconButton}
                           onClick={() => void remove(p)}
                           disabled={busy || !!editing}
-                          aria-label={`Delete ${p.name}`}
-                          title="Delete"
+                          aria-label={t('graph.nodeFilters.deletePresetNamed').replace('{name}', p.name)}
+                          title={t('graph.nodeFilters.delete')}
                         >
                           {busyId === p.id ? <Loader2 size={12} className={styles.spin} /> : <Trash2 size={12} />}
                         </button>
