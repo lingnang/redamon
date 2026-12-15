@@ -94,7 +94,7 @@ import {
 import { useUpdateProject } from '@/hooks/useProjects'
 import { fetchProjectRow } from '@/hooks/useProjectRow'
 import { announceProjectWrite, isNewerVersion, onProjectWrite, versionOf } from '@/lib/projectVersion'
-import { STALE_FIELD_NOTICE, saveProjectFields } from '@/lib/projectFieldSave'
+import { saveProjectFields } from '@/lib/projectFieldSave'
 import { shareSecretFields } from '@/lib/reconSettings/registry'
 import { ChunkFailed, loadChunk, type ChunkFailedProps, type ChunkFallback } from '@/components/ui/LazyChunk/LazyChunk'
 
@@ -1153,11 +1153,7 @@ export function ProjectForm({
     const invalid = validateProjectForm(next as unknown as Record<string, unknown>)
       .filter(e => e.field in saved)
     if (invalid.length > 0) {
-      alertWarning(
-        `Preset "${presetName}" was loaded but NOT saved, because it has invalid values:\n`
-        + invalid.map(e => `- ${e.message}`).join('\n')
-        + '\n\nFix them, then click Update Settings.'
-      )
+      alertWarning(tr('projects.presetInvalidValues').replace('{name}', presetName).replace('{errors}', invalid.map(e => `- ${e.message}`).join('\n')))
       return
     }
     try {
@@ -1201,7 +1197,7 @@ export function ProjectForm({
     if (readOnly) return
 
     if (!formData.name.trim()) {
-      alertWarning('Project name is required')
+      alertWarning(tr('projects.projectNameRequired'))
       return
     }
 
@@ -1214,7 +1210,7 @@ export function ProjectForm({
     // Run field validation
     const validationErrors = validateProjectForm(formData as unknown as Record<string, unknown>)
     if (validationErrors.length > 0) {
-      alertWarning('Validation errors:\n' + validationErrors.map(e => `- ${e.message}`).join('\n'))
+      alertWarning(tr('projects.validationErrors').replace('{errors}', validationErrors.map(e => `- ${e.message}`).join('\n')))
       return
     }
 
@@ -1342,7 +1338,7 @@ export function ProjectForm({
         // Written, so the caller may act on it; `after` is skipped so the
         // alert is not navigated away from.
         setBaseline(formData)
-        alertError(`The project was saved, but a step after the save failed: ${message}`)
+        alertError(tr('projects.projectSavedPostFailure').replace('{error}', message))
         return true
       }
       if (message.toLowerCase().includes('guardrail') || message.toLowerCase().includes('permanently blocked')) {
