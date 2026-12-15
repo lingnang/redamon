@@ -54,10 +54,6 @@ const VERDICT_CLASS: Record<string, string> = {
   no: styles.verdictNo,
 }
 
-function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString()} ${n === 1 ? one : many}`
-}
-
 function AiTag() {
   const { t } = useI18n()
   return <span className={styles.aiTag}>{t('graph.multiMute.aiSuggestion')}</span>
