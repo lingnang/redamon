@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from 'react'
 import { FileJson, FileKey, Package, ShieldCheck, type LucideIcon } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Modal } from '@/components/ui'
 import { PERMISSION_TEXT, isPluginPermission } from '@/lib/plugins/permissions'
 import shared from './plugins.module.css'
@@ -36,13 +37,13 @@ interface OfflineInstallDialogProps {
 class NoWebCryptoError extends Error {}
 
 /** One catch covers reading both files and hashing; each failure says which it was. */
-function inspectFailure(e: unknown): string {
+function inspectFailure(e: unknown, t: (key: string) => string): string {
   if (e instanceof NoWebCryptoError) {
-    return 'This page is not served over HTTPS (or localhost), so the browser cannot hash the archive to find it in the catalog. Open RedAmon over HTTPS to install from file.'
+    return t('plugins.archiveHashHttps')
   }
-  if (e instanceof SyntaxError) return 'The catalog file is not JSON, so it is not a plugin catalog.'
+  if (e instanceof SyntaxError) return t('plugins.catalogNotJson')
   const name = e instanceof Error && e.name !== 'Error' ? e.name : null
-  return `The catalog file is not a plugin catalog${name ? ` (${name})` : ''}.`
+  return `${t('plugins.invalidCatalogFile')}${name ? ` (${name})` : ''}.`
 }
 
 async function sha256Hex(file: File): Promise<string> {
@@ -63,6 +64,7 @@ interface FilePickProps {
 }
 
 function FilePick({ icon: Icon, label, hint, accept, file, disabled, onChange }: FilePickProps) {
+  const { t } = useI18n()
   const cls = [styles.pick, file ? styles.picked : '', disabled ? styles.pickDisabled : ''].filter(Boolean).join(' ')
   return (
     <label className={cls}>
@@ -74,7 +76,7 @@ function FilePick({ icon: Icon, label, hint, accept, file, disabled, onChange }:
         <span className={styles.pickLabel}>{label}</span>
         <span className={styles.pickName}>{file ? file.name : hint}</span>
       </span>
-      <span className="secondaryButton">{file ? 'Change' : 'Choose file'}</span>
+      <span className="secondaryButton">{file ? t('plugins.changeFile') : t('plugins.chooseFile')}</span>
     </label>
   )
 }
@@ -85,6 +87,7 @@ function FilePick({ icon: Icon, label, hint, accept, file, disabled, onChange }:
  * consent; the server checks everything again exactly as for a download.
  */
 export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, restoreCount = 0, onSubmit, onCancel }: OfflineInstallDialogProps) {
+  const { t } = useI18n()
   // Mounted when it opens, so it starts empty each time.
   const [archive, setArchive] = useState<File | null>(null)
   const [catalog, setCatalog] = useState<File | null>(null)
@@ -119,9 +122,9 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
           next = { pluginId: p.id, displayName: p.displayName ?? p.id, version: r.version, permissions: r.permissions ?? [], dataVersion: r.dataVersion }
         }
       }
-      if (!next) why = 'This catalog does not list this archive.'
+      if (!next) why = t('plugins.archiveNotListed')
     } catch (e) {
-      why = inspectFailure(e)
+      why = inspectFailure(e, t)
     }
     if (turn !== latest.current) return
     setFound(next)
@@ -141,7 +144,7 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
 
   // The server installs, or updates an installed plugin: the prompt says which, as ConsentDialog does.
   const current = found ? installed[found.pluginId] : undefined
-  const verb = current ? 'Update' : 'Install'
+  const verb = current ? t('plugins.update') : t('plugins.install')
   const newPermissions = current ? (found?.permissions ?? []).filter((p) => !current.grantedPermissions.includes(p)) : []
   const migratesData = !!current && found?.dataVersion !== undefined && found.dataVersion !== current.dataVersion
 
@@ -162,14 +165,14 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
     <Modal
       isOpen={isOpen}
       onClose={onCancel}
-      title="Install a plugin from files"
+      title={t('plugins.offlineInstallTitle')}
       footer={
         <>
           <button type="button" className="secondaryButton" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
           <button type="button" className="primaryButton" disabled={!found || !signature || !agreed || busy} onClick={submit}>
-            {busy ? `${verb === 'Install' ? 'Installing' : 'Updating'}…` : found ? `${verb} ${found.displayName} ${found.version}` : 'Install'}
+            {busy ? (current ? t('plugins.updatingVerb') : t('plugins.installing')) : found ? `${verb} ${found.displayName} ${found.version}` : t('plugins.installFileAction')}
           </button>
         </>
       }
@@ -178,15 +181,14 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
         <div className={styles.intro}>
           <ShieldCheck size={15} className={styles.introIcon} />
           <span>
-            The same checks as a download apply: the catalog&apos;s signature must come from a trusted key, and the archive
-            must be the one it lists.
+            {t('plugins.sameChecksAsDownload')}
           </span>
         </div>
         <div className={styles.files}>
           <FilePick
             icon={Package}
-            label="Plugin archive"
-            hint="The release's .tar.gz"
+            label={t('plugins.pluginArchive')}
+            hint={t('plugins.releaseArchiveHint')}
             accept=".gz,.tgz,application/gzip"
             file={archive}
             disabled={busy}
@@ -194,7 +196,7 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
           />
           <FilePick
             icon={FileJson}
-            label="Catalog"
+            label={t('plugins.catalogFile')}
             hint="catalog.json"
             accept=".json,application/json"
             file={catalog}
@@ -203,8 +205,8 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
           />
           <FilePick
             icon={FileKey}
-            label="Signature"
-            hint="catalog.json.sig"
+            label={t('plugins.signatureFile')}
+            hint={t('plugins.catalogJsonSig')}
             accept=".sig"
             file={signature}
             disabled={busy}
@@ -216,21 +218,21 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
           <div className={styles.review}>
             {current && (
               <p>
-                This updates {found.displayName} from {current.version} to {found.version}.
+                {t('plugins.updateFromVersion').replace('{name}', found.displayName).replace('{from}', current.version).replace('{to}', found.version)}
               </p>
             )}
             <p>
               {found.displayName} {found.version}{' '}
-              {found.permissions.length ? 'asks for these permissions:' : 'asks for no permission beyond keeping its own data.'}
+              {found.permissions.length ? t('plugins.asksPermissions') : t('plugins.noExtraPermissions')}
             </p>
             <ul className={shared.permissionList}>
               {found.permissions.map((p) => (
                 <li key={p}>
                   <div className={shared.permissionTitle}>
                     <span>{isPluginPermission(p) ? PERMISSION_TEXT[p].title : p}</span>
-                    {newPermissions.includes(p) && <span className={`chip chipWarning ${shared.newTag}`}>New</span>}
+                    {newPermissions.includes(p) && <span className={`chip chipWarning ${shared.newTag}`}{t('plugins.new')}</span>}
                   </div>
-                  <p className={shared.permissionText}>{isPluginPermission(p) ? PERMISSION_TEXT[p].consent : 'Unknown to this RedAmon.'}</p>
+                  <p className={shared.permissionText}>{isPluginPermission(p) ? PERMISSION_TEXT[p].consent : t('plugins.unknownToInstance')}</p>
                 </li>
               ))}
             </ul>
@@ -238,30 +240,29 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
               <div className="alert alertWarning">
                 <div className="alertContent">
                   <div className="alertMessage">
-                    This update moves the plugin&apos;s data to a new format. Rolling back later needs this release to ship a
-                    way back; if it does not, a rollback will be refused.
+                    {t('plugins.changeDataFormat')}
                   </div>
                 </div>
               </div>
             )}
             {restoreCount > 0 && (
-              <div className={shared.choice} role="radiogroup" aria-label="Approved skill versions">
+              <div className={shared.choice} role="radiogroup" aria-label={t('plugins.approvedSkillVersions')}>
                 <span>
-                  This plugin left {restoreCount} approved skill version{restoreCount === 1 ? '' : 's'} from an earlier install.
+                  {t('plugins.restoreCount').replace('{count}', String(restoreCount))}
                 </span>
                 <label>
                   <input type="radio" name="offline-restore" checked={restore} onChange={() => setRestore(true)} />
-                  <span>Restore them (one whose built-in text has changed since comes back for review, not active)</span>
+                  <span>{t('plugins.restoreSkills')}</span>
                 </label>
                 <label>
                   <input type="radio" name="offline-restore" checked={!restore} onChange={() => setRestore(false)} />
-                  <span>Start from the factory text</span>
+                  <span>{t('plugins.factoryText')}</span>
                 </label>
               </div>
             )}
             <label className={shared.consentLine}>
               <input type="checkbox" className="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-              <span>I have read what this plugin may do, and I allow it for every user of this RedAmon.</span>
+              <span>{t('plugins.consent')}</span>
             </label>
           </div>
         )}
