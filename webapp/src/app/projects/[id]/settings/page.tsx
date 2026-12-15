@@ -74,7 +74,7 @@ export default function ProjectSettingsPage() {
           <p>{t('projects.failedLoadSettings')}</p>
           {error && <p>{errorMessage(error, t('projects.failedFetchProject'))}</p>}
           <button className="primaryButton" onClick={() => router.push('/projects')}>
-            Go to Projects
+            {t('projects.goToProjects')}
           </button>
         </div>
       </div>
