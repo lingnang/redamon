@@ -1076,7 +1076,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               <span>
                 {tr('settings.mcpToolPurpose')}
                 <span className={styles.injectedBadge} title={tr('settings.mcpInjectedPrompt')}>
-                  → injected in LLM prompt
+                  {tr('settings.mcpInjectedInPrompt')}
                 </span>
               </span>
               <input
@@ -1090,7 +1090,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
             <label className={`${styles.field} ${styles.fieldWide}`}>
               <span>
                 {tr('settings.mcpToolWhen')}
-                <span className={styles.injectedBadge} title="Injected into the system prompt's tool availability table (every iteration). Strategic signal for tool selection.">
+                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedPrompt')}>
                   → injected in LLM prompt
                 </span>
               </span>
@@ -1105,7 +1105,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
             <label className={`${styles.field} ${styles.fieldWide}`}>
               <span>
                 {tr('settings.mcpToolArgsFormat')}
-                <span className={styles.injectedBadge} title="Injected verbatim into the system prompt's `### Tool Arguments:` section (every iteration). The LLM mimics this pattern when shaping tool_args JSON.">
+                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedArgs')}>
                   → injected in LLM prompt
                 </span>
               </span>
@@ -1120,7 +1120,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
             <label className={`${styles.field} ${styles.fieldWide}`}>
               <span>
                 {tr('settings.mcpToolDescription')}
-                <span className={styles.injectedBadge} title="Injected as full multi-line guidance into the system prompt - every phase where this tool's `default_phases` allows it. The phase checkbox toggles whether the tool exists in the registry for that phase, NOT which fields render. If a tool is allowed in a phase, the LLM sees all four fields (name, purpose, when_to_use, args_format, description) in that phase.">
+                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedDescription')}>
                   → injected in LLM prompt
                 </span>
               </span>
