@@ -28,7 +28,6 @@ import {
 } from '@/lib/mcpAuth'
 import {
   DEFAULT_PROFILE,
-  PROFILES,
   PROFILE_LIST,
   profileOrDefault,
   profileScopeDiff,
