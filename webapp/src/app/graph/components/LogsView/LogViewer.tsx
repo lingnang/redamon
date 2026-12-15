@@ -15,7 +15,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { ApiError, errorMessage, readApiError } from '@/lib/apiError'
 import { LOG_NEXT_OFFSET_HEADER, MAX_TAIL_LINES, SCAN_LOG_GROUPS, type LogEntry } from '@/lib/logs/types'
 import { PagedLogLines, lineLevel, type LogLineData, type LogLineLevel } from './LogLines'
-import { DETAIL_LABELS, GROUP_LABELS, STATUS_LABELS, entryDiskPath, entryUrl, isEntryLive, runLabel } from './logsDisplay'
+import { entryDiskPath, entryUrl, isEntryLive, runLabel } from './logsDisplay'
 import { logGroupLabel, logStatusLabel, logDetailLabel } from './logsI18n'
 import styles from './LogViewer.module.css'
 
