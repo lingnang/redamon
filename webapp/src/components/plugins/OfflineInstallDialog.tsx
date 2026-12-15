@@ -231,7 +231,7 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
                 <li key={p}>
                   <div className={shared.permissionTitle}>
                     <span>{isPluginPermission(p) ? PERMISSION_TEXT[p].title : p}</span>
-                    {newPermissions.includes(p) && <span className={`chip chipWarning ${shared.newTag}`}{t('plugins.new')}</span>}
+                    {newPermissions.includes(p) && <span className={`chip chipWarning ${shared.newTag}`}>{t('plugins.new')}</span>}
                   </div>
                   <p className={shared.permissionText}>{isPluginPermission(p) ? PERMISSION_TEXT[p].consent : t('plugins.unknownToInstance')}</p>
                 </li>
