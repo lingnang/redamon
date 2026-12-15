@@ -170,12 +170,12 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
     // Add header
     const header = [
       `# ${title}`,
-      `# Status: ${status}`,
-      `# Phase: ${currentPhase || 'N/A'} (${currentPhaseNumber || 0}/${totalPhases})`,
-      `# Exported: ${new Date().toISOString()}`,
-      `# Total lines: ${all.length}`,
+      `# ${t('graph.reconLogs.exportStatus')}: ${getStatusText()}`,
+      `# ${t('graph.reconLogs.exportPhase')}: ${currentPhase || 'N/A'} (${currentPhaseNumber || 0}/${totalPhases})`,
+      `# ${t('graph.reconLogs.exportedAt')}: ${new Date().toISOString()}`,
+      `# ${t('graph.reconLogs.exportTotalLines')}: ${all.length}`,
       // Lines the browser no longer holds: the file starts after them.
-      ...(dropped > 0 ? [`# Dropped: ${dropped} earliest lines`] : []),
+      ...(dropped > 0 ? [`# ${t('graph.reconLogs.exportDropped')}: ${dropped} ${t('graph.reconLogs.exportEarliestLines')}`] : []),
       '',
     ]
 
