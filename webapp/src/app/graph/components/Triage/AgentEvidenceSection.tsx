@@ -25,8 +25,6 @@ function when(iso: string | null): string | null {
   return m ? `${m[1]} ${m[2]}` : iso
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
 /**
  * How a session's chat opens: in place (`onOpen`) or by a link (`href`), and
  * only for a session `isOwn` says is the viewer's, since a chat opens only for
@@ -109,8 +107,8 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
                   <MessageSquare size={12} /> {t('graph.agentEvidence.openChat')}
                 </button>
               ) : openChat.href ? (
-                <Link className={styles.button} href={openChat.href(s.chainId)} aria-label={`Open the chat ${s.chatTitle ?? s.chainId}`}>
-                  <MessageSquare size={12} /> Open chat
+                <Link className={styles.button} href={openChat.href(s.chainId)} aria-label={t('graph.agentEvidence.openChatAria').replace('{chat}', s.chatTitle ?? s.chainId)}>
+                  <MessageSquare size={12} /> {t('graph.agentEvidence.openChat')}
                 </Link>
               ) : null)}
             </li>
