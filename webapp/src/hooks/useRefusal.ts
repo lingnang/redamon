@@ -6,6 +6,7 @@ import { ProjectAccessContext } from '@/providers/projectAccessContext'
 import type { PermissionId } from '@/lib/authz/permissions'
 import type { MyAccess } from '@/lib/authz/projectAccess'
 import { levelRefusalText } from '@/lib/readOnlyProject'
+import { useI18n } from '@/i18n/I18nProvider'
 import { forbiddenNoticeText } from '@/components/auth/ForbiddenNotice'
 
 /**
@@ -39,16 +40,17 @@ export function useProjectAccess(projectId?: string | null): MyAccess | null {
  * while the session loads, signed out or outside an AuthProvider the route decides (DV-30).
  */
 export function useRefusalCheck(): (permission: PermissionId, access: MyAccess | null | undefined) => Refusal | null {
+  const { t } = useI18n()
   const auth = useContext(AuthContext)
   return useCallback((permission, access) => {
-    const levelText = levelRefusalText(access, permission)
+    const levelText = levelRefusalText(access, permission, t)
     if (levelText) return { kind: 'level', permission, text: levelText }
     if (!auth || auth.isLoading) return null
     if (auth.flags?.permissions === true && !auth.capabilities.has(permission)) {
-      return { kind: 'permission', permission, text: forbiddenNoticeText(permission) }
+      return { kind: 'permission', permission, text: forbiddenNoticeText(permission, t) }
     }
     return null
-  }, [auth])
+  }, [auth, t])
 }
 
 /** Why `permission` on `projectId` (the open project when omitted) is refused up front, or null. */
