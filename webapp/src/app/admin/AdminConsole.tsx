@@ -51,7 +51,7 @@ function MissingPermissions({ missing }: { missing: readonly PermissionId[] }) {
       <p className={noticeStyles.body}>{t('admin.anyPermission')}</p>
       <ul className={styles.missingList}>
         {missing.map((p) => (
-          <li key={p}><code className={noticeStyles.id}>{p}</code>: {PERMISSIONS[p].description}</li>
+          <li key={p}><code className={noticeStyles.id}>{p}</code>: {t(`admin.permissionDescription.${p}` as Parameters<typeof t>[0])}</li>
         ))}
       </ul>
       <p className={noticeStyles.body}>{t('admin.askAdmin')}</p>
