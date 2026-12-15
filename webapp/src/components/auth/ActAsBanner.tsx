@@ -5,6 +5,7 @@ import { UserRoundCog } from 'lucide-react'
 import { useAuth, type ActingAsView } from '@/providers/AuthProvider'
 import { useProject } from '@/providers/ProjectProvider'
 import { IdentityLabel } from './IdentityLabel'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ActAsBanner.module.css'
 
 // The countdown moves by the minute; a shorter tick only keeps it from lagging a whole minute.
@@ -32,6 +33,7 @@ interface ActAsBannerProps {
  * §4.7): whom (name, email and type), why, how long is left, whose API keys are used, and Stop.
  */
 export function ActAsBanner({ actingAs, onStop, onExpired, now = Date.now }: ActAsBannerProps) {
+  const { t } = useI18n()
   const [nowMs, setNowMs] = useState(now)
   const [stopping, setStopping] = useState(false)
   const expiredSent = useRef(false)
@@ -60,24 +62,24 @@ export function ActAsBanner({ actingAs, onStop, onExpired, now = Date.now }: Act
 
   const who = actingAs.name || actingAs.email
   return (
-    <div role="status" aria-label={`You are acting as ${who}`} className={styles.banner} data-testid="act-as-banner">
+    <div role="status" aria-label={`${t('auth.actAs.bannerLabel')} ${who}`} className={styles.banner} data-testid="act-as-banner">
       <UserRoundCog size={14} className={styles.icon} aria-hidden />
       <span className={styles.text}>
-        <span>You are acting as</span>
+        <span>{t('auth.actAs.bannerLabel')}</span>
         <IdentityLabel name={actingAs.name} email={actingAs.email} accountType={actingAs.accountType} />
         <span className={styles.sep} aria-hidden>·</span>
-        <span>{actingAs.reason ? `reason: ${actingAs.reason}` : 'no reason given'}</span>
+        <span>{actingAs.reason ? `${t('auth.actAs.reasonLabel')}: ${actingAs.reason}` : t('auth.actAs.noReason')}</span>
         {left !== null && (
           <>
             <span className={styles.sep} aria-hidden>·</span>
-            <span>{left > 0 ? `ends in ${left} min` : 'ended'}</span>
+            <span>{left > 0 ? t('auth.actAs.endsIn').replace('{minutes}', String(left)) : t('auth.actAs.ended')}</span>
           </>
         )}
         <span className={styles.sep} aria-hidden>·</span>
-        <span>uses {who}&apos;s API keys</span>
+        <span>{t('auth.actAs.usesKeys').replace('{account}', who)}</span>
       </span>
       <button type="button" className={styles.stop} onClick={stop} disabled={stopping}>
-        {stopping ? 'Stopping...' : 'Stop'}
+        {stopping ? t('auth.stopping') : t('auth.stop')}
       </button>
     </div>
   )
