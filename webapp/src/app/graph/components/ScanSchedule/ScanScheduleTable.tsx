@@ -97,7 +97,7 @@ const pausedForAccess = (s: Schedule) => s.pausedReason === 'actor_no_access' ||
 export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
   const { t } = useI18n()
   const { alertError, confirm, dangerConfirm } = useAlertModal()
-  const describe = (s: Schedule) => s.mode === 'once' ? `${t('scans.onceAt')} ${fmt(s.runAt)}` : s.mode === 'interval' ? `${t('scans.every')} ${s.intervalMinutes} ${t('scans.minutes')}` : `Cron ${s.cronExpr} (UTC)`
+  const describe = (s: Schedule) => s.mode === 'once' ? `${t('scans.onceAt')} ${fmt(s.runAt)}` : s.mode === 'interval' ? `${t('scans.every')} ${s.intervalMinutes} ${t('scans.minutes')}` : t('scans.cronScheduleDescription').replace('{expression}', s.cronExpr ?? '')
   // A read share lists schedules and runs (recon:read) and changes none (step 4.11).
   const scheduleRefusal = useRefusal('recon:schedule', projectId)?.text ?? null
   const historyRefusal = useRefusal('scan:versions_delete', projectId)?.text ?? null
