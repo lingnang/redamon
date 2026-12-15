@@ -40,6 +40,7 @@ import { WikiSection } from './WikiSection'
 import { typeSectionOf } from './sections'
 import css from '../tradecraft.module.css'
 import fcss from './form.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** R-198: the model ingests; the agent's run uses its own model. */
 export const MODEL_HELP = 'Used to ingest this resource: crawl decisions, page triage and the summary. It is not used while the agent runs.'
@@ -121,6 +122,7 @@ export function prefillFromCheck(result: CheckUrlResult, overrides: Record<strin
  * spec's defaults show.
  */
 export function ResourceFormV2({ userId, resource, settings = null, onSaved, onCancel, onDirtyChange }: {
+
   userId: string
   resource: ResourceView | null
   settings?: IngestionSettingsView | null
@@ -303,12 +305,12 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
     <Modal
       isOpen={true}
       onClose={() => guardedNavigate(onCancel)}
-      title={isEdit ? 'Edit Tradecraft Resource' : 'Add Tradecraft Resource'}
+      title={isEdit ? t('settings.resourceFormTitleEdit') : t('settings.resourceFormTitleAdd')}
       size="large"
       closeOnOverlayClick={false}
       footer={
         <>
-          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)} disabled={busy}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)} disabled={busy}>{t('settings.cancel')}</button>
           {isEdit && !urlChanged && (
             <button type="submit" form={formId} className="secondaryButton" disabled={busy || !isDirty}>
               {busy && <Loader2 size={14} className={css.spin} />} Save
@@ -330,45 +332,45 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
         {!isEdit && <PresetPicker onPick={onPreset} />}
         <div className={fcss.twoCol}>
           <div className="formGroup">
-            <label className="formLabel formLabelRequired" htmlFor={`${formId}-name`}>Name</label>
-            <input id={`${formId}-name`} className="textInput" value={f.name} onChange={e => onName(e.target.value)} placeholder="HackTricks" />
+            <label className="formLabel formLabelRequired" htmlFor={`${formId}-name`}>{t('settings.resourceName')}</label>
+            <input id={`${formId}-name`} className="textInput" value={f.name} onChange={e => onName(e.target.value)} placeholder={t('settings.resourceName')} />
           </div>
           <div className="formGroup">
-            <label className="formLabel" htmlFor={`${formId}-slug`}>Resource ID</label>
+            <label className="formLabel" htmlFor={`${formId}-slug`}>{t('settings.resourceId')}</label>
             {isEdit ? (
               <input id={`${formId}-slug`} className="textInput" value={f.slug} readOnly aria-readonly="true" />
             ) : (
               <input
-                id={`${formId}-slug`} className="textInput" value={f.slug} placeholder="made from the name"
+                id={`${formId}-slug`} className="textInput" value={f.slug} placeholder={t('settings.resourceIdPlaceholder')}
                 onChange={e => { setSlugEdited(true); set('slug', e.target.value.toLowerCase()) }}
               />
             )}
             <span className="formHint">
-              {isEdit ? 'The agent names the resource and its pages with it: it cannot change.' : 'Lowercase letters, digits and dashes; it cannot change once added.'}
+              {isEdit ? t('settings.resourceIdEditHint') : t('settings.resourceIdHint')}
             </span>
           </div>
         </div>
         <div className="formGroup">
-          <label className="formLabel formLabelRequired" htmlFor={`${formId}-url`}>URL</label>
+          <label className="formLabel formLabelRequired" htmlFor={`${formId}-url`}>{t('settings.resourceUrl')}</label>
           <CheckUrlButton
             userId={userId} input={checkInput} disabled={!f.url.trim()} runToken={checkRun} onResult={onCheck}
             field={<input id={`${formId}-url`} className="textInput" value={f.url} onChange={e => onUrl(e.target.value)} placeholder="https://book.hacktricks.wiki" />}
           />
-          {urlChanged && <span className="formHint">Saving a new URL ingests the resource again.</span>}
+          {urlChanged && <span className="formHint">{t('settings.urlReingestHint')}</span>}
           {/* §6.10: the Map view opens from the card or from this form, on the saved map. */}
           {isEdit && (
             <div>
-              <button type="button" className="secondaryButton" onClick={() => setMapOpen(true)}>Map of the saved pages</button>
+              <button type="button" className="secondaryButton" onClick={() => setMapOpen(true)}>{t('settings.mapSavedPages')}</button>
             </div>
           )}
         </div>
         <div className="formGroup">
-          <label className="formLabel formLabelRequired">LLM model</label>
-          <ModelPicker userId={userId} value={f.llmModel} onChange={v => set('llmModel', v)} placeholder="pick the model that ingests this resource" filter={excludeLoop} />
+          <label className="formLabel formLabelRequired">{t('settings.llmModel')}</label>
+          <ModelPicker userId={userId} value={f.llmModel} onChange={v => set('llmModel', v)} placeholder={t('settings.resourceModelPlaceholder')} filter={excludeLoop} />
           <span className="formHint">{MODEL_HELP}</span>
         </div>
-        <fieldset className={fcss.choiceGroup} aria-label="Content storage">
-          <legend className="formLabel">Content storage</legend>
+        <fieldset className={fcss.choiceGroup} aria-label={t('settings.contentStorage')}>
+          <legend className="formLabel">{t('settings.contentStorage')}</legend>
           <div className={fcss.choices}>
             <label className={fcss.choice}>
               <input
@@ -376,8 +378,8 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
                 onChange={() => { setStorageTouched(true); set('storageMode', 'live') }}
               />
               <span className={fcss.choiceBody}>
-                <span className={fcss.choiceTitle}>Live</span>
-                <span className={fcss.choiceDesc}>{LIVE_NOTE}</span>
+                <span className={fcss.choiceTitle}>{t('settings.liveStorage')}</span>
+                <span className={fcss.choiceDesc}>{t('settings.liveStorageNote')}</span>
               </span>
             </label>
             <label className={fcss.choice}>
@@ -386,22 +388,22 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
                 onChange={() => { setStorageTouched(true); set('storageMode', 'stored') }}
               />
               <span className={fcss.choiceBody}>
-                <span className={fcss.choiceTitle}>Stored</span>
-                <span className={fcss.choiceDesc}>{STORED_WHY} {STORED_NOTE}</span>
+                <span className={fcss.choiceTitle}>{t('settings.storedStorage')}</span>
+                <span className={fcss.choiceDesc}>{t('settings.storedStorageWhy')} {t('settings.storedStorageNote')}</span>
               </span>
             </label>
           </div>
-          {forcedMode && <span className={`formHint ${fcss.groupNote}`}>{forcedMode === 'stored' ? 'A PDF is always Stored.' : 'A CVE archive is always Live.'}</span>}
+          {forcedMode && <span className={`formHint ${fcss.groupNote}`}>{forcedMode === 'stored' ? t('settings.pdfAlwaysStored') : t('settings.cveAlwaysLive')}</span>}
           {!forcedMode && check?.ok && (
-            <span className={`formHint ${fcss.groupNote}`}>{check.recommended_storage === 'stored' ? 'Stored' : 'Live'} recommended for this site.</span>
+            <span className={`formHint ${fcss.groupNote}`}>{t('settings.storageRecommended').replace('{mode}', check.recommended_storage === 'stored' ? t('settings.storedStorage') : t('settings.liveStorage'))}</span>
           )}
           {isEdit && resource!.storageMode === 'stored' && storageMode === 'live' && (
-            <span className={`formHint ${fcss.groupNote}`} role="note">Saving deletes the stored pages now.</span>
+            <span className={`formHint ${fcss.groupNote}`} role="note">{t('settings.storedPagesDeletedOnSave')}</span>
           )}
         </fieldset>
         <label className={fcss.checkLine}>
           <input type="checkbox" className="checkbox" checked={f.enabled} onChange={e => set('enabled', e.target.checked)} />
-          <span>Enabled <span className={fcss.muted}>(the agent sees enabled resources only)</span></span>
+          <span>{t('settings.resourceEnabled')} <span className={fcss.muted}>{t('settings.enabledResourcesOnly')}</span></span>
         </label>
 
         <div className={fcss.sections}>
