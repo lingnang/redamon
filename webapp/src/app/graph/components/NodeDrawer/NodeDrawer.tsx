@@ -149,7 +149,7 @@ function SeenOnEvidence({ projectId, name, fallbackIps }: { projectId: string | 
           <strong>{e.ip}</strong>
           {e.sources.length > 0 && <> · {e.sources.join(', ')}</>}
           {(e.first_seen || e.last_seen) && (
-            <> · {t('graph.nodeDrawer.seenRange', { first: e.first_seen ? e.first_seen.slice(0, 10) : '?', last: e.last_seen ? e.last_seen.slice(0, 10) : '?' })}</>
+            <> · {t('graph.nodeDrawer.seenRange').replace('{first}', e.first_seen ? e.first_seen.slice(0, 10) : '?').replace('{last}', e.last_seen ? e.last_seen.slice(0, 10) : '?')}</>
           )}
           {' '}· {t('graph.nodeDrawer.resolvesHere')}: {yesNo(e.resolves_here, t)} · {t('graph.nodeDrawer.certificateCovers')}: {yesNo(e.cert_covers, t)}
         </li>
@@ -440,7 +440,7 @@ export function NodeDrawer({
               <div className={styles.propertyRow} data-testid="ip-hostname-org">
                 <span className={styles.propertyKey}>{t('graph.nodeDrawer.hostnames')}</span>
                 <span className={`${styles.propertyValue} ${styles.proseValue}`}>
-                  {ipHostname.scanned} {t('graph.nodeDrawer.hostnamesScannedOnIps', { count: ipHostname.scanned })}
+                  {ipHostname.scanned} {t('graph.nodeDrawer.hostnamesScannedOnIps').replace('{count}', String(ipHostname.scanned))}
                 </span>
               </div>
             )}
@@ -564,7 +564,7 @@ export function NodeDrawer({
                   <span className={styles.propertyKey}>{line.label}</span>
                   <span className={`${styles.coverageValue} ${styles[`coverage_${line.state}`] ?? ''}`}>
                     {line.text}
-                    {line.at && <span className={styles.coverageAt}> · {t('graph.nodeDrawer.runStarted', { at: line.at })}</span>}
+                    {line.at && <span className={styles.coverageAt}> · {t('graph.nodeDrawer.runStarted').replace('{at}', line.at)}</span>}
                   </span>
                 </div>
               ))}
@@ -600,7 +600,7 @@ export function NodeDrawer({
                 </div>
                 <h4 className={styles.confirmTitle}>{t('graph.nodeDrawer.deleteNode')}</h4>
                 <p className={styles.confirmText}>
-                  {t('graph.nodeDrawer.deleteConfirm', { node: `${displayNode.type}: ${displayNode.name}` })}
+                  {t('graph.nodeDrawer.deleteConfirm').replace('{node}', `${displayNode.type}: ${displayNode.name}`)}
                 </p>
                 <p className={styles.confirmWarning}>
                   {t('graph.nodeDrawer.deleteWarning')}
