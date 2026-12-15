@@ -12,6 +12,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { AuthContext } from '@/providers/authContext'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useProject } from '@/providers/ProjectProvider'
 import { useCan } from '@/hooks/useCan'
 import { readApiError } from '@/lib/apiError'
@@ -30,12 +31,12 @@ type PanelProps = ComponentProps<typeof NavigatorPanelComponent>
 
 /** The panel's frame around the Retry, where the panel would be, so it can still be closed. */
 const PanelFailed: ChunkFallback<PanelProps> = ({ props, ...failed }) => (
-  <div id={props.id} role="dialog" aria-modal="false" aria-label="AI Navigator" className={styles.panel} style={props.style}
+  <div id={props.id} role="dialog" aria-modal="false" aria-label={t('navigator.panelTitle')} className={styles.panel} style={props.style}
     data-testid="navigator-panel">
     <header className={styles.header}>
-      <span className={styles.title}>AI Navigator</span>
+      <span className={styles.title}>{t('navigator.panelTitle')}</span>
       <span className={styles.headerSpacer} />
-      <button type="button" className={styles.iconButton} aria-label="Close AI Navigator" onClick={props.onClose}><X size={15} /></button>
+      <button type="button" className={styles.iconButton} aria-label={t('navigator.close')} onClick={props.onClose}><X size={15} /></button>
     </header>
     <div className={styles.body}><ChunkFailed {...failed} /></div>
   </div>
