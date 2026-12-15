@@ -17,6 +17,7 @@ import { FocusDefaultsFields } from './dialog/FocusDefaultsSection'
 import { RefreshAllConfirm } from './dialog/RefreshAllConfirm'
 import tc from './tradecraft.module.css'
 import css from './dialog/dialog.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The sections of Configure ingestion (§3.2), in order (§4.1-§4.8). */
 export const DIALOG_SECTIONS = ['fetching', 'detection', 'knownTypes', 'crawl', 'storage', 'summary', 'refreshing', 'focus'] as const
@@ -217,28 +218,28 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
     <Modal
       isOpen={true}
       onClose={() => guardedNavigate(onClose)}
-      title="Configure ingestion"
+      title={t('settings.configureIngestion')}
       size="large"
       closeOnOverlayClick={false}
       footer={status.kind === 'ready' ? (
         <div className={css.footer}>
-          <button type="button" className="secondaryButton" onClick={() => resetKeys(Object.keys(draft))} disabled={saving}>Reset to defaults</button>
+          <button type="button" className="secondaryButton" onClick={() => resetKeys(Object.keys(draft))} disabled={saving}>{t('settings.resetDefaults')}</button>
           {saveError && <span className={tc.failure} role="alert">{saveError}</span>}
           <span className={css.footerSpacer} />
-          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onClose)} disabled={saving}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onClose)} disabled={saving}>{t('settings.cancel')}</button>
           <button type="button" className="secondaryButton" onClick={save} disabled={saving || !isDirty || hasErrors}>
-            {saving && <Loader2 size={14} className={tc.spin} />} Save
+            {saving && <Loader2 size={14} className={tc.spin} />} {t('settings.save')}
           </button>
           <button type="button" className="primaryButton" onClick={openRefreshAll} disabled={saving || hasErrors}>
             Save &amp; refresh all
           </button>
         </div>
       ) : (
-        <button type="button" className="secondaryButton" onClick={onClose}>Close</button>
+        <button type="button" className="secondaryButton" onClick={onClose}>{t('settings.close')}</button>
       )}
     >
-      {status.kind === 'loading' && <div className={tc.state}>Loading your settings…</div>}
-      {status.kind === 'denied' && <div className={tc.state} role="alert">You cannot change these settings: {status.text}.</div>}
+      {status.kind === 'loading' && <div className={tc.state}>{t('settings.loadingYourSettings')}</div>}
+      {status.kind === 'denied' && <div className={tc.state} role="alert">{t('settings.cannotChangeSettings')} {status.text}.</div>}
       {status.kind === 'error' && (
         <div className={tc.state} role="alert">
           {status.text}.{' '}<button type="button" className="textButton" onClick={load}>Retry</button>
@@ -247,18 +248,18 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
       {status.kind === 'ready' && view && (
         <>
           <div className={css.top}>
-            <span>{APPLIES_TEXT}</span>
+            <span>{t('settings.ingestionAppliesText')}</span>
             <span className={css.estimate} data-testid="ingestion-estimate">{estimate.headline}</span>
             <span>{estimate.stop}</span>
           </div>
           <div className={css.layout}>
-            <nav className={css.nav} aria-label="Ingestion stages">
+            <nav className={css.nav} aria-label={t('settings.ingestionStages')}>
               {DIALOG_SECTIONS.map(id => (
                 <button key={id} type="button" className={css.navItem} aria-current={section === id} onClick={() => setSection(id)}>
                   <span>{sectionLabel(id)}</span>
                   {sectionInvalid(id)
-                    ? <span className={css.markerError} title="A value is not allowed">!</span>
-                    : sectionChanged(id) && <span className={css.marker} title="Changed from the defaults">●</span>}
+                    ? <span className={css.markerError} title={t('settings.valueNotAllowed')}>!</span>
+                    : sectionChanged(id) && <span className={css.marker} title={t('settings.changedFromDefaults')}>●</span>}
                 </button>
               ))}
             </nav>
