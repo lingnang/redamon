@@ -55,7 +55,7 @@ export const PHASE_CONFIG = {
     color: 'var(--status-error)',
     bgColor: 'rgba(239, 68, 68, 0.1)',
   },
-}
+} as const
 
 export const KNOWN_ATTACK_PATH_CONFIG: Record<string, { label: string; shortLabel: string; color: string; bgColor: string }> = {
   cve_exploit: {
