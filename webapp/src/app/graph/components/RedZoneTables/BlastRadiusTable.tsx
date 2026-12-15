@@ -22,6 +22,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface BlastRadiusRow {
   nodeId: string | null
@@ -59,6 +60,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const BlastRadiusTable = memo(function BlastRadiusTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<BlastRadiusRow>('blastRadius', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -85,11 +87,11 @@ export const BlastRadiusTable = memo(function BlastRadiusTable({ projectId }: Pr
 
   return (
     <RedZoneTableShell
-      title="Technology Blast Radius"
+      title={t('graph.redZone.blastRadius.title')}
       meta={rows.length ? `${rows.length} technologies with known CVEs` : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search tech name, CVE, version..."
+      searchPlaceholder={t('graph.redZone.blastRadius.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -97,20 +99,20 @@ export const BlastRadiusTable = memo(function BlastRadiusTable({ projectId }: Pr
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No technologies with mapped CVEs. Run nmap + vuln scan to populate."
+      emptyLabel={t('graph.redZone.blastRadius.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Technology</th>
-            <th>Version</th>
-            <th>CVEs</th>
-            <th>Max CVSS</th>
-            <th>KEV</th>
-            <th>BaseURLs</th>
-            <th>IPs</th>
-            <th>Top CVEs</th>
+            <th>{t('graph.redZone.blastRadius.header1')}</th>
+            <th>{t('graph.redZone.blastRadius.header2')}</th>
+            <th>{t('graph.redZone.blastRadius.header3')}</th>
+            <th>{t('graph.redZone.blastRadius.header4')}</th>
+            <th>{t('graph.redZone.blastRadius.header5')}</th>
+            <th>{t('graph.redZone.blastRadius.header6')}</th>
+            <th>{t('graph.redZone.blastRadius.header7')}</th>
+            <th>{t('graph.redZone.blastRadius.header8')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
