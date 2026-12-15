@@ -578,7 +578,7 @@ function RowView({
 
       {!row.problem && (
         <div className={styles.fields}>
-          <label className={styles.fieldLabel} htmlFor={`${row.key}-name`}{t('settings.skillUpload.name')}</label>
+          <label className={styles.fieldLabel} htmlFor={`${row.key}-name`}>{t('settings.skillUpload.name')}</label>
           <div className={styles.field}>
             <div className={styles.inputRow}>
               <input
@@ -597,7 +597,7 @@ function RowView({
             {nameStatus.length > 0 && <div id={ids.name} className={styles.status}>{nameStatus}</div>}
           </div>
 
-          <label className={styles.fieldLabel} htmlFor={`${row.key}-description`}{t('settings.description')}</label>
+          <label className={styles.fieldLabel} htmlFor={`${row.key}-description`}>{t('settings.description')}</label>
           <div className={styles.field}>
             <div className={styles.inputRow}>
               <textarea
