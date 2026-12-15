@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import { ArrowRight } from 'lucide-react'
 import type { InsightsSummary } from '@/lib/insights/types'
 import { BLOCKER_NOT_TRIAGED } from '@/lib/triage/disposition'
@@ -18,28 +19,28 @@ function tierSplit(rt: InsightsSummary['reportableTiers']): string {
  * zero reportable findings on a project nobody triaged means nobody looked.
  */
 export function DecisionBrief({ s, sourceUnreachable }: { s: InsightsSummary; sourceUnreachable: boolean }) {
+  const { t } = useI18n()
   const d = s.disposition
   if (!d) {
     return (
-      <div className={cx('brief', 'calm')} role="region" aria-label="Decision brief">
-        <h2>The findings could not be counted</h2>
-        <p>The disposition read failed, so this page claims nothing about what is proven. Refresh, or open the Priority Board.</p>
+      <div className={cx('brief', 'calm')} role="region" aria-label={t('insights.decisionBrief')}>
+        <h2>{t('insights.findingsUncounted')}</h2>
+        <p>{t('insights.dispositionReadFailed')}</p>
       </div>
     )
   }
   if (!s.triaged) {
     return (
       <div className={cx('brief', 'calm')} role="region" aria-label="Decision brief">
-        <h2>Nothing here has been triaged yet</h2>
+        <h2>{t('insights.notTriaged')}</h2>
         <p>
-          {fmt(s.total)} findings are counted, but no Priority Board run has scored them, so none can be called proven by a run
-          and none can be called noise. <b>Zero reportable findings is not an all-clear.</b>
+          {t('insights.notTriagedNote').replace('{count}', fmt(s.total))} <b>{t('insights.zeroNotClear')}</b>
         </p>
         <details>
-          <summary><ArrowRight size={12} />Next steps</summary>
+          <summary><ArrowRight size={12} />{t('insights.nextSteps')}</summary>
           <ol>
-            <li>Open the <b>Priority Board</b> and run <b>Start Triage</b>.</li>
-            {sourceUnreachable && <li>Collection status could not be read: check the recon orchestrator before trusting the inventory.</li>}
+            <li>{t('insights.openPriorityStart')}</li>
+            {sourceUnreachable && <li>{t('insights.collectionUnreadable')}</li>}
           </ol>
         </details>
       </div>
@@ -50,24 +51,24 @@ export function DecisionBrief({ s, sourceUnreachable }: { s: InsightsSummary; so
   const notRanked = s.sections?.[1] ?? null
   return (
     <div className={cx('brief')} role="region" aria-label="Decision brief">
-      <h2>{d.reportable ? `${fmt(d.reportable)} ${d.reportable === 1 ? 'finding is' : 'findings are'} ready for the report` : 'Nothing is proven yet'}</h2>
+      <h2>{d.reportable ? t('insights.readyForReport').replace('{count}', fmt(d.reportable)) : t('insights.nothingProven')}</h2>
       <p>
         {d.reportable ? (
           <>{tierSplit(rt) ? <><b>{tierSplit(rt)}</b>: </> : null}each is proven by an exploit or a validator, or confirmed by a person. </>
         ) : null}
-        <b>{fmt(d.candidate)} candidates</b> still need validation
-        {top ? <>; the most common gap is <b>“{top.blocker}”</b> ({fmt(top.count)})</> : null}.
+        <b>{t('insights.candidateNeedValidation').replace('{count}', fmt(d.candidate))}</b>
+        {top ? <>; {t('insights.topGap').replace('{blocker}', top.blocker).replace('{count}', fmt(top.count))}</> : null}.
         {notRanked ? <> {fmt(notRanked)} findings were found since the last run, or never triaged, and are not ranked yet.</> : null}
-        {s.judged?.aiFlagged ? <> An AI review called {fmt(s.judged.aiFlagged)} of the candidates a false positive; they stay counted until a person decides.</> : null}
+        {s.judged?.aiFlagged ? <> {t('insights.aiFalsePositive').replace('{count}', fmt(s.judged.aiFlagged))}</> : null}
       </p>
       <details>
-        <summary><ArrowRight size={12} />Next steps and what this page does not claim</summary>
+        <summary><ArrowRight size={12} />{t('insights.nextStepsClaims')}</summary>
         <ol>
-          <li>Review the proof on the {fmt(d.reportable)} reportable findings, then agree an owner per <b>fix group</b> (Findings → Group by fix).</li>
-          <li>Close the top validation gap: {top ? <b>{top.blocker}</b> : 'none recorded'}; the agent can confirm leads from the Priority Board.</li>
-          <li>{notRanked ? <>Run triage again to rank the <b>{fmt(notRanked)} findings not triaged yet</b>.</> : 'A new scan can add findings a run has not ranked yet.'}</li>
+          <li>{t('insights.reviewProof').replace('{count}', fmt(d.reportable))}</li>
+          <li>{t('insights.closeTopGap').replace('{gap}', top?.blocker ?? 'none recorded')}</li>
+          <li>{notRanked ? <>{t('insights.rerunTriage').replace('{count}', fmt(notRanked))}</> : t('insights.newScanMayAdd')}</li>
           {sourceUnreachable && <li>Collection status could not be read: check the recon orchestrator before trusting the inventory.</li>}
-          <li>Severity is a scanner’s claim; a CVE association is a lead, not a vulnerability. Zero reportable never means all-clear.</li>
+          <li>{t('insights.severityCaveat')}</li>
         </ol>
       </details>
     </div>
