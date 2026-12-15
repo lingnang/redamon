@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { useAlertModal } from '@/components/ui'
 import { ACCOUNT_TYPE_LABEL, IdentityLabel } from '@/components/auth/IdentityLabel'
 import type { ShareGrantable, ShareView } from '@/lib/authz/projectShares'
@@ -55,13 +56,13 @@ const fullName = (share: ShareView) => {
   return name && email ? `${name} (${email})` : name || email || 'this account'
 }
 
-function expiryText(share: ShareView, t: (key: string) => string, locale: string): string {
+function expiryText(share: ShareView, t: (key: MessageKey) => string, locale: string): string {
   if (!share.expiresAt) return t('sharing.collab.noEnd')
   if (share.expired) return t('sharing.collab.expiredNoAccess').replace('{date}', formatDay(share.expiresAt, locale))
   return t('sharing.collab.endsDate').replace('{date}', formatDay(share.expiresAt, locale))
 }
 
-function grantedByText(share: ShareView, viewerId: string | null, t: (key: string) => string): string {
+function grantedByText(share: ShareView, viewerId: string | null, t: (key: MessageKey) => string): string {
   if (viewerId && share.grantedById === viewerId) return t('sharing.collab.grantedYou')
   const by = share.grantedBy
   if (!by) return t('sharing.collab.grantedUnknown')
