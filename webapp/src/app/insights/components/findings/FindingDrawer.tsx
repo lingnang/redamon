@@ -235,13 +235,13 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             </p>
             {f.triage_proof && (
               <p className={cx('para')} style={{ marginTop: 6, fontSize: 11 }}>
-                Agent proof is recorded on this finding&apos;s <b>host</b>: context for it, not proof of this finding.
+                {t('findingDrawer.agentHostProofWarning')}
               </p>
             )}
           </section>
           {f.triage_group_key && (
             <section className={cx('drawer-sec')}>
-              <h4>Same fix · {same.length + 1} finding{same.length ? 's' : ''}</h4>
+              <h4>{t('findingDrawer.sameFixCount').replace('{count}', String(same.length + 1)).replace('{word}', same.length ? t('findingDrawer.findingPlural') : t('findingDrawer.findingSingular'))}</h4>
               {f.triage_fix_lever && <p className={cx('para')}><b>{f.triage_fix_lever}</b></p>}
               {same.slice(0, 5).map(m => (
                 <div key={`${m.label}:${m.id}`} className={cx('kv', 'click')} role="button" tabIndex={0} style={{ padding: '6px 0' }}
@@ -251,27 +251,27 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
                     ? <TierChip tier={m.tier as Tier} sm /> : <span className={cx('faint')}>{m.state}</span>}</span>
                 </div>
               ))}
-              {detail.isLoading && <p className={cx('para')}>Reading the group…</p>}
+              {detail.isLoading && <p className={cx('para')}>{t('findingDrawer.readingGroup')}</p>}
             </section>
           )}
           <section className={cx('drawer-sec')}>
-            <h4>Evidence {evidence.data && !evidence.data.matches_last_run ? '· changed since the last run' : ''}</h4>
-            {evidence.isLoading ? <p className={cx('para')}>Reading the evidence…</p>
-              : evidence.isError ? <p className={cx('para')}>The evidence could not be read.</p>
+            <h4>Evidence {evidence.data && !evidence.data.matches_last_run ? t('findingDrawer.evidenceChanged') : ''}</h4>
+            {evidence.isLoading ? <p className={cx('para')}>{t('findingDrawer.readingEvidence')}</p>
+              : evidence.isError ? <p className={cx('para')}>{t('findingDrawer.evidenceUnreadable')}</p>
                 : evidence.data?.evidence ? <pre className={cx('quote')} style={{ whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}>{evidence.data.evidence}</pre>
-                  : <p className={cx('para')}>No evidence text recorded.</p>}
+                  : <p className={cx('para')}>{t('findingDrawer.noEvidenceText')}</p>}
             <p className={cx('para')} style={{ marginTop: 4, fontSize: 11 }}>
-              {agentEvidence ? t('findingDrawer.agentProof') : t('findingDrawer.scannerOutput')}, shown as untrusted text, secrets redacted.
+              {t('findingDrawer.evidenceUntrusted').replace('{source}', agentEvidence ? t('findingDrawer.agentProof') : t('findingDrawer.scannerOutput'))}
             </p>
           </section>
-          {detail.isError && <p className={cx('para')}>The finding detail could not be read; the row above is the board&apos;s own.</p>}
-          <p className={cx('faint')} style={{ fontSize: 11 }}>{SECTION_NAMES[r.section] ?? ''} section on the Priority Board.</p>
+          {detail.isError && <p className={cx('para')}>{t('findingDrawer.detailUnreadable')}</p>}
+          <p className={cx('faint')} style={{ fontSize: 11 }}>{t('findingDrawer.boardSection').replace('{section}', t(SECTION_KEY[r.section] ?? 'findingDrawer.sectionRanked'))}</p>
         </div>
         <div className={cx('drawer-f')}>
-          <Link className={cx('btn', 'primary')} href={priorityBoardHref(projectId, { finding: f.id, label: f.label })}><Workflow size={13} />Open in Priority Board</Link>
-          <Link className={cx('btn')} href={graphNodeHref(projectId, f.node_id, f.id)}><ExternalLink size={13} />{f.node_id ? `Node ${f.node_id} in Graph Map` : t('findingDrawer.findGraphMap')}</Link>
+          <Link className={cx('btn', 'primary')} href={priorityBoardHref(projectId, { finding: f.id, label: f.label })}><Workflow size={13} />{t('findingDrawer.openPriorityBoard')}</Link>
+          <Link className={cx('btn')} href={graphNodeHref(projectId, f.node_id, f.id)}><ExternalLink size={13} />{f.node_id ? t('findingDrawer.nodeInGraph').replace('{id}', f.node_id) : t('findingDrawer.findGraphMap')}</Link>
           <span className={cx('grow')} />
-          <button type="button" className={cx('icon-btn')} title="Copy a link to this finding" aria-label="Copy a link to this finding"
+          <button type="button" className={cx('icon-btn')} title={t('findingDrawer.copyLink')} aria-label={t('findingDrawer.copyLink')}
             onClick={() => { void copyText(shareUrl).catch(() => {}) }}><Copy size={13} /></button>
         </div>
       </Drawer>
