@@ -21,6 +21,7 @@ import { readApiError, toApiError, type ApiError } from '@/lib/apiError'
 import { useRefusal } from '@/hooks/useRefusal'
 import styles from './ScanScheduleTable.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 export interface QueueJob {
   id: string
@@ -47,21 +48,24 @@ interface ActivityPayload {
   sharedProjectIds?: string[]
 }
 
-const KIND_LABEL: Record<string, string> = {
-  full_recon: 'Full recon',
-  partial_recon: 'Partial recon',
-  gvm: 'GVM',
-  github_hunt: 'GitHub hunt',
-  trufflehog: 'Secret Multiscanner',
-  supply_chain: 'Supply chain',
-  supply_chain_repo: 'Supply chain (repo)',
-  ai_attack: 'AI attack surface',
+const KIND_LABEL_KEY: Record<string, MessageKey> = {
+  full_recon: 'scans.fullRecon',
+  partial_recon: 'scans.partialRecon',
+  github_hunt: 'scans.githubHunt',
+  trufflehog: 'scans.secretMultiscanner',
+  supply_chain: 'scans.supplyChain',
+  supply_chain_repo: 'scans.supplyChainRepo',
+  ai_attack: 'scans.aiAttackSurface',
 }
 
 const POLL_MS = 8000
 
 /** Shared with the Run history table so one scan kind reads the same in both. */
-export function kindLabel(k: string) { return KIND_LABEL[k] ?? k }
+export function kindLabel(k: string, t: (key: MessageKey) => string) {
+  if (k === 'gvm') return 'GVM'
+  const key = KIND_LABEL_KEY[k]
+  return key ? t(key) : k
+}
 
 function fmt(iso: string | null): string {
   if (!iso) return '-'
@@ -84,7 +88,6 @@ function isRunning(status: string): boolean {
 
 export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
   const { t } = useI18n()
-  const kindLabels: Record<string, string> = { full_recon: t('scans.fullRecon'), partial_recon: t('scans.partialRecon'), gvm: 'GVM', github_hunt: t('scans.githubHunt'), trufflehog: t('scans.secretMultiscanner'), supply_chain: t('scans.supplyChain'), supply_chain_repo: t('scans.supplyChainRepo'), ai_attack: t('scans.aiAttackSurface') }
   const statusLabels: Record<string, string> = { running: t('scans.running'), dispatching: t('scans.dispatching'), starting: t('scans.starting'), queued: t('scans.queued'), paused: t('scans.paused'), stopping: t('scans.stopping'), needs_review: t('scans.needsReview') }
   const [data, setData] = useState<ActivityPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -191,7 +194,7 @@ export function ScanQueuePanel({ projectId }: { projectId: string | null }) {
           )}
           {herePage.slice.map(j => (
             <tr key={`${j.source}:${j.id}`}>
-              <td>{kindLabels[j.kind] ?? j.kind}</td>
+              <td>{kindLabel(j.kind, t)}</td>
               <td><span className={statusClass(j.status)}>{statusLabels[j.status] ?? j.status.replace('_', ' ')}</span></td>
               <td className={styles.muted}>{fmt(j.startedAt ?? j.enqueuedAt)}</td>
               <td className={styles.muted}>{j.detail || j.blockedReason || j.error || '-'}</td>
