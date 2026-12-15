@@ -151,7 +151,7 @@ export default function AdminUserDetailPage() {
                 <tr>
                   <th scope="col" className={pageStyles.th}>{t('admin.project')}</th>
                   {owned.some((p) => p.targetLabel !== undefined) && <th scope="col" className={pageStyles.th}>{t('admin.scope')}</th>}
-                  <th scope="col" className={pageStyles.th}>Created</th>
+                  <th scope="col" className={pageStyles.th}>{t('admin.created')}</th>
                   <th scope="col" className={pageStyles.th}>{t('admin.updated')}</th>
                 </tr>
               </thead>
@@ -295,15 +295,15 @@ function McpTokensSection({ user, tokens, canRevoke }: {
   const queryClient = useQueryClient()
   const base = tokensUrl(user.id)
 
-  async function revoke(t: TokenRow) {
+  async function revoke(token: TokenRow) {
     const ok = await alerts.dangerConfirm(
-      t('admin.revokeMcpTokenConfirm').replace('{token}', t.name).replace('{prefix}', t.tokenPrefix).replace('{user}', user.name),
+      t('admin.revokeMcpTokenConfirm').replace('{token}', token.name).replace('{prefix}', token.tokenPrefix).replace('{user}', user.name),
       t('admin.revokeMcpToken'),
       { confirmLabel: t('admin.revoke') },
     )
     if (!ok) return
     try {
-      await fetchOk(`${base}/${encodeURIComponent(t.id)}`, { method: 'DELETE' }, t('admin.couldNotRevokeToken'))
+      await fetchOk(`${base}/${encodeURIComponent(token.id)}`, { method: 'DELETE' }, t('admin.couldNotRevokeToken'))
     } catch (err) {
       void alerts.alertError(toApiError(err, t('admin.couldNotRevokeToken')).message, t('admin.mcpToken'))
     }
@@ -340,21 +340,21 @@ function McpTokensSection({ user, tokens, canRevoke }: {
           </tr>
         </thead>
         <tbody>
-          {tokens.data.map((t) => (
-            <tr key={t.id} className={pageStyles.tr}>
-              <td className={pageStyles.td}>{t.name}</td>
-              <td className={pageStyles.td}><code>{t.tokenPrefix}</code></td>
-              <td className={pageStyles.td}>{t.scopes.join(', ')}</td>
-              <td className={pageStyles.td}>{when(t.lastUsedAt) ?? t('admin.never')}</td>
-              <td className={pageStyles.td}>{t.expiresAt ? day(t.expiresAt) : t('admin.never')}</td>
-              <td className={pageStyles.td}>{tokenState(t, { revoked: t('admin.revoked'), expired: t('admin.expired'), active: t('admin.active') })}</td>
+          {tokens.data.map((token) => (
+            <tr key={token.id} className={pageStyles.tr}>
+              <td className={pageStyles.td}>{token.name}</td>
+              <td className={pageStyles.td}><code>{token.tokenPrefix}</code></td>
+              <td className={pageStyles.td}>{token.scopes.join(', ')}</td>
+              <td className={pageStyles.td}>{when(token.lastUsedAt) ?? t('admin.never')}</td>
+              <td className={pageStyles.td}>{token.expiresAt ? day(token.expiresAt) : t('admin.never')}</td>
+              <td className={pageStyles.td}>{tokenState(token, { revoked: t('admin.revoked'), expired: t('admin.expired'), active: t('admin.active') })}</td>
               {canRevoke && (
                 <td className={pageStyles.td}>
                   <button
                     type="button"
                     className={`${pageStyles.actionButton} ${pageStyles.deleteButton}`}
-                    aria-label={`${t('admin.revokeMcpToken')} ${t.name}`}
-                    onClick={() => void revoke(t)}
+                    aria-label={`${t('admin.revokeMcpToken')} ${token.name}`}
+                    onClick={() => void revoke(token)}
                   >
                     {t('admin.revoke')}
                   </button>
