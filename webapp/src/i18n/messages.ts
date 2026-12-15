@@ -1916,6 +1916,7 @@
     'settings.mcpTokens.and': 'and',
     'settings.mcpTokens.learnMoreMute': 'Hiding and revealing findings over MCP',
     'settings.mcpTokens.learnMoreKali': 'What the sandbox carries'
+    'settings.mcpTokens.learnMoreKaliShell': 'What a shell here means',
     'settings.mcpTokens.loadFailed': "Could not load tokens",
     'settings.mcpTokens.saveFailed': "Could not save the token",
     'settings.mcpTokens.createFailed': "Could not create the token",
@@ -5280,6 +5281,8 @@
   },
 
   'zh-CN': {
+    'settings.mcpTokens.learnMoreKaliShell': '在此使用 Shell 意味着什么',
+
     'settings.mcpTokens.and': '和',
     'settings.mcpTokens.learnMoreMute': '通过 MCP 隐藏和恢复发现',
     'settings.mcpTokens.learnMoreKali': '沙盒中包含的工具'
