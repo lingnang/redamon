@@ -6274,7 +6274,8 @@ export const messages = {
     'pluginVersions.statusReset': 'reset to factory',
     'pluginVersions.title': 'Versions · {name}',
     'pluginVersions.defaultTitle': 'Skill versions',
-    'pluginVersions.actionFailed': 'The action failed.'
+    'pluginVersions.actionFailed': 'The action failed.',
+    'pluginVersions.loadFailed': 'Could not load the versions.'
 
     'findingDrawer.real': "Real",
     'findingDrawer.mcpToken': "an MCP token",
@@ -9386,7 +9387,8 @@ export const messages = {
     'pluginVersions.statusReset': '已重置为出厂版本',
     'pluginVersions.title': '版本 · {name}',
     'pluginVersions.defaultTitle': '技能版本',
-    'pluginVersions.actionFailed': '操作失败。'
+    'pluginVersions.actionFailed': '操作失败。',
+    'pluginVersions.loadFailed': '无法加载版本列表。'
     'findingDrawer.real': "真实问题",
     'findingDrawer.mcpToken': "MCP 令牌",
     'findingDrawer.theApp': "应用程序",
