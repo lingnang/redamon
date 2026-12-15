@@ -1562,7 +1562,7 @@ export function ProjectForm({
                 className={`reconStartButton${isReconBusy ? ' reconStartButtonActive' : ''}`}
                 onClick={() => guardedNavigate(() => router.push(isReconBusy ? `/graph?project=${projectId}&openlogs=recon` : `/graph?project=${projectId}&autostart=true`))}
                 disabled={isSubmitting || runningPartialToolIds.size > 0 || (!isReconBusy && !!reconStartRefusal)}
-                title={!isReconBusy && reconStartRefusal ? reconStartRefusal : runningPartialToolIds.size > 0 ? tr('projects.partialReconRunningStopFirst') : isReconRunning ? tr('projects.reconRunningViewProgress') : isReconPaused ? tr('projects.reconPausedView') : reconStatusError ? `${reconStatusError} -- a recon may be running; the graph page shows it` : tr('projects.startFullReconPipeline')}
+                title={!isReconBusy && reconStartRefusal ? reconStartRefusal : runningPartialToolIds.size > 0 ? tr('projects.partialReconRunningStopFirst') : isReconRunning ? tr('projects.reconRunningViewProgress') : isReconPaused ? tr('projects.reconPausedView') : reconStatusError ? tr('projects.reconMayBeRunning').replace('{error}', reconStatusError) : tr('projects.startFullReconPipeline')}
               >
                 {isReconRunning ? (
                   <Loader2 size={14} className={styles.spinner} />
