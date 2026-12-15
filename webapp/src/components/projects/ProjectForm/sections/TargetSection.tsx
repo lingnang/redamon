@@ -147,9 +147,9 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
   // unsaved-changes guard on every navigation.
   const limitsActive = deriveRoeEnabled(data)
   const activeLimits = [
-    data.roeGlobalMaxRps > 0 ? 'a rate ceiling' : null,
-    (data.roeExcludedHosts || []).some(h => String(h).trim() !== '') ? 'an excluded-host list' : null,
-    data.roeTimeWindowEnabled ? 'a scanning time window' : null,
+    data.roeGlobalMaxRps > 0 ? tr('projects.limitRateCeiling') : null,
+    (data.roeExcludedHosts || []).some(h => String(h).trim() !== '') ? tr('projects.limitExcludedHosts') : null,
+    data.roeTimeWindowEnabled ? tr('projects.limitTimeWindow') : null,
   ].filter(Boolean) as string[]
 
   // The excluded-host editor writes the host and its reason together, because
@@ -846,15 +846,12 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               <AlertTriangle size={16} />
               <span>
                 <strong>
-                  {enabledSchedules} scheduled scan{enabledSchedules === 1 ? '' : 's'} will run the
-                  wider scope.
+                  {tr('projects.widenedScopeScheduleWarning').replace('{count}', String(enabledSchedules))}
                 </strong>{' '}
                 {ipMode
-                  ? `This change lets the scan reach hostnames the saved policy did not (${hostnameWidenings.join('; ')}), `
-                    + 'and every enabled schedule scans them from its next run.'
-                  : 'This change adds hosts the saved scope did not cover, and every enabled schedule '
-                    + 'scans them from its next run.'}{' '}
-                Pause a schedule in the Scans tab if that is not intended.
+                  ? tr('projects.widenedIpScopeWarning').replace('{hosts}', hostnameWidenings.join('; '))
+                  : tr('projects.widenedDomainScopeWarning')}{' '}
+                {tr('projects.pauseScheduleIfUnintended')}
               </span>
             </div>
           )}
@@ -880,15 +877,15 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   />
                   {!isLocked && (
                     <FileImportButton
-                      fieldName="subdomain prefixes"
+                      fieldName={tr('projects.subdomainPrefixes')}
                       onImport={(values) => handlePrefixesChange(values.join(', '))}
                     />
                   )}
                 </div>
                 <span className={styles.fieldHint}>
                   {isLocked
-                    ? 'Target domain and subdomains are locked after project creation to keep graph data consistent. To change them, create a new project.'
-                    : `Leave empty to discover every subdomain of ${targetName}. Enter each prefix without ${targetName}; it may have several labels (e.g., "www, api, eu.api").`}
+                    ? tr('projects.subdomainLockedHint')
+                    : tr('projects.subdomainPrefixHint').replace('{target}', targetName)}
                 </span>
                 {prefixInvalid.length > 0 && (
                   <div className={`${styles.callout} ${styles.calloutDanger}`}>
@@ -965,14 +962,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
             <div className={styles.toggleRow} style={{ gap: 'var(--space-4)', alignItems: 'center' }}>
               <AiToggleLabel
                 label={tr('projects.enableAiInPipeline')}
-                tooltip={
-                  'Master switch that unlocks every per-tool AI toggle below. ' +
-                  'When OFF, all per-tool AI flags are forced OFF and disabled, ' +
-                  'no LLM calls are made by the recon pipeline. When ON, each ' +
-                  'per-tool toggle becomes editable and individual AI hooks can ' +
-                  'be turned on or off independently. Pick the model used by ' +
-                  'every hook just below.'
-                }
+                tooltip={tr('projects.aiPipelineMasterTooltip')}
               />
               <Toggle
                 checked={data.aiInPipeline}
@@ -992,7 +982,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               <>
                 <div className={aiStyles.modelRow}>
                   <div className={aiStyles.column}>
-                    <label className={styles.fieldLabel}>AI Model</label>
+                    <label className={styles.fieldLabel}>{tr('projects.aiPipelineModel')}</label>
                     <ModelPicker
                       userId={userId}
                       value={data.aiPipelineModel}
@@ -1000,14 +990,11 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                       filter={excludeLoop}
                     />
                     <span className={styles.fieldHint}>
-                      Model used by every AI hook in recon. Independent of the
-                      agent&apos;s own model selection. Pick a cheaper model here
-                      if cost matters more than peak quality. Applies to hooks on
-                      the LLM engine.
+                      {tr('projects.aiPipelineModelHint')}
                     </span>
                   </div>
                   <div className={aiStyles.column}>
-                    <span className={styles.fieldLabel}>Jev engine</span>
+                    <span className={styles.fieldLabel}>{tr('projects.jevEngine')}</span>
                     <JevTokenPanel userId={userId} onSelect={id => updateField('jevProviderId', id)} />
                   </div>
                 </div>
@@ -1153,14 +1140,14 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                                 <JevEngineControl
                                   value={data[hook.engineField]}
                                   enabled={data.aiInPipeline && on}
-                                  disabledHint="Turn this hook on to choose its engine."
+                                  disabledHint={tr('projects.turnHookOnToChooseEngine')}
                                   jevStatus={jevStatus}
                                   onSelect={(useJev) => updateField(hook.engineField!, useJev)}
                                 />
                               ) : (
                                 <span
                                   className={aiStyles.llmOnly}
-                                  title="This hook can drop a finding based on bytes the target controls, so it is not offered on Jev."
+                                  title={tr('projects.llmOnlySafetyHint')}
                                 >
                                   LLM only
                                 </span>
@@ -1285,25 +1272,22 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           <div className={styles.subSection}>
             <h3 className={styles.subSectionTitle}>
               <Gauge size={14} />
-              Engagement limits
+              {tr('projects.engagementLimits')}
             </h3>
             <p className={styles.sectionDescription}>
-              Enforced at scan start whatever any tool&apos;s own setting says, and reachable
-              from the API in exactly the same way. Changing one applies to the NEXT scan.
+              {tr('projects.engagementLimitsDescription')}
             </p>
 
             <div className={`${styles.statusLine} ${limitsActive ? styles.statusLineActive : ''}`}>
               {limitsActive
-                ? `Limits are ACTIVE because ${activeLimits.join(' and ')} ${activeLimits.length === 1 ? 'is' : 'are'} set.`
-                : 'No limits are active: set a rate ceiling, exclude a host, or restrict the ' +
-                  'scanning window. Every tool runs at whatever rate its own setting says.'}
+                ? tr('projects.limitsActive').replace('{limits}', activeLimits.join('、'))
+                : tr('projects.noLimitsActive')}
               {/* A third-party engagement is REFUSED without a ceiling rather
                   than merely unconstrained, so the generic line above
                   understates it by exactly the amount that matters. */}
               {data.engagementKind === 'third_party' && !(data.roeGlobalMaxRps > 0) && (
                 <strong className={styles.statusLineAlert}>
-                  This is a third-party engagement, so a scan will be REFUSED until a
-                  request-rate ceiling is set here.
+                  {tr('projects.thirdPartyRateLimitRequired')}
                 </strong>
               )}
             </div>
@@ -1311,7 +1295,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel} htmlFor="engagement-max-rps">
-                  Global max requests/sec
+                  {tr('projects.globalMaxRequestsPerSecond')}
                 </label>
                 <input
                   id="engagement-max-rps"
