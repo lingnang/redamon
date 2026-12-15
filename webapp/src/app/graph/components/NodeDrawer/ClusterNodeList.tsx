@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Search, Folder } from 'lucide-react'
 import { GraphNode } from '../../types'
 import { useI18n } from '@/i18n/I18nProvider'
-import { useI18n } from '@/i18n/I18nProvider'
 import { badgeColors, getNodeColor } from '../../utils'
 import styles from './ClusterNodeList.module.css'
 
@@ -34,7 +33,6 @@ function subtitleFor(node: GraphNode, t: (key: any) => string): string {
 }
 
 export function ClusterNodeList({ cluster, onSelectChild }: ClusterNodeListProps) {
-  const { t } = useI18n()
   const { t } = useI18n()
   const children = cluster.clusterChildren ?? []
   const childType = cluster.clusterChildType ?? ''
