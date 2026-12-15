@@ -106,11 +106,11 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
   const localErrors = useMemo(() => {
     const out: Record<string, string> = {}
     for (const [k, raw] of Object.entries(draft)) {
-      const msg = draftError(settingDef(k)!, raw)
+      const msg = draftError(settingDef(k)!, raw, t)
       if (msg) out[k] = msg
     }
     return out
-  }, [draft])
+  }, [draft, t])
   const errors = useMemo(() => ({ ...serverErrors, ...localErrors }), [serverErrors, localErrors])
 
   const parsedValues = useMemo(() => {
