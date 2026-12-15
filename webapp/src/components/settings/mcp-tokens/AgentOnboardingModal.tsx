@@ -34,7 +34,7 @@ import styles from './McpTokensTab.module.css'
 import { MAX_REVIEW_BUDGET, MCP_RUNS_PER_DAY } from '@/lib/triage/limits'
 import { LOOP_PROFILE_ID, profileOffered } from '@/lib/agentInTheLoop'
 import type { LoopClient } from '@/lib/mcp/loopSkill'
-import { loopTokenProblem, LOOP_SCOPE, loopTokenWarning } from '@/lib/mcp/loopScopes'
+import { loopTokenProblem, loopTokenWarning } from '@/lib/mcp/loopScopes'
 
 interface GeneratedFile {
   path: string
