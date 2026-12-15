@@ -267,6 +267,32 @@ const TAB_FILTER_COLUMNS: Record<string, RedZoneFilterColumn[]> = {
   ]),
 }
 
+const JS_RECON_COLUMN_LABEL_KEYS: Partial<Record<string, MessageKey>> = {
+  Severity: 'graph.jsRecon.severity',
+  Type: 'graph.jsRecon.type',
+  Category: 'graph.jsRecon.category',
+  Detection: 'graph.jsRecon.detection',
+  Validation: 'graph.jsRecon.validation',
+  Confidence: 'graph.jsRecon.confidence',
+  Line: 'graph.jsRecon.line',
+  Method: 'graph.jsRecon.method',
+  Path: 'graph.jsRecon.path',
+  Package: 'graph.jsRecon.package',
+  Scope: 'graph.jsRecon.scope',
+  'On npm': 'graph.jsRecon.onNpm',
+  Accessible: 'graph.jsRecon.accessible',
+  Files: 'graph.jsRecon.files',
+  'Source URL': 'graph.jsRecon.columns.sourceUrl',
+  'Also matched as': 'graph.jsRecon.columns.alsoMatchedAs',
+  'Full URL': 'graph.jsRecon.columns.fullUrl',
+  BaseURL: 'graph.jsRecon.columns.baseUrl',
+  'Source JS': 'graph.jsRecon.columns.sourceJs',
+  'Finding Type': 'graph.jsRecon.columns.findingType',
+  'JS URL': 'graph.jsRecon.columns.jsUrl',
+  'Map URL': 'graph.jsRecon.columns.mapUrl',
+  Discovery: 'graph.jsRecon.discovery',
+}
+
 const NO_COLUMNS: RedZoneFilterColumn[] = []
 
 /** Rows for one tab, or [] for the tabs that stack several row shapes. */
@@ -426,8 +452,8 @@ const TONE_BADGE: Record<ValidationTone, string> = {
   none: styles.badgeUnvalidated,
 }
 
-function valBadge(status: string | undefined) {
-  if (!status) return <span className={`${styles.badge} ${styles.badgeUnvalidated}`}>n/a</span>
+function valBadge(status: string | undefined, t: (key: MessageKey) => string) {
+  if (!status) return <span className={`${styles.badge} ${styles.badgeUnvalidated}`}>{t('graph.jsRecon.notAvailable')}</span>
   return (
     <span className={`${styles.badge} ${TONE_BADGE[validationTone(status)]}`}>{validationLabel(status)}</span>
   )
@@ -503,7 +529,10 @@ export const JsReconTable = memo(function JsReconTable({
 
   // Every hook below must run before the early returns further down, so they
   // sit here rather than beside the JSX that uses them.
-  const filterColumns = TAB_FILTER_COLUMNS[activeTab] ?? NO_COLUMNS
+  const filterColumns = (TAB_FILTER_COLUMNS[activeTab] ?? NO_COLUMNS).map(column => {
+    const key = JS_RECON_COLUMN_LABEL_KEYS[column.header]
+    return key ? { ...column, header: t(key) } : column
+  })
   const rowsForTab = tabRows(data, activeTab)
   const { sortDir, toggleSort } = useUpdatedAtSortDir()
   const { filteredRows, filterUi } = useRedZoneFilters({
@@ -652,7 +681,7 @@ function SecretsTable({ rows, search, limit, sortDir, onToggleSort }: SubTablePr
             <td className={styles.truncate} title={s.source_url}><ExternalLink href={s.source_url}>{s.source_url}</ExternalLink></td>
             <td>{typeof s.line_number === 'number' ? s.line_number : <span className={styles.nullCell}>—</span>}</td>
             <td>{detectionMethodLabel(s.detection_method) ?? <span className={styles.nullCell}>—</span>}</td>
-            <td>{valBadge(s.validation?.status)}</td>
+            <td>{valBadge(s.validation?.status, t)}</td>
             <td>{s.confidence}</td>
             <td><UpdatedAtCell value={s.updatedAt} /></td>
             <td><MuteNodeButton name={s.name} graphId={s.nodeId} nodeId={s.id} label={t('graph.jsRecon.secret')} /></td>
