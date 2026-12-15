@@ -2,6 +2,7 @@
 
 import { useCan } from '@/hooks/useCan'
 import { useCaptureRouting } from './useCaptureRouting'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * Per-project TrafficMind capture-routing status for the /traffic page top bar: whether capture
@@ -17,6 +18,7 @@ export function TrafficCaptureStatus({
   projectId: string
   projectName?: string | null
 }) {
+  const { t } = useI18n()
   const canManageCapture = useCan('platform:traffic_capture')
   const { enabled, loadError, saving, setCapture } = useCaptureRouting({ projectId, projectName })
 
@@ -30,28 +32,28 @@ export function TrafficCaptureStatus({
   if (enabled === null) return null
 
   const on = enabled
-  const target = projectName ? ` for ${projectName}` : ''
+  const target = projectName ? ` ${t('traffic.forProject')} ${projectName}` : ''
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, flexWrap: 'wrap' }}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
         <span style={{ width: 8, height: 8, borderRadius: '50%', background: on ? 'var(--success, #30a46c)' : 'var(--danger, #e5484d)', flexShrink: 0 }} />
-        Traffic capture{projectName ? <> for <strong style={{ color: 'var(--text-primary)' }}>{projectName}</strong></> : null}:{' '}
-        <strong style={{ color: on ? 'var(--success, #30a46c)' : 'var(--danger, #e5484d)' }}>{on ? 'Enabled' : 'Disabled'}</strong>
+        {t('traffic.captureStatus')}{projectName ? <> {t('traffic.forProject')} <strong style={{ color: 'var(--text-primary)' }}>{projectName}</strong></> : null}:{' '}
+        <strong style={{ color: on ? 'var(--success, #30a46c)' : 'var(--danger, #e5484d)' }}>{on ? t('traffic.enabled') : t('traffic.disabled')}</strong>
       </span>
       {canManageCapture ? (
         <button
           type="button"
           className={on ? 'secondaryButton' : 'primaryButton'}
           disabled={saving}
-          aria-label={`${on ? 'Disable' : 'Enable'} traffic capture${target}`}
-          title={`${on ? 'Stop routing' : 'Route'} this project's traffic through the capture proxy, from its next session`}
+          aria-label={`${on ? t('traffic.disable') : t('traffic.enable')} ${t('traffic.captureStatus')}${target}`}
+          title={`${on ? t('traffic.stopRouting') : t('traffic.startRouting')} ${t('traffic.captureProxyNextSession')}`}
           onClick={() => setCapture(!on)}
         >
-          {on ? 'Disable' : 'Enable'}
+          {on ? t('traffic.disable') : t('traffic.enable')}
         </button>
       ) : !on && (
         <span style={{ color: 'var(--text-tertiary)' }}>
-          Ask an administrator to enable it.
+          {t('traffic.askAdminEnable')}
         </span>
       )}
     </div>
