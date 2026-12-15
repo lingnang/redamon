@@ -68,6 +68,7 @@ const BODY_FAMILIES: { key: BodyFamily; tipKey: string }[] = [
   { key: 'document', tipKey: 'traffic.bodyTipDocument' },
   { key: 'archive', tipKey: 'traffic.bodyTipArchive' },
   { key: 'binary', tipKey: 'traffic.bodyTipBinary' },
+  { key: 'other', tipKey: 'traffic.bodyTipOther' },
 ]
 const BODY_RULES_MINIMAL: Record<string, BodyPolicy> = {
   text: 'auto', json: 'auto', script: 'meta', image: 'meta', font: 'meta',
@@ -361,7 +362,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                   return (
                     <div key={fam.key} style={row13}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <span>{t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary' } as const)[fam.key])}</span>
+                        <span>{t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary', other: 'traffic.familyOther' } as const)[fam.key])}</span>
                         <Tooltip content={t(fam.tipKey as never)} position="top" maxWidth={420}>
                           <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                         </Tooltip>
