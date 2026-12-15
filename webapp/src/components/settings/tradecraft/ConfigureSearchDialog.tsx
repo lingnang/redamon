@@ -42,7 +42,7 @@ const SECTION_KEYS: Readonly<Record<string, string[]>> = Object.fromEntries(SEAR
 const DIALOG_KEYS: readonly string[] = Object.values(SECTION_KEYS).flat()
 
 /** One pair per line, `PATT = PayloadsAllTheThings`; blank lines are skipped. */
-export function parseSynonymLines(text: string): { pairs: SynonymPair[]; error: string } {
+export function parseSynonymLines(text: string, translate?: (key: any) => string): { pairs: SynonymPair[]; error: string } {
   const pairs: SynonymPair[] = []
   const lines = text.split('\n')
   for (const [i, line] of lines.entries()) {
@@ -53,7 +53,7 @@ export function parseSynonymLines(text: string): { pairs: SynonymPair[]; error: 
     if (!term || !expansion) return { pairs, error: `Line ${i + 1}: write a pair as "PATT = PayloadsAllTheThings"` }
     pairs.push({ term, expansion })
   }
-  if (pairs.length > MAX_PAIRS) return { pairs, error: `At most ${MAX_PAIRS} pairs (${pairs.length} now)` }
+  if (pairs.length > MAX_PAIRS) return { pairs, error: translate ? translate('settings.search.synonymPairLimit').replace('{max}', String(MAX_PAIRS)).replace('{count}', String(pairs.length)) : `At most ${MAX_PAIRS} pairs (${pairs.length} now)` }
   return { pairs, error: '' }
 }
 
@@ -125,10 +125,10 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
       const msg = draftError(settingDef(k)!, raw)
       if (msg) out[k] = msg
     }
-    const syn = parseSynonymLines(draft.synonyms)
+    const syn = parseSynonymLines(draft.synonyms, t)
     if (syn.error) out.synonyms = syn.error
     return out
-  }, [draft])
+  }, [draft, t])
   const errors = useMemo(() => ({ ...serverErrors, ...localErrors }), [serverErrors, localErrors])
   const parsedValues = useMemo(() => {
     const out: Record<string, unknown> = { ...(view?.values ?? {}) }
@@ -159,7 +159,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
       const value = parseDraft(settingDef(k)!, raw)
       if (!sameValue(value, view.values[k])) changed[k] = value
     }
-    const pairs = parseSynonymLines(draft.synonyms).pairs
+    const pairs = parseSynonymLines(draft.synonyms, t).pairs
     if (!sameValue(pairs, view.synonyms)) changed.synonyms = pairs
     const moved = resources.filter(r => draft.priorities[r.id] !== asPriority(r.priority))
     setSaving(true)
