@@ -728,6 +728,9 @@ export const messages = {
     'graph.gvm.deleteAndScan': 'Delete & Scan',
     'graph.gvm.startScan': 'Start Scan',
     'graph.confirm.startReconTitle': 'Start Reconnaissance',
+    'graph.confirm.startRecon': 'Start Recon',
+    'graph.confirm.saveVersionStart': 'Save Version & Start',
+    'graph.confirm.discardStart': 'Discard & Start',
     'graph.confirm.scanEveryHostname': 'Every hostname found on these IPs will be scanned',
     'graph.confirm.existingDataFound': 'Existing Data Found',
     'graph.confirm.graphModeLabel': 'What to do with the current graph',
@@ -10012,6 +10015,9 @@ export const messages = {
     'graph.confirm.enumeratedGroups': '{count} 个枚举组（可能需要数小时）',
 
     'graph.confirm.startReconTitle': '启动侦察',
+    'graph.confirm.startRecon': '开始侦察',
+    'graph.confirm.saveVersionStart': '保存版本并开始',
+    'graph.confirm.discardStart': '丢弃并开始'
     'graph.confirm.scanEveryHostname': '将扫描在这些 IP 上发现的每个主机名',
     'graph.confirm.existingDataFound': '发现已有数据',
     'graph.confirm.graphModeLabel': '如何处理当前图谱',
