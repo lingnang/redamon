@@ -705,7 +705,7 @@ export function ProjectForm({
       const row = await fetchProjectRow(queryClient, projectId) as unknown as Record<string, unknown> & { attackSkillConfig?: unknown }
       if (!onlySkillTogglesChanged(serverRowRef.current, row)) {
         declineVersion(row)
-        toast.warning('This project was changed in another window; reload it before saving')
+        toast.warning(tr('projects.projectChangedElsewhere'))
         return
       }
       // The server's toggles did not move (a save elsewhere touched another project), or they
@@ -718,7 +718,7 @@ export function ProjectForm({
       // A toggle changed here, before the event or while the row was read, is not overwritten.
       if (dirtyToggles || !deepEqual(local, formData.attackSkillConfig)) {
         declineVersion(row)
-        toast.warning('Your skill toggles were changed by a save elsewhere; reload before saving')
+        toast.warning(tr('projects.skillTogglesChangedElsewhere'))
         return
       }
       const toggles = row.attackSkillConfig as ProjectFormData['attackSkillConfig']
@@ -901,7 +901,7 @@ export function ProjectForm({
     const now = Date.now()
     if (now - (refusalShownAt.current[refusal.key] ?? 0) < 4000) return
     refusalShownAt.current[refusal.key] = now
-    toast.warning(refusal.text, 'Not changed')
+    toast.warning(refusal.text, tr('projects.notChanged'))
   }, [toast])
 
   // Stable across keystrokes, like every callback a section gets: a new one would render each
@@ -943,9 +943,9 @@ export function ProjectForm({
       autoSavePendingRef.current = null
       const asFormFields = fields as Partial<ProjectFormData>
       try {
-        const saved = await saveProjectFields(projectId, fields, savedVersionRef.current, 'Failed to save')
+        const saved = await saveProjectFields(projectId, fields, savedVersionRef.current, tr('projects.saveFailed'))
         if (!saved.ok) {
-          toast.warning(STALE_FIELD_NOTICE)
+          toast.warning(tr('projects.staleFieldNotice'))
           const row = await fetchProjectRow(queryClient, projectId).catch(() => null)
           if (row) onServerRowMergedRef.current(row as unknown as Record<string, unknown>, Object.keys(fields))
           return
@@ -959,10 +959,10 @@ export function ProjectForm({
       } catch (err) {
         if (await savedDespiteError(err)) {
           setBaseline(prev => ({ ...prev, ...asFormFields }))
-          toast.error(`Setting saved, but a step after the save failed: ${toApiError(err, 'Failed to save').message}`)
+          toast.error(tr('projects.settingSavedPostFailure').replace('{error}', toApiError(err, tr('projects.saveFailed')).message))
           return
         }
-        toast.error(toApiError(err, 'Failed to save setting').message)
+        toast.error(toApiError(err, tr('projects.settingSaveFailed')).message)
       }
     }
     // A flush that failed in a way the handlers above did not foresee must not stop the next one.
@@ -1139,7 +1139,7 @@ export function ProjectForm({
     setIsUserPresetDrawerOpen(false)
 
     if (!saves || !projectId) {
-      toast.success(`Preset "${presetName}" loaded`, 'Preset Loaded')
+      toast.success(tr('projects.presetLoaded').replace('{name}', presetName), tr('projects.presetLoadedTitle'))
       return
     }
 
@@ -1165,15 +1165,15 @@ export function ProjectForm({
       // and the version it saves with take it.
       adoptSavedVersion(await presetSaveMutation.mutateAsync({ projectId, data: versioned as Partial<Project> }))
       setBaseline(prev => ({ ...prev, ...saved }) as ProjectFormData)
-      toast.success(`Preset "${presetName}" loaded and saved`, 'Preset Loaded')
+      toast.success(tr('projects.presetLoadedAndSaved').replace('{name}', presetName), tr('projects.presetLoadedTitle'))
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to save project'
+      const message = error instanceof Error ? error.message : tr('projects.saveFailed')
       if (await savedDespiteError(error)) {
         setBaseline(prev => ({ ...prev, ...saved }) as ProjectFormData)
-        alertError(`Preset "${presetName}" was loaded and saved, but a step after the save failed: ${message}`)
+        alertError(tr('projects.presetSavedPostFailure').replace('{name}', presetName).replace('{error}', message))
         return
       }
-      alertError(`Preset "${presetName}" was loaded but NOT saved: ${message}\n\nClick Update Settings to retry.`)
+      alertError(tr('projects.presetNotSavedPostFailure').replace('{name}', presetName).replace('{error}', message).replace('{retry}', tr('projects.retryUpdateSettings')))
     }
   }
 
@@ -1259,7 +1259,7 @@ export function ProjectForm({
       const message = error instanceof Error ? error.message : 'Failed to save project'
       if (await savedDespiteError(error)) {
         setBaseline(formData)
-        alertError(`The project was saved, but a step after the save failed: ${message}`)
+        alertError(tr('projects.projectSavedPostFailure').replace('{error}', message))
         return
       }
       if (message.toLowerCase().includes('guardrail') || message.toLowerCase().includes('permanently blocked')) {
@@ -1333,7 +1333,7 @@ export function ProjectForm({
       if (togglesChanged) postUserSkillsChanged({ projectId })
       if (projectId && (togglesChanged || tradecraftChanged)) postTradecraftCountsChanged({ projectId })
       setBaseline(formData)
-      toast.success('Project saved')
+      toast.success(tr('projects.projectSaved'))
       after?.()
       return true
     } catch (error) {
@@ -1779,7 +1779,7 @@ export function ProjectForm({
             {loadedPresetName && (
               <div
                 className={styles.presetApplied}
-                title={`The project still holds the settings that loading the "${loadedPresetName}" preset produced. Changing a setting and saving removes this.`}
+                title={tr('projects.presetAppliedTitle').replace('{name}', loadedPresetName)}
               >
                 <span className={styles.tabGroupLabel}>{tr('projects.presetApplied')}</span>
                 <span className={styles.presetAppliedName}>
@@ -2027,7 +2027,7 @@ export function ProjectForm({
               setActivePartialLogsRunId(null)
             }
           }}
-          title={`Partial Recon: ${partialLogsToolLabel || 'Running'}`}
+          title={tr('projects.partialReconTitle').replace('{phase}', partialLogsToolLabel || tr('projects.partialReconRunning'))}
           totalPhases={PARTIAL_RECON_TOTAL_PHASES}
           hidePhaseProgress
         />
