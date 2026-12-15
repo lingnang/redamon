@@ -12,6 +12,7 @@ import { readApiError, toApiError } from '@/lib/apiError'
 import { ActivitySection, MyPermissionsSection, ProfileSection, SessionsSection } from './AccountSections'
 import { QuotaUsage } from '@/components/quotas/QuotaUsage'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * My account (step 2.8: the password form; step 2.11, UI-09: the rest). While an account's
@@ -24,6 +25,7 @@ import styles from './page.module.css'
  * built it.
  */
 export default function AccountPage() {
+  const { t } = useI18n()
   const { user, isLoading, sessionError } = useAuth()
   const forced = useSearchParams().get('changePassword') === '1'
   const policy = usePasswordPolicy(user?.flags?.identity === true)
@@ -37,21 +39,21 @@ export default function AccountPage() {
   const [saving, setSaving] = useState(false)
 
   if (isLoading) {
-    return <main className={styles.page}><p className={styles.state} role="status">Loading your account…</p></main>
+    return <main className={styles.page}><p className={styles.state} role="status">{t('account.loading')}</p></main>
   }
   if (!user) {
     return (
       <main className={styles.page}>
-        <h1 className={styles.title}>My account</h1>
+        <h1 className={styles.title}>{t('account.title')}</h1>
         {sessionError ? (
           <>
             <div className={styles.error} role="alert">{sessionError.message}</div>
             <div className={styles.actions}>
-              <button type="button" className="primaryButton" onClick={() => window.location.reload()}>Retry</button>
+              <button type="button" className="primaryButton" onClick={() => window.location.reload()}>{t('account.retry')}</button>
             </div>
           </>
         ) : (
-          <p className={styles.state}>You are signed out. <Link href="/login">Sign in</Link> to change your password.</p>
+          <p className={styles.state}>{t('account.signedOut')} <Link href="/login">{t('account.signIn')}</Link> {t('account.toChangePassword')}</p>
         )}
       </main>
     )
@@ -63,7 +65,7 @@ export default function AccountPage() {
     setError('')
     setChanged(false)
     if (!current) {
-      setError('Enter your current password')
+      setError(t('account.enterCurrentPassword'))
       return
     }
     const check = validateNewPassword(next, policy ?? BASE_PASSWORD_POLICY, { email: account.email })
@@ -72,7 +74,7 @@ export default function AccountPage() {
       return
     }
     if (next !== confirm) {
-      setError('The new passwords do not match')
+      setError(t('account.passwordMismatch'))
       return
     }
     setSaving(true)
@@ -83,21 +85,21 @@ export default function AccountPage() {
         body: JSON.stringify({ currentPassword: current, newPassword: next }),
       })
       if (!res.ok) {
-        setError((await readApiError(res, 'Could not change your password')).message)
+        setError((await readApiError(res, t('account.changePasswordFailed'))).message)
         return
       }
       setCurrent('')
       setNext('')
       setConfirm('')
       if (forced) {
-        await alert('Your password was changed. You can now use RedAmon.', 'Password changed')
+        await alert(t('account.passwordChangedContinue'), t('account.passwordChangedTitle'))
         // A full navigation, so the middleware reads the cookie this answer re-issued.
         window.location.assign('/graph')
         return
       }
       setChanged(true)
     } catch (err) {
-      setError(toApiError(err, 'Could not change your password').message)
+      setError(toApiError(err, t('account.changePasswordFailed')).message)
     } finally {
       setSaving(false)
     }
@@ -109,18 +111,18 @@ export default function AccountPage() {
     <main className={styles.page}>
       <div className={styles.header}>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>My account</h1>
+          <h1 className={styles.title}>{t('account.title')}</h1>
           <WikiInfoButton target="settingsUsers" title="Open Identity & Access Management wiki page" size={15} />
         </div>
         <p className={styles.subtitle}>
-          {full ? 'Your profile, password, sessions and what happened to your account.' : 'Change the password you sign in with.'}
+          {full ? t('account.profileSubtitle') : t('account.changePasswordSubtitle')}
         </p>
       </div>
       {full && <ProfileSection account={account} />}
       <section className={styles.section} aria-labelledby="account-password-title">
         <div className={styles.sectionHead}>
-          <h2 id="account-password-title" className={styles.sectionTitle}><KeyRound size={16} /> Password</h2>
-          <p className={styles.sectionHint}>Changing it also revokes every MCP token of your account.</p>
+          <h2 id="account-password-title" className={styles.sectionTitle}><KeyRound size={16} /> {t('account.password')}</h2>
+          <p className={styles.sectionHint}>{t('account.passwordRevokesTokens')}</p>
         </div>
         {forced && (
           <p className={styles.notice}>
@@ -132,7 +134,7 @@ export default function AccountPage() {
           {error && <div className={styles.error} role="alert">{error}</div>}
           {changed && <div className={styles.success} role="status">Your password was changed.</div>}
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="account-current-password">Current password</label>
+            <label className={styles.label} htmlFor="account-current-password">{t('account.currentPassword')}</label>
             <input
               id="account-current-password"
               type="password"
@@ -145,7 +147,7 @@ export default function AccountPage() {
           </div>
           <div className={styles.grid}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="account-new-password">New password</label>
+              <label className={styles.label} htmlFor="account-new-password">{t('account.newPassword')}</label>
               <input
                 id="account-new-password"
                 type="password"
@@ -157,7 +159,7 @@ export default function AccountPage() {
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="account-confirm-password">Confirm new password</label>
+              <label className={styles.label} htmlFor="account-confirm-password">{t('account.confirmNewPassword')}</label>
               <input
                 id="account-confirm-password"
                 type="password"
@@ -171,7 +173,7 @@ export default function AccountPage() {
           {policy && <span id="account-password-policy" className={styles.hint}>{policy.description}</span>}
           <div className={styles.actions}>
             <button type="submit" className="primaryButton" disabled={saving}>
-              {saving ? 'Saving…' : 'Change password'}
+              {saving ? t('account.saving') : t('account.changePassword')}
             </button>
           </div>
         </form>
