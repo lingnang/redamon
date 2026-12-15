@@ -902,7 +902,7 @@ export function ProjectForm({
     if (now - (refusalShownAt.current[refusal.key] ?? 0) < 4000) return
     refusalShownAt.current[refusal.key] = now
     toast.warning(refusal.text, tr('projects.notChanged'))
-  }, [toast])
+  }, [toast, tr])
 
   // Stable across keystrokes, like every callback a section gets: a new one would render each
   // memoized section again (sliceMemo compares the props other than `data` by identity).
@@ -968,7 +968,7 @@ export function ProjectForm({
     // A flush that failed in a way the handlers above did not foresee must not stop the next one.
     autoSaveChainRef.current = autoSaveChainRef.current.then(flush).catch(console.error)
     return autoSaveChainRef.current
-  }, [projectId, mode, readOnly, changeRefusal, toast, setBaseline, adoptSavedVersion, savedDespiteError, queryClient])
+  }, [projectId, mode, readOnly, changeRefusal, toast, setBaseline, adoptSavedVersion, savedDespiteError, queryClient, tr])
 
   const updateMultipleFields = useCallback((fields: Partial<ProjectFormData>) => {
     if (readOnly) return
