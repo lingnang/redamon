@@ -12,15 +12,21 @@ import dynamic from 'next/dynamic'
 import { loadChunk } from '@/components/ui/LazyChunk/LazyChunk'
 import type { GraphCanvas as GraphCanvasComponent } from '../GraphCanvas/GraphCanvas'
 import styles from './GraphCanvasHost.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type GraphCanvasProps = ComponentProps<typeof GraphCanvasComponent>
+
+function GraphCanvasLoading() {
+  const { t } = useI18n()
+  return <div className={styles.loading}>{t('graph.canvas.loading')}</div>
+}
 
 const LazyGraphCanvas = dynamic(
   () => loadChunk<GraphCanvasProps>(
     () => import('../GraphCanvas/GraphCanvas').then(m => m.GraphCanvas),
     { label: 'the graph map' },
   ),
-  { ssr: false, loading: () => <div className={styles.loading}>Loading graph data...</div> },
+  { ssr: false, loading: () => <GraphCanvasLoading /> },
 )
 
 interface GraphCanvasHostProps extends Omit<GraphCanvasProps, 'active'> {
