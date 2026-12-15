@@ -13,6 +13,7 @@ import type { Conversation } from '@/hooks/useConversations'
 import type { AgentVulnerabilityMode } from '@/lib/agentVulnerabilities/types'
 import type { ChatItem } from './types'
 import type { TokenTotals } from './hooks/useChatState'
+import type { MessageKey } from '@/i18n/messages'
 import styles from './AIAssistantDrawer.module.css'
 
 interface DrawerHeaderProps {
@@ -52,17 +53,22 @@ interface DrawerHeaderProps {
 }
 
 /** The lines under the status that say why the drawer is not connected. */
-export function connectionDetailLines({
-  status, connectionError, lastClose, socketUrl, agentHealthError,
-}: Pick<DrawerHeaderProps, 'status' | 'connectionError' | 'lastClose' | 'socketUrl' | 'agentHealthError'>): string[] {
+export function connectionDetailLines(
+  { status, connectionError, lastClose, socketUrl, agentHealthError }:
+    Pick<DrawerHeaderProps, 'status' | 'connectionError' | 'lastClose' | 'socketUrl' | 'agentHealthError'>,
+  t: (key: MessageKey) => string,
+): string[] {
   const where = socketUrl ? ` · ${socketUrl}` : ''
+  const last = lastClose
+    ? t('assistant.lastConnectionClose').replace('{detail}', describeWsClose(lastClose.code, lastClose.reason, t)).replace('{where}', where)
+    : null
   if (status === ConnectionStatus.FAILED) {
-    const lines = [connectionError || (lastClose ? `Last ${describeWsClose(lastClose.code, lastClose.reason)}${where}` : `Could not connect${where}`)]
-    if (agentHealthError) lines.push(`Agent service: ${agentHealthError}`)
+    const lines = [connectionError || last || t('assistant.couldNotConnect').replace('{where}', where)]
+    if (agentHealthError) lines.push(t('assistant.agentServiceDetail').replace('{detail}', agentHealthError))
     return lines
   }
   if (status === ConnectionStatus.RECONNECTING && lastClose) {
-    return [`Last ${describeWsClose(lastClose.code, lastClose.reason)}${where}`]
+    return [last!]
   }
   return []
 }
@@ -97,7 +103,7 @@ export function DrawerHeader({
 }: DrawerHeaderProps) {
   const { isLight } = useTheme()
   const { t } = useI18n()
-  const detailLines = connectionDetailLines({ status, connectionError, lastClose, socketUrl, agentHealthError })
+  const detailLines = connectionDetailLines({ status, connectionError, lastClose, socketUrl, agentHealthError }, t)
 
   // The header is a dark strip in dark mode and a light strip in light mode, so
   // the status color needs to shift: bright emerald/red read on the dark header,
