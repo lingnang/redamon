@@ -617,6 +617,8 @@
     'graph.fs.source': 'Source',
     'graph.fs.ref': 'Ref',
     'graph.fs.fetched': 'Fetched',
+    'graph.fs.resyncConfirmTitle': 'Re-sync imported folder?',
+    'graph.fs.resyncConfirmBody': 'Re-sync replaces the contents of {name} with a fresh copy from its source. Changes made inside it are lost, including files written by Kali shell commands while it runs; the drawer and the agent’s file tools are blocked until it finishes.',
     'graph.fs.resync': 'Re-sync',
     'graph.fs.available': 'Available',
     'graph.fs.resyncUnavailable': 'Not available: its link had a query string, which is not stored',
@@ -4973,6 +4975,9 @@
   },
 
   'zh-CN': {
+    'graph.fs.resyncConfirmTitle': '确定重新同步已导入的文件夹吗？',
+    'graph.fs.resyncConfirmBody': '重新同步会从来源获取一份新副本并替换 {name} 的全部内容。文件夹内的修改都会丢失，包括重新同步期间由 Kali Shell 命令写入的文件；操作完成前，文件抽屉和 Agent 文件工具将被锁定。'
+
     'plugins.disableConfirmBody': '停用后，{name} 将对所有用户停止提供操作和界面，其已批准的技能版本也会从下一条消息起停止生效。插件代码和数据会保留，重新启用即可恢复。用户从插件建议中保存为个人技能的内容仍会保留，除非目录撤销其来源版本。',
     'plugins.rollbackConfirmBody': '版本 {version} 将重新对所有用户生效。如果较新版本修改过数据，会先执行其反向迁移。若回滚的任何步骤失败，则不会应用更改。'
 
