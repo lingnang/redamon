@@ -6271,7 +6271,10 @@ export const messages = {
     'pluginVersions.statusStalePartRemoved': 'a RedAmon update removed a part this version changed; factory text is in use',
     'pluginVersions.statusStaleFactoryChanged': 'stale · RedAmon’s factory text changed; factory text is in use',
     'pluginVersions.statusPendingReview': 'pending review',
-    'pluginVersions.statusReset': 'reset to factory'
+    'pluginVersions.statusReset': 'reset to factory',
+    'pluginVersions.title': 'Versions · {name}',
+    'pluginVersions.defaultTitle': 'Skill versions',
+    'pluginVersions.actionFailed': 'The action failed.'
 
     'findingDrawer.real': "Real",
     'findingDrawer.mcpToken': "an MCP token",
@@ -9380,7 +9383,10 @@ export const messages = {
     'pluginVersions.statusStalePartRemoved': 'RedAmon 更新移除了此版本修改过的部分；当前正在使用出厂文本',
     'pluginVersions.statusStaleFactoryChanged': '已过期 · RedAmon 的出厂文本已更改；当前正在使用出厂文本',
     'pluginVersions.statusPendingReview': '等待审核',
-    'pluginVersions.statusReset': '已重置为出厂版本'
+    'pluginVersions.statusReset': '已重置为出厂版本',
+    'pluginVersions.title': '版本 · {name}',
+    'pluginVersions.defaultTitle': '技能版本',
+    'pluginVersions.actionFailed': '操作失败。'
     'findingDrawer.real': "真实问题",
     'findingDrawer.mcpToken': "MCP 令牌",
     'findingDrawer.theApp': "应用程序",
