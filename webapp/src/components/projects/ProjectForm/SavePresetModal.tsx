@@ -9,6 +9,7 @@ import { useToast, WikiInfoButton } from '@/components/ui'
 import { presetsChanged } from '@/hooks/useUserPresets'
 import { readApiError, toApiError } from '@/lib/apiError'
 import styles from './ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SavePresetModalProps {
   isOpen: boolean
@@ -18,6 +19,7 @@ interface SavePresetModalProps {
 }
 
 export function SavePresetModal({ isOpen, onClose, formData, userId }: SavePresetModalProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
@@ -35,7 +37,7 @@ export function SavePresetModal({ isOpen, onClose, formData, userId }: SavePrese
   const handleSave = async () => {
     if (!name.trim()) return
     if (!userId) {
-      toast.error('User not found')
+      toast.error(t('projects.presets.userNotFound'))
       return
     }
 
@@ -49,13 +51,13 @@ export function SavePresetModal({ isOpen, onClose, formData, userId }: SavePrese
         body: JSON.stringify({ userId, name, description, settings }),
       })
 
-      if (!res.ok) throw await readApiError(res, 'Failed to save preset')
+      if (!res.ok) throw await readApiError(res, t('projects.presets.saveFailed'))
 
       void presetsChanged(queryClient, userId)
-      toast.success(`Preset "${name.trim()}" saved`, 'Preset Saved')
+      toast.success(t('projects.presets.saved').replace('{name}', name.trim()), t('projects.presets.savedTitle'))
       onClose()
     } catch (error) {
-      toast.error(toApiError(error, 'Failed to save preset').message)
+      toast.error(toApiError(error, t('projects.presets.saveFailed')).message)
     } finally {
       setIsSaving(false)
     }
@@ -65,10 +67,10 @@ export function SavePresetModal({ isOpen, onClose, formData, userId }: SavePrese
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Save as Preset"
+      title={t('projects.presets.saveAsPreset')}
       closeOnOverlayClick={false}
       closeOnEscape={false}
-      headerActions={<WikiInfoButton target="ReconPreset" title="Open Recon Presets wiki page" />}
+      headerActions={<WikiInfoButton target="ReconPreset" title={t('projects.presets.openWiki')} />}
       footer={
         <>
           <button
@@ -88,10 +90,10 @@ export function SavePresetModal({ isOpen, onClose, formData, userId }: SavePrese
             {isSaving ? (
               <>
                 <Loader2 size={14} className={styles.spinner} />
-                Saving...
+                {t('projects.saving')}
               </>
             ) : (
-              'Save Preset'
+              t('projects.presets.savePreset')
             )}
           </button>
         </>
@@ -99,31 +101,30 @@ export function SavePresetModal({ isOpen, onClose, formData, userId }: SavePrese
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
         <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-          Saves all {PRESET_FIELD_KEYS.length} project settings. Not included: the name and
-          description, the target and scope, the Rules of Engagement, uploaded files and credentials.
+          {t('projects.presets.saveDescription').replace('{count}', String(PRESET_FIELD_KEYS.length))}
         </p>
         <div>
           <label className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>
-            Name
+            {t('projects.presets.name')}
           </label>
           <input
             type="text"
             className="textInput"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. My aggressive scan config"
+            placeholder={t('projects.presets.namePlaceholder')}
             autoFocus
           />
         </div>
         <div>
           <label className={styles.fieldLabel}>
-            Description
+            {t('projects.presets.description')}
           </label>
           <textarea
             className="textarea"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Optional description for this preset"
+            placeholder={t('projects.presets.descriptionPlaceholder')}
             rows={3}
           />
         </div>
