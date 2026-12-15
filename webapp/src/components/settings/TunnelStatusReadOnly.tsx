@@ -25,7 +25,7 @@ export function tunnelStatusLine(shown: { provider: Provider; display: TunnelDis
   if (named('on').length) parts.push(`${t ? t('settings.tunnelOn') : 'On'} (${named('on').join(t ? t('settings.and') : ' and ')})`)
   if (named('connecting').length) parts.push(`${t ? t('settings.tunnelConnecting') : 'Connecting'} (${named('connecting').join(t ? t('settings.and') : ' and ')})`)
   for (const s of shown) if (s.display.state === 'error') parts.push(`${t ? t('settings.tunnelFailed') : 'Failed'} (${s.provider}): ${s.display.reason}`)
-  return parts.length ? parts.join(t ? t('settings.listSeparator') : '; ') : (t ? t('settings.tunnelOff') : 'Off')
+  return parts.length ? parts.join(t ? t('settings.listSeparator') : '; ') : (t ? t('settings.tunnelOffStatus') : 'Off')
 }
 
 interface Props {
@@ -79,7 +79,7 @@ export function TunnelStatusReadOnly({ perPerson = false, canManage = false, fla
       <div className={styles.settingsGrid}>
         <div className="formGroup">
           <span className="formLabel">{t('settings.theirTunnelSetting')}</span>
-          <span role="status">{flagOn ? t('settings.tunnelOn') : t('settings.tunnelOff')}</span>
+          <span role="status">{flagOn ? t('settings.tunnelOn') : t('settings.tunnelOffStatus')}</span>
           <span className="formHint">{t('settings.tunnelActingAsHint')}</span>
         </div>
       </div>
