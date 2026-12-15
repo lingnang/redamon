@@ -5382,6 +5382,14 @@
   },
 
   'zh-CN': {
+    'layout.update.whatsNew': "更新内容",
+    'layout.update.copyCommand': "复制命令",
+    'layout.update.available': "有可用更新",
+    'layout.update.changelog': "更新日志",
+    'layout.update.later': "稍后",
+    'layout.update.versionAvailable': "RedAmon v{latest} 已发布，你当前运行的是 v{current}。",
+    'layout.update.runUpdateCommand': "请在终端中运行以下命令进行更新：",
+
     'graph.reconDelta.needTwoVersions': "侦察差异对比至少需要两个版本。",
     'graph.reconDelta.createAnotherVersionHint': "请再次扫描并选择“创建新版本”，或通过版本管理器将当前图谱保存为一个版本。",
     'graph.reconDelta.current': "当前版本",
