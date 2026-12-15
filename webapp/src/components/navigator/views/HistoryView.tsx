@@ -36,7 +36,7 @@ export function HistoryView({ threads, loading, error, activeId, retentionDays, 
   const { t: tFn } = useI18n()
   return (
     <div className={styles.history} data-testid="navigator-history">
-      <button type="button" className={styles.newButton} onClick={onNew}><Plus size={14} /> New conversation</button>
+      <button type="button" className={styles.newButton} onClick={onNew}><Plus size={14} /> {tFn('navigator.newConversation')}</button>
       {loading && (
         <ul className={styles.threadList} aria-busy="true">
           {[0, 1, 2].map((i) => <li key={i} className={styles.skeleton} />)}
@@ -48,13 +48,13 @@ export function HistoryView({ threads, loading, error, activeId, retentionDays, 
       {!loading && !error && threads.length === 0 && <p className={styles.muted}>{t('navigator.noConversations')}</p>}
       {!loading && !error && threads.length > 0 && (
         <ul className={styles.threadList}>
-          {threads.map((t) => (
-            <li key={t.id} className={t.id === activeId ? styles.threadActive : undefined}>
-              <button type="button" className={styles.threadOpen} onClick={() => onOpen(t.id)} title={t.title}>
-                <span className={styles.threadTitle}>{t.title || t('navigator.untitledConversation')}</span>
-                <span className={styles.threadTime}>{relative(t.lastMessageAt, tFn)}</span>
+          {threads.map((thread) => (
+            <li key={thread.id} className={thread.id === activeId ? styles.threadActive : undefined}>
+              <button type="button" className={styles.threadOpen} onClick={() => onOpen(thread.id)} title={thread.title}>
+                <span className={styles.threadTitle}>{thread.title || tFn('navigator.untitledConversation')}</span>
+                <span className={styles.threadTime}>{relative(thread.lastMessageAt, tFn)}</span>
               </button>
-              <button type="button" className={styles.iconButton} aria-label={t('navigator.deleteConversation').replace('{title}', t.title || t('navigator.conversation'))} onClick={() => onDelete(t.id)}>
+              <button type="button" className={styles.iconButton} aria-label={tFn('navigator.deleteConversation').replace('{title}', thread.title || tFn('navigator.conversation'))} onClick={() => onDelete(thread.id)}>
                 <Trash2 size={14} />
               </button>
             </li>
@@ -62,7 +62,7 @@ export function HistoryView({ threads, loading, error, activeId, retentionDays, 
         </ul>
       )}
       {retentionDays !== null && (
-        <p className={styles.footerNote}>Conversations are deleted after {retentionDays} {retentionDays === 1 ? 'day' : 'days'} without activity.</p>
+        <p className={styles.footerNote}>{tFn('navigator.retentionNotice').replace('{days}', String(retentionDays))}</p>
       )}
     </div>
   )
