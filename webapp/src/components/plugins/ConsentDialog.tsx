@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Modal } from '@/components/ui'
 import type { PermissionView } from '@/lib/plugins/pageModel'
 import styles from './plugins.module.css'
@@ -39,11 +40,12 @@ export function ConsentDialog({
   onConfirm,
   onCancel,
 }: ConsentDialogProps) {
+  const { t } = useI18n()
   // Mounted when it opens (the page renders it only then), so every prompt starts unticked.
   const [agreed, setAgreed] = useState(false)
   const [restore, setRestore] = useState(true)
 
-  const verb = mode === 'install' ? 'Install' : 'Update'
+  const verb = mode === 'install' ? t('plugins.install') : t('plugins.update')
   return (
     <Modal
       isOpen={isOpen}
@@ -60,14 +62,14 @@ export function ConsentDialog({
             disabled={!agreed || busy}
             onClick={() => onConfirm({ restoreOverrides: restoreCount > 0 ? restore : undefined })}
           >
-            {busy ? `${verb === 'Install' ? 'Installing' : 'Updating'}…` : `${verb} ${version}`}
+            {busy ? (mode === 'install' ? t('plugins.installing') : t('plugins.updatingVerb')) : `${verb} ${version}`}
           </button>
         </>
       }
     >
       <p>
         {pluginName} {version}{' '}
-        {permissions.length ? 'asks for these permissions:' : 'asks for no permission beyond keeping its own data.'}
+        {permissions.length ? t('plugins.asksPermissions') : t('plugins.noExtraPermissions')}
       </p>
       {permissions.length > 0 && (
         <ul className={styles.permissionList}>
@@ -75,7 +77,7 @@ export function ConsentDialog({
             <li key={p.id}>
               <div className={styles.permissionTitle}>
                 <span>{p.title}</span>
-                {newPermissions.includes(p.id) && <span className={`chip chipWarning ${styles.newTag}`}>New</span>}
+                {newPermissions.includes(p.id) && <span className={`chip chipWarning ${styles.newTag}`}{t('plugins.new')}</span>}
               </div>
               <p className={styles.permissionText}>{p.consent}</p>
             </li>
@@ -86,33 +88,32 @@ export function ConsentDialog({
         <div className="alert alertWarning">
           <div className="alertContent">
             <div className="alertMessage">
-              This update moves the plugin&apos;s data to a new format. Rolling back later needs this release to ship a way
-              back; if it does not, a rollback will be refused.
+              {t('plugins.updateMigrates')}
             </div>
           </div>
         </div>
       )}
       {restoreCount > 0 && (
-        <div className={styles.choice} role="radiogroup" aria-label="Approved skill versions">
+        <div className={styles.choice} role="radiogroup" aria-label={t('plugins.approvedSkillVersions')}>
           <span>
-            This plugin left {restoreCount} approved skill version{restoreCount === 1 ? '' : 's'} from an earlier install.
+            {t('plugins.restoreCount').replace('{count}', String(restoreCount))}
           </span>
           <label>
             <input type="radio" name="restore" checked={restore} onChange={() => setRestore(true)} />
-            <span>Restore them (one whose built-in text has changed since comes back for review, not active)</span>
+            <span>{t('plugins.restoreSkills')}</span>
           </label>
           <label>
             <input type="radio" name="restore" checked={!restore} onChange={() => setRestore(false)} />
-            <span>Start from the factory text</span>
+            <span>{t('plugins.factoryText')}</span>
           </label>
         </div>
       )}
       <p className={styles.notice}>
-        Its code runs on this host, in the plugin runner, isolated from RedAmon&apos;s secrets and the internet.
+        {t('plugins.runnerIsolated')}
       </p>
       <label className={styles.consentLine}>
         <input type="checkbox" className="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} disabled={busy} />
-        <span>I have read what this plugin may do, and I allow it for every user of this RedAmon.</span>
+        <span>{t('plugins.consent')}</span>
       </label>
     </Modal>
   )
