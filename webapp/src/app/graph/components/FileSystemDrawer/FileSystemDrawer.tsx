@@ -651,7 +651,7 @@ export function FileSystemDrawer({
 
   const handleResync = useCallback(async (entry: Entry) => {
     const ok = await dangerConfirm(
-      {t('graph.fs.resyncConfirmBody').replace('{name}', entry.name)},
+      t('graph.fs.resyncConfirmBody').replace('{name}', entry.name),
       t('graph.fs.resyncConfirmTitle'),
       { confirmLabel: t('graph.fs.resync') },
     )
