@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react'
 import { Modal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { IdentityLabel, type AccountType } from './IdentityLabel'
 import styles from './ActAsDialog.module.css'
 
@@ -17,10 +18,10 @@ export function durationChoices(maxMinutes: number): number[] {
   return [...steps, max]
 }
 
-export function durationLabel(minutes: number): string {
-  if (minutes < 60 || minutes % 60 !== 0) return `${minutes} min`
+export function durationLabel(minutes: number, translate?: (key: 'auth.duration.min' | 'auth.duration.hour' | 'auth.duration.hours') => string): string {
+  if (minutes < 60 || minutes % 60 !== 0) return `${minutes} ${translate ? translate('auth.duration.min') : 'min'}`
   const hours = minutes / 60
-  return hours === 1 ? '1 hour' : `${hours} hours`
+  return hours === 1 ? `1 ${translate ? translate('auth.duration.hour') : 'hour'}` : `${hours} ${translate ? translate('auth.duration.hours') : 'hours'}`
 }
 
 export interface ActAsDialogTarget {
@@ -57,6 +58,7 @@ interface ActAsDialogProps {
  * by itself, and the server ends it when the time is up.
  */
 export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConfirm, onClose }: ActAsDialogProps) {
+  const { t } = useI18n()
   const ids = { reason: useId(), duration: useId(), password: useId() }
   const choices = durationChoices(maxMinutes)
   const initial = Math.min(DEFAULT_ACT_AS_MINUTES, choices[choices.length - 1])
@@ -84,11 +86,11 @@ export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConf
     e?.preventDefault()
     if (pending) return
     if (reasonRequired && !reason.trim()) {
-      setError('Say why you are acting as this account')
+      setError(t('auth.actAs.reasonRequired'))
       return
     }
     if (!password) {
-      setError('Enter your password')
+      setError(t('auth.passwordRequired'))
       return
     }
     setError('')
@@ -99,26 +101,26 @@ export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConf
       onClose()
     } catch (err) {
       setPending(false)
-      setError(err instanceof Error ? err.message : 'The switch was refused')
+      setError(err instanceof Error ? err.message : t('auth.actAs.refused'))
     }
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={pending ? () => {} : onClose} title="Act as another account" size="small">
+    <Modal isOpen={isOpen} onClose={pending ? () => {} : onClose} title={t('auth.actAs.title')} size="small">
       <form className={styles.form} onSubmit={submit} noValidate>
         {target && (
           <p className={styles.message}>
-            You will see and do what{' '}
+            {t('auth.actAs.introBefore')}{' '}
             {target.name || target.email
               ? <IdentityLabel name={target.name} email={target.email} accountType={target.accountType} />
-              : 'this account'}{' '}
-            sees and does, with their API keys, until you stop or the time runs out. They will be told.
+               : t('auth.actAs.thisAccount')}{' '}
+            {t('auth.actAs.introAfter')}
           </p>
         )}
         {error && <div className={styles.error} role="alert">{error}</div>}
         <div className={styles.field}>
           <label className={styles.label} htmlFor={ids.reason}>
-            Reason{reasonRequired ? ' (required)' : ' (optional)'}
+            {t('auth.actAs.reason')} ({reasonRequired ? t('auth.required') : t('auth.optional')})
           </label>
           <input
             id={ids.reason}
@@ -126,7 +128,7 @@ export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConf
             className={styles.input}
             value={reason}
             maxLength={REASON_MAX}
-            placeholder="e.g. support ticket #42: recon settings not saving"
+            placeholder={t('auth.actAs.reasonPlaceholder')}
             onChange={(e) => setReason(e.target.value)}
             required={reasonRequired}
             disabled={pending}
@@ -134,7 +136,7 @@ export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConf
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.duration}>For how long</label>
+          <label className={styles.label} htmlFor={ids.duration}>{t('auth.duration.label')}</label>
           <select
             id={ids.duration}
             className={styles.input}
@@ -142,11 +144,11 @@ export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConf
             onChange={(e) => setDuration(Number(e.target.value))}
             disabled={pending}
           >
-            {choices.map((m) => <option key={m} value={m}>{durationLabel(m)}</option>)}
+            {choices.map((m) => <option key={m} value={m}>{durationLabel(m, t)}</option>)}
           </select>
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.password}>Your password</label>
+          <label className={styles.label} htmlFor={ids.password}>{t('auth.yourPassword')}</label>
           <input
             id={ids.password}
             type="password"
@@ -158,9 +160,9 @@ export function ActAsDialog({ isOpen, target, maxMinutes, reasonRequired, onConf
           />
         </div>
         <div className={styles.actions}>
-          <button type="button" className={styles.cancel} onClick={onClose} disabled={pending}>Cancel</button>
+          <button type="button" className={styles.cancel} onClick={onClose} disabled={pending}>{t('auth.cancel')}</button>
           <button type="submit" className="primaryButton" disabled={pending}>
-            {pending ? 'Checking...' : `Act as ${target?.name || 'this account'}`}
+            {pending ? t('auth.checking') : t('auth.actAs.submit').replace('{account}', target?.name || t('auth.actAs.thisAccount'))}
           </button>
         </div>
       </form>
