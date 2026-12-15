@@ -3673,6 +3673,10 @@
     'cypherfix.clear': 'Clear',
     'cypherfix.vulnerabilityTriage': 'Vulnerability Triage',
     'cypherfix.starting': 'Starting...',
+    'cypherfix.activity.completed': 'completed successfully',
+    'cypherfix.activity.prCreated': 'pull request created',
+    'cypherfix.activity.noFix': 'no fix available',
+    'cypherfix.activity.notFinished': 'Not finished',
     'cypherfix.complete': 'complete',
     'cypherfix.failed': 'failed',
     'cypherfix.stopped': 'stopped',
@@ -6100,6 +6104,11 @@
   },
 
   'zh-CN': {
+    'cypherfix.activity.completed': '已成功完成',
+    'cypherfix.activity.prCreated': '已创建拉取请求',
+    'cypherfix.activity.noFix': '没有可用修复方案',
+    'cypherfix.activity.notFinished': '尚未完成',
+
     'graph.redZone.sharedInfra.title': "共享基础设施集群",
     'graph.redZone.sharedInfra.search': "搜索 CN、ASN、IP、主机名…",
     'graph.redZone.sharedInfra.empty': "尚无共享基础设施集群。请运行 http_probe（证书检测）和端口扫描（ASN 信息增强）。",
