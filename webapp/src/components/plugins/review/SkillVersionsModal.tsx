@@ -310,7 +310,7 @@ function ScopeSection({
               {v.parts.map((p) => (
                 <div key={p.partId}>
                   <div className={styles.partName}>{p.partId}</div>
-                  <TextDiff before={model.factoryText![p.partId] ?? ''} after={p.value} beforeLabel="Factory" afterLabel={`v${v.revision ?? ''}`} showPlaceholderLegend />
+                  <TextDiff before={model.factoryText![p.partId] ?? ''} after={p.value} beforeLabel={t('pluginVersions.factoryText')} afterLabel={`v${v.revision ?? ''}`} showPlaceholderLegend />
                 </div>
               ))}
             </div>
