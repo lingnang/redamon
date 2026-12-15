@@ -107,7 +107,7 @@ export function LogsTable({
               <th className={styles.checkCol}>
                 <input
                   type="checkbox"
-                  aria-label="Select every log shown"
+                  aria-label={t('graph.logsTable.selectEveryLog')}
                   checked={allChosen}
                   disabled={rows.length === 0}
                   ref={(el) => { if (el) el.indeterminate = chosen.length > 0 && !allChosen }}
