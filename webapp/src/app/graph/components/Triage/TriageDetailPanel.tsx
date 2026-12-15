@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, Check, Copy, Loader2, RotateCcw, X } from 'lucide-react'
 import {
-  FACTOR_KEYS, NOT_REVIEWABLE_TEXT, asTier, baseLine,
+  FACTOR_KEYS, asTier, baseLine,
   changedFactors, decisionChip, fmtWhen, formatFactor, parseFactors, parseJson,
   personDecided, personDuplicate, reviewChip, tierForScore, tierOf,
   type TriageFinding, type VerdictResult, type VerdictStatus,
@@ -501,6 +501,19 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
   )
 }
 
+function notReviewableLabel(code: string, t: (key: any) => string): string {
+  switch (code) {
+    case 'proven': return t('triage.detail.notReviewable.proven')
+    case 'decided_by_person': return t('triage.detail.notReviewable.decidedByPerson')
+    case 'source_not_reviewed': return t('triage.detail.notReviewable.sourceNotReviewed')
+    case 'not_open': return t('triage.detail.notReviewable.notOpen')
+    case 'no_evidence': return t('triage.detail.notReviewable.noEvidence')
+    case 'not_scored': return t('triage.detail.notReviewable.notScored')
+    case 'out_of_triage_scope': return t('triage.detail.notReviewable.outOfScope')
+    default: return code
+  }
+}
+
 function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<EvidenceAnswer> }) {
   const { t } = useI18n()
   const chip = reviewChip(row)
@@ -554,7 +567,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
       )}
       {notReviewable && (
         <p className={styles.note}>
-          Not reviewable: {NOT_REVIEWABLE_TEXT[notReviewable] ?? notReviewable}
+          Not reviewable: {notReviewableLabel(notReviewable, t)}
         </p>
       )}
     </Section>
