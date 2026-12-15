@@ -3,6 +3,7 @@
 import type { CatalogKind, NodeFilterCatalog } from '@/lib/nodeFilters/catalog'
 import type { NodeFilterDoc } from '@/lib/nodeFilters/model'
 import styles from './NodeFilters.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const LOCKED_ID = '__locked__'
 
@@ -17,6 +18,7 @@ interface KindRailProps {
 
 /** The kinds, grouped, with the locked and not-yet-filterable ones listed last. */
 export function KindRail({ catalog, kinds, doc, active, selected, onSelect }: KindRailProps) {
+  const { t } = useI18n()
   const activeSet = new Set(active)
   const byGroup = catalog.groups.map(g => ({ ...g, kinds: kinds.filter(k => k.group === g.id) }))
   const ruleCount = (id: string) => (doc.kinds[id]?.rules ?? []).filter(r => r.enabled !== false).length
@@ -27,7 +29,7 @@ export function KindRail({ catalog, kinds, doc, active, selected, onSelect }: Ki
         className={`${styles.select} ${styles.railSelect}`}
         value={selected}
         onChange={e => onSelect(e.target.value)}
-        aria-label="Node kind"
+        aria-label={t('graph.nodeFilters.nodeKind')}
       >
         {byGroup.map(g => (
           <optgroup key={g.id} label={g.label}>
@@ -38,9 +40,9 @@ export function KindRail({ catalog, kinds, doc, active, selected, onSelect }: Ki
             ))}
           </optgroup>
         ))}
-        <option value={LOCKED_ID}>Locked and later phases</option>
+        <option value={LOCKED_ID}>{t('graph.nodeFilters.lockedLaterPhases')}</option>
       </select>
-      <nav className={styles.rail} aria-label="Node kinds">
+      <nav className={styles.rail} aria-label={t('graph.nodeFilters.nodeKinds')}>
         {byGroup.map(g => (
           <div key={g.id}>
             <div className={styles.railGroup}>{g.label}</div>
@@ -59,13 +61,13 @@ export function KindRail({ catalog, kinds, doc, active, selected, onSelect }: Ki
             ))}
           </div>
         ))}
-        <div className={styles.railGroup}>Locked</div>
+        <div className={styles.railGroup}>{t('graph.nodeFilters.locked')}</div>
         <button
           type="button"
           className={`${styles.railItem} ${selected === LOCKED_ID ? styles.railItemActive : ''}`}
           onClick={() => onSelect(LOCKED_ID)}
         >
-          Locked and later phases
+          {t('graph.nodeFilters.lockedLaterPhases')}
           <span className={styles.railCount}>{catalog.locked.length + catalog.planned.length}</span>
         </button>
       </nav>
