@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useAlertModal, useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import { SafeMarkdown } from '@/components/plugins/host/SafeMarkdown'
 import { TextDiff } from '@/components/plugins/host/TextDiff'
@@ -19,20 +21,20 @@ import own from './UserSkillReview.module.css'
 
 export type UserSkillDecision = { outcome: 'saved'; skillId: string; name: string; version: number } | { outcome: 'rejected' }
 
-function warnings(m: UserSkillReviewModel): { tone: 'warn' | 'block'; text: string }[] {
+function warnings(m: UserSkillReviewModel, t: (key: MessageKey) => string): { tone: 'warn' | 'block'; text: string }[] {
   const out: { tone: 'warn' | 'block'; text: string }[] = []
   if (!m.source.exists) {
-    out.push({ tone: 'warn', text: `"${m.source.nameAtProposal}" was deleted since this proposal. Saving still creates the new skill.` })
+    out.push({ tone: 'warn', text: t('userSkillReview.sourceDeleted').replace('{name}', m.source.nameAtProposal) })
   } else {
     if (m.source.name && m.source.name !== m.source.nameAtProposal) {
-      out.push({ tone: 'warn', text: `"${m.source.nameAtProposal}" is now called "${m.source.name}".` })
+      out.push({ tone: 'warn', text: t('userSkillReview.sourceRenamed').replace('{old}', m.source.nameAtProposal).replace('{new}', m.source.name) })
     }
     if (m.source.changedSinceProposal) {
-      out.push({ tone: 'warn', text: `"${m.source.name}" was edited since this proposal. The difference below is against the text the proposal was built on.` })
+      out.push({ tone: 'warn', text: t('userSkillReview.sourceEdited').replace('{name}', m.source.name) })
     }
   }
   if (m.sessionPredatesActive) {
-    out.push({ tone: 'warn', text: 'The session that produced this proposal ran an older text of the skill than the one it was built on.' })
+    out.push({ tone: 'warn', text: t('userSkillReview.sessionOlder') })
   }
   if (m.proposer.message) out.push({ tone: 'block', text: m.proposer.message })
   return out
@@ -57,6 +59,7 @@ export function UserSkillReview({
   onDecided: (decision: UserSkillDecision) => void
 }) {
   const { confirm } = useAlertModal()
+  const { t } = useI18n()
   const toast = useToast()
   const [name, setName] = useState(model.suggestedName)
   const [description, setDescription] = useState(model.source.description ?? '')
@@ -94,7 +97,7 @@ export function UserSkillReview({
         disableSource: !!project && enableNew && disableSource && project.sourceEnabled,
         acknowledgedRiskLines: flagged.length,
       })
-      toast.success(`Saved "${saved.name}" as a new skill.`)
+      toast.success(t('userSkillReview.savedAs').replace('{name}', saved.name))
       postUserSkillsChanged({ projectId: project?.id ?? null })
       onDecided({ outcome: 'saved', ...saved })
     } catch (e) {
@@ -102,7 +105,7 @@ export function UserSkillReview({
         setSaveError(e.message)
         if (e.code === 'name_taken' && typeof e.extra.suggestion === 'string') setName(e.extra.suggestion)
       } else {
-        setSaveError(errorMessage(e, 'The new skill could not be saved.'))
+        setSaveError(errorMessage(e, t('userSkillReview.couldNotSave')))
       }
     } finally {
       setBusy(false)
@@ -111,15 +114,15 @@ export function UserSkillReview({
 
   const reject = async () => {
     if (busy) return
-    const ok = await confirm(`Reject this proposal for "${sourceName}"? The plugin can propose again later.`, 'Reject this proposal?', { confirmLabel: 'Reject' })
+    const ok = await confirm(t('userSkillReview.rejectConfirmBody').replace('{source}', sourceName), t('userSkillReview.rejectConfirmTitle'), { confirmLabel: t('userSkillReview.reject') })
     if (!ok) return
     setBusy(true)
     try {
       await rejectChangeSet(model.changeSetId, scopeOwnerId)
-      toast.success('Proposal rejected.')
+      toast.success(t('userSkillReview.rejected'))
       onDecided({ outcome: 'rejected' })
     } catch (e) {
-      toast.error(errorMessage(e, 'Could not reject the proposal.'))
+      toast.error(errorMessage(e, t('userSkillReview.rejectFailed')))
     } finally {
       setBusy(false)
     }
@@ -128,36 +131,36 @@ export function UserSkillReview({
   const footer = (
     <div className={`${styles.footer} ${own.footer}`}>
       {waiting && (
-        <button type="button" className="secondaryButton" onClick={() => void reject()} disabled={busy}>Reject</button>
+        <button type="button" className="secondaryButton" onClick={() => void reject()} disabled={busy}{t('userSkillReview.reject')}</button>
       )}
-      <button type="button" className="secondaryButton" onClick={onClose} disabled={busy}>Close</button>
+      <button type="button" className="secondaryButton" onClick={onClose} disabled={busy}{t('userSkillReview.close')}</button>
       {waiting && (
         <button type="button" className="primaryButton" onClick={() => void save()} disabled={saveBlocked} data-testid="save-new-skill">
-          {busy ? <Loader2 size={12} className={styles.spin} /> : null} Save as new skill
+          {busy ? <Loader2 size={12} className={styles.spin} /> : null} {t('userSkillReview.saveAsNewSkill')}
         </button>
       )}
     </div>
   )
 
   return (
-    <Modal isOpen onClose={onClose} title={`New version of "${sourceName}"`} size="xlarge" closeOnOverlayClick={false} footer={footer} className={own.sheet}>
+    <Modal isOpen onClose={onClose} title={t('userSkillReview.title').replace('{name}', sourceName)} size="xlarge" closeOnOverlayClick={false} footer={footer} className={own.sheet}>
       <div className={`${styles.body} ${own.body}`}>
         <div className={styles.header}>
-          <span className={styles.vLine}>Your skill</span>
-          <span>proposed by</span>
+          <span className={styles.vLine}>{t('userSkillReview.yourSkill')}</span>
+          <span>{t('userSkillReview.proposedBy')}</span>
           <PluginBadge label={model.plugin.displayName} />
         </div>
-        <p className={styles.scope}>Saving creates a new skill; &quot;{sourceName}&quot; is kept.</p>
+        <p className={styles.scope}>{t('userSkillReview.saveCreatesNew').replace('{name}', sourceName)}</p>
 
         {!waiting && (
           <div className={styles.warn} role="status">
             {model.status === 'adopted' && model.adopted
-              ? `Saved as "${model.adopted.name}".`
-              : `This proposal was ${model.status}.`}
+              ? t('userSkillReview.savedAs').replace('{name}', model.adopted.name)
+              : t('userSkillReview.proposalStatus').replace('{status}', model.status)}
           </div>
         )}
 
-        {warnings(model).map((w, i) => (
+        {warnings(model, t).map((w, i) => (
           <div key={i} className={w.tone === 'block' ? styles.block : styles.warn} role="alert">
             <AlertTriangle size={14} aria-hidden /> {w.text}
           </div>
@@ -170,9 +173,9 @@ export function UserSkillReview({
         )}
 
         {flagged.length > 0 && (
-          <section className={styles.risks} aria-label="Risk flags">
+          <section className={styles.risks} aria-label={t('userSkillReview.riskFlags')}>
             <div className={styles.risksTitle}>
-              <AlertTriangle size={14} aria-hidden /> Lines to look at before saving
+              <AlertTriangle size={14} aria-hidden /> {t('userSkillReview.linesToReview')}
             </div>
             <ul>
               {flagged.map((f, i) => (
@@ -199,11 +202,11 @@ export function UserSkillReview({
             {flagged.length > 0 && (
               <label className={own.check}>
                 <input type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
-                I have read the {flagged.length} flagged line{flagged.length === 1 ? '' : 's'}
+                {t('userSkillReview.readFlaggedLines').replace('{count}', String(flagged.length))}
               </label>
             )}
             <div className="formGroup">
-              <label className="formLabel" htmlFor="user-skill-version-name">Name</label>
+              <label className="formLabel" htmlFor="user-skill-version-name">{t('userSkillReview.name')}</label>
               <input
                 id="user-skill-version-name"
                 className="textInput"
@@ -213,11 +216,11 @@ export function UserSkillReview({
                 onChange={(e) => { setSaveError(null); setName(e.target.value) }}
               />
               <span className="formHint" role={nameCheckMessage(check) ? 'alert' : undefined}>
-                {nameCheckMessage(check) ?? (check.state === 'available' ? '✓ available' : ' ')}
+                {nameCheckMessage(check) ?? (check.state === 'available' ? t('userSkillReview.available') : ' ')}
               </span>
             </div>
             <div className="formGroup">
-              <label className="formLabel" htmlFor="user-skill-version-description">Description</label>
+              <label className="formLabel" htmlFor="user-skill-version-description">{t('userSkillReview.description')}</label>
               <textarea
                 id="user-skill-version-description"
                 className="textInput"
@@ -227,41 +230,39 @@ export function UserSkillReview({
                 onChange={(e) => setDescription(e.target.value)}
               />
               <span className="formHint">
-                The agent chooses skills by name and description. If you keep &quot;{sourceName}&quot; on in any project,
-                describe what this version does differently.
+                {t('userSkillReview.descriptionHint').replace('{source}', sourceName)}
               </span>
             </div>
             {project && (
               <div className={own.swap}>
                 <label className={own.check}>
                   <input type="checkbox" checked={enableNew} onChange={(e) => setEnableNew(e.target.checked)} />
-                  Use it in project &quot;{project.name}&quot;
+                  {t('userSkillReview.useInProject').replace('{project}', project.name)}
                 </label>
                 {enableNew && project.sourceEnabled && (
                   <label className={`${own.check} ${own.indent}`}>
                     <input type="checkbox" checked={disableSource} onChange={(e) => setDisableSource(e.target.checked)} />
-                    instead of &quot;{sourceName}&quot;
+                    {t('userSkillReview.insteadOf').replace('{source}', sourceName)}
                   </label>
                 )}
                 {enableNew && disableSource && project.sourceEnabled && (
                   <span className="formHint">
-                    Sessions in {project.name} that use &quot;{sourceName}&quot; continue with &quot;{name || 'the new skill'}&quot;
-                    from their next message or resume.
+                    {t('userSkillReview.sessionsContinue').replace('{project}', project.name).replace('{source}', sourceName).replace('{name}', name || t('userSkillReview.saveAsNewSkill'))}
                   </span>
                 )}
                 {overEnabledLimit && (
                   <div className={styles.block} role="alert">
-                    This project already uses {project.enabledLimit} of your skills, the maximum.{' '}
+                    {t('userSkillReview.projectLimit').replace('{limit}', String(project.enabledLimit))}{' '}
                     {project.sourceEnabled
-                      ? <>Turn one off, or keep &quot;instead of {sourceName}&quot; checked.</>
-                      : <>Turn one off in the project first, or save it without using it there.</>}
+                      ? <>{t('userSkillReview.turnOneOff').replace('{source}', sourceName)}</>
+                      : <>{t('userSkillReview.saveWithoutUsing')}</>}
                   </div>
                 )}
               </div>
             )}
             {atSkillLimit && (
               <div className={styles.block} role="alert">
-                You have {model.skillLimit} skills, the maximum. Delete one in Global Settings to save this version.
+                {t('userSkillReview.skillLimit').replace('{limit}', String(model.skillLimit))}
               </div>
             )}
             {saveError && <div className={styles.block} role="alert">{saveError}</div>}
