@@ -623,23 +623,24 @@ describe('community copies older than the catalog (gap G-29)', () => {
 })
 
 describe('importSummary', () => {
+  const t = (key: MessageKey) => messages.en[key]
   test('every reason, in order', () => {
-    expect(importSummary({ imported: 1, skippedBy: { duplicate: 1, limit: 2, tooLarge: 3, fetchFailed: 4, invalid: 5 } }))
+    expect(importSummary({ imported: 1, skippedBy: { duplicate: 1, limit: 2, tooLarge: 3, fetchFailed: 4, invalid: 5 } }, t))
       .toBe('Imported 1 community skill(s); skipped 1 already in your skills, 2 over your 1000-skill limit, 3 too large, 4 could not be fetched, 5 not valid.')
   })
   test('nothing skipped', () => {
-    expect(importSummary({ imported: 2, skippedBy: { duplicate: 0, limit: 0, fetchFailed: 0, tooLarge: 0, invalid: 0 } })).toBe('Imported 2 community skill(s).')
+    expect(importSummary({ imported: 2, skippedBy: { duplicate: 0, limit: 0, fetchFailed: 0, tooLarge: 0, invalid: 0 } }, t)).toBe('Imported 2 community skill(s).')
   })
   test('never calls every skip a duplicate', () => {
-    const text = importSummary({ imported: 0, skipped: 2, skippedBy: { fetchFailed: 2 } })
+    const text = importSummary({ imported: 0, skipped: 2, skippedBy: { fetchFailed: 2 } }, t)
     expect(text).not.toMatch(/duplicate|already in your skills/)
     expect(text).toContain('2 could not be fetched')
   })
   test('a server message wins', () => {
-    expect(importSummary({ message: 'All community skills are already imported.' })).toBe('All community skills are already imported.')
+    expect(importSummary({ message: 'All community skills are already imported.' }, t)).toBe('All community skills are already imported.')
   })
   test('a missing answer reads as 0 imported', () => {
-    expect(importSummary({})).toBe('Imported 0 community skill(s).')
+    expect(importSummary({}, t)).toBe('Imported 0 community skill(s).')
   })
 })
 
