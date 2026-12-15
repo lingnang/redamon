@@ -44,7 +44,11 @@ export function saveWarningLines(body: unknown): string[] {
  * A toast line for an action that failed: "Delete failed: Resource not found (HTTP 404)"
  * when the server answered, "Delete failed (network_error)" when nothing did.
  */
-export function actionFailedText(action: string, err: unknown): string {
-  const e = toApiError(err, `${action} failed`)
-  return e.status ? `${action} failed: ${e.message}` : e.message
+export function actionFailedText(action: string, err: unknown, translate?: (key: any) => string): string {
+  const fallback = translate ? translate('settings.actionFailed').replace('{action}', action) : `${action} failed`
+  const e = toApiError(err, fallback)
+  if (!e.status) return e.message
+  return translate
+    ? translate('settings.actionFailedWithReason').replace('{action}', action).replace('{reason}', e.message)
+    : `${action} failed: ${e.message}`
 }
