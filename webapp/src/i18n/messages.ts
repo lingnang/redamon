@@ -204,6 +204,13 @@
     'graph.gvm.readyDescription': 'This will scan {target} using GVM/OpenVAS and populate the graph with detected technologies, vulnerabilities, and CVEs.',
     'graph.gvm.deleteAndScan': 'Delete & Scan',
     'graph.gvm.startScan': 'Start Scan',
+    'graph.confirm.startReconTitle': 'Start Reconnaissance',
+    'graph.confirm.scanEveryHostname': 'Every hostname found on these IPs will be scanned',
+    'graph.confirm.existingDataFound': 'Existing Data Found',
+    'graph.confirm.graphModeLabel': 'What to do with the current graph',
+    'graph.confirm.createVersion': 'Create a new version (recommended)',
+    'graph.confirm.overwriteVersion': 'Overwrite current version',
+    'graph.confirm.noExistingData': 'No existing data found. Ready to start reconnaissance.',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4221,6 +4228,14 @@
   },
 
   'zh-CN': {
+    'graph.confirm.startReconTitle': '启动侦察',
+    'graph.confirm.scanEveryHostname': '将扫描在这些 IP 上发现的每个主机名',
+    'graph.confirm.existingDataFound': '发现已有数据',
+    'graph.confirm.graphModeLabel': '如何处理当前图谱',
+    'graph.confirm.createVersion': '创建新版本（推荐）',
+    'graph.confirm.overwriteVersion': '覆盖当前版本',
+    'graph.confirm.noExistingData': '未发现现有数据，可以开始侦察。',
+
     'graph.confirm.project': '项目',
     'graph.confirm.target': '目标',
     'graph.confirm.authorizationRequired': '需要授权',
