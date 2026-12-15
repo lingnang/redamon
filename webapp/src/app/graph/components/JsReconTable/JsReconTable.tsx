@@ -812,7 +812,7 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
             <tbody>{sinks.slice(0, sinkLimit).map((s, i) => (
               <tr key={s.id || i}>
                 <td><NodeIdCell value={s.nodeId} /></td>
-                <td>{sevBadge(s.severity)}</td>
+                <td>{sevBadge(s.severity, t)}</td>
                 <td><code className={styles.mono}>{s.type}</code></td>
                 <td className={styles.truncate} title={s.pattern}><code className={styles.mono}>{s.pattern}</code></td>
                 <td className={styles.truncate} title={s.source_url}><ExternalLink href={s.source_url}>{s.source_url}</ExternalLink></td>
