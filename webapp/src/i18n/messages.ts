@@ -3960,7 +3960,7 @@
     'cypherfix.codeLocationNote': 'From a white-box session of the RedAmon agent, checked against the source attached then. CodeFix starts from these places and reads each one first, since the repository may have changed.',
     'cypherfix.reviewHistory': 'Review history',
     'cypherfix.notReviewed': 'Not reviewed',
-    'cypherfix.reviewSummary': '{proposed} {blocks} proposed in {files} {fileWord}: {accepted} accepted, {rejected} rejected, {pending} not reviewed',
+    'cypherfix.reviewSummary': '{proposed} blocks proposed in {files} files: {accepted} accepted, {rejected} rejected, {pending} not reviewed',
     'cypherfix.omittedOneBlock': '1 more block in this file was not kept.',
     'cypherfix.omittedManyBlocks': '{count} more blocks in this file were not kept.',
     'cypherfix.omittedHistoryNote': '{count} not kept (the history keeps accepted and newer blocks first)',
