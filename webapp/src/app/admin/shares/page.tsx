@@ -100,7 +100,7 @@ export default function AdminSharesPage() {
         <button type="submit" className={pageStyles.actionButton}>{t('admin.search')}</button>
         {filtered && (
           <button type="button" className={pageStyles.actionButton} onClick={() => { setSearch(''); apply({ q: '', project: '', user: '' }) }}>
-            Clear filters
+            {t('admin.clearFilters')}
           </button>
         )}
       </form>
