@@ -73,6 +73,7 @@ export function SessionSkillPicker({
   onCancel: () => void
   onStart: (pick: SessionPick) => void
 }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [chosen, setChosen] = useState<string | null>(null)
