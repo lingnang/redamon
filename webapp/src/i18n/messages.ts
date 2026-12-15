@@ -1435,7 +1435,6 @@
     'insights.surfaceReading': 'Reading the attack surface…',
     'insights.surfaceUnreadable': 'The attack surface could not be read.',
     'insights.assetPath': 'Asset path',
-    'insights.openGraphMap': 'Open Graph Map',
     'insights.hostsAddresses': 'Hosts and addresses',
     'insights.hostsAnswer': 'What the discovered hosts answer, and whose server answers for them',
     'insights.edgeOrigins': 'Edge & origins',
@@ -3725,8 +3724,7 @@
     'admin.section.instance': 'Instance',
   },
 
-  'zh-CN': {
-    'assistant.replay': "回放",
+  'zh-CN': {    'assistant.replay': "回放",
     'assistant.replaySearchRollouts': "回放搜索展开过程",
     'assistant.live': "实时",
     'assistant.addedToPriorityBoard': "已添加到优先级看板",
@@ -5162,7 +5160,6 @@
     'insights.surfaceReading': '正在读取攻击面…',
     'insights.surfaceUnreadable': '无法读取攻击面。',
     'insights.assetPath': '资产路径',
-    'insights.openGraphMap': '打开图谱',
     'insights.hostsAddresses': '主机与地址',
     'insights.hostsAnswer': '已发现主机提供哪些响应，以及实际响应来自哪台服务器',
     'insights.edgeOrigins': '边缘节点与源站',
