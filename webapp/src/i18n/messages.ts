@@ -532,6 +532,12 @@
     'graph.sessionTerminal.generateCommand': 'Generate command',
     'graph.sessionTerminal.typeCommand': 'Type a command…',
     'graph.sessionTerminal.sendCommand': 'Send command',
+    'graph.sessions.reversePortAssigned': 'Your reverse-shell port (LPORT): {port}',
+    'graph.sessions.reversePortPoolFull': 'No reverse-shell port: the port pool is full. Use your tunnel or a bind payload',
+    'graph.sessions.reversePortNone': 'No reverse-shell port: use your tunnel or a bind payload',
+    'graph.sessions.stopWarning': 'Your Kali sandbox stops at {time} because it has not been used for {hours} hours; use it to keep it running',
+    'graph.sessions.partialOne': '1 sandbox did not answer; its sessions may be out of date or missing',
+    'graph.sessions.partialMany': '{count} sandboxes did not answer; their sessions may be out of date or missing',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4549,6 +4555,13 @@
   },
 
   'zh-CN': {
+    'graph.sessions.reversePortAssigned': '你的反向 Shell 端口（LPORT）：{port}',
+    'graph.sessions.reversePortPoolFull': '没有可用的反向 Shell 端口：端口池已满。请使用隧道或绑定载荷。',
+    'graph.sessions.reversePortNone': '没有反向 Shell 端口：请使用隧道或绑定载荷。',
+    'graph.sessions.stopWarning': '你的 Kali 沙箱将在 {time} 停止，因为它已 {hours} 小时未使用；请使用它以保持运行。',
+    'graph.sessions.partialOne': '有 1 个沙箱未响应；其会话可能已过期或缺失',
+    'graph.sessions.partialMany': '有 {count} 个沙箱未响应；其会话可能已过期或缺失',
+
     'graph.fs.transfer.pages': '页',
     'graph.fs.transfer.assets': '个资源',
     'graph.fs.transfer.files': '个文件',
