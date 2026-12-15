@@ -190,7 +190,7 @@ export const TriageProgress = memo(function TriageProgress({
           <div className={styles.completedSection}>
             <p>{t('cypherfix.generated')} {(remediationCount ?? findingCount).toLocaleString()} {t('cypherfix.remediationItems')}.</p>
             <button className={styles.viewBtn} onClick={onClose}>
-              View Dashboard
+              {t('cypherfix.viewDashboard')}
             </button>
           </div>
         )}
