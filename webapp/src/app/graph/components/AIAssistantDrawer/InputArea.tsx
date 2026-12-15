@@ -4,6 +4,7 @@ import React, { KeyboardEvent, useState, useEffect, useRef, useCallback, useMemo
 import { Send, Loader2, Square, Play, Zap, X, Download, Upload } from 'lucide-react'
 import { useAlertModal } from '@/components/ui'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { readApiError, toApiError } from '@/lib/apiError'
 import styles from './AIAssistantDrawer.module.css'
 import type { ActiveSkill } from './hooks/useSendHandlers'
@@ -57,24 +58,26 @@ function groupByCategory(skills: ChatSkillSummary[]): GroupedSkill[] {
     .map(([category, skills]) => ({ category, skills }))
 }
 
-const SKIP_TEXT: Record<string, string> = {
-  duplicate: 'already exist',
-  limit: 'over the 50-skill limit',
-  fetchFailed: 'could not be fetched',
-  tooLarge: 'too large',
-  invalid: 'empty',
-  saveFailed: 'could not be saved',
+const SKIP_TEXT: Record<string, MessageKey> = {
+  duplicate: 'assistant.skipAlreadyExists',
+  limit: 'assistant.skipOverLimit',
+  fetchFailed: 'assistant.skipFetchFailed',
+  tooLarge: 'assistant.skipTooLarge',
+  invalid: 'assistant.skipEmpty',
+  saveFailed: 'assistant.skipSaveFailed',
 }
 
-/** "Imported N skills, M skipped (2 already exist, 1 could not be saved)". */
-function chatImportSummary(data: { imported?: number; skipped?: number; skippedBy?: Record<string, number> }): string {
+function chatImportSummary(
+  data: { imported?: number; skipped?: number; skippedBy?: Record<string, number> },
+  t: (key: MessageKey) => string,
+): string {
   const imported = data.imported ?? 0
-  const head = `Imported ${imported} skill${imported !== 1 ? 's' : ''}`
+  const head = t(imported === 1 ? 'assistant.importedOneSkill' : 'assistant.importedManySkills').replace('{count}', String(imported))
   if (!data.skipped) return head
   const reasons = Object.entries(data.skippedBy ?? {})
     .filter(([, n]) => n > 0)
-    .map(([why, n]) => `${n} ${SKIP_TEXT[why] ?? why}`)
-  return `${head}, ${data.skipped} skipped${reasons.length ? ` (${reasons.join(', ')})` : ''}`
+    .map(([why, n]) => `${n} ${SKIP_TEXT[why] ? t(SKIP_TEXT[why]) : why}`)
+  return `${head}, ${t('assistant.skippedSkills').replace('{count}', String(data.skipped))}${reasons.length ? ` (${reasons.join(', ')})` : ''}`
 }
 
 export function InputArea({
@@ -207,7 +210,7 @@ export function InputArea({
       // Skills may have landed even when the answer cannot be read.
       setSkillsFetched(false)
       const data = await res.json().catch(() => null)
-      if (data) showAlert(chatImportSummary(data))
+      if (data) showAlert(chatImportSummary(data, t))
       else alertError(`Failed to read the import's answer (invalid_json · HTTP ${res.status}). Check your Chat Skills list.`)
     } catch (err) {
       alertError(toApiError(err, t('assistant.communityImportFailed')).message)
