@@ -74,7 +74,7 @@ export default function CypherFixPage() {
   return (
     <div className={styles.page} style={{ position: 'relative' }}>
       <div style={{ position: 'absolute', top: 12, right: 16, zIndex: 5 }}>
-        <WikiInfoButton target="cypherfix" title="Open CypherFix wiki page" />
+        <WikiInfoButton target="cypherfix" title={t('cypher.openWiki')} />
       </div>
       {/* Keyed by project: the open detail, the selection and the filters belong to one project. */}
       <CypherFixTab
