@@ -60,7 +60,7 @@ export function PluginsPageClient() {
     try {
       return await action.mutateAsync({ path, body, form })
     } catch (e) {
-      const err = e instanceof PluginApiError ? e : new PluginApiError(errorMessage(e, 'The plugin operation failed'), 'client_error', 0)
+      const err = e instanceof PluginApiError ? e : new PluginApiError(errorMessage(e, t('plugins.operationFailed')), 'client_error', 0)
       // A reinstall that finds approved versions: ask, then try again with the answer.
       if (err.code === 'restore_choice_required' && (dialog?.kind === 'install' || dialog?.kind === 'offline')) {
         setDialog({ ...dialog, restoreCount: Number(err.details?.[0] ?? 1) })
