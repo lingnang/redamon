@@ -4570,6 +4570,7 @@ export const messages = {
     'insights.proofRecordedRule': 'A triage run stores the rule “proven” when an exploit, a validator or the agent shows a finding.',
     'insights.evidence': 'Evidence',
     'insights.finding': 'Finding',
+    'insights.noHost': '(no host)',
     'insights.chartScore': 'Score',
     'insights.chartFindingCharts': 'finding charts',
     'insights.actSoon': 'Act soon',
@@ -10431,6 +10432,7 @@ export const messages = {
 
     'insights.failure': "失败",
     'insights.finding': "发现项",
+    'insights.noHost': '（无主机）',
     'insights.chartScore': 'Score',
     'insights.chartFindingCharts': 'finding charts',
     'insights.actSoon': 'Act soon',
