@@ -77,10 +77,10 @@ export function BoardStatus({ s, c, projectId }: { s: InsightsSummary; c: ChartC
   const tiers = s.tiers
   const tierMax = Math.max(1, ...TIERS.map(t => tiers?.[t] ?? 0))
   const notHere = (s.leadsPending ?? 0) + (s.stale ?? 0)
-  const sub = s.run ? `Run ${s.run.id} · score model ${s.run.scoreModelVersion || 'unknown'}`
-    : s.triaged ? 'Triaged; the run record was not kept' : 'No triage run has published results'
+  const sub = s.run ? t('insights.runScoreModel').replace('{id}', String(s.run.id)).replace('{version}', s.run.scoreModelVersion || 'unknown')
+    : s.triaged ? t('insights.triagedNoRunRecord') : t('insights.noTriageRunPublished')
   return (
-    <Card icon={Workflow} title=t('insights.priorityBoardStatus') sub={sub} flush
+    <Card icon={Workflow} title={t('insights.priorityBoardStatus')} sub={sub} flush
       foot={<>
         <span>{t('insights.finalValues')} · {t('insights.rules')} {fmt(s.decidedBy?.rules)} · {t('insights.review')} {fmt(s.decidedBy?.review)} · {t('insights.person')} {fmt(s.decidedBy?.person)}</span>
         <span className={cx('grow')} />
