@@ -87,7 +87,7 @@ export function UserSkillVersionsSection({
   if (!model) {
     return (
       <div className={styles.loading}>
-        <Loader2 size={14} className={styles.spin} /> Loading…
+        <Loader2 size={14} className={styles.spin} /> {t('pluginVersions.loading')}
       </div>
     )
   }
@@ -115,7 +115,7 @@ export function UserSkillVersionsSection({
         ))}
         {model.deletable.length > 0 && scopeOwnerId && (
           <button type="button" className={`secondaryButton ${styles.danger}`} onClick={() => void deleteOlder()} disabled={busy}>
-            Delete older versions
+            {t('userSkillVersions.deleteOlderVersions')}
           </button>
         )}
       </section>
@@ -128,7 +128,7 @@ export function UserSkillVersionsSection({
             <div className={styles.rowMain}>
               <div className={styles.rowText}>
                 <div className={styles.rowStatus}>
-                  {p.status === 'adopted' && p.adopted ? `became "${p.adopted.name}"` : (STATUS[p.status] ?? p.status)}
+                  {p.status === 'adopted' && p.adopted ? t('userSkillVersions.became').replace('{name}', p.adopted.name) : (STATUS_KEY[p.status] ? t(STATUS_KEY[p.status]) : p.status)}
                   {' · '}{t('userSkillVersions.from').replace('{name}', p.sourceName)}
                   <PluginBadge label={p.pluginDisplayName} />
                 </div>
@@ -138,7 +138,7 @@ export function UserSkillVersionsSection({
             </div>
             <div className={styles.rowActions}>
               {p.status === 'proposed' && (
-                <button type="button" className="secondaryButton" onClick={() => onOpenReview?.(p.changeSetId)}{t('pluginVersions.openReview')}</button>
+                <button type="button" className="secondaryButton" onClick={() => onOpenReview?.(p.changeSetId)}>{t('pluginVersions.openReview')}</button>
               )}
               <button type="button" className={`secondaryButton ${styles.danger}`} onClick={() => void deleteProposal(p.changeSetId)} disabled={busy}>
                 {t('pluginVersions.delete')}
