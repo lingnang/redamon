@@ -28,18 +28,20 @@ import styles from './LogsView.module.css'
 
 type StatusFilter = LogStatus | 'unknown' | 'all'
 
-const REFUSAL_WORDS: Readonly<Record<LogRefusalReason, string>> = {
-  log_in_use: 'still running',
-  not_found: 'not found (already deleted, or not one you may read)',
-  invalid_id: 'not a valid log id',
-  io_error: 'the server could not remove its files',
-}
-
-export function refusalSummary(refused: readonly LogRefusal[]): string {
+export function refusalSummary(
+  refused: readonly LogRefusal[],
+  t: (key: import('@/i18n/messages').MessageKey) => string,
+): string {
+  const labels: Readonly<Record<LogRefusalReason, string>> = {
+    log_in_use: t('graph.logs.refusalRunning'),
+    not_found: t('graph.logs.refusalNotFound'),
+    invalid_id: t('graph.logs.refusalInvalidId'),
+    io_error: t('graph.logs.refusalIoError'),
+  }
   const counts = new Map<LogRefusalReason, number>()
   for (const r of refused) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1)
-  const parts = [...counts].map(([reason, n]) => `${n} ${REFUSAL_WORDS[reason] ?? reason}`)
-  return `${refused.length} ${refused.length === 1 ? 'log was' : 'logs were'} not deleted: ${parts.join('; ')}.`
+  const parts = [...counts].map(([reason, n]) => `${n} ${labels[reason]}`)
+  return `${refused.length} ${t(refused.length === 1 ? 'graph.logs.refusalCountOne' : 'graph.logs.refusalCountMany')}: ${parts.join('; ')}`
 }
 
 /**
@@ -179,7 +181,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
       }
       const result = await res.json() as LogsDeleteResult
       if (result.deleted.length > 0) toast.success(t('graph.logs.deletedCount').replace('{count}', String(result.deleted.length)))
-      if (result.refused.length > 0) void alertWarning(refusalSummary(result.refused), t('graph.logs.someNotDeleted'))
+      if (result.refused.length > 0) void alertWarning(refusalSummary(result.refused, t), t('graph.logs.someNotDeleted'))
       if (viewingId && result.deleted.includes(viewingId)) setViewingId(null)
     } catch (err) {
       void alertError(toApiError(err, t('graph.logs.deleteFailed')).message, t('graph.logs.deleteFailedTitle'))
