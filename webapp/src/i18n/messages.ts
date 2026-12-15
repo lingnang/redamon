@@ -214,6 +214,12 @@
     'graph.confirm.more': '{count} more',
     'graph.confirm.scopeGroups': '{count} scope groups: ',
     'graph.confirm.enumeratedGroups': '{count} enumerated groups (may take hours)',
+    'graph.confirm.reconAuthorization': 'Reconnaissance actively scans and probes the target system. This operation may trigger security alerts and can be considered intrusive. By proceeding, you confirm that you own the target or have explicit written permission from the owner to perform this scan. Unauthorized scanning is illegal and may result in criminal penalties.',
+    'graph.confirm.existingDataDescription': 'This project has {count} nodes in the graph database. The scan rebuilds the live graph from scratch - choose whether to keep the current graph as a saved version first.',
+    'graph.confirm.saveVersionDescription': 'Save the current graph as {version}, then scan. You can view, compare and re-activate it later.',
+    'graph.confirm.previousVersion': 'a previous version',
+    'graph.confirm.overwriteDescription': 'Discard the current graph without saving it. This cannot be undone.',
+    'graph.confirm.readyDescription': 'This will scan {target} and populate the graph database with discovered subdomains, ports, services, and vulnerabilities.',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4231,6 +4237,13 @@
   },
 
   'zh-CN': {
+    'graph.confirm.reconAuthorization': '侦察会主动扫描并探测目标系统。此操作可能触发安全警报，也可能被视为侵入性行为。继续操作即表示你确认自己拥有该目标，或已获得所有者明确的书面扫描授权。未经授权的扫描可能违法并受到刑事处罚。',
+    'graph.confirm.existingDataDescription': '此项目的图数据库中有 {count} 个节点。扫描会从头重建实时图谱；请先选择是否将当前图谱保存为一个版本。',
+    'graph.confirm.saveVersionDescription': '先将当前图谱保存为 {version}，然后开始扫描。之后可以查看、比较并重新激活该版本。',
+    'graph.confirm.previousVersion': '之前的版本',
+    'graph.confirm.overwriteDescription': '不保存当前图谱并直接丢弃。此操作无法撤销。',
+    'graph.confirm.readyDescription': '将扫描 {target}，并把发现的子域名、端口、服务和漏洞写入图数据库。',
+
     'graph.confirm.more': '另外 {count} 项',
     'graph.confirm.scopeGroups': '{count} 个范围组：',
     'graph.confirm.enumeratedGroups': '{count} 个枚举组（可能需要数小时）',
