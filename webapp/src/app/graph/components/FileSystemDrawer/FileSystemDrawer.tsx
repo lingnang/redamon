@@ -1569,7 +1569,7 @@ export function FileSystemDrawer({
                           <th>{t('graph.fs.importedFrom')}</th>
                           <td><code>{propertiesFor.import.host}{propertiesFor.import.sourcePath}</code></td>
                         </tr>
-                        <tr><th>{t('graph.fs.source')}</th><td>{importKindLabel(propertiesFor.import.kind)}</td></tr>
+                        <tr><th>{t('graph.fs.source')}</th><td>{importKindLabel(propertiesFor.import.kind, t)}</td></tr>
                         {propertiesFor.import.ref && (
                           <tr>
                             <th>{t('graph.fs.ref')}</th>
