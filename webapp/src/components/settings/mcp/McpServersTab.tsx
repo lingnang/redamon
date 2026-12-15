@@ -466,7 +466,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         await alertError((await readApiError(r, tr('settings.deleteMcpPluginFailed'))).message, tr('settings.mcpToolPlugins'))
       }
     } catch (e) {
-      await alertError(toApiError(e, tr('settings.deleteMcpPluginFailed')).message, 'Delete MCP Tool Plugin')
+      await alertError(toApiError(e, tr('settings.deleteMcpPluginFailed')).message, tr('settings.mcpToolPlugins'))
     }
   }
 
