@@ -6323,6 +6323,10 @@ export const messages = {
     'userSkillVersions.loadFailed': 'Could not load the versions.',
     'userSkillVersions.actionFailed': 'The action failed.'
     'userSkillReview.reject': 'Reject',
+    'userSkillReview.sourceDeleted': '“{name}” was deleted since this proposal. Saving still creates the new skill.',
+    'userSkillReview.sourceRenamed': '“{old}” is now called “{new}”.',
+    'userSkillReview.sourceEdited': '“{name}” was edited since this proposal. The difference below is against the text the proposal was built on.',
+    'userSkillReview.sessionOlder': 'The session that produced this proposal ran an older text of the skill than the one it was built on.'
     'userSkillReview.close': 'Close',
     'userSkillReview.saveAsNewSkill': 'Save as new skill',
     'userSkillReview.title': 'New version of “{name}”',
@@ -9510,6 +9514,10 @@ export const messages = {
     'userSkillVersions.loadFailed': '无法加载版本列表。',
     'userSkillVersions.actionFailed': '操作失败。'
     'userSkillReview.reject': '拒绝',
+    'userSkillReview.sourceDeleted': '自此提议创建以来，“{name}”已被删除。保存仍会创建新技能。',
+    'userSkillReview.sourceRenamed': '“{old}”现已更名为“{new}”。',
+    'userSkillReview.sourceEdited': '“{name}”在此提议创建后已被编辑。下方差异是相对于创建提议时使用的文本。',
+    'userSkillReview.sessionOlder': '生成此提议的会话使用了比提议所基于版本更旧的技能文本。'
     'userSkillReview.close': '关闭',
     'userSkillReview.saveAsNewSkill': '另存为新技能',
     'userSkillReview.title': '“{name}”的新版本',
