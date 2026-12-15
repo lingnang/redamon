@@ -25,7 +25,6 @@ import { userKeys } from '@/lib/queryKeys'
 import { postTradecraftCountsChanged } from '@/lib/tradecraft/channels'
 import {
   GATE_CODES,
-  featureModelMessage,
   isPluginFeatureId,
   modelAllowedForFeature,
   readFeatureModelCode,
@@ -102,9 +101,9 @@ function stringMap(raw: unknown): Record<string, string> {
 }
 
 /** Throws an ApiError whose message carries the code and HTTP status of the failed read. */
-export async function fetchSavedFeatureModels(userId: string): Promise<Record<string, string>> {
+export async function fetchSavedFeatureModels(userId: string, failedMessage = 'Could not read your settings'): Promise<Record<string, string>> {
   const data = await fetchJson<{ featureModels?: unknown } | null>(
-    `/api/users/${encodeURIComponent(userId)}/settings`, undefined, 'Could not read your settings')
+    `/api/users/${encodeURIComponent(userId)}/settings`, undefined, failedMessage)
   return stringMap(data?.featureModels)
 }
 
@@ -116,6 +115,7 @@ export async function saveFeatureModel(
   userId: string,
   featureId: GateFeatureId,
   model: string,
+  failedMessage = 'Could not save the model',
 ): Promise<Record<string, string>> {
   const res = await fetch(`/api/users/${encodeURIComponent(userId)}/settings`, {
     method: 'PUT',
@@ -124,7 +124,7 @@ export async function saveFeatureModel(
   })
   const body = await res.json().catch(() => null)
   if (!res.ok) {
-    throw new Error(typeof body?.error === 'string' ? body.error : `Could not save the model (${res.status})`)
+    throw new Error(typeof body?.error === 'string' ? body.error : `${failedMessage} (${res.status})`)
   }
   return stringMap(body?.featureModels)
 }
@@ -135,15 +135,14 @@ export async function saveFeatureModel(
  * Tradecraft librarian's model is also in every project's Tradecraft view (the chat badge's
  * warning), which is read again.
  */
-export function useSaveFeatureModel() {
+export function useSaveFeatureModel(failedMessage = 'Could not save the model') {
   const client = useQueryClient()
   return useCallback(async (userId: string, featureId: GateFeatureId, model: string) => {
-    const merged = await saveFeatureModel(userId, featureId, model)
+    const merged = await saveFeatureModel(userId, featureId, model, failedMessage)
     client.setQueryData<UserSettingsAnswer>(userKeys.settings(userId), old => old && { ...old, featureModels: merged })
     if (featureId === 'tradecraft_librarian') postTradecraftCountsChanged({ projectId: null })
     return merged
-  }, [client])
-}
+  }, [client, failedMessage])
 
 export function countModels(models: ModelsByProvider, keep?: (id: string) => boolean): number {
   let n = 0
@@ -215,7 +214,7 @@ export function FeatureModelGate({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const allowed = useMemo(() => allowedFor(featureId), [featureId])
-  const saveModel = useSaveFeatureModel()
+  const saveModel = useSaveFeatureModel(t('featureModel.saveFailed'))
 
   const listed = useModelOptions(userId, { enabled: !!userId })
   const models = listed.data ?? NO_MODELS
@@ -451,6 +450,7 @@ interface PendingGate {
 
 export function FeatureModelGateProvider({ children }: { children: ReactNode }) {
   const { userId } = useProject()
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState<PendingGate | null>(null)
   const [savedVersion, setSavedVersion] = useState(0)
@@ -494,14 +494,14 @@ export function FeatureModelGateProvider({ children }: { children: ReactNode }) 
       } catch (err) {
         // Unreadable settings: asking is better than blocking the action, but the gate
         // says why it asks, or it reads as if no model had ever been saved.
-        const read = toApiError(err, 'Could not read your settings')
-        if (!opts.force) message ??= `${formatApiError({ ...read, reason: "Couldn't read your saved model" })}. Choose one to continue.`
+        const read = toApiError(err, t('featureModel.settingsReadFailed'))
+        if (!opts.force) message ??= `${formatApiError({ ...read, reason: t('featureModel.savedModelReadFailed') })}. ${t('featureModel.chooseOneToContinue')}`
       }
     }
     const suggestedModel = opts.suggestFrom ? saved?.[opts.suggestFrom] || undefined : undefined
     return openGate(featureId, message, { label: opts.label, description: opts.description },
       suggestedModel ? { suggestedModel, suggestedFrom: opts.suggestedFrom } : {})
-  }, [userId, openGate, queryClient])
+  }, [userId, openGate, queryClient, t])
 
   const fetchWithFeatureModel = useCallback(async (
     featureId: GateFeatureId,
@@ -520,11 +520,13 @@ export function FeatureModelGateProvider({ children }: { children: ReactNode }) 
       ...suggest,
       force: true,
       message: code === 'model_unavailable'
-        ? featureModelMessage('model_unavailable', typeof failedModel === 'string' ? failedModel : undefined)
+        ? typeof failedModel === 'string'
+          ? t('featureModel.modelUnavailableNamed').replace('{model}', failedModel)
+          : t('featureModel.modelUnavailable')
         : undefined,
     })
     return model ? doFetch() : res
-  }, [ensureFeatureModel])
+  }, [ensureFeatureModel, t])
 
   const api = useMemo(
     () => ({ ensureFeatureModel, fetchWithFeatureModel, userId, savedVersion }),
