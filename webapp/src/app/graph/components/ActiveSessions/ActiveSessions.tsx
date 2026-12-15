@@ -54,6 +54,7 @@ export const ActiveSessions = memo(function ActiveSessions({
   error = null,
   unavailable = 0,
 }: ActiveSessionsProps) {
+  const { t } = useI18n()
   const [selected, setSelected] = useState<SessionRef | null>(null)
   // The rows whose kill is pending: the hook hides a row as its kill starts, so it is not "ended" yet.
   const [killing, setKilling] = useState<ReadonlySet<string>>(() => new Set())
