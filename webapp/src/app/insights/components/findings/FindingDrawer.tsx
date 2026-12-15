@@ -11,13 +11,13 @@ import { chatDeepLinkHref, graphNodeHref, priorityBoardHref } from '@/app/graph/
 import { useOwnChatSessions } from '@/hooks/useOwnChatSessions'
 import { useI18n } from '@/i18n/I18nProvider'
 import {
-  FACTOR_KEYS, FACTOR_NAMES, REVIEW_VERDICT_LABELS, duplicateTargetText, formatFactor, parseFactors, parseJson,
+  FACTOR_KEYS, REVIEW_VERDICT_LABELS, duplicateTargetText, formatFactor, parseFactors, parseJson,
   personDecided, personDuplicate, reviewedVia, type TriageFinding,
 } from '@/lib/triage/layers'
 import { GATES, GATE_BLOCKERS } from '@/lib/triage/disposition'
 import { readAgentEvidence } from '@/lib/triage/agentEvidence'
 import { AgentEvidenceBody } from '@/app/graph/components/Triage/AgentEvidenceSection'
-import { SECTION_NAMES, TIERS, type Tier } from '@/lib/insights/vocab'
+import { TIERS, type Tier } from '@/lib/insights/vocab'
 import { DispChip, LabelTag, Signals, Sev, TierChip, activate } from '../../ui/primitives'
 import { cx } from '../../ui/cx'
 import { dispositionLine, toWorkRow } from './rows'
