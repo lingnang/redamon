@@ -162,7 +162,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
           {!readOnly && stored && (
             <>
               <button type="button" className="secondaryButton" disabled={!dirty || saving} onClick={() => setDraft({})}>
-                Discard
+                {t('graph.logsSettings.discard')}
               </button>
               <button type="button" className="primaryButton" disabled={(!dirty && !editingNumber) || saving} onClick={() => { void save() }}>
                 {saving ? t('graph.logsSettings.saving') : t('graph.logsSettings.save')}
