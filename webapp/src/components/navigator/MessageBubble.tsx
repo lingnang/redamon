@@ -11,6 +11,7 @@ import { memo, useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { citationUrlAllowed } from '@/lib/navigator/events'
+import { useI18n } from '@/i18n/I18nProvider'
 import { CopyButton } from '@/components/ui/CopyButton'
 import type { ChatMessage, CitationView } from './useNavigatorChat'
 import { RouteBadges } from './RouteBadges'
@@ -61,7 +62,7 @@ export function markdownComponents(citations: readonly CitationView[]): Componen
       const code = textOf((children as { props?: { children?: React.ReactNode } })?.props?.children ?? children)
       return (
         <div className={styles.codeBlock}>
-          <CopyButton text={code} title="Copy" />
+          <CopyButton text={code} title={t('navigator.copy')} />
           <pre>{children}</pre>
         </div>
       )
@@ -101,11 +102,12 @@ export const MessageBubble = memo(function MessageBubble({ message, last, onRetr
   onOpenAgent?: () => void
   agentAllowed: boolean
 }) {
+  const { t } = useI18n()
   if (message.role === 'user') {
     return (
       <div className={styles.userRow}>
         <div className={styles.userBubble}>{message.content}</div>
-        {message.actedByAdmin && <div className={styles.actedBy}>Sent by an administrator acting as you</div>}
+        {message.actedByAdmin && <div className={styles.actedBy}>{t('navigator.actedByAdmin')}</div>}
       </div>
     )
   }
@@ -117,7 +119,7 @@ export const MessageBubble = memo(function MessageBubble({ message, last, onRetr
     <div className={styles.answerRow} aria-busy={running}>
       <RouteBadges routes={message.routes} />
       {live && <div className={styles.liveTool}><span className={styles.spinner} aria-hidden /> {live.summary}…</div>}
-      {running && !message.content && !live && <div className={styles.liveTool}><span className={styles.spinner} aria-hidden /> Thinking…</div>}
+      {running && !message.content && !live && <div className={styles.liveTool}><span className={styles.spinner} aria-hidden /> {t('navigator.thinking')}</div>}
       {message.content && (
         <div className={styles.answerBody}>
           <SafeNavigatorMarkdown text={message.content} citations={message.citations} />
@@ -133,16 +135,16 @@ export const MessageBubble = memo(function MessageBubble({ message, last, onRetr
       <SourcesList citations={message.citations} />
       {(offeredAgent && onOpenAgent) && (
         agentAllowed
-          ? <button type="button" className={styles.agentButton} onClick={onOpenAgent}>Open the AI Agent →</button>
-          : <p className={styles.muted}>You don&apos;t have access to the AI Agent on this project.</p>
+          ? <button type="button" className={styles.agentButton} onClick={onOpenAgent}>{t('navigator.intro.openAgent')}</button>
+          : <p className={styles.muted}>{t('navigator.intro.noAgentAccess')}</p>
       )}
-      {message.status === 'stopped' && <span className={styles.tagStopped}>Stopped</span>}
+      {message.status === 'stopped' && <span className={styles.tagStopped}>{t('navigator.stopped')}</span>}
       {message.status === 'failed' && (
-        <p className={styles.failed}>Failed: {navigatorMessage(message.errorCode)}</p>
+        <p className={styles.failed}>{t('navigator.failed').replace('{reason}', navigatorMessage(message.errorCode))}</p>
       )}
       {!running && <TraceDisclosure trace={message.trace} />}
       {last && !running && (message.status === 'failed' || message.status === 'stopped') && onRetry && retryText !== undefined && (
-        <button type="button" className={styles.linkButton} onClick={() => onRetry(retryText)}>Retry</button>
+        <button type="button" className={styles.linkButton} onClick={() => onRetry(retryText)}>{t('navigator.retry')}</button>
       )}
     </div>
   )
