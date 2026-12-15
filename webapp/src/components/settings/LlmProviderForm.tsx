@@ -218,15 +218,15 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(requestBody()),
         },
-        'The provider test failed',
+        t('settings.providerTestFailed'),
       )
       setTestResult({
         success: result.success === true,
         text: result.response_text,
-        error: result.error || (result.success === true ? undefined : 'The provider test failed'),
+        error: result.error || (result.success === true ? undefined : t('settings.providerTestFailed')),
       })
     } catch (err) {
-      const apiErr = toApiError(err, 'The provider test failed')
+      const apiErr = toApiError(err, t('settings.providerTestFailed'))
       setTestResult({ success: false, error: apiErr.message })
       showReentry(reentryOf(apiErr))
     } finally {
@@ -244,7 +244,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
     },
   ), [isEditing, userId, provider, requestBody])
   const saved = useCallback(() => {
-    toast.success(isEditing ? 'Provider updated' : 'Provider added')
+    toast.success(isEditing ? t('settings.providerUpdated') : t('settings.providerAdded'))
     setBaseline(form)
     // Every list and picker reading this account's providers or models, on any screen.
     void invalidateProviderReads(queryClient, userId)
@@ -256,7 +256,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
     try {
       const resp = await sendSave()
       if (!resp.ok) {
-        const apiErr = await readApiError(resp, 'Failed to save provider')
+        const apiErr = await readApiError(resp, t('settings.providerSaveFailed'))
         // A new base URL or type asks for the signed-in person's password (ID-25): the
         // dialog sends it with the same save.
         if (apiErr.code === 'step_up_required') {
@@ -271,7 +271,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       // Show what the server actually said. The blanket message hid the real
       // cause of issue #173 (a write against a user id that no longer exists)
       // behind an unactionable "Failed to save provider".
-      const apiErr = toApiError(err, 'Failed to save provider')
+      const apiErr = toApiError(err, t('settings.providerSaveFailed'))
       toast.error(apiErr.message)
       showReentry(reentryOf(apiErr))
     } finally {
@@ -282,7 +282,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
   const confirmStepUp = useCallback(async (password: string) => {
     const resp = await sendSave(password)
     // Thrown, the dialog stays open and shows why (a wrong password, a lockout).
-    if (!resp.ok) throw await readApiError(resp, 'Failed to save provider')
+    if (!resp.ok) throw await readApiError(resp, t('settings.providerSaveFailed'))
     saved()
   }, [sendSave, saved])
 
@@ -300,14 +300,14 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 className={styles.providerTypeCard}
                 onClick={() => selectType(pt.id)}
                 disabled={alreadyAdded}
-                title={alreadyAdded ? `${pt.name} already configured` : undefined}
+                title={alreadyAdded ? t('settings.providerAlreadyConfigured').replace('{provider}', pt.name) : undefined}
                 style={alreadyAdded ? { opacity: 0.45, cursor: 'not-allowed' } : undefined}
               >
                 <span className={styles.providerTypeIcon} aria-label={pt.name}>
                   <pt.Icon size={40} />
                 </span>
                 <span className={styles.providerTypeName}>
-                  {pt.name}{alreadyAdded ? ' (added)' : ''}
+                  {pt.name}{alreadyAdded ? ` (${t('settings.added')})` : ''}
                 </span>
                 <span className={styles.providerTypeDesc}>{pt.description}</span>
               </button>
@@ -329,7 +329,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
   const isCompat = ptype === 'openai_compatible'
   const isJev = isJevProvider(form)
   const apiKeyUrl = providerDef?.apiKeyUrl
-  const apiKeyLinkLabel = isBedrock ? 'Get AWS credentials' : 'Get API key'
+  const apiKeyLinkLabel = isBedrock ? t('settings.getAwsCredentials') : t('settings.getApiKey')
   const saveButton = (
     <button type="button"
       className="primaryButton"
@@ -345,7 +345,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       }
     >
       {saving ? <Loader2 size={14} className={styles.spin} /> : null}
-      {embedded ? 'Save token' : `${isEditing ? 'Update' : 'Save'} Provider`}
+      {embedded ? t('settings.saveToken') : `${isEditing ? t('settings.update') : t('settings.save')} ${t('settings.providerLabel')}`}
     </button>
   )
   return (
@@ -466,7 +466,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                   updateForm('awsBearerToken', '')
                 }}
               >
-                IAM Access Keys
+                {t('settings.iamAccessKeys')}
               </button>
               <button
                 type="button"
@@ -479,13 +479,13 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                   updateForm('awsSecretKey', '')
                 }}
               >
-                Long-term API Key
+                {t('settings.longTermApiKey')}
               </button>
             </div>
             <span className="formHint">
               {bedrockAuth === 'iam'
-                ? 'IAM user access key + secret (SigV4). Long-lived, production-ready.'
-                : 'Bedrock console "Long-term API key". Single bearer token, simpler to rotate. Short-term keys are not supported (they expire with the AWS console session).'}
+                ? t('settings.bedrockIamHint')
+                : t('settings.bedrockBearerHint')}
             </span>
           </div>
           {bedrockAuth === 'iam' && (
@@ -711,10 +711,10 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           <AlertTriangle size={14} />
           <span>
             {agentHealth.error
-              || 'The RedAmon agent service is offline, so connections cannot be tested right now.'}
+              || t('settings.agentOffline')}
           </span>
           <button className={styles.agentOfflineRetry} onClick={agentHealth.refresh} type="button">
-            <RefreshCw size={12} /> Re-check
+            <RefreshCw size={12} /> {t('settings.recheck')}
           </button>
         </div>
       )}
@@ -725,7 +725,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           // Never gate on 'unknown': a slow probe must not block a working setup.
           disabled={testing || agentHealth.status === 'offline'}
           title={agentHealth.status === 'offline'
-            ? 'Unavailable while the RedAmon agent service is offline'
+            ? t('settings.agentOfflineUnavailable')
             : undefined}
         >
           {testing ? <Loader2 size={14} className={styles.spin} /> : null}
