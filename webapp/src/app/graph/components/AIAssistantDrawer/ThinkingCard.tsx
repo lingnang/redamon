@@ -28,6 +28,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
   const inTok = item.input_tokens ?? 0
   const outTok = item.output_tokens ?? 0
   const hasTokens = inTok > 0 || outTok > 0
+  const answeredVia = answeredViaLine(item.answeredBy, t)
 
   const handleCopy = async () => {
     try {
@@ -94,8 +95,8 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
 
       {isExpanded && (
         <div className={styles.cardContent}>
-          {answeredViaLine(item.answeredBy) && (
-            <p className={styles.previewReasoning}>{answeredViaLine(item.answeredBy)}</p>
+          {answeredVia && (
+            <p className={styles.previewReasoning}>{answeredVia}
           )}
           {/* Thought */}
           {item.thought && item.thought.trim() && (
