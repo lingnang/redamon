@@ -1302,7 +1302,7 @@ function GlobalSettings() {
             />
 
             <SecretField
-              {...keyText('tavilyApiKey')}
+              {...keyText('tavilyApiKey', t)}
               badges={['AI Agent']}
               value={settings.tavilyApiKey}
               visible={!!visibleFields.tavilyApiKey}
@@ -1312,7 +1312,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.tavily || null}
             />
             <SecretField
-              {...keyText('shodanApiKey')}
+              {...keyText('shodanApiKey', t)}
               badges={['AI Agent', 'Recon Pipeline', 'Standalone + Uncover']}
               value={settings.shodanApiKey}
               visible={!!visibleFields.shodanApiKey}
@@ -1322,7 +1322,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.shodan || null}
             />
             <SecretField
-              {...keyText('serpApiKey')}
+              {...keyText('serpApiKey', t)}
               badges={['AI Agent']}
               value={settings.serpApiKey}
               visible={!!visibleFields.serpApiKey}
@@ -1332,7 +1332,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.serp || null}
             />
             <SecretField
-              {...keyText('wpscanApiToken')}
+              {...keyText('wpscanApiToken', t)}
               badges={['AI Agent']}
               value={settings.wpscanApiToken}
               visible={!!visibleFields.wpscanApiToken}
@@ -1342,7 +1342,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.wpscan || null}
             />
             <SecretField
-              {...keyText('pdcpApiKey')}
+              {...keyText('pdcpApiKey', t)}
               badges={['AI Agent']}
               value={settings.pdcpApiKey}
               visible={!!visibleFields.pdcpApiKey}
@@ -1352,7 +1352,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.pdcp || null}
             />
             <SecretField
-              {...keyText('nvdApiKey')}
+              {...keyText('nvdApiKey', t)}
               badges={['Recon Pipeline']}
               value={settings.nvdApiKey}
               visible={!!visibleFields.nvdApiKey}
@@ -1362,7 +1362,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.nvd || null}
             />
             <SecretField
-              {...keyText('vulnersApiKey')}
+              {...keyText('vulnersApiKey', t)}
               badges={['Recon Pipeline']}
               value={settings.vulnersApiKey}
               visible={!!visibleFields.vulnersApiKey}
@@ -1372,7 +1372,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.vulners || null}
             />
             <SecretField
-              {...keyText('urlscanApiKey')}
+              {...keyText('urlscanApiKey', t)}
               badges={['AI Agent', 'Recon Pipeline']}
               value={settings.urlscanApiKey}
               visible={!!visibleFields.urlscanApiKey}
@@ -1383,7 +1383,7 @@ function GlobalSettings() {
             />
 
             <SecretField
-              {...keyText('censysApiToken')}
+              {...keyText('censysApiToken', t)}
               badges={['Recon Pipeline', 'Standalone + Uncover']}
               value={settings.censysApiToken}
               visible={!!visibleFields.censysApiToken}
@@ -1391,7 +1391,7 @@ function GlobalSettings() {
               onChange={v => updateSetting('censysApiToken', v)}
             />
             <SecretField
-              {...keyText('censysOrgId')}
+              {...keyText('censysOrgId', t)}
               badges={['Recon Pipeline', 'Standalone + Uncover']}
               value={settings.censysOrgId}
               visible={!!visibleFields.censysOrgId}
@@ -1399,7 +1399,7 @@ function GlobalSettings() {
               onChange={v => updateSetting('censysOrgId', v)}
             />
             <SecretField
-              {...keyText('fofaApiKey')}
+              {...keyText('fofaApiKey', t)}
               badges={['Recon Pipeline', 'Standalone + Uncover']}
               value={settings.fofaApiKey}
               visible={!!visibleFields.fofaApiKey}
@@ -1409,7 +1409,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.fofa || null}
             />
             <SecretField
-              {...keyText('otxApiKey')}
+              {...keyText('otxApiKey', t)}
               badges={['Recon Pipeline']}
               value={settings.otxApiKey}
               visible={!!visibleFields.otxApiKey}
@@ -1419,7 +1419,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.otx || null}
             />
             <SecretField
-              {...keyText('netlasApiKey')}
+              {...keyText('netlasApiKey', t)}
               badges={['Recon Pipeline', 'Standalone + Uncover']}
               value={settings.netlasApiKey}
               visible={!!visibleFields.netlasApiKey}
@@ -1429,7 +1429,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.netlas || null}
             />
             <SecretField
-              {...keyText('virusTotalApiKey')}
+              {...keyText('virusTotalApiKey', t)}
               badges={['Recon Pipeline']}
               value={settings.virusTotalApiKey}
               visible={!!visibleFields.virusTotalApiKey}
@@ -1439,7 +1439,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.virustotal || null}
             />
             <SecretField
-              {...keyText('zoomEyeApiKey')}
+              {...keyText('zoomEyeApiKey', t)}
               badges={['Recon Pipeline', 'Standalone + Uncover']}
               value={settings.zoomEyeApiKey}
               visible={!!visibleFields.zoomEyeApiKey}
@@ -1449,7 +1449,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.zoomeye || null}
             />
             <SecretField
-              {...keyText('criminalIpApiKey')}
+              {...keyText('criminalIpApiKey', t)}
               badges={['Recon Pipeline', 'Standalone + Uncover']}
               value={settings.criminalIpApiKey}
               visible={!!visibleFields.criminalIpApiKey}
@@ -1459,7 +1459,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.criminalip || null}
             />
             <SecretField
-              {...keyText('securitytrailsApiKey')}
+              {...keyText('securitytrailsApiKey', t)}
               badges={['Recon Pipeline']}
               value={settings.securitytrailsApiKey}
               visible={!!visibleFields.securitytrailsApiKey}
@@ -1469,7 +1469,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.securitytrails || null}
             />
             <SecretField
-              {...keyText('viewdnsApiKey')}
+              {...keyText('viewdnsApiKey', t)}
               badges={['Recon Pipeline']}
               value={settings.viewdnsApiKey}
               visible={!!visibleFields.viewdnsApiKey}
@@ -1486,7 +1486,7 @@ function GlobalSettings() {
               </p>
             </div>
             <SecretField
-              {...keyText('quakeApiKey')}
+              {...keyText('quakeApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.quakeApiKey}
               visible={!!visibleFields.quakeApiKey}
@@ -1496,7 +1496,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.quake || null}
             />
             <SecretField
-              {...keyText('hunterApiKey')}
+              {...keyText('hunterApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.hunterApiKey}
               visible={!!visibleFields.hunterApiKey}
@@ -1506,7 +1506,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.hunter || null}
             />
             <SecretField
-              {...keyText('publicWwwApiKey')}
+              {...keyText('publicWwwApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.publicWwwApiKey}
               visible={!!visibleFields.publicWwwApiKey}
@@ -1516,7 +1516,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.publicwww || null}
             />
             <SecretField
-              {...keyText('hunterHowApiKey')}
+              {...keyText('hunterHowApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.hunterHowApiKey}
               visible={!!visibleFields.hunterHowApiKey}
@@ -1526,7 +1526,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.hunterhow || null}
             />
             <SecretField
-              {...keyText('googleApiKey')}
+              {...keyText('googleApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.googleApiKey}
               visible={!!visibleFields.googleApiKey}
@@ -1534,7 +1534,7 @@ function GlobalSettings() {
               onChange={v => updateSetting('googleApiKey', v)}
             />
             <SecretField
-              {...keyText('googleApiCx')}
+              {...keyText('googleApiCx', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.googleApiCx}
               visible={!!visibleFields.googleApiCx}
@@ -1542,7 +1542,7 @@ function GlobalSettings() {
               onChange={v => updateSetting('googleApiCx', v)}
             />
             <SecretField
-              {...keyText('onypheApiKey')}
+              {...keyText('onypheApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.onypheApiKey}
               visible={!!visibleFields.onypheApiKey}
@@ -1552,7 +1552,7 @@ function GlobalSettings() {
               rotationInfo={rotationConfigs.onyphe || null}
             />
             <SecretField
-              {...keyText('driftnetApiKey')}
+              {...keyText('driftnetApiKey', t)}
               badges={['Uncover', 'Recon Pipeline']}
               value={settings.driftnetApiKey}
               visible={!!visibleFields.driftnetApiKey}
@@ -2098,9 +2098,13 @@ const TUNNEL_SETTING_KEYS = ['tunnelsEnabled', 'ngrokAuthtoken', 'chiselServerUr
 const secretFieldId = (name: string) => `settings-secret-${name}`
 
 /** A tool key's label, hint and signup link: the catalogue's, which every inline editor reads too. */
-function keyText(name: string): { label: string; hint: string; signupUrl?: string } {
+function keyText(name: string, t: ReturnType<typeof useI18n>['t']): { label: string; hint: string; signupUrl?: string } {
   const f = credentialField(name)
-  return f ? { label: f.label, hint: f.hint, signupUrl: f.signupUrl } : { label: name, hint: '' }
+  return f ? {
+    label: t(`settings.credentialField.${name}.label` as Parameters<typeof t>[0]) || f.label,
+    hint: t(`settings.credentialField.${name}.hint` as Parameters<typeof t>[0]) || f.hint,
+    signupUrl: f.signupUrl,
+  } : { label: name, hint: '' }
 }
 
 /** Scroll to the input of a stored secret and focus it, wherever the page renders it. */
