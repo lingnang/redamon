@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useAlertModal, useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import { SafeMarkdown } from '@/components/plugins/host/SafeMarkdown'
 import { TextDiff } from '@/components/plugins/host/TextDiff'
@@ -72,6 +73,7 @@ export function OverrideReviewModal({
   onDecided: (outcome: 'approved' | 'rejected' | 'saved', revision?: number) => void
 }) {
   const { confirm } = useAlertModal()
+  const { t } = useI18n()
   const toast = useToast()
   const [loaded, setLoaded] = useState<ReviewModel | UserSkillReviewModel | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -82,8 +84,8 @@ export function OverrideReviewModal({
 
   const load = useCallback(() => {
     setLoadError(null)
-    fetchReviewModel(changeSetId, projectId).then(setLoaded, (e) => setLoadError(errorMessage(e, 'Could not load the proposal.')))
-  }, [changeSetId, projectId])
+    fetchReviewModel(changeSetId, projectId).then(setLoaded, (e) => setLoadError(errorMessage(e, t('pluginReview.loadFailed'))))
+  }, [changeSetId, projectId, t])
   useEffect(() => load(), [load])
 
   if (loaded && 'kind' in loaded && loaded.kind === 'user_skill') {
@@ -120,7 +122,7 @@ export function OverrideReviewModal({
         if (e.details.length > 1) setApproveErrors(e.details)
         load() // re-read: the reason (stale, already decided) is now in the model.
       } else {
-        toast.error(errorMessage(e, 'Could not approve the proposal.'))
+        toast.error(errorMessage(e, t('pluginReview.approveFailed')))
       }
     } finally {
       setBusy(false)
@@ -134,28 +136,28 @@ export function OverrideReviewModal({
     setBusy(true)
     try {
       await rejectChangeSet(changeSetId, ownerId)
-      toast.success('Proposal rejected.')
+      toast.success(t('pluginReview.rejected'))
       onDecided('rejected')
     } catch (e) {
-      toast.error(errorMessage(e, 'Could not reject the proposal.'))
+      toast.error(errorMessage(e, t('pluginReview.rejectFailed')))
     } finally {
       setBusy(false)
     }
   }
 
-  const title = model ? `Skill: ${model.skill.displayName}` : 'Review a proposed skill version'
+  const title = model ? `Skill: ${model.skill.displayName}`  : t('pluginReview.defaultTitle')
   const approveBlocked = !!model && (model.parts.some((p) => p.factoryChanged) || !!model.registryError)
 
   const footer = model && (
     <div className={styles.footer}>
       <button type="button" className="secondaryButton" onClick={onClose} disabled={busy}>
-        Close
+        {t('pluginReview.close')}
       </button>
       <button type="button" className="secondaryButton" onClick={() => void reject()} disabled={busy}>
-        Reject
+        {t('pluginReview.reject')}
       </button>
       <button type="button" className="primaryButton" onClick={() => void approve()} disabled={busy || approveBlocked}>
-        {busy ? <Loader2 size={12} className={styles.spin} /> : null} Approve {model.proposedLabel}
+        {busy ? <Loader2 size={12} className={styles.spin} /> : null} {t('pluginReview.approve')} {model.proposedLabel}
       </button>
     </div>
   )
@@ -164,7 +166,7 @@ export function OverrideReviewModal({
     <Modal isOpen onClose={onClose} title={title} size="xlarge" closeOnOverlayClick={false} footer={footer}>
       {!model && !loadError && (
         <div className={styles.loading}>
-          <Loader2 size={14} className={styles.spin} /> Loading the proposal…
+          <Loader2 size={14} className={styles.spin} /> {t('pluginReview.loadingProposal')}
         </div>
       )}
       {loadError && <div className={styles.block} role="alert">{loadError}</div>}
@@ -189,7 +191,7 @@ function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; s
         <span className={styles.vLine}>
           v{model.fromRevision} → {model.proposedLabel}
         </span>
-        <span>proposed by</span>
+        <span>{t('pluginReview.proposedBy')}</span>
         <PluginBadge label={model.plugin.displayName} />
       </div>
       <p className={styles.scope}>{model.scope.text}</p>
@@ -207,9 +209,9 @@ function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; s
       )}
 
       {flagged.length > 0 && (
-        <section className={styles.risks} aria-label="Risk flags">
+        <section className={styles.risks} aria-label={t('pluginReview.riskFlags')}>
           <div className={styles.risksTitle}>
-            <AlertTriangle size={14} aria-hidden /> Lines to look at before approving
+            <AlertTriangle size={14} aria-hidden /> {t('pluginReview.linesToReview')}
           </div>
           <ul>
             {flagged.map((f, i) => (
