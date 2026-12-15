@@ -103,24 +103,6 @@ function Section({ title, icon, children, fullWidth }: { title: string; icon: Re
   )
 }
 
-const ENGAGEMENT_TYPE_LABELS: Record<string, string> = {
-  external: 'External Penetration Test',
-  internal: 'Internal Penetration Test',
-  web_app: 'Web Application Test',
-  api: 'API Security Test',
-  mobile: 'Mobile Application Test',
-  physical: 'Physical Security Test',
-  social_engineering: 'Social Engineering',
-  red_team: 'Red Team Engagement',
-}
-
-const CATEGORY_LABELS: Record<string, string> = {
-  brute_force: 'Credential Testing',
-  dos: 'Availability Testing',
-  social_engineering: 'Social Engineering',
-  physical: 'Physical Access',
-}
-
 function engagementTypeLabel(value: string, t: (key: any) => string): string {
   const keys: Record<string, string> = {
     external: 'graph.roe.engagementType.external', internal: 'graph.roe.engagementType.internal',
