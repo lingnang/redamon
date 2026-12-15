@@ -103,7 +103,7 @@ export function CredentialShortcut({
           )}
         </div>
         {keys.loadError && (
-          <p className={styles.error} role="alert">{keys.loadError}, so this key may already be set.</p>
+          <p className={styles.error} role="alert">{t('settings.credentialShortcut.loadErrorHint').replace('{error}', keys.loadError)}</p>
         )}
         <p className={styles.hint}>
           {t('settings.credentialShortcut.ownerKeysHint').replace('{action}', isSet ? t('settings.credentialShortcut.replaceAction') : t('settings.credentialShortcut.setAction'))}
@@ -191,7 +191,7 @@ export function CredentialShortcut({
 
       {justSaved && <p className={styles.saved}>{t('settings.credentialShortcut.savedGlobal')}</p>}
       {keys.loadError && !isSet && (
-        <p className={styles.error} role="alert">{keys.loadError}, so this key may already be set.</p>
+        <p className={styles.error} role="alert">{t('settings.credentialShortcut.loadErrorHint').replace('{error}', keys.loadError)}</p>
       )}
       {keys.error && keys.saving === null && draft && (
         <p className={styles.error}>{keys.error}</p>
