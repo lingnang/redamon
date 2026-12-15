@@ -11,6 +11,7 @@
  * toggles), and `toggleOffer` / `presetOffer` turn that into offered, disabled (with why) or hidden.
  */
 import type { MyAccess } from '@/lib/authz/projectAccess'
+import type { MessageKey } from '@/i18n/messages'
 import type { ShareGrantable } from '@/lib/authz/projectShares'
 import { SHARE_KEYS_LENT_TEXT } from '@/lib/sandbox/contract'
 
@@ -167,7 +168,7 @@ export function presetOf(terms: ShareTermsLike): SharePresetId {
 }
 
 /** "Viewer (Read)", "Analyst (Read + Raw data & files)", "Custom (Read + Write + Exploitation & shells)". */
-export function shareTermsLabel(terms: ShareTermsLike, translate?: (key: string) => string): string {
+export function shareTermsLabel(terms: ShareTermsLike, translate?: (key: MessageKey) => string): string {
   const tr = (key: string, fallback: string) => translate ? translate(key) : fallback
   const names: Record<SharePresetId, string> = {
     viewer: tr('sharing.preset.viewer', 'Viewer'), analyst: tr('sharing.preset.analyst', 'Analyst'),
@@ -199,7 +200,7 @@ export function shareTermsLabel(terms: ShareTermsLike, translate?: (key: string)
 }
 
 /** The labels of the toggles a share holds, Raw data included once Read + Write includes it. */
-export function toggleLabels(terms: ShareTermsLike, translate?: (key: string) => string): string[] {
+export function toggleLabels(terms: ShareTermsLike, translate?: (key: MessageKey) => string): string[] {
   const full = fullTerms(terms)
   const keys: Record<ShareToggleId, string> = { rawData: 'rawData', runScans: 'runScans', useAgent: 'useAgent', exploit: 'exploit', manage: 'manage' }
   return SHARE_TOGGLES.filter(toggle => full[toggle.id]).map(toggle =>
