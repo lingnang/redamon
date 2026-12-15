@@ -17,6 +17,7 @@ import { forbiddenPermission } from '@/components/auth/ForbiddenNotice'
 import { LLM_FEATURES, isPluginFeatureId, modelAllowedForFeature, type LlmFeature, type PluginFeatureId } from '@/lib/llmFeatures'
 import { isLoopModel } from '@/lib/agentInTheLoop'
 import styles from './FeatureModelsSection.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface FeatureModelsSectionProps {
   userId: string | null
@@ -34,13 +35,12 @@ interface PluginFeature {
   description: string
 }
 
-const PLUGINS_FAILED = 'Plugin items could not be loaded'
 
 // A failed list means no plugin tile and a one-line notice; the core features never wait
 // on it.
-async function fetchPluginFeatures(): Promise<{ features: PluginFeature[]; error: ApiError | null }> {
+async function fetchPluginFeatures(t: ReturnType<typeof useI18n>['t']): Promise<{ features: PluginFeature[]; error: ApiError | null }> {
   try {
-    const data = await fetchJson<unknown>('/api/plugins/llm-features', { cache: 'no-store' }, PLUGINS_FAILED)
+    const data = await fetchJson<unknown>('/api/plugins/llm-features', { cache: 'no-store' }, t('settings.pluginItemsLoadFailed'))
     if (!Array.isArray(data)) return { features: [], error: null }
     const features = data.filter(
       (f): f is PluginFeature =>
@@ -50,7 +50,7 @@ async function fetchPluginFeatures(): Promise<{ features: PluginFeature[]; error
   } catch (err) {
     // A person without plugins:use has no plugin tile to set, which is not a failure.
     if (forbiddenPermission(err) === 'plugins:use') return { features: [], error: null }
-    return { features: [], error: toApiError(err, PLUGINS_FAILED) }
+    return { features: [], error: toApiError(err, t('settings.pluginItemsLoadFailed')) }
   }
 }
 
@@ -81,6 +81,7 @@ const STATUS_LABEL: Record<TileStatus, string> = {
  * one model-list query, handed to every picker; a provider change invalidates it.
  */
 export function FeatureModelsSection({ userId, providersCount, providersLoading }: FeatureModelsSectionProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const saveModel = useSaveFeatureModel()
   const savedRead = useUserSettings(userId, { select: selectFeatureModels })
@@ -99,13 +100,13 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
   useEffect(() => {
     if (!userId) return
     let live = true
-    void fetchPluginFeatures().then(({ features, error }) => {
+    void fetchPluginFeatures(t).then(({ features, error }) => {
       if (!live) return
       setPlugins(features)
       setPluginsError(error)
     })
     return () => { live = false }
-  }, [userId, pluginsGeneration])
+  }, [userId, pluginsGeneration, t])
 
   // Asked once there is a provider to list; a provider added, edited or removed invalidates it.
   const listed = useModelOptions(userId, { enabled: !!userId && !providersLoading && providersCount > 0 })
@@ -113,7 +114,7 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
   // A retry after a failure shows the skeleton again, as the first read does.
   const modelsState: LoadState = listed.isPending || (listed.isError && listed.isFetching) ? 'loading'
     : listed.isError ? 'error' : 'ready'
-  const modelsError = listed.error ? toApiError(listed.error, 'Failed to load models') : null
+  const modelsError = listed.error ? toApiError(listed.error, t('settings.featureModelsLoadFailed')) : null
   const loadModels = () => { void listed.refetch() }
 
   const modelIds = useMemo(
@@ -155,16 +156,15 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
 
   return (
     <section className={styles.section} aria-labelledby="feature-models-title">
-      <h3 id="feature-models-title" className={styles.title}>Models by feature</h3>
+      <h3 id="feature-models-title" className={styles.title}>{t('settings.modelsByFeature')}</h3>
       <p className={styles.intro}>
-        Each feature below uses its own model, in all your projects. A feature with no model asks
-        for one the first time you use it.
+        {t('settings.modelsByFeatureIntro')}
       </p>
 
       {noProviders ? (
-        <div className={styles.empty}>Add an LLM provider above to choose models for these features</div>
+        <div className={styles.empty}>{t('settings.addProviderForFeatureModels')}</div>
       ) : loading ? (
-        <div className={styles.grid} aria-busy="true" aria-label="Loading models by feature">
+        <div className={styles.grid} aria-busy="true" aria-label={t('settings.loadingModelsByFeature')}>
           {features.map(f => (
             <div key={f.id} className={`${styles.tile} ${styles.tileSkeleton}`} data-testid="feature-model-skeleton">
               <span className={`${styles.skel} ${styles.skelTitle}`} />
@@ -178,13 +178,13 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
         <>
           {savedState === 'error' && (
             <div className={styles.notice} role="alert">
-              {savedError ? formatApiError({ ...savedError, reason: "Couldn't read your saved models" }) : "Couldn't read your saved models"}.
-              {' '}Reload the page to try again.
+              {savedError ? formatApiError({ ...savedError, reason: t('settings.savedModelsReadFailed') })  : t('settings.savedModelsReadFailed')}.
+              {' '}{t('settings.reloadPageToRetry')}
             </div>
           )}
           {modelsState === 'error' && modelsError && (
             <div className={styles.notice} role="alert">
-              {formatApiError({ ...modelsError, reason: "Couldn't load your models" })}. Retry on any feature below.
+              {formatApiError({ ...modelsError, reason: t('settings.featureModelsLoadFailed') })}. {t('settings.retryAnyFeatureBelow')}
             </div>
           )}
           <div className={styles.grid}>
@@ -198,20 +198,20 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
                 <div key={feature.id} className={styles.tile} data-feature={feature.id}>
                   <div className={styles.tileHead}>
                     <span className={styles.tileName}>
-                      <span className={styles.tileLabel}>{feature.label}</span>
+                      <span className={styles.tileLabel}>{feature.plugin ? feature.label : t(`settings.featureModel.${feature.id}.label` as Parameters<typeof t>[0])}</span>
                       {feature.plugin && (
-                        <span className={styles.pluginBadge} title="A RedAmon plugin, not a built-in feature">plugin</span>
+                        <span className={styles.pluginBadge} title={t('settings.pluginFeatureTitle')}>plugin</span>
                       )}
                     </span>
-                    <span className={`${styles.chip} ${styles[`chip_${status}`]}`}>{STATUS_LABEL[status]}</span>
+                    <span className={`${styles.chip} ${styles[`chip_${status}`]}`}>{t(`settings.featureModelStatus.${status}` as Parameters<typeof t>[0])}</span>
                   </div>
-                  <p className={styles.tileDesc}>{feature.description}</p>
+                  <p className={styles.tileDesc}>{feature.plugin ? feature.description : t(`settings.featureModel.${feature.id}.description` as Parameters<typeof t>[0])}</p>
 
                   {modelsState === 'error' ? (
                     <div className={styles.readOnly}>
                       <span className={styles.readOnlyValue} title={model || undefined}>{model || 'Not set'}</span>
                       <button type="button" className="textButton" onClick={loadModels}>
-                        <RotateCw size={11} /> Retry
+                        <RotateCw size={11} /> {t('settings.retry')}
                       </button>
                     </div>
                   ) : (
@@ -225,7 +225,7 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
                           hideManualFallback
                           filter={feature.allowed}
                           disabled={busy || savedState !== 'ready'}
-                          emptyLabel="Choose a model"
+                          emptyLabel={t('settings.chooseModel')}
                         />
                       </div>
                       {model && (
@@ -234,8 +234,8 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
                           className={`iconButton ${styles.clear}`}
                           onClick={() => void save(feature, '')}
                           disabled={busy}
-                          title={`Clear the ${feature.label} model`}
-                          aria-label={`Clear the ${feature.label} model`}
+                          title={t('settings.clearFeatureModel').replace('{feature}', feature.plugin ? feature.label : t(`settings.featureModel.${feature.id}.label` as Parameters<typeof t>[0]))}
+                          aria-label={t('settings.clearFeatureModel').replace('{feature}', feature.plugin ? feature.label : t(`settings.featureModel.${feature.id}.label` as Parameters<typeof t>[0]))}
                         >
                           <X size={12} />
                         </button>
@@ -243,9 +243,9 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
                     </div>
                   )}
 
-                  {feature.hint && <p className={styles.tileHint}>{feature.hint}</p>}
+                  {feature.hint && <p className={styles.tileHint}>{feature.plugin ? feature.hint : t(`settings.featureModel.${feature.id}.hint` as Parameters<typeof t>[0])}</p>}
                   {feature.alsoEditedIn && feature.alsoEditedIn.length > 0 && (
-                    <p className={styles.tileAlso}>Also in: {feature.alsoEditedIn.join(', ')}</p>
+                    <p className={styles.tileAlso}>{t('settings.alsoEditedIn')}: {feature.plugin ? feature.alsoEditedIn.join(', ') : t(`settings.featureModel.${feature.id}.also` as Parameters<typeof t>[0])}</p>
                   )}
                 </div>
               )
@@ -253,7 +253,7 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
           </div>
           {pluginsError && (
             <div className={styles.notice} role="alert">
-              {formatApiError({ ...pluginsError, reason: PLUGINS_FAILED })} ·{' '}
+              {formatApiError({ ...pluginsError, reason: t('settings.pluginItemsLoadFailed') })} ·{' '}
               <button type="button" className="textButton" onClick={() => setPluginsGeneration(g => g + 1)}>
                 <RotateCw size={11} /> Retry
               </button>
