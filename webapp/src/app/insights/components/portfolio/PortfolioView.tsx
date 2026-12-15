@@ -89,7 +89,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
     read.reduce((n, r) => n + (fn(r.s!) ?? 0), 0)
   const attention = rows.filter(r => r.error || (r.s && (!r.s.triaged || unknownBlocks(r.s) > 0))).length
   const failed = rows.filter(r => r.error).length
-  const disp = DISPOSITIONS.map(k => ({ key: k, label: DISPOSITION_TITLE[k], color: dispColor(c, k) }))
+  const disp = DISPOSITIONS.map(k => ({ key: k, label: t(({ reportable: 'insights.dispositionReportable', candidate: 'insights.dispositionCandidate', info: 'insights.dispositionInfo', excluded: 'insights.dispositionExcluded' } as const)[k]), color: dispColor(c, k) }))
   const chartRows = read.filter(r => r.s!.disposition).map(r => ({ name: r.project.name, id: r.project.id, ...r.s!.disposition! }))
   const sorted = [...rows].sort((a, b) => (b.s?.disposition?.reportable ?? -1) - (a.s?.disposition?.reportable ?? -1) ||
     (b.s?.tiers?.T1 ?? -1) - (a.s?.tiers?.T1 ?? -1) || a.project.name.localeCompare(b.project.name))
@@ -111,7 +111,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
           <input aria-label={t('insights.searchProjects')} placeholder={t('insights.projectSearchPlaceholder')} value={q} onChange={e => setQ(e.target.value)} />
         </label>
         <Select label={t('insights.targetMode')} value={mode} onChange={setMode}
-          options={[{ value: '', label: 'All' }, { value: 'domain', label: t('insights.singleDomain') }, { value: 'batch', label: t('insights.domainBatch') }, { value: 'ip', label: t('insights.ipTargets') }]} />
+          options={[{ value: '', label: t('common.all') }, { value: 'domain', label: t('insights.singleDomain') }, { value: 'batch', label: t('insights.domainBatch') }, { value: 'ip', label: t('insights.ipTargets') }]} />
         <span className={cx('faint')} style={{ fontSize: 11.5 }}>
           {t('insights.projectsWithTriage').replace('{projects}', String(rows.length)).replace('{triaged}', String(triaged.length)).replace('{failed}', String(failed))}
         </span>
@@ -121,7 +121,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
 
       <div className={cx('portfolio-cards')}>
         <div className={cx('pc')}><div className={cx('l')}>{t('insights.reportable')} <ShieldCheck size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.disposition?.reportable))}</div><div className={cx('d')}>{t('insights.provenOrConfirmed').replace('{triaged}', String(triaged.length)).replace('{projects}', String(rows.length))}</div></div>
-        <div className={cx('pc')}><div className={cx('l')}>{t('insights.actNow')} <Flame size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.tiers?.T1))}</div><div className={cx('d')}>ranked T1, counted findings only{read.some(r => r.s!.tiers === null) ? ' · some projects hide board data' : ''}</div></div>
+        <div className={cx('pc')}><div className={cx('l')}>{t('insights.actNow')} <Flame size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.tiers?.T1))}</div><div className={cx('d')}>{t('insights.portfolioT1Description')}{read.some(r => r.s!.tiers === null) ? ` · ${t('insights.someProjectsHideBoardData')}` : ''}</div></div>
         <div className={cx('pc')}><div className={cx('l')}>{t('insights.candidates')} <CircleDashed size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.disposition?.candidate))}</div><div className={cx('d')}>{t('insights.needValidationBeforeReport')}</div></div>
         <div className={cx('pc')}><div className={cx('l')}>{t('insights.needAttention')} <AlertTriangle size={15} /></div><div className={cx('v')}>{fmt(attention)}</div><div className={cx('d')}>{t('insights.attentionReasons')}</div></div>
       </div>
@@ -129,10 +129,10 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
       <div className={cx('chart-grid')} style={{ marginTop: 16 }}>
         <ChartCard span={12} source="Priority Board" q={t('insights.whereProvenExposure')} id="chart-portfolio"
           sub={t('insights.findingsByDisposition')}
-          legend={disp} table={{ cols: ['Project', ...disp.map(x => x.label)], rows: chartRows.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => onOpen(chartRows[i].id) }}
+          legend={disp} table={{ cols: [t('insights.project'), ...disp.map(x => x.label)], rows: chartRows.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => onOpen(chartRows[i].id) }}
           foot={t('insights.barOpensProject')}>
           {chartRows.length ? <HStack c={c} data={chartRows} cat="name" catWidth={200} series={disp} barSize={16} onClick={r => onOpen(String(r.id))} />
-            : <div className={cx('empty')}>{rows.length ? 'Reading the projects…' : 'No project to show.'}</div>}
+            : <div className={cx('empty')}>{rows.length ? t('insights.readingProjects') : t('insights.noProjectToShow')}</div>}
         </ChartCard>
       </div>
 
@@ -141,9 +141,9 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
         <div className={cx('tbl-wrap')}>
           <table className={cx('tbl')}>
             <thead><tr>
-              <th scope="col">{t('insights.projectScope')}</th><th scope="col" className={cx('r')}>Reportable</th><th scope="col" className={cx('r')}>Act now</th>
-              <th scope="col" className={cx('r')}>Candidates</th><th scope="col" className={cx('r')}>{t('insights.notTriagedLabel')}</th><th scope="col">{t('insights.lastTriage')}</th>
-              <th scope="col">{t('insights.nucleiCoverage')}</th><th scope="col" className={cx('r')}>{t('insights.chains')}</th><th scope="col">{t('insights.dataAvailability')}</th><th aria-label="Open" />
+              <th scope="col">{t('insights.projectScope')}</th><th scope="col" className={cx('r')}{t('insights.reportable')}</th><th scope="col" className={cx('r')}{t('insights.actNow')}</th>
+              <th scope="col" className={cx('r')}{t('insights.candidates')}</th><th scope="col" className={cx('r')}>{t('insights.notTriagedLabel')}</th><th scope="col">{t('insights.lastTriage')}</th>
+              <th scope="col">{t('insights.nucleiCoverage')}</th><th scope="col" className={cx('r')}>{t('insights.chains')}</th><th scope="col">{t('insights.dataAvailability')}</th><th aria-label={t('common.open')} />
             </tr></thead>
             <tbody>
               {sorted.map(r => {
@@ -167,11 +167,11 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
                     <td className={cx('r', 'num')}>{s ? fmt(s.disposition?.candidate) : '—'}</td>
                     <td className={cx('r', 'num')}>{s?.sections ? (s.sections[1] || <span className={cx('faint')}>0</span>) : <span className={cx('faint')}>—</span>}</td>
                     <td className={cx('muted')}>{!s ? '—' : s.run ? ago(s.run.finishedAt ?? s.run.startedAt) : s.triaged ? t('insights.runRecordNotKept') : <span className={cx('status', 'unknown')}>{t('insights.never')}</span>}</td>
-                    <td>{nu && nu.recorded && nuTotal ? <span className={cx('num')}>{Math.round((nu.complete / nuTotal) * 100)}% complete</span> : <span className={cx('faint')}>{t('insights.notRecorded')}</span>}</td>
+                    <td>{nu && nu.recorded && nuTotal ? <span className={cx('num')}>{Math.round((nu.complete / nuTotal) * 100)}% {t('insights.complete')}</span> : <span className={cx('faint')}>{t('insights.notRecorded')}</span>}</td>
                     <td className={cx('r', 'num')}>{s ? fmt(s.chains) : '—'}</td>
                     <td>{r.loading ? <span className={cx('faint')}>{t('insights.reading')}</span>
                       : r.error ? <span className={cx('status', 'unknown')}>{t('insights.couldNotRead')}</span>
-                        : unknown ? <span className={cx('status', 'unknown')}>{unknown} {unknown === 1 ? 'block' : 'blocks'} unknown</span>
+                        : unknown ? <span className={cx('status', 'unknown')}>{t('insights.unknownBlocksCount').replace('{count}', String(unknown))}</span>
                           : <span className={cx('status', 'completed')}>{t('insights.allBlocksRead')}</span>}</td>
                     <td className={cx('r')}><button type="button" className={cx('open-btn')} tabIndex={-1} aria-hidden="true"><ArrowUpRight size={13} /></button></td>
                   </tr>
