@@ -27,6 +27,7 @@ import {
 import { normalizeSeverity } from './types'
 import { sourceLabel } from '@/lib/insights/vocab'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ParamRow {
   /** The linked Vulnerability when the row has one, else the Parameter. */
@@ -111,6 +112,7 @@ export function withSourceLabels<R extends { vulnSource: string | null }>(rows: 
 }
 
 export const ParamMatrixTable = memo(function ParamMatrixTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<ParamRow>('paramMatrix', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -142,11 +144,11 @@ export const ParamMatrixTable = memo(function ParamMatrixTable({ projectId }: Pr
 
   return (
     <RedZoneTableShell
-      title="Injectable & Reflected Parameter Matrix"
+      title={t('graph.redZone.paramMatrix.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search parameter, endpoint, vuln type..."
+      searchPlaceholder={t('graph.redZone.paramMatrix.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -154,22 +156,22 @@ export const ParamMatrixTable = memo(function ParamMatrixTable({ projectId }: Pr
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No injectable or DAST-linked parameters yet. Run vuln_scan with fuzzing enabled to populate."
+      emptyLabel={t('graph.redZone.paramMatrix.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Parameter</th>
-            <th>Position</th>
-            <th>Method</th>
-            <th>Endpoint</th>
-            <th>Injectable</th>
-            <th>Vuln</th>
-            <th>Sev</th>
-            <th>CVSS</th>
-            <th>Matched At</th>
-            <th>Subdomain</th>
+            <th>{t('graph.redZone.paramMatrix.header1')}</th>
+            <th>{t('graph.redZone.paramMatrix.header2')}</th>
+            <th>{t('graph.redZone.paramMatrix.header3')}</th>
+            <th>{t('graph.redZone.paramMatrix.header4')}</th>
+            <th>{t('graph.redZone.paramMatrix.header5')}</th>
+            <th>{t('graph.redZone.paramMatrix.header6')}</th>
+            <th>{t('graph.redZone.paramMatrix.header7')}</th>
+            <th>{t('graph.redZone.paramMatrix.header8')}</th>
+            <th>{t('graph.redZone.paramMatrix.header9')}</th>
+            <th>{t('graph.redZone.paramMatrix.header10')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
