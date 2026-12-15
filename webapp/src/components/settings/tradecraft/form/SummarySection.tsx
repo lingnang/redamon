@@ -9,6 +9,7 @@ import { OverrideList, type FormContext } from './OverrideList'
 import { SECTION_KEYS, defsOf, overrideStatus } from './sections'
 import css from './form.module.css'
 import tc from '../tradecraft.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const SUMMARY_MAX = 6000
 
@@ -24,12 +25,14 @@ export function summaryStatus(resource: Pick<ResourceView, 'summarySource' | 'su
  * at once, apart from the form's Save, and starts no ingestion.
  */
 export function SummarySection({ ctx, resource, onResource, onJob }: {
+
   ctx: FormContext
   resource: ResourceView | null
   onResource: (r: ResourceView) => void
   onJob: () => void
 }) {
-  const [text, setText] = useState(resource?.summary ?? '')
+  const { t } = useI18n()
+  const [text, setText = useState(resource?.summary ?? '')
   const [locked, setLocked] = useState(resource?.summaryLocked ?? false)
   const [busy, setBusy] = useState<null | 'save' | 'regenerate'>(null)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -51,7 +54,7 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
     const body = text !== resource!.summary ? { text, locked } : { locked }
     const { resource: saved } = await tradecraftClient.saveSummary(ctx.userId, resource!.id, body)
     if (saved) onResource(saved)
-    setMessage({ ok: true, text: 'Summary saved' })
+    setMessage({ ok: true, text: t('settings.summarySaved') })
   })
   const backToGenerated = () => act('save', async () => {
     const { resource: saved } = await tradecraftClient.saveSummary(ctx.userId, resource!.id, { source: 'generated' })
@@ -59,36 +62,36 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
   })
   const regenerate = () => act('regenerate', async () => {
     await tradecraftClient.regenerateSummary(ctx.userId, resource!.id)
-    setMessage({ ok: true, text: 'Regenerating the summary in the background' })
+    setMessage({ ok: true, text: t('settings.regeneratingSummary') })
     onJob()
   })
 
   return (
-    <FormSection title="Summary" status={summaryStatus(resource, overrideStatus(SECTION_KEYS.summary, ctx.overrides))}>
+    <FormSection title={t('settings.summary')} status={summaryStatus(resource, overrideStatus(SECTION_KEYS.summary, ctx.overrides))}>
       {resource && (
-        <div className={css.field} aria-label="Summary editor" role="group">
+        <div className={css.field} aria-label={t('settings.summaryEditor')} role="group">
           <label className={css.fieldLabel} htmlFor="tc-summary-text">
-            The summary the agent reads {manual ? '(written by me)' : '(generated)'}
+            {t('settings.summaryAgentReads')} {manual ? `(${t('settings.writtenByMe')})` : `(${t('settings.generated')})`}
           </label>
           <textarea
             id="tc-summary-text" className="textarea" rows={6} maxLength={SUMMARY_MAX} value={text}
             onChange={e => setText(e.target.value)}
           />
-          <span className="formHint">{text.length.toLocaleString('en-US')} / {SUMMARY_MAX.toLocaleString('en-US')} characters. Saving your own text makes it &quot;Written by me&quot;.</span>
+          <span className="formHint">{text.length.toLocaleString('en-US')} / {SUMMARY_MAX.toLocaleString('en-US')} {t('settings.summaryCharactersHint')}</span>
           <label className={css.checkLine}>
             <input type="checkbox" className="checkbox" checked={locked} onChange={e => setLocked(e.target.checked)} />
-            <span>Lock summary: a refresh rebuilds the map and keeps this summary</span>
+            <span>{t('settings.lockSummaryHint')}</span>
           </label>
           <div className={css.row}>
             <button type="button" className="secondaryButton" onClick={save} disabled={!changed || !!busy || !text.trim()}>
-              {busy === 'save' && <Loader2 size={14} className={tc.spin} />} Save summary
+              {busy === 'save' && <Loader2 size={14} className={tc.spin} />} {t('settings.saveSummary')}
             </button>
-            {manual && <button type="button" className="textButton" onClick={backToGenerated} disabled={!!busy}>Back to Generated</button>}
+            {manual && <button type="button" className="textButton" onClick={backToGenerated} disabled={!!busy}>{t('settings.backToGenerated')}</button>}
             <button
               type="button" className="secondaryButton" onClick={regenerate} disabled={!!busy || manual || resource.summaryLocked}
-              title={resource.summaryLocked ? 'Unlock the summary to regenerate it' : manual ? 'Switch back to Generated to regenerate it' : undefined}
+              title={resource.summaryLocked ? t('settings.unlockSummaryHint') : manual ? t('settings.switchToGeneratedHint') : undefined}
             >
-              {busy === 'regenerate' && <Loader2 size={14} className={tc.spin} />} Regenerate
+              {busy === 'regenerate' && <Loader2 size={14} className={tc.spin} />} {t('settings.regenerateSummary')}
             </button>
           </div>
           {message && <span className={message.ok ? css.checkResult : css.checkFailed} role={message.ok ? 'status' : 'alert'}>{message.text}</span>}
