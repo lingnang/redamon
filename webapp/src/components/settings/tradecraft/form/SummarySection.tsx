@@ -13,10 +13,11 @@ import { useI18n } from '@/i18n/I18nProvider'
 
 const SUMMARY_MAX = 6000
 
-export function summaryStatus(resource: Pick<ResourceView, 'summarySource' | 'summaryLocked'> | null, overrideLine: string): string {
-  const source = resource?.summarySource === 'manual' ? 'Written by me' : 'Generated'
-  const parts = [source, ...(resource?.summaryLocked ? ['locked'] : []), ...(overrideLine === 'Inherit' ? [] : [overrideLine])]
-  return parts.join(' · ')
+export function summaryStatus(resource: Pick<ResourceView, 'summarySource' | 'summaryLocked'> | null, overrideLine: string, translate?: (key: any) => string): string {
+  const source = translate ? translate(resource?.summarySource === 'manual' ? 'settings.writtenByMe' : 'settings.generated') : resource?.summarySource === 'manual' ? 'Written by me' : 'Generated'
+  const lock = resource?.summaryLocked ? (translate ? translate('settings.locked') : 'locked') : null
+  const inherited = overrideLine === 'Inherit' ? null : translate ? (overrideLine === '1 override' ? translate('settings.overrideCountOne') : translate('settings.overrideCountMany').replace('{count}', String(Number.parseInt(overrideLine, 10) || 0))) : overrideLine
+  return [source, lock, inherited].filter(Boolean).join(' · ')
 }
 
 /**
@@ -31,7 +32,7 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
   onResource: (r: ResourceView) => void
   onJob: () => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [text, setText = useState(resource?.summary ?? '')
   const [locked, setLocked] = useState(resource?.summaryLocked ?? false)
   const [busy, setBusy] = useState<null | 'save' | 'regenerate'>(null)
@@ -47,7 +48,7 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
     setBusy(kind)
     setMessage(null)
     try { await work() } catch (e) {
-      setMessage({ ok: false, text: toApiError(e, kind === 'save' ? "Couldn't save the summary" : "Couldn't start the summary job").message })
+      setMessage({ ok: false, text: toApiError(e, kind === 'save' ? t('settings.summarySaveFailed') : t('settings.summaryRegenerateFailed')).message })
     } finally { setBusy(null) }
   }
   const save = () => act('save', async () => {
@@ -67,7 +68,7 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
   })
 
   return (
-    <FormSection title={t('settings.summary')} status={summaryStatus(resource, overrideStatus(SECTION_KEYS.summary, ctx.overrides))}>
+    <FormSection title={t('settings.summary')} status={summaryStatus(resource, overrideStatus(SECTION_KEYS.summary, ctx.overrides), t)}>
       {resource && (
         <div className={css.field} aria-label={t('settings.summaryEditor')} role="group">
           <label className={css.fieldLabel} htmlFor="tc-summary-text">
@@ -77,7 +78,7 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
             id="tc-summary-text" className="textarea" rows={6} maxLength={SUMMARY_MAX} value={text}
             onChange={e => setText(e.target.value)}
           />
-          <span className="formHint">{text.length.toLocaleString('en-US')} / {SUMMARY_MAX.toLocaleString('en-US')} {t('settings.summaryCharactersHint')}</span>
+          <span className="formHint">{text.length.toLocaleString(locale)} / {SUMMARY_MAX.toLocaleString(locale)} {t('settings.summaryCharactersHint')}</span>
           <label className={css.checkLine}>
             <input type="checkbox" className="checkbox" checked={locked} onChange={e => setLocked(e.target.checked)} />
             <span>{t('settings.lockSummaryHint')}</span>
