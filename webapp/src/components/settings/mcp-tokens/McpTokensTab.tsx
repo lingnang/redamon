@@ -65,10 +65,12 @@ interface TokenRow {
  * Ending a token does not undo what it muted, and after a delete its prefix is
  * the only thing left that says which token did it. Said where it is ended.
  */
-export function muteReviewLine(t: Pick<TokenRow, 'scopes' | 'tokenPrefix'>): string | null {
-  if (!t.scopes.includes('triage:mute')) return null
-  return 'Findings this token muted stay muted. Review them in Muted Nodes with the Token filter ' +
-    `${t.tokenPrefix}; after a delete the prefix is the only record of which token did it.`
+export function muteReviewLine(token: Pick<TokenRow, 'scopes' | 'tokenPrefix'>, translate?: (key: any) => string): string | null {
+  if (!token.scopes.includes('triage:mute')) return null
+  return translate
+    ? translate('settings.mcpTokens.muteReview').replace('{prefix}', token.tokenPrefix)
+    : 'Findings this token muted stay muted. Review them in Muted Nodes with the Token filter ' +
+      `${token.tokenPrefix}; after a delete the prefix is the only record of which token did it.`
 }
 
 const EXPIRY_OPTIONS: { value: number | 'never'; label: string }[] = [
@@ -281,7 +283,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
     } catch (e) {
       // Never a silent empty list: that reads as "you have no tokens" and
       // prompts a duplicate mint.
-      setLoadError(toApiError(e, 'Could not load tokens').message)
+      setLoadError(toApiError(e, tr('settings.mcpTokens.loadFailed')).message)
     } finally {
       setLoading(false)
     }
@@ -346,10 +348,9 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       : profileScopeDiff(profile, scopes).modified
     if (diverged) {
       const ok = await confirm(
-        `Switching to ${PROFILES[next].label} resets the permissions to that profile's ` +
-          'recommendation, discarding the ones you picked by hand.',
-        'Change Agent Profile',
-        { confirmLabel: "Use the profile's permissions", cancelLabel: 'Keep mine' }
+        tr('settings.mcpTokens.profileChangeConfirm').replace('{profile}', PROFILES[next].label),
+        tr('settings.mcpTokens.changeProfileTitle'),
+        { confirmLabel: tr('settings.mcpTokens.useProfilePermissions'), cancelLabel: tr('settings.mcpTokens.keepMine') }
       )
       setProfile(next)
       if (!ok) return
@@ -370,10 +371,9 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
     setServerWantsPassword(false)
     if (diverged) {
       const ok = await confirm(
-        `Switching to ${PROFILES[next].label} resets the permissions to that profile's ` +
-          'recommendation. Adding one still asks for your password; removing one does not.',
+        tr('settings.mcpTokens.profileChangeEditConfirm').replace('{profile}', PROFILES[next].label),
         'Change Agent Profile',
-        { confirmLabel: "Use the profile's permissions", cancelLabel: 'Keep the current ones' }
+        { confirmLabel: tr('settings.mcpTokens.useProfilePermissions'), cancelLabel: tr('settings.mcpTokens.keepCurrent') }
       )
       setEditProfile(next)
       if (!ok) return
@@ -439,7 +439,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       await load()
       if (changedWhatThePackSays) setReExport(saved)
     } catch (e) {
-      setEditError(toApiError(e, 'Could not save the token').message)
+      setEditError(toApiError(e, tr('settings.mcpTokens.saveFailed')).message)
     } finally {
       setSaving(false)
     }
@@ -475,14 +475,14 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       resetForm()
       await load()
     } catch (e) {
-      setFormError(toApiError(e, 'Could not create the token').message)
+      setFormError(toApiError(e, tr('settings.mcpTokens.createFailed')).message)
     } finally {
       setCreating(false)
     }
   }
 
   const remove = async (t: TokenRow) => {
-    const mutes = muteReviewLine(t)
+    const mutes = muteReviewLine(t, tr)
     const confirmed = await dangerConfirm(
       tr('settings.mcpTokens.deleteConfirm').replace('{name}', t.name).replace('{prefix}', t.tokenPrefix).replace('{mutes}', mutes ? `\n\n${mutes}` : ''),
       tr('settings.mcpTokens.deleteTitle'),
@@ -826,7 +826,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               {editExpiry === 'now' && (
                 <span className="formHint">
                   {tr('settings.mcpTokens.expireNowHint')}
-                  {muteReviewLine(editing) && <> {muteReviewLine(editing)}</>}
+                  {muteReviewLine(editing, tr) && <> {muteReviewLine(editing)}</>}
                 </span>
               )}
             </div>
