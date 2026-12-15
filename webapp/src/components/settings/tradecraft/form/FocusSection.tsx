@@ -18,16 +18,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 /** Tag only suits wikis and repositories (§6.14 "Focused or Tag only"): one ingestion serves every focus. */
 export const TAG_ONLY_NOTE = 'Tag only drops nothing: every page is tagged from the full lists, and content checks add a one-line description.'
 const MODE_LABELS: Readonly<Record<FocusMode, string>> = { everything: 'Everything', focused: 'Focused', tagOnly: 'Tag only' }
-const MODE_HINTS: Readonly<Record<FocusMode, string>> = {
-  everything: 'No filtering: every page the site lists is kept, as before.',
-  focused: 'Pages outside the focus are dropped (they stay visible in the Map view, with the reason).',
-  tagOnly: 'Nothing is dropped; every page is tagged.',
-}
-const STRICTNESS: readonly [FocusStrictness, string, string][] = [
-  ['loose', 'Loose', 'keep anything related'],
-  ['balanced', 'Balanced', 'keep clear and likely matches'],
-  ['strict', 'Strict', 'keep only clear matches'],
-]
+const STRICTNESS: readonly FocusStrictness[] = ['loose', 'balanced', 'strict']
 
 /** What the preview samples: the saved resource's map, or the entries Check URL found; null before either. */
 export type FocusPreviewSource =
@@ -222,7 +213,7 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
           <fieldset className={fcss.choiceGroup} aria-label={t('settings.strictness')}>
             <legend className="formLabel">{t('settings.strictness')}</legend>
             <div className={fcss.choices}>
-              {STRICTNESS.map(([value, label, hint]) => (
+              {STRICTNESS.map(value => (
                 <label key={value} className={fcss.choice}>
                   <input type="radio" className="radio" name={`${id}-strictness`} value={value} checked={focus.strictness === value} aria-label={t(value === 'loose' ? 'settings.strictnessLoose' : value === 'balanced' ? 'settings.strictnessBalanced' : 'settings.strictnessStrict')}
                     onChange={() => change({ ...focus, strictness: value })} />
