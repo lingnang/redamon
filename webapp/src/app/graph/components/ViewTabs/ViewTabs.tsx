@@ -4,6 +4,8 @@ import { memo, useState, useRef, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { CalendarClock, GitCompare, Waypoints, Table2, Terminal, Shield, Search, Download, Loader2, SquareTerminal, Filter, Plus, Trash2, X, ChevronDown, Code, Target, Zap, Flag, Key, Server, Boxes, LockKeyhole, Bug, Network, Mail, ShieldAlert, Package, PackageSearch, History, Layers, Bot, Radiation, Swords, Droplets, DoorOpen, ListOrdered, EyeOff, SlidersHorizontal, ScrollText } from 'lucide-react'
 import { Toggle } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { useCan, useRbacFlags } from '@/hooks/useCan'
 import { useProjectAccess } from '@/hooks/useRefusal'
 import { myAccessMeets } from '@/lib/readOnlyProject'
@@ -80,6 +82,35 @@ const OWN_TAB_MODES: readonly TableViewMode[] = ['reconDelta', 'scanSchedule', '
 /** The mode the table dropdown should present itself as. */
 export function dropdownMode(mode: TableViewMode | null | undefined): TableViewMode {
   return !mode || OWN_TAB_MODES.includes(mode) ? 'all' : mode
+}
+
+const TABLE_MODE_LABEL_KEYS: Record<TableViewMode, MessageKey> = {
+  nodeDetails: 'graph.viewTabs.nodeInspector',
+  all: 'graph.viewTabs.allNodes',
+  jsRecon: 'graph.viewTabs.jsRecon',
+  aiSurface: 'graph.viewTabs.aiSurface',
+  aiRisk: 'graph.viewTabs.aiRisk',
+  killChain: 'graph.viewTabs.killChain',
+  blastRadius: 'graph.viewTabs.blastRadius',
+  takeover: 'graph.viewTabs.takeover',
+  secrets: 'graph.viewTabs.secrets',
+  netInitAccess: 'graph.viewTabs.netInitialAccess',
+  graphql: 'graph.viewTabs.graphqlRiskLedger',
+  webInitAccess: 'graph.viewTabs.webInitialAccess',
+  paramMatrix: 'graph.viewTabs.parameterMatrix',
+  sharedInfra: 'graph.viewTabs.sharedInfrastructure',
+  dnsEmail: 'graph.viewTabs.dnsEmailPosture',
+  threatIntel: 'graph.viewTabs.threatIntelOverlay',
+  jsDepSignals: 'graph.viewTabs.jsDepSignals',
+  supplyChainSca: 'graph.viewTabs.supplyChainSca',
+  dnsDrift: 'graph.viewTabs.historicDnsDrift',
+  webCachePoison: 'graph.viewTabs.webCachePoisoning',
+  routeExposure: 'graph.viewTabs.routeExposure',
+  reconDelta: 'graph.viewTabs.reconDelta',
+  scanSchedule: 'graph.viewTabs.scans',
+  triage: 'graph.viewTabs.priorityBoard',
+  nodeFilters: 'graph.viewTabs.muteRules',
+  muted: 'graph.viewTabs.mutedNodes',
 }
 
 const TABLE_VIEW_MODES = new Set<string>(Object.keys(TABLE_MODE_LABELS))
@@ -261,6 +292,7 @@ export const ViewTabs = memo(function ViewTabs({
   onToggleRender,
   nodeCount = 0,
 }: ViewTabsProps) {
+  const { t } = useI18n()
   // The raw Kali terminal is platform:kali_terminal's (its ticket route decides). With the
   // REDAMON_SHARED_TOOLS_COMPAT escape hatch on, an older account may still open it without the
   // permission, so the tab stays and the ticket route answers.
@@ -330,7 +362,7 @@ export const ViewTabs = memo(function ViewTabs({
 
   return (
     <div className={styles.tabBar}>
-      <div className={styles.tabs} role="tablist" aria-label="View mode">
+      <div className={styles.tabs} role="tablist" aria-label={t('graph.viewTabs.viewMode')}>
         {/* Filter group -- create + select as a unified element */}
         <div className={styles.filterGroup}>
           <button
@@ -338,7 +370,7 @@ export const ViewTabs = memo(function ViewTabs({
             aria-selected={activeView === 'graphViews'}
             className={`${styles.filterGroupCreate} ${activeView === 'graphViews' ? styles.filterGroupCreateActive : ''}`}
             onClick={() => onViewChange('graphViews')}
-            title="Surface Shaper"
+            title={t('graph.viewTabs.surfaceShaper')}
           >
             <Filter size={13} />
             <Plus size={10} className={styles.createFilterPlus} />
@@ -349,7 +381,7 @@ export const ViewTabs = memo(function ViewTabs({
               <button
                 className={`${styles.filterGroupPill} ${selectedFilter ? styles.filterGroupPillActive : ''}`}
                 onClick={() => setDropdownOpen(prev => !prev)}
-                title={selectedFilter ? `Active surface: ${selectedFilter.name}` : 'Select a surface'}
+                title={selectedFilter ? `${t('graph.viewTabs.activeSurface')}: ${selectedFilter.name}` : t('graph.viewTabs.selectSurface')}
               >
                 {selectedFilter ? (
                   <>
@@ -357,19 +389,19 @@ export const ViewTabs = memo(function ViewTabs({
                     <span
                       className={styles.filterPillClear}
                       onClick={handleClearFilter}
-                      title="Clear surface"
+                      title={t('graph.viewTabs.clearSurface')}
                     >
                       <X size={10} />
                     </span>
                   </>
                 ) : (
-                  <span className={styles.filterPillLabel}>Surfaces</span>
+                  <span className={styles.filterPillLabel}>{t('graph.viewTabs.surfaces')}</span>
                 )}
               </button>
 
               {dropdownOpen && (
                 <div className={styles.filterDropdown}>
-                  <div className={styles.filterDropdownHeader}>Surface Shapers</div>
+                  <div className={styles.filterDropdownHeader}>{t('graph.viewTabs.surfaceShapers')}</div>
                   <div className={styles.filterDropdownList}>
                     {dataFilters!.map(f => (
                       <div
@@ -395,7 +427,7 @@ export const ViewTabs = memo(function ViewTabs({
                         <button
                           className={styles.filterDropdownDelete}
                           onClick={(e) => handleDeleteFilter(f.id, e)}
-                          title="Delete surface"
+                          title={t('graph.viewTabs.deleteSurface')}
                         >
                           <Trash2 size={11} />
                         </button>
@@ -415,7 +447,7 @@ export const ViewTabs = memo(function ViewTabs({
           onClick={() => onViewChange('graph')}
         >
           <Waypoints size={14} />
-          <span>Graph Map</span>
+          <span>{t('graph.viewTabs.graphMap')}</span>
         </button>
 
         {/* Scan Timeline: Recon Delta + Scans are their own top-level tabs
@@ -427,7 +459,7 @@ export const ViewTabs = memo(function ViewTabs({
           onClick={() => { onTableViewModeChange?.('reconDelta'); onViewChange('table') }}
         >
           <GitCompare size={14} />
-          <span>Recon Delta</span>
+          <span>{t('graph.viewTabs.reconDelta')}</span>
         </button>
         <button
           role="tab"
@@ -436,7 +468,7 @@ export const ViewTabs = memo(function ViewTabs({
           onClick={() => { onTableViewModeChange?.('scanSchedule'); onViewChange('table') }}
         >
           <CalendarClock size={14} />
-          <span>Scans</span>
+          <span>{t('graph.viewTabs.scans')}</span>
         </button>
         {/* Triage lives beside the graph it suppresses findings from, rather
             than as a separate top-level page. */}
@@ -447,7 +479,7 @@ export const ViewTabs = memo(function ViewTabs({
           onClick={() => { onTableViewModeChange?.('triage'); onViewChange('table') }}
         >
           <ListOrdered size={14} />
-          <span>Priority Board</span>
+          <span>{t('graph.viewTabs.priorityBoard')}</span>
         </button>
         <button
           role="tab"
@@ -457,7 +489,7 @@ export const ViewTabs = memo(function ViewTabs({
         >
           <SlidersHorizontal size={14} />
           <span className={styles.tabLabelWithPill}>
-            Mute Rules
+            {t('graph.viewTabs.muteRules')}
             <ArmedBadge status={nodeFilterStatus} />
           </span>
         </button>
@@ -496,7 +528,7 @@ export const ViewTabs = memo(function ViewTabs({
                 : Table2
               return <Icon size={14} />
             })()}
-            <span>{TABLE_MODE_LABELS[dropdownMode(tableViewMode)]}</span>
+            <span>{t(TABLE_MODE_LABEL_KEYS[dropdownMode(tableViewMode)])}</span>
             <UnseenBadge count={unseenTotal} />
             <ChevronDown
               size={18}
@@ -511,153 +543,153 @@ export const ViewTabs = memo(function ViewTabs({
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'nodeDetails' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('nodeDetails'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Layers size={12} /> Node Inspector
+                <Layers size={12} /> {t('graph.viewTabs.nodeInspector')}
                 <UnseenBadge count={unseenCounts?.nodeDetails} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'all' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('all'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Table2 size={12} /> All Nodes
+                <Table2 size={12} /> {t('graph.viewTabs.allNodes')}
                 <UnseenBadge count={unseenCounts?.all} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'muted' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('muted'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <EyeOff size={12} /> Muted Nodes
+                <EyeOff size={12} /> {t('graph.viewTabs.mutedNodes')}
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'jsRecon' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('jsRecon'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Code size={12} /> JS Recon
+                <Code size={12} /> {t('graph.viewTabs.jsRecon')}
                 <UnseenBadge count={unseenCounts?.jsRecon} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'aiSurface' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('aiSurface'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Bot size={12} /> AI Surface
+                <Bot size={12} /> {t('graph.viewTabs.aiSurface')}
                 <UnseenBadge count={unseenCounts?.aiSurface} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'aiRisk' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('aiRisk'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Radiation size={12} /> AI Risk (LLM)
+                <Radiation size={12} /> {t('graph.viewTabs.aiRisk')}
                 <UnseenBadge count={unseenCounts?.aiRisk} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'killChain' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('killChain'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Target size={12} /> Kill-Chain Explorer
+                <Target size={12} /> {t('graph.viewTabs.killChain')}
                 <UnseenBadge count={unseenCounts?.killChain} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'blastRadius' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('blastRadius'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Zap size={12} /> Technology Blast Radius
+                <Zap size={12} /> {t('graph.viewTabs.blastRadius')}
                 <UnseenBadge count={unseenCounts?.blastRadius} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'takeover' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('takeover'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Flag size={12} /> Subdomain Takeover
+                <Flag size={12} /> {t('graph.viewTabs.takeover')}
                 <UnseenBadge count={unseenCounts?.takeover} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'secrets' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('secrets'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Key size={12} /> Secrets & Credentials
+                <Key size={12} /> {t('graph.viewTabs.secrets')}
                 <UnseenBadge count={unseenCounts?.secrets} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'routeExposure' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('routeExposure'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <DoorOpen size={12} /> Route Exposure
+                <DoorOpen size={12} /> {t('graph.viewTabs.routeExposure')}
                 <UnseenBadge count={unseenCounts?.routeExposure} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'netInitAccess' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('netInitAccess'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Server size={12} /> Net Initial-Access
+                <Server size={12} /> {t('graph.viewTabs.netInitialAccess')}
                 <UnseenBadge count={unseenCounts?.netInitAccess} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'graphql' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('graphql'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Boxes size={12} /> GraphQL Risk Ledger
+                <Boxes size={12} /> {t('graph.viewTabs.graphqlRiskLedger')}
                 <UnseenBadge count={unseenCounts?.graphql} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'webInitAccess' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('webInitAccess'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <LockKeyhole size={12} /> Web Initial-Access
+                <LockKeyhole size={12} /> {t('graph.viewTabs.webInitialAccess')}
                 <UnseenBadge count={unseenCounts?.webInitAccess} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'paramMatrix' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('paramMatrix'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Bug size={12} /> Parameter Matrix
+                <Bug size={12} /> {t('graph.viewTabs.parameterMatrix')}
                 <UnseenBadge count={unseenCounts?.paramMatrix} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'sharedInfra' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('sharedInfra'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Network size={12} /> Shared Infrastructure
+                <Network size={12} /> {t('graph.viewTabs.sharedInfrastructure')}
                 <UnseenBadge count={unseenCounts?.sharedInfra} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'dnsEmail' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('dnsEmail'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Mail size={12} /> DNS & Email Posture
+                <Mail size={12} /> {t('graph.viewTabs.dnsEmailPosture')}
                 <UnseenBadge count={unseenCounts?.dnsEmail} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'threatIntel' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('threatIntel'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <ShieldAlert size={12} /> Threat Intel Overlay
+                <ShieldAlert size={12} /> {t('graph.viewTabs.threatIntelOverlay')}
                 <UnseenBadge count={unseenCounts?.threatIntel} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'jsDepSignals' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('jsDepSignals'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Package size={12} /> JS Dep Signals
+                <Package size={12} /> {t('graph.viewTabs.jsDepSignals')}
                 <UnseenBadge count={unseenCounts?.jsDepSignals} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'supplyChainSca' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('supplyChainSca'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <PackageSearch size={12} /> Supply-Chain SCA
+                <PackageSearch size={12} /> {t('graph.viewTabs.supplyChainSca')}
                 <UnseenBadge count={unseenCounts?.supplyChainSca} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'dnsDrift' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('dnsDrift'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <History size={12} /> Historic DNS Drift
+                <History size={12} /> {t('graph.viewTabs.historicDnsDrift')}
                 <UnseenBadge count={unseenCounts?.dnsDrift} />
               </button>
               <button
                 className={`${styles.tableDropdownItem} ${tableViewMode === 'webCachePoison' ? styles.tableDropdownItemActive : ''}`}
                 onClick={() => { onTableViewModeChange?.('webCachePoison'); setTableMenuOpen(false); onViewChange('table') }}
               >
-                <Droplets size={12} /> Web Cache Poisoning
+                <Droplets size={12} /> {t('graph.viewTabs.webCachePoisoning')}
                 <UnseenBadge count={unseenCounts?.webCachePoison} />
               </button>
             </div>
@@ -670,7 +702,7 @@ export const ViewTabs = memo(function ViewTabs({
           onClick={() => onViewChange('sessions')}
         >
           <Terminal size={14} />
-          <span>Reverse Shell</span>
+          <span>{t('graph.viewTabs.reverseShell')}</span>
           {sessionCount != null && sessionCount > 0 && (
             <span className={styles.badge}>{sessionCount}</span>
           )}
@@ -683,13 +715,13 @@ export const ViewTabs = memo(function ViewTabs({
             onClick={() => onViewChange('terminal')}
           >
             <SquareTerminal size={14} />
-            <span>RedAmon Terminal</span>
+            <span>{t('graph.viewTabs.redamonTerminal')}</span>
           </button>
         )}
         {/* Navigates to the dedicated AI Attack Surface page (not a graph view). */}
         <Link href="/ai-attack-surface" className={styles.tab}>
           <Swords size={14} />
-          <span>AI Gauntlet</span>
+          <span>{t('graph.viewTabs.aiGauntlet')}</span>
         </Link>
         <button
           role="tab"
@@ -698,7 +730,7 @@ export const ViewTabs = memo(function ViewTabs({
           onClick={() => onViewChange('roe')}
         >
           <Shield size={14} />
-          <span>RoE</span>
+          <span>{t('graph.viewTabs.roe')}</span>
         </button>
         {canReadLogs && logsForThisProject && (
           <button
@@ -708,7 +740,7 @@ export const ViewTabs = memo(function ViewTabs({
             onClick={() => onViewChange('logs')}
           >
             <ScrollText size={14} />
-            <span>Logs</span>
+            <span>{t('graph.viewTabs.logs')}</span>
           </button>
         )}
       </div>
@@ -717,33 +749,33 @@ export const ViewTabs = memo(function ViewTabs({
       {activeView === 'graph' && onToggle3D && onToggleLabels && (
         <div className={styles.viewToggles}>
           {onToggleRender && (
-            <div title={renderEnabled ? 'Stop fetching and drawing the graph (the tables keep working)' : 'Graph rendering is off - nothing is fetched or drawn'}>
+            <div title={renderEnabled ? t('graph.viewTabs.stopGraphRendering') : t('graph.viewTabs.graphRenderingOffNoData')}>
               <Toggle
                 checked={renderEnabled}
                 onChange={onToggleRender}
-                labelOn="Render"
-                aria-label="Toggle graph rendering"
+                labelOn={t('graph.viewTabs.render')}
+                aria-label={t('graph.viewTabs.toggleGraphRendering')}
               />
             </div>
           )}
           {/* With rendering off there is no layout to switch or label, so both
               stay visible (no jumping toolbar) but inert. */}
-          <div title={!renderEnabled ? 'Graph rendering is off' : nodeCount > AUTO_2D_THRESHOLD ? `3D disabled: graph has ${nodeCount.toLocaleString()} nodes (max ${AUTO_2D_THRESHOLD.toLocaleString()} for 3D)` : undefined}>
+          <div title={!renderEnabled ? t('graph.viewTabs.graphRenderingOff') : nodeCount > AUTO_2D_THRESHOLD ? t('graph.viewTabs.threeDDisabled').replace('{count}', nodeCount.toLocaleString()).replace('{max}', AUTO_2D_THRESHOLD.toLocaleString()) : undefined}>
             <Toggle
               checked={nodeCount > AUTO_2D_THRESHOLD ? false : (is3D ?? false)}
               onChange={onToggle3D}
-              labelOff="2D"
-              labelOn="3D"
+              labelOff={t('graph.viewTabs.twoD')}
+              labelOn={t('graph.viewTabs.threeD')}
               disabled={!renderEnabled || nodeCount > AUTO_2D_THRESHOLD}
-              aria-label="Toggle 2D/3D view"
+              aria-label={t('graph.viewTabs.toggleTwoDThreeD')}
             />
           </div>
           <Toggle
             checked={showLabels ?? false}
             onChange={onToggleLabels}
-            labelOn="Labels"
+            labelOn={t('graph.viewTabs.labels')}
             disabled={!renderEnabled}
-            aria-label="Toggle labels"
+            aria-label={t('graph.viewTabs.toggleLabels')}
           />
         </div>
       )}
@@ -755,10 +787,10 @@ export const ViewTabs = memo(function ViewTabs({
             <input
               type="text"
               className={styles.searchInput}
-              placeholder="Search..."
+              placeholder={t('graph.viewTabs.search')}
               value={globalFilter || ''}
               onChange={e => onGlobalFilterChange(e.target.value)}
-              aria-label="Search nodes"
+              aria-label={t('graph.viewTabs.searchNodes')}
             />
           </div>
           <span className={styles.rowCount}>
@@ -766,14 +798,14 @@ export const ViewTabs = memo(function ViewTabs({
               ? `${totalRows}`
               : `${filteredRows}/${totalRows}`}
           </span>
-          <button className={styles.exportBtn} onClick={onExport} disabled={!!allNodesExporting} aria-label="Export to CSV" title="Export to CSV">
+          <button className={styles.exportBtn} onClick={onExport} disabled={!!allNodesExporting} aria-label={t('graph.viewTabs.exportCsv')} title={t('graph.viewTabs.exportCsv')}>
             {allNodesExporting === 'csv'
               ? <Loader2 size={12} className={styles.exportSpinner} />
               : <Download size={12} />}
             <span>CSV</span>
           </button>
           {onExportJson && (
-            <button className={styles.exportBtn} onClick={onExportJson} disabled={!!allNodesExporting} aria-label="Export to JSON" title="Export to JSON">
+            <button className={styles.exportBtn} onClick={onExportJson} disabled={!!allNodesExporting} aria-label={t('graph.viewTabs.exportJson')} title={t('graph.viewTabs.exportJson')}>
               {allNodesExporting === 'json'
                 ? <Loader2 size={12} className={styles.exportSpinner} />
                 : <Download size={12} />}
@@ -781,7 +813,7 @@ export const ViewTabs = memo(function ViewTabs({
             </button>
           )}
           {onExportMarkdown && (
-            <button className={styles.exportBtn} onClick={onExportMarkdown} disabled={!!allNodesExporting} aria-label="Export to Markdown" title="Export to Markdown">
+            <button className={styles.exportBtn} onClick={onExportMarkdown} disabled={!!allNodesExporting} aria-label={t('graph.viewTabs.exportMarkdown')} title={t('graph.viewTabs.exportMarkdown')}>
               {allNodesExporting === 'md'
                 ? <Loader2 size={12} className={styles.exportSpinner} />
                 : <Download size={12} />}
@@ -799,10 +831,10 @@ export const ViewTabs = memo(function ViewTabs({
             <input
               type="text"
               className={styles.searchInput}
-              placeholder="Search JS Recon..."
+              placeholder={t('graph.viewTabs.searchJsRecon')}
               value={jsReconSearch || ''}
               onChange={e => onJsReconSearchChange(e.target.value)}
-              aria-label="Search JS Recon findings"
+              aria-label={t('graph.viewTabs.searchJsReconFindings')}
             />
           </div>
           {onJsReconExportCsv && (
