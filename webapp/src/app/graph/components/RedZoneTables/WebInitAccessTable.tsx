@@ -71,8 +71,9 @@ function GradeChip({ grade }: { grade: string }) {
 }
 
 function HeaderCell({ present }: { present: boolean }) {
+  const { t } = useI18n()
   return (
-    <span className={present ? rowStyles.boolTrue : rowStyles.boolFalse} title={present ? 'present' : 'MISSING'}>
+    <span className={present ? rowStyles.boolTrue : rowStyles.boolFalse} title={present ? t('graph.webInit.present') : t('graph.webInit.missing')}>
       {present ? '✓' : '✗'}
     </span>
   )
