@@ -281,6 +281,7 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
 export function ColumnFilterPanel<R>({
   profiles, filters, kinds, rows, accessor, onChange, onClearColumn, onClearAll,
 }: Props<R>) {
+  const { t } = useI18n()
   const [columnQuery, setColumnQuery] = useState('')
   // Only the open card computes live facet counts, so a type with 60 properties
   // does not pay for 60 passes over the rows on every keystroke.
