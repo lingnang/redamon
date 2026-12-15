@@ -135,7 +135,7 @@ export function MultiMuteModal({
           else finish()
         }}
       >
-        Cancel
+        {t('graph.multiMute.cancel')}
       </button>
     )
   } else if (phase.kind === 'error') {
@@ -144,7 +144,7 @@ export function MultiMuteModal({
         <span>{phase.message}</span>
         {phase.retry && (
           <button type="button" className="secondaryButton" onClick={() => void mm.run()}>
-            <RotateCcw size={12} /> Retry
+            <RotateCcw size={12} /> {t('graph.multiMute.retry')}
           </button>
         )}
       </div>
@@ -201,7 +201,7 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
               disabled={mm.busy}
               aria-label={t('graph.multiMute.changeModel')}
             >
-              Change
+              {t('graph.multiMute.change')}
             </button>
           </span>
         </div>
@@ -229,7 +229,7 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
               <span>{t('graph.multiMute.unreadableAnswer')}</span>
             )}
             <button type="button" className={styles.linkButton} onClick={() => void mm.run()} disabled={mm.busy}>
-              Retry
+              {t('graph.multiMute.retry')}
             </button>
           </div>
         )}
@@ -245,7 +245,7 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
                   aria-expanded={whyOpen}
                   onClick={() => setWhyOpen(o => !o)}
                 >
-                  why {whyOpen ? '▴' : '▾'}
+                  {t('graph.multiMute.why')} {whyOpen ? '▴' : '▾'}
                 </button>)
               </>
             )}
@@ -267,7 +267,7 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
               disabled={!mm.seedPending || mm.busy}
               onChange={e => mm.setIncludeSeed(e.target.checked)}
             />
-            Mute this finding too
+            {t('graph.multiMute.muteSeedToo')}
           </label>
           {mm.seedPending ? (
             <MuteButton onClick={mm.muteSeed} disabled={mm.busy} title={t('graph.multiMute.muteFindingAlone')} />
@@ -339,7 +339,7 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
           disabled={mm.busy || selectedHere === 0}
           onClick={() => void mm.muteGroup(group)}
         >
-          Mute {selectedHere} selected
+          {t('graph.multiMute.muteSelected').replace('{count}', String(selectedHere))}
         </button>
       </div>
       {((!group.ai && title) || why) && (
@@ -360,7 +360,7 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
                 onClick={() => setOpenNo(o => !o)}
               >
                 {openNo ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                Probably not ({group.probably_not.length})
+                {t('graph.multiMute.probablyNot').replace('{count}', String(group.probably_not.length))}
               </button>
               {openNo && <MemberRows members={group.probably_not} group={group} mm={mm} />}
             </>
@@ -373,7 +373,7 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
               disabled={mm.busy}
               title={t('graph.multiMute.keepHidingHint')}
             >
-              Keep hiding new ones: create a Mute Rule
+              {t('graph.multiMute.createMuteRule')}
             </button>
           )}
         </div>
@@ -441,7 +441,7 @@ function MemberRows({ members, group, mm }: { members: MultiMuteMember[]; group:
           className={`${styles.linkButton} ${styles.showMore}`}
           onClick={() => setShown(s => s + ROWS_PER_PAGE)}
         >
-          Show more ({rest.toLocaleString()} left)
+          {t('graph.multiMute.showMore').replace('{count}', rest.toLocaleString())}
         </button>
       )}
     </>
@@ -476,7 +476,7 @@ function ActivityLine({ entry, mm }: { entry: ActivityEntry; mm: MultiMuteState 
             onClick={() => void mm.undo(entry.id)}
             disabled={mm.busy}
           >
-            Undo
+            {t('graph.multiMute.undo')}
           </button>
         </>
       )}
@@ -500,7 +500,7 @@ function Footer({ mm, onClose }: { mm: MultiMuteState; onClose: () => void }) {
             <span>{mm.actionError.message}</span>
             {mm.actionError.rerun ? (
               <button type="button" className={styles.linkButton} onClick={() => void mm.run()} disabled={mm.busy}>
-                Run Multi mute again
+                {t('graph.multiMute.runAgain')}
               </button>
             ) : (
               <button type="button" className={styles.linkButton} onClick={mm.dismissActionError}>{t('graph.multiMute.dismiss')}</button>
