@@ -13,6 +13,7 @@ import { MAX_LOG_IDS, type LogEntry, type LogStatus } from '@/lib/logs/types'
 import {
   GROUP_LABELS, STATUS_LABELS, compareNewestFirst, entryDuration, formatBytes, formatStarted, runLabel,
 } from './logsDisplay'
+import { logGroupLabel, logStatusLabel } from './logsI18n'
 import styles from './LogsTable.module.css'
 
 export const STILL_RUNNING = 'Still running: it can be deleted once it ends'
@@ -142,7 +143,7 @@ export function LogsTable({
                   <td className={styles.checkCol}>
                     <input
                       type="checkbox"
-                      aria-label={t('graph.logsTable.selectEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
+                      aria-label={t('graph.logsTable.selectEntry').replace('{group}', logGroupLabel(entry.group, t)).replace('{label}', label)}
                       checked={selected.has(entry.id)}
                       onChange={() => toggle(entry.id)}
                     />
@@ -153,7 +154,7 @@ export function LogsTable({
                   <td>{entry.by ?? <span className={styles.muted}>—</span>}</td>
                   <td>
                     {entry.status
-                      ? <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{STATUS_LABELS[entry.status]}</span>
+                      ? <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{logStatusLabel(entry.status, t)}</span>
                       : <span className={styles.muted}>—</span>}
                     {entry.truncated && (
                       <span className={styles.capped} title={t('graph.logsTable.cappedHint')}>{t('graph.logsTable.capped')}</span>
