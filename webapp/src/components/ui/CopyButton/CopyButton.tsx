@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { Check, Copy, X } from 'lucide-react'
 import { copyText } from '@/lib/copyText'
 import styles from './CopyButton.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface CopyButtonProps {
   /** The full text copied; the button renders nothing when it is empty. */
@@ -21,7 +22,8 @@ type Status = { text: string; ok: boolean } | null
  * confirmation remembers WHICH text it confirms: a table keyed by index reuses
  * the cell for another row after a sort, and a bare flag would tick the wrong one.
  */
-export function CopyButton({ text, title = 'Copy full value', className }: CopyButtonProps) {
+export function CopyButton({ text, title, className }: CopyButtonProps) {
+  const { t } = useI18n()
   const [status, setStatus] = useState<Status>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -30,6 +32,7 @@ export function CopyButton({ text, title = 'Copy full value', className }: CopyB
   }, [])
 
   const value = text ?? ''
+  const buttonTitle = title ?? t('ui.copyFullValue')
   const copy = useCallback((e: MouseEvent) => {
     e.stopPropagation()
     if (!value) return
@@ -48,7 +51,7 @@ export function CopyButton({ text, title = 'Copy full value', className }: CopyB
       type="button"
       className={className ? `${styles.copyButton} ${className}` : styles.copyButton}
       onClick={copy}
-      title={shown ? (shown.ok ? 'Copied' : 'Copy failed') : title}
+      title={shown ? (shown.ok ? t('ui.copied') : t('ui.copyFailed')) : buttonTitle}
       aria-label={shown ? (shown.ok ? 'Copied' : 'Copy failed') : title}
       data-copy-state={shown ? (shown.ok ? 'copied' : 'failed') : 'idle'}
     >
