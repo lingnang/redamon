@@ -101,7 +101,7 @@ export function NodeFiltersView({
     onStatusChange?.()
     onGraphChanged?.()
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [toast, onStatusChange, onGraphChanged])
+  }, [t, toast, onStatusChange, onGraphChanged])
 
   const run = useApplyRun(projectId, nf.saved?.liveRunId ?? null, onFinished)
 
@@ -130,7 +130,7 @@ export function NodeFiltersView({
     }
     await alertError([result.error, ...(result.errors ?? [])].join('\n'), t('graph.nodeFilters.saveFailed'))
     return null
-  }, [nf, confirm, alertError])
+  }, [t, nf, confirm, alertError])
 
   const save = useCallback(async () => {
     const revision = await handleSaveResult(await nf.save())
@@ -138,7 +138,7 @@ export function NodeFiltersView({
       toast.success(t('graph.nodeFilters.rulesSaved'), t('graph.nodeFilters.title'))
       onStatusChange?.()
     }
-  }, [nf, handleSaveResult, toast, onStatusChange])
+  }, [t, nf, handleSaveResult, toast, onStatusChange])
 
   const changeMode = useCallback(async (mode: NodeFilterMode) => {
     if (mode === 'allowlist' && saved?.applyToScans) {
@@ -150,7 +150,7 @@ export function NodeFiltersView({
       if (!ok) return
     }
     nf.setDraftMode(mode)
-  }, [saved, confirm, nf])
+  }, [t, saved, confirm, nf])
 
   const doApply = useCallback(async (target: ApplyTarget) => {
     if (!saved) return
@@ -168,7 +168,7 @@ export function NodeFiltersView({
     } catch (e) {
       await alertError(e instanceof Error ? e.message : t('graph.nodeFilters.applyFailed'), t('graph.nodeFilters.applyMuteRules'))
     }
-  }, [saved, nf, handleSaveResult, run, toast, alertError, onStatusChange, viewedVersionId])
+  }, [t, saved, nf, handleSaveResult, run, toast, alertError, onStatusChange, viewedVersionId])
 
   const disarm = useCallback(async () => {
     if (!projectId) return
@@ -186,7 +186,7 @@ export function NodeFiltersView({
     } finally {
       setBusyAction(false)
     }
-  }, [projectId, nf, toast, alertError, onStatusChange])
+  }, [t, projectId, nf, toast, alertError, onStatusChange])
 
   const loadPreset = useCallback(async (summary: MuteRulesPresetSummary): Promise<boolean> => {
     // Whether the draft was replaced: the list closes once the preset is on screen.
@@ -255,7 +255,7 @@ export function NodeFiltersView({
       )
       return onScreen
     }
-  }, [saved, nf, confirm, alertError, alertWarning, toast, onStatusChange])
+  }, [t, saved, nf, confirm, alertError, alertWarning, toast, onStatusChange])
 
   const clearExemptions = useCallback(async (label: string) => {
     if (!projectId) return
@@ -276,7 +276,7 @@ export function NodeFiltersView({
     toast.success(t('graph.nodeFilters.exemptionsCleared').replace('{count}', String(cleared)), t('graph.nodeFilters.title'))
     await nf.load(true)
     preview.retry()
-  }, [projectId, confirm, alertError, toast, nf, preview])
+  }, [t, projectId, confirm, alertError, toast, nf, preview])
 
   if (!projectId) return <div className={styles.empty}>{t('graph.nodeFilters.selectProjectToEdit')}</div>
 
