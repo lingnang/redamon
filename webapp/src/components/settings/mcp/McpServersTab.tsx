@@ -24,6 +24,7 @@ import { useDirtyState } from '@/hooks/useDirtyState'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { readMcpServersFresh } from '@/hooks/useMcpServers'
 import styles from './McpServersTab.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * The secret a save or test was refused for because the URL, or a stdio server's command,
@@ -203,6 +204,7 @@ function transportIcon(t: Transport) {
 const LOAD_FAILED = "Couldn't load your MCP Tool Plugins"
 
 export default function McpServersTab({ userId, onDirtyChange }: Props) {
+  const { t } = useI18n()
   const [servers, setServers] = useState<MCPServer[]>([])
   // Whether this account's stdio servers run (an administrator's: NF-14). The server
   // refuses the rest anyway; until it answers, nothing is greyed out.
@@ -567,15 +569,14 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         <div className={styles.sectionHeader}>
           <div>
             <h2 className={styles.sectionTitle}>
-              <Server size={18} /> MCP Tool Plugins
+              <Server size={18} /> {t('settings.mcpPluginsTitle')}
             </h2>
             <p className={styles.sectionDescription}>
-              Plug Model-Context-Protocol (MCP) servers into the agent to extend its tool arsenal.
-              New tools auto-appear in every project&apos;s Tool Matrix with all three phases enabled by default.
+              {t('settings.mcpPluginsDescription')}
             </p>
           </div>
           <button className={styles.primaryBtn} onClick={startNew}>
-            <Plus size={14} /> Add MCP
+            <Plus size={14} /> {t('settings.addMcp')}
           </button>
         </div>
 
@@ -584,7 +585,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         {!loading && loadError && (
           <div className={styles.errorBanner} role="alert">
             <AlertTriangle size={14} /> {loadError}.{' '}
-            <button type="button" className="textButton" onClick={load}>Retry</button>
+            <button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
           </div>
         )}
 
@@ -592,9 +593,9 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         {!loading && (
           <div className={styles.presetsBlock}>
             <div className={styles.presetsHeader}>
-              <strong>Quick add</strong>
+              <strong>{t('settings.quickAdd')}</strong>
               <span className={styles.muted} style={{ fontSize: '11px', marginLeft: 'var(--space-2)' }}>
-                click a preset → form opens prefilled (paste your API key if needed, then Save)
+                {t('settings.quickAddHint')}
               </span>
             </div>
             <div className={styles.presetsGrid}>
@@ -617,10 +618,10 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                     <div className={styles.presetCardFooter}>
                       <span className={styles.presetTransportTag}>{preset.template.transport}</span>
                       {preset.authRequired && (
-                        <span className={styles.presetAuthTag}>auth</span>
+                        <span className={styles.presetAuthTag}>{t('settings.auth')}</span>
                       )}
                       {alreadyAdded && (
-                        <span className={styles.presetAddedTag}>already added</span>
+                        <span className={styles.presetAddedTag}>{t('settings.alreadyAdded')}</span>
                       )}
                     </div>
                   </button>
@@ -631,18 +632,18 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         )}
 
         {!loading && !loadError && servers.length === 0 && (
-          <p className={styles.muted}>No saved MCP Tool Plugins yet - pick one from Quick add above, or click Add MCP to configure one manually.</p>
+          <p className={styles.muted}>{t('settings.noMcpPlugins')}</p>
         )}
 
         {!loading && servers.length > 0 && (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Transport</th>
-                <th>Tools</th>
-                <th>Enabled</th>
-                <th>Actions</th>
+                <th>{t('settings.name')}</th>
+                <th>{t('settings.transport')}</th>
+                <th>{t('settings.tools')}</th>
+                <th>{t('settings.enabled')}</th>
+                <th>{t('settings.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -674,10 +675,10 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                     </label>
                   </td>
                   <td>
-                    <button className={styles.iconBtn} onClick={() => startEdit(srv)} title="Edit">
+                    <button className={styles.iconBtn} onClick={() => startEdit(srv)} title={t('settings.edit')}>
                       <Pencil size={14} />
                     </button>
-                    <button className={styles.iconBtn} onClick={() => onDelete(srv.id)} title="Delete">
+                    <button className={styles.iconBtn} onClick={() => onDelete(srv.id)} title={t('settings.delete')}>
                       <Trash2 size={14} />
                     </button>
                   </td>
@@ -700,17 +701,17 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
     <div className={styles.section}>
       <div className={`${styles.sectionHeader} ${styles.stickyHeader}`}>
         <h2 className={styles.sectionTitle}>
-          <Server size={18} /> {isNew ? 'Add MCP' : `Edit MCP Tool Plugin: ${editing.id}`}
+          <Server size={18} /> {isNew ? t('settings.addMcpTitle') : t('settings.editMcpTitle').replace('{id}', editing.id)}
         </h2>
         <div className={styles.headerActions}>
           <button className={styles.discoverBtn} onClick={onTest} disabled={testing}>
             {testing
-              ? <><Loader2 className={styles.spin} size={14} /> Discovering…</>
-              : <><Zap size={14} /> Discover and add new tools</>}
+              ? <><Loader2 className={styles.spin} size={14} /> {t('settings.discovering')}</>
+              : <><Zap size={14} /> {t('settings.discoverTools')}</>}
           </button>
-          <button className={styles.secondaryBtn} onClick={() => guardedNavigate(cancel)} disabled={saving}>Cancel</button>
+          <button className={styles.secondaryBtn} onClick={() => guardedNavigate(cancel)} disabled={saving}>{t('settings.cancel')}</button>
           <button className={styles.primaryBtn} onClick={onSave} disabled={saving || !dirty}>
-            {saving ? <><Loader2 className={styles.spin} size={14} /> Saving…</> : 'Save'}
+            {saving ? <><Loader2 className={styles.spin} size={14} /> {t('settings.saving')}</> : t('settings.save')}
           </button>
         </div>
       </div>
@@ -725,8 +726,8 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         <div className={testResult.ok ? styles.testOk : styles.testFail}>
           {testResult.ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
           {testResult.ok
-            ? <span><strong>OK</strong> - {testResult.discovered_tools.length} tool(s) discovered in {testResult.elapsed_ms}ms.</span>
-            : <span><strong>Failed</strong> - {testResult.error}</span>}
+            ? <span><strong>{t('settings.ok')}</strong> - {testResult.discovered_tools.length} tool(s) discovered in {testResult.elapsed_ms}ms.</span>
+            : <span><strong>{t('settings.failed')}</strong> - {testResult.error}</span>}
           {testResult.warnings.length > 0 && (
             <ul className={styles.warnList}>
               {testResult.warnings.map((w, i) => (
@@ -737,22 +738,22 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
           {testResult.ok && testResult.discovered_tools.length > 0 && (
             <div className={styles.discoveredToolsBlock}>
               <div className={styles.discoveredHeader}>
-                <strong>Discovered tools ({testResult.discovered_tools.length})</strong>
+                <strong>{t('settings.discoveredTools').replace('{count}', String(testResult.discovered_tools.length))}</strong>
                 <button
                   className={styles.primaryBtn}
                   onClick={() => importAllDiscoveredTools(testResult.discovered_tools)}
                   style={{ padding: '4px 10px', fontSize: '12px' }}
                 >
-                  <Plus size={12} /> Add all
+                  <Plus size={12} /> {t('settings.addAll')}
                 </button>
               </div>
               <div className={styles.discoveredTableWrap}>
                 <table className={styles.discoveredTable}>
                   <thead>
                     <tr>
-                      <th>Tool</th>
-                      <th>Description</th>
-                      <th style={{ width: '160px', textAlign: 'right' }}>Action</th>
+                      <th>{t('settings.tool')}</th>
+                      <th>{t('settings.description')}</th>
+                      <th style={{ width: '160px', textAlign: 'right' }}>{t('settings.action')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -773,11 +774,11 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                                 onClick={() => importDiscoveredTool(t.name, t.description, t.input_schema)}
                                 style={{ padding: '3px 8px', fontSize: '11px' }}
                               >
-                                <Plus size={11} /> Add
+                                <Plus size={11} /> {t('settings.add')}
                               </button>
                             )}
-                            {alreadyAdded && <span className={styles.tag}>already added</span>}
-                            {reserved && <span className={styles.tagWarn}>reserved</span>}
+                            {alreadyAdded && <span className={styles.tag}>{t('settings.alreadyAdded')}</span>}
+                            {reserved && <span className={styles.tagWarn}>{t('settings.reserved')}</span>}
                           </td>
                         </tr>
                       )
@@ -1036,7 +1037,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
           onClick={addTool}
           style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: '12px' }}
         >
-          <Plus size={12} /> Add Tool Manually
+          <Plus size={12} /> {t('settings.addToolManually')}
         </button>
       </h3>
       <p className={styles.sectionDescription}>
@@ -1044,14 +1045,14 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       </p>
 
       {editing.tools.length === 0 && (
-        <p className={styles.muted}>No tools yet. Click &ldquo;Discover and add new tools&rdquo; (top of page) or &ldquo;Add Tool Manually&rdquo; above.</p>
+        <p className={styles.muted}>{t('settings.noToolsYet')}</p>
       )}
 
       {editing.tools.map((t, i) => (
         <div key={i} className={styles.toolBlock}>
           <div className={styles.toolHeader}>
             <strong>Tool #{i + 1}</strong>
-            <button className={styles.iconBtn} onClick={() => removeTool(i)} title="Remove tool">
+            <button className={styles.iconBtn} onClick={() => removeTool(i)} title={t('settings.removeTool')}>
               <Trash2 size={14} />
             </button>
           </div>
