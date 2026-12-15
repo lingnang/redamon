@@ -66,7 +66,7 @@ import {
   WebCachePoisonSection, RouteExposureSection,
 } from './formSections'
 import { LiveFormData } from './sliceMemo'
-import { TAB_LABEL_V2, useTradecraftV2 } from './sections/TradecraftResourcesAccordion'
+import { useTradecraftV2 } from './sections/TradecraftResourcesAccordion'
 import { postTradecraftCountsChanged } from '@/lib/tradecraft/channels'
 import { SectionScanActions } from './sections/SectionScanActions'
 import { usePartialLogsRun } from './usePartialLogsRun'
