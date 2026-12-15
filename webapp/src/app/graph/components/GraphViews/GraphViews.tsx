@@ -5,6 +5,8 @@ import { Loader2, Sparkles, RefreshCw, Save, ListFilter } from 'lucide-react'
 import { GraphCanvas } from '../GraphCanvas'
 import { useDimensions } from '../../hooks'
 import { useGraphViews } from '../../hooks/useGraphViews'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import type { GraphData, GraphNode } from '../../types'
 import styles from './GraphViews.module.css'
 
@@ -19,54 +21,13 @@ interface GraphViewsProps {
   onFilterCreatedAndSelect?: (filterId: string) => void
 }
 
-const EXAMPLE_QUERIES: { label: string; items: string[] }[] = [
-  {
-    label: 'Infrastructure',
-    items: [
-      'All subdomains that resolve to at least 4 IPs',
-      'Subdomains with open port 443 and their technologies',
-      'All services running on non-standard ports (not 80 or 443)',
-      'IPs with SSH (port 22) open and the services running on them',
-      'Subdomains with CNAME DNS records and the IPs they resolve to',
-    ],
-  },
-  {
-    label: 'Vulnerabilities & CVEs',
-    items: [
-      'IPs with critical vulnerabilities and their open ports',
-      'Technologies with known CVEs and the affected subdomains',
-      'All critical and high severity vulnerabilities found by nuclei',
-      'GVM vulnerabilities with CISA KEV flag and their target IPs',
-      'CVEs with CVSS score above 9 and the technologies they affect',
-    ],
-  },
-  {
-    label: 'Web Application',
-    items: [
-      'All endpoints with injectable parameters',
-      'BaseURLs with expired or invalid TLS certificates',
-      'Secrets discovered in JavaScript files and their source URLs',
-      'BaseURLs missing security headers like X-Frame-Options or CSP',
-    ],
-  },
-  {
-    label: 'Threat Intelligence',
-    items: [
-      'IPs or domains appearing in OTX threat pulses with named adversaries',
-      'Malware samples associated with IPs and the related threat pulses',
-      'External domains discovered during recon and how they were found',
-    ],
-  },
-  {
-    label: 'Attack Chains',
-    items: [
-      'Attack chains that reached exploitation phase',
-      'Chain findings with critical severity and the steps that produced them',
-      'GVM confirmed exploits (ExploitGvm) and their target IPs and CVEs',
-    ],
-  },
+const EXAMPLE_QUERIES: { label: MessageKey; items: MessageKey[] }[] = [
+  { label: 'graph.graphViews.examples.infrastructure', items: ['graph.graphViews.examples.allSubdomainsFourIps', 'graph.graphViews.examples.subdomains443Technologies', 'graph.graphViews.examples.servicesNonStandardPorts', 'graph.graphViews.examples.ipsWithSsh', 'graph.graphViews.examples.cnameSubdomains'] },
+  { label: 'graph.graphViews.examples.vulnerabilitiesCves', items: ['graph.graphViews.examples.criticalVulnerabilitiesPorts', 'graph.graphViews.examples.technologiesKnownCves', 'graph.graphViews.examples.nucleiCriticalHigh', 'graph.graphViews.examples.gvmKevTargets', 'graph.graphViews.examples.cvesCvssOverNine'] },
+  { label: 'graph.graphViews.examples.webApplication', items: ['graph.graphViews.examples.injectableEndpoints', 'graph.graphViews.examples.expiredTlsCertificates', 'graph.graphViews.examples.javascriptSecrets', 'graph.graphViews.examples.missingSecurityHeaders'] },
+  { label: 'graph.graphViews.examples.threatIntelligence', items: ['graph.graphViews.examples.otxThreatPulses', 'graph.graphViews.examples.malwareThreatPulses', 'graph.graphViews.examples.externalDomainsRecon'] },
+  { label: 'graph.graphViews.examples.attackChains', items: ['graph.graphViews.examples.attackChainsExploitation', 'graph.graphViews.examples.criticalChainFindings', 'graph.graphViews.examples.gvmConfirmedExploits'] },
 ]
-
 export function GraphViews({
   projectId,
   userId,
@@ -77,6 +38,7 @@ export function GraphViews({
   onFilterCreated,
   onFilterCreatedAndSelect,
 }: GraphViewsProps) {
+  const { t } = useI18n()
   const {
     createView,
     generateCypher,
@@ -211,9 +173,9 @@ export function GraphViews({
         <div className={styles.leftPanel}>
           <div className={styles.header}>
             <div className={styles.headerLeft}>
-              <h2 className={styles.title}>Surface Shaper</h2>
+              <h2 className={styles.title}>{t('graph.graphViews.title')}</h2>
               <span className={styles.subtitle}>
-                Shape the attack surface in natural language to scope Graph Map, Data Table, and AI agent
+                {t('graph.graphViews.subtitle')}
               </span>
             </div>
           </div>
@@ -221,18 +183,18 @@ export function GraphViews({
           {!modelConfigured && (
             <div className={styles.noLlmBanner}>
               <Sparkles size={14} />
-              <span>Configure an AI model in project settings to shape attack surfaces with natural language.</span>
+              <span>{t('graph.graphViews.configureModel')}</span>
             </div>
           )}
 
           <div className={styles.createForm}>
             <div className={styles.labelRow}>
-              <label className={styles.label}>Describe the attack surface you want to shape</label>
+              <label className={styles.label}>{t('graph.graphViews.describeSurface')}</label>
               <div className={styles.examplesDropdown} ref={dropdownRef}>
                 <button
                   className={styles.examplesToggle}
                   onClick={() => setExamplesOpen(o => !o)}
-                  title="Example queries"
+                  title={t('graph.graphViews.exampleQueries')}
                   disabled={generating}
                 >
                   <ListFilter size={13} />
@@ -241,12 +203,12 @@ export function GraphViews({
                   <div className={styles.examplesMenu}>
                     {EXAMPLE_QUERIES.map((group, gi) => (
                       <div key={gi} className={styles.examplesGroup}>
-                        <span className={styles.examplesGroupLabel}>{group.label}</span>
+                        <span className={styles.examplesGroupLabel}>{t(group.label)}</span>
                         {group.items.map((item, ii) => (
                           <button
                             key={ii}
                             className={styles.examplesItem}
-                            onClick={() => handleExampleClick(item)}
+                            onClick={() => handleExampleClick(t(item))}
                           >
                             {item}
                           </button>
@@ -259,7 +221,7 @@ export function GraphViews({
             </div>
             <textarea
               className={styles.textarea}
-              placeholder="e.g., All IPs with critical vulnerabilities and their open ports"
+              placeholder={t('graph.graphViews.queryPlaceholder')}
               value={nlQuery}
               onChange={e => setNlQuery(e.target.value)}
               rows={3}
@@ -275,12 +237,12 @@ export function GraphViews({
                 {generating ? (
                   <>
                     <Loader2 size={14} className={styles.spin} />
-                    <span>Generating...</span>
+                    <span>{t('graph.graphViews.generating')}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles size={14} />
-                    <span>Generate Cypher</span>
+                    <span>{t('graph.graphViews.generateCypher')}</span>
                   </>
                 )}
               </button>
@@ -291,7 +253,7 @@ export function GraphViews({
                 <span>{previewError}</span>
                 <button className={styles.retryBtn} onClick={handleRegenerate}>
                   <RefreshCw size={12} />
-                  Retry
+                  {t('graph.graphViews.retry')}
                 </button>
               </div>
             )}
@@ -300,10 +262,10 @@ export function GraphViews({
               <>
                 <div className={styles.cypherBlock}>
                   <div className={styles.cypherHeader}>
-                    <label className={styles.label}>Generated Cypher</label>
+                    <label className={styles.label}>{t('graph.graphViews.generatedCypher')}</label>
                     <button className={styles.retryBtn} onClick={handleRegenerate}>
                       <RefreshCw size={12} />
-                      Regenerate
+                      {t('graph.graphViews.regenerate')}
                     </button>
                   </div>
                   <pre className={styles.cypherCode}>{generatedCypher}</pre>
@@ -312,7 +274,7 @@ export function GraphViews({
                 <div className={styles.saveRow}>
                   <input
                     className={styles.nameInput}
-                    placeholder="Surface name"
+                    placeholder={t('graph.graphViews.surfaceName')}
                     value={viewName}
                     onChange={e => setViewName(e.target.value)}
                   />
@@ -326,7 +288,7 @@ export function GraphViews({
                     ) : (
                       <Save size={14} />
                     )}
-                    <span>{saving ? 'Saving...' : 'Save'}</span>
+                    <span>{saving ? t('graph.graphViews.saving') : t('graph.graphViews.save')}</span>
                   </button>
                   <button
                     className={styles.saveSelectBtn}
@@ -338,15 +300,15 @@ export function GraphViews({
                     ) : (
                       <Save size={14} />
                     )}
-                    <span>{saving ? 'Saving...' : 'Save & Select'}</span>
+                    <span>{saving ? t('graph.graphViews.saving') : t('graph.graphViews.saveAndSelect')}</span>
                   </button>
                   <button className={styles.discardBtn} onClick={handleDiscard}>
-                    Discard
+                    {t('graph.graphViews.discard')}
                   </button>
                 </div>
                 {actionError && (
                   <div className={styles.errorBanner} role="alert">
-                    <span>The surface was not saved: {actionError}</span>
+                    <span>{t('graph.graphViews.notSaved').replace('{error}', actionError)}</span>
                   </div>
                 )}
               </>
@@ -358,7 +320,7 @@ export function GraphViews({
         <div className={styles.rightPanel}>
           <div className={styles.previewHeader}>
             <span className={styles.label}>
-              Preview {nodeCount > 0 && `(${nodeCount} nodes)`}
+              {t('graph.graphViews.preview')}{nodeCount > 0 && ` (${nodeCount} ${t('graph.graphViews.nodes')})`}
             </span>
           </div>
           <div ref={canvasRef} className={styles.previewCanvas}>
