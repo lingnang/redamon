@@ -134,7 +134,7 @@ export function UpdateNotification() {
           <Download size={20} className={styles.downloadIcon} />
           <div>
             <p className={styles.versionText}>
-              {t('layout.update.versionAvailable').replace('{latest}', latestVersion).replace('{current}', currentVersion)}
+              {t('layout.update.versionAvailable').replace('{latest}', String(latestVersion ?? '')).replace('{current}', String(currentVersion ?? ''))}
             </p>
           </div>
         </div>
