@@ -243,10 +243,10 @@ export function ReconConfirmModal({
                 <Play size={14} />
                 <span>
                   {!hasExistingData
-                    ? 'Start Recon'
+                    ? t('graph.confirm.startRecon')
                     : scanMode === 'new'
-                      ? 'Save Version & Start'
-                      : 'Discard & Start'}
+                      ? t('graph.confirm.saveVersionStart')
+                      : t('graph.confirm.discardStart')}
                 </span>
               </>
             )}
