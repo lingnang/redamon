@@ -143,11 +143,7 @@ export function ReconConfirmModal({
           <div className={styles.disclaimerContent}>
             <p className={styles.disclaimerTitle}>{t('graph.confirm.authorizationRequired')}</p>
             <p className={styles.disclaimerText}>
-              Reconnaissance actively scans and probes the target system. This operation
-              may trigger security alerts and can be considered intrusive.
-              By proceeding, you confirm that you <strong>own the target</strong> or have{' '}
-              <strong>explicit written permission</strong> from the owner to perform this scan.
-              Unauthorized scanning is illegal and may result in criminal penalties.
+              {t('graph.confirm.reconAuthorization')}
             </p>
           </div>
         </div>
@@ -159,9 +155,7 @@ export function ReconConfirmModal({
               <div className={styles.warningContent}>
                 <p className={styles.warningTitle}>{t('graph.confirm.existingDataFound')}</p>
                 <p className={styles.warningText}>
-                  This project has <strong>{stats.totalNodes}</strong> nodes in the graph database.
-                  The scan rebuilds the live graph from scratch - choose whether to keep the
-                  current graph as a saved version first.
+                  {t('graph.confirm.existingDataDescription').replace('{count}', String(stats.totalNodes))}
                 </p>
                 <div className={styles.stats}>
                   {Object.entries(stats.nodesByType).map(([type, count]) => (
@@ -189,9 +183,7 @@ export function ReconConfirmModal({
                 <span className={styles.modeText}>
                   <span className={styles.modeTitle}>{t('graph.confirm.createVersion')}</span>
                   <span className={styles.modeDesc}>
-                    Save the current graph
-                    {currentVersionLabel ? ` as “${currentVersionLabel}”` : ' as a previous version'},
-                    then scan. You can view, compare and re-activate it later.
+                    {t('graph.confirm.saveVersionDescription').replace('{version}', currentVersionLabel ? `“${currentVersionLabel}”` : t('graph.confirm.previousVersion'))}
                   </span>
                 </span>
               </label>
@@ -212,7 +204,7 @@ export function ReconConfirmModal({
                 <span className={styles.modeText}>
                   <span className={styles.modeTitle}>{t('graph.confirm.overwriteVersion')}</span>
                   <span className={styles.modeDesc}>
-                    Discard the current graph without saving it. This cannot be undone.
+                    {t('graph.confirm.overwriteDescription')}
                   </span>
                 </span>
               </label>
@@ -223,8 +215,7 @@ export function ReconConfirmModal({
           <div className={styles.ready}>
             <p>{t('graph.confirm.noExistingData')}</p>
             <p className={styles.readyNote}>
-              This will scan <strong>{targetDisplay}</strong> and populate the graph database
-              with discovered subdomains, ports, services, and vulnerabilities.
+              {t('graph.confirm.readyDescription').replace('{target}', targetDisplay)}
             </p>
           </div>
         )}
