@@ -501,7 +501,7 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
               </button>
             </div>
             <span className={styles.keyModalHint}>
-              {modalInfo.hint}
+              {t(`projects.toolKeyHint.${keyModal}` as never)}
               {' - '}
               <a href={modalInfo.url} target="_blank" rel="noopener noreferrer">
                 {t('projects.getApiKey')}
