@@ -22,7 +22,7 @@ export function ArmedStatus({ armed, rules, kinds, mode, onTurnOff, busy }: Arme
     <>
       <span className={styles.armed} title={t('graph.nodeFilters.armedHint')}>
         <span className={styles.armedDot} aria-hidden="true" />
-        {t('graph.nodeFilters.activeOnScans').replace('{rules}', String(rules)).replace('{kinds}', String(kinds)).replace('{mode}', mode)}
+        {t('graph.nodeFilters.activeOnScans').replace('{rules}', String(rules)).replace('{kinds}', String(kinds)).replace('{mode}', mode === 'denylist' ? t('graph.nodeFilters.denylistShort') : t('graph.nodeFilters.allowlistShort'))}
       </span>
       <button type="button" className={styles.button} onClick={onTurnOff} disabled={busy}>
         Turn off
