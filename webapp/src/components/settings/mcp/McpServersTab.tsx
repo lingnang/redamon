@@ -201,7 +201,6 @@ function transportIcon(t: Transport) {
   return <Globe size={14} />
 }
 
-const LOAD_FAILED = "Couldn't load your MCP Tool Plugins"
 
 export default function McpServersTab({ userId, onDirtyChange }: Props) {
   const { t: tr } = useI18n()
@@ -239,8 +238,8 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
   // The save is stored even when the agent did not reload it; say so.
   const warnIfNotReloaded = useCallback((body: unknown) => {
     const lines = saveWarningLines(body)
-    if (lines.length) toast.warning(lines.join('\n'), 'Saved, but not live yet')
-  }, [toast])
+    if (lines.length) toast.warning(lines.join('\n'), tr('settings.savedNotLiveYet'))
+  }, [toast, tr])
 
   // Dirty tracking only matters in the edit/add view. Baseline is set when
   // entering that view: an existing server for edit (dirty on any change), or an
@@ -264,7 +263,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       setLoadError(null)
     } catch (e) {
       console.error('load mcp servers', e)
-      setLoadError(failureText(LOAD_FAILED, e))
+      setLoadError(failureText(tr('settings.mcpServersLoadFailed'), e))
     } finally {
       setLoading(false)
     }
@@ -353,7 +352,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         body: JSON.stringify({ server: draft, userId }),
       })
       if (!r.ok) {
-        const err = await readApiError(r, 'The MCP test failed')
+        const err = await readApiError(r, tr('settings.mcpTestFailed'))
         const reentry = reentryOf(err)
         if (reentry) {
           setErrors({ [reentry.field]: reentry.message })
@@ -374,7 +373,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         ok: false,
         elapsed_ms: 0,
         discovered_tools: [],
-        error: toApiError(e, 'The MCP test failed').message,
+        error: toApiError(e, tr('settings.mcpTestFailed')).message,
         warnings: [],
       })
     } finally {
@@ -413,7 +412,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
     try {
       const r = await sendSave(editing)
       if (!r.ok) {
-        const err = await readApiError(r, isNew ? 'Failed to add the MCP Tool Plugin' : 'Failed to update the MCP Tool Plugin')
+        const err = await readApiError(r, isNew ? tr('settings.addMcpPluginFailed') : tr('settings.updateMcpPluginFailed'))
         if (err.code === 'step_up_required') {
           setStepUpOpen(true)
           return
@@ -446,14 +445,14 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
     if (!editing) return
     const r = await sendSave(editing, password)
     // Thrown, the dialog stays open and shows why (a wrong password, a lockout).
-    if (!r.ok) throw await readApiError(r, 'Failed to update the MCP Tool Plugin')
+    if (!r.ok) throw await readApiError(r, tr('settings.updateMcpPluginFailed'))
     await saved(r)
   }
 
   const onDelete = async (serverId: string) => {
     const confirmed = await dangerConfirm(
-      `Delete MCP Tool Plugin '${serverId}'? This cannot be undone.`,
-      'Delete MCP Tool Plugin',
+      tr('settings.deleteMcpPluginConfirm').replace('{name}', serverId),
+      tr('settings.mcpToolPlugins'),
     )
     if (!confirmed) return
     try {
@@ -464,10 +463,10 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         warnIfNotReloaded(await r.json().catch(() => null))
         await load()
       } else {
-        await alertError((await readApiError(r, 'Delete failed')).message, 'Delete MCP Tool Plugin')
+        await alertError((await readApiError(r, tr('settings.deleteMcpPluginFailed'))).message, tr('settings.mcpToolPlugins'))
       }
     } catch (e) {
-      await alertError(toApiError(e, 'Delete failed').message, 'Delete MCP Tool Plugin')
+      await alertError(toApiError(e, tr('settings.deleteMcpPluginFailed')).message, 'Delete MCP Tool Plugin')
     }
   }
 
@@ -479,12 +478,12 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updated),
       })
-      if (!r.ok) throw await readApiError(r, 'the server gave no reason')
+      if (!r.ok) throw await readApiError(r, tr('settings.mcpPluginUpdateFailed'))
       warnIfNotReloaded(await r.json().catch(() => null))
       await load()
     } catch (e) {
       console.error('toggle enabled', e)
-      toast.error(actionFailedText(updated.enabled ? 'Enable' : 'Disable', e))
+      toast.error(actionFailedText(tr(updated.enabled ? 'settings.enable' : 'settings.disable'), e))
     }
   }
 
