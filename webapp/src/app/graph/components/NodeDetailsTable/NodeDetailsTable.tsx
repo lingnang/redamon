@@ -40,6 +40,7 @@ import { HIDDEN_KEYS, getNodeUrl } from '../../utils'
 import { propertyTitle, renderPropertyValue } from '../../utils/renderPropertyValue'
 import { ExpandedRowDetail } from '../DataTable/ExpandedRowDetail'
 import { ExternalLink } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useTableData, type TableRow } from '../../hooks/useTableData'
 import { useNodeDetailsPrefs, tableFilterScope } from '@/hooks/useUserPreferences'
 import { useColumnFilterState } from '../../hooks/useColumnFilterState'
@@ -114,6 +115,7 @@ const advancedFilterFn: FilterFn<TableRow> = (row, columnId, value) => {
 }
 
 export function NodeDetailsTable({ data, isLoading, error, projectId = null }: NodeDetailsTableProps) {
+  const { t } = useI18n()
   // Build full TableRow set (rows + connection maps) using the existing hook.
   const allRows = useTableData(data)
 
@@ -151,11 +153,11 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
   // count columns get fixed keys that can't collide with `prop:*` IDs.
   const FIXED_HIDEABLE = useMemo(
     () => [
-      { storageKey: 'connectionsIn', columnId: 'connectionsIn', label: 'In' },
-      { storageKey: 'connectionsOut', columnId: 'connectionsOut', label: 'Out' },
-      { storageKey: UPDATED_AT_PROP, columnId: UPDATED_AT_COL_ID, label: 'Updated' },
+      { storageKey: 'connectionsIn', columnId: 'connectionsIn', label: t('graph.nodeDetails.in') },
+      { storageKey: 'connectionsOut', columnId: 'connectionsOut', label: t('graph.nodeDetails.out') },
+      { storageKey: UPDATED_AT_PROP, columnId: UPDATED_AT_COL_ID, label: t('graph.nodeDetails.updated') },
     ],
-    [UPDATED_AT_COL_ID]
+    [UPDATED_AT_COL_ID, t]
   )
   const hideableColumns = useMemo(
     () => [
@@ -190,7 +192,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.expandBtn}
             onClick={row.getToggleExpandedHandler()}
             aria-expanded={row.getIsExpanded()}
-            aria-label={row.getIsExpanded() ? 'Collapse row' : 'Expand row'}
+            aria-label={row.getIsExpanded() ? t('graph.nodeDetails.collapseRow') : t('graph.nodeDetails.expandRow')}
           >
             {row.getIsExpanded() ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           </button>
@@ -209,7 +211,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
       }),
       columnHelper.accessor(row => row.node.name, {
         id: NAME_COLUMN_ID,
-        header: 'Name',
+        header: t('graph.nodeDetails.name'),
         size: 320,
         enableHiding: false,
         filterFn: advancedFilterFn,
@@ -250,7 +252,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
     const trailing = [
       columnHelper.accessor(row => row.connectionsIn.length, {
         id: IN_COLUMN_ID,
-        header: 'In',
+        header: t('graph.nodeDetails.in'),
         size: 70,
         filterFn: advancedFilterFn,
         cell: info => {
@@ -264,7 +266,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
       }),
       columnHelper.accessor(row => row.connectionsOut.length, {
         id: OUT_COLUMN_ID,
-        header: 'Out',
+        header: t('graph.nodeDetails.out'),
         size: 70,
         filterFn: advancedFilterFn,
         cell: info => {
@@ -280,7 +282,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
         row => nodeUpdatedAt(row.node.properties),
         {
           id: UPDATED_AT_COL_ID,
-          header: 'Updated',
+          header: t('graph.nodeDetails.updated'),
           size: 150,
           filterFn: advancedFilterFn,
           // Direction-independent: an undated node is unknown, not oldest.
@@ -301,7 +303,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
     ]
 
     return [...leading, ...dynamic, ...trailing]
-  }, [dynamicColumnKeys, UPDATED_AT_COL_ID])
+  }, [dynamicColumnKeys, UPDATED_AT_COL_ID, t])
 
   // -- Search + sorting + expansion ---------------------------------------
   const [globalFilter, setGlobalFilter] = useState('')
@@ -524,7 +526,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
     return (
       <div className={styles.stateContainer}>
         <Loader2 size={32} className={styles.spinner} />
-        <p className={styles.stateText}>Loading graph data...</p>
+        <p className={styles.stateText}>{t('graph.nodeDetails.loading')}</p>
       </div>
     )
   }
@@ -532,7 +534,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
     return (
       <div className={styles.stateContainer}>
         <AlertCircle size={32} className={styles.errorIcon} />
-        <p className={styles.stateText}>Failed to load graph data</p>
+        <p className={styles.stateText}>{t('graph.nodeDetails.loadFailed')}</p>
         <p className={styles.stateSubtext}>{error.message}</p>
       </div>
     )
@@ -541,8 +543,8 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
     return (
       <div className={styles.stateContainer}>
         <Database size={32} className={styles.emptyIcon} />
-        <p className={styles.stateText}>No data yet</p>
-        <p className={styles.stateSubtext}>Run a reconnaissance scan to populate the graph.</p>
+        <p className={styles.stateText}>{t('graph.nodeDetails.noData')}</p>
+        <p className={styles.stateSubtext}>{t('graph.nodeDetails.runRecon')}</p>
       </div>
     )
   }
@@ -560,10 +562,10 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             <input
               type="text"
               className={styles.searchInput}
-              placeholder="Search…"
+              placeholder={t('graph.nodeDetails.search')}
               value={globalFilter}
               onChange={e => searchFor(e.target.value)}
-              aria-label="Search nodes"
+              aria-label={t('graph.nodeDetails.searchNodes')}
             />
           </div>
           <span className={styles.rowCount}>
@@ -576,8 +578,8 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.exportBtn}
             onClick={handleExportCsv}
             disabled={rows.length === 0 || !!exporting}
-            aria-label="Export to CSV"
-            title="Export to CSV"
+            aria-label={t('graph.nodeDetails.exportCsv')}
+            title={t('graph.nodeDetails.exportCsv')}
           >
             {exporting === 'csv'
               ? <Loader2 size={12} className={styles.spinner} />
@@ -588,8 +590,8 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.exportBtn}
             onClick={handleExportJson}
             disabled={rows.length === 0 || !!exporting}
-            aria-label="Export to JSON"
-            title="Export to JSON"
+            aria-label={t('graph.nodeDetails.exportJson')}
+            title={t('graph.nodeDetails.exportJson')}
           >
             {exporting === 'json'
               ? <Loader2 size={12} className={styles.spinner} />
@@ -600,8 +602,8 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.exportBtn}
             onClick={handleExportMarkdown}
             disabled={rows.length === 0 || !!exporting}
-            aria-label="Export to Markdown"
-            title="Export to Markdown"
+            aria-label={t('graph.nodeDetails.exportMarkdown')}
+            title={t('graph.nodeDetails.exportMarkdown')}
           >
             {exporting === 'md'
               ? <Loader2 size={12} className={styles.spinner} />
@@ -618,7 +620,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
               aria-expanded={typeMenuOpen}
             >
               <span className={styles.typeDot} style={{ background: selectedColor }} />
-              <span className={styles.menuButtonLabel}>{selectedNodeType ?? 'Select type'}</span>
+              <span className={styles.menuButtonLabel}>{selectedNodeType ?? t('graph.nodeDetails.selectType')}</span>
               {selectedNodeType && (
                 <span className={styles.menuButtonCount}>
                   {typeCounts.get(selectedNodeType)}
@@ -661,7 +663,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
               aria-expanded={colsMenuOpen}
             >
               <Columns3 size={14} />
-              <span className={styles.menuButtonLabel}>Columns</span>
+              <span className={styles.menuButtonLabel}>{t('graph.nodeDetails.columns')}</span>
               <span className={styles.menuButtonCount}>
                 {visibleHideableCount}/{totalHideableCount}
               </span>
@@ -671,10 +673,10 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
               <div className={styles.dropdownMenu} role="menu">
                 <div className={styles.dropdownActions}>
                   <button className={styles.dropdownActionBtn} onClick={showAllColumns}>
-                    Show all
+                    {t('graph.nodeDetails.showAll')}
                   </button>
                   <button className={styles.dropdownActionBtn} onClick={hideAllColumns}>
-                    Hide all
+                    {t('graph.nodeDetails.hideAll')}
                   </button>
                 </div>
                 <div className={styles.dropdownList}>
@@ -762,8 +764,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             {filteredRowCount === 0 && (
               <tr className={styles.noMatchRow}>
                 <td colSpan={visibleColCount}>
-                  No rows match the current filters. {rows.length} row{rows.length === 1 ? '' : 's'} in{' '}
-                  {selectedNodeType ?? 'this type'}.
+                  {t('graph.nodeDetails.noRowsMatch').replace('{count}', String(rows.length)).replace('{type}', selectedNodeType ?? t('graph.nodeDetails.thisType'))}
                 </td>
               </tr>
             )}
@@ -792,7 +793,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
       {/* Pagination */}
       <div className={styles.pagination}>
         <div className={styles.paginationInfo}>
-          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
+          {t('graph.nodeDetails.pageOf').replace('{page}', String(table.getState().pagination.pageIndex + 1)).replace('{pages}', String(table.getPageCount() || 1))}
           <span className={styles.paginationRows}>({filteredRowCount} rows)</span>
         </div>
         <div className={styles.paginationControls}>
@@ -800,7 +801,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.pageBtn}
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
-            aria-label="First page"
+            aria-label={t('graph.nodeDetails.firstPage')}
           >
             <ChevronsLeft size={14} />
           </button>
@@ -808,7 +809,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.pageBtn}
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            aria-label="Previous page"
+            aria-label={t('graph.nodeDetails.previousPage')}
           >
             <ChevronLeft size={14} />
           </button>
@@ -816,7 +817,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.pageBtn}
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            aria-label="Next page"
+            aria-label={t('graph.nodeDetails.nextPage')}
           >
             <ChevronRight size={14} />
           </button>
@@ -824,7 +825,7 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             className={styles.pageBtn}
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
-            aria-label="Last page"
+            aria-label={t('graph.nodeDetails.lastPage')}
           >
             <ChevronsRight size={14} />
           </button>
@@ -834,11 +835,11 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
             value={table.getState().pagination.pageSize}
             onChange={e => table.setPageSize(Number(e.target.value))}
             className={styles.select}
-            aria-label="Rows per page"
+            aria-label={t('graph.nodeDetails.rowsPerPage')}
           >
             {[10, 25, 50, 100].map(size => (
               <option key={size} value={size}>
-                {size} rows
+                {size} {t('graph.nodeDetails.rows')}
               </option>
             ))}
           </select>
