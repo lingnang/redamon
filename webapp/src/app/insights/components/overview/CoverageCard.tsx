@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import { Radar } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { CoverageCounts } from '@/lib/coverageStamps'
@@ -26,6 +27,7 @@ export function anyUnreachable(p: PipelineStatus | undefined): boolean {
 }
 
 function PipelineLine({ name, st }: { name: string; st: PipelineState | null | undefined }) {
+  const { t } = useI18n()
   const unreachable = (st as { reachable?: boolean } | null)?.reachable === false
   const status = (st as { status?: string } | null)?.status
   const completedAt = (st as { completedAt?: string | null } | null)?.completedAt
@@ -35,28 +37,29 @@ function PipelineLine({ name, st }: { name: string; st: PipelineState | null | u
       <span className={cx('v')}>
         {unreachable ? <span className={cx('status', 'unknown')}>unknown · {(st as { code: string }).code}</span>
           : status ? <span className={cx('status', status)}>{status}{completedAt ? ` · ${ago(completedAt)}` : ''}</span>
-            : <span className={cx('status', 'unknown')}>unknown</span>}
+            : <span className={cx('status', 'unknown')}{t('insights.coverageUnknown')}</span>}
       </span>
     </div>
   )
 }
 
 function CoverageRow({ module, x, c, compact }: { module: string; x: CoverageCounts | undefined; c: ChartColors; compact?: boolean }) {
+  const { t } = useI18n()
   const label = COVERAGE_LABEL[module] ?? module
   if (!x || !x.recorded) {
     return (
       <div className={cx('kv')}>
         <span className={cx('k')}>{label}</span>
-        <span className={cx('v')}><span className={cx('status', 'unknown')}>coverage not recorded</span></span>
+        <span className={cx('v')}><span className={cx('status', 'unknown')}{t('insights.coverageNotRecorded')}</span></span>
       </div>
     )
   }
-  const parts = COVERAGE_PARTS.map(p => ({ label: p.label, value: x[p.key], color: c[p.token] }))
+  const parts = COVERAGE_PARTS.map(p => ({ label: t(p.key === 'complete' ? 'insights.coverageComplete' : p.key === 'no_input' ? 'insights.coverageNoInput' : p.key === 'partial' ? 'insights.coveragePartial' : p.key === 'not_scanned' ? 'insights.coverageNotScanned' : 'insights.coverageFailed'), value: x[p.key], color: c[p.token] }))
   const total = parts.reduce((s, q) => s + q.value, 0)
   return (
     <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border-subtle)' }}>
       <div style={{ display: 'flex', fontSize: 12, marginBottom: 6 }}>
-        <span className={cx('muted')}>{label} · per base URL</span>
+        <span className={cx('muted')}>{label} · {t('insights.perBaseUrl')}</span>
         <span className={cx('num')} style={{ marginLeft: 'auto', fontWeight: 600 }}>{x.complete}/{total}</span>
       </div>
       <SegBar parts={parts} />
@@ -66,10 +69,11 @@ function CoverageRow({ module, x, c, compact }: { module: string; x: CoverageCou
 }
 
 export function ReconGapsList({ gaps }: { gaps: InsightsSummary['reconGaps'] }) {
+  const { t } = useI18n()
   if (!gaps || (!gaps.gaps.length && !gaps.skippedHosts && !gaps.nucleiTruncated)) return null
   return (
     <div style={{ padding: '10px 16px', fontSize: 11.5 }}>
-      <div className={cx('muted')} style={{ marginBottom: 4 }}>What the last recon run could not check</div>
+      <div className={cx('muted')} style={{ marginBottom: 4 }}>{t('insights.reconGaps')}</div>
       {gaps.gaps.map((g, i) => (
         <div key={`${g.source}-${i}`} style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           <span className={cx('mono')} style={{ color: 'var(--text-primary)' }}>{g.source}</span>
@@ -78,10 +82,10 @@ export function ReconGapsList({ gaps }: { gaps: InsightsSummary['reconGaps'] }) 
       ))}
       {gaps.skippedHosts > 0 && (
         <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          {gaps.skippedHosts} hosts skipped as unreachable; their findings were kept, not re-checked
+          {t('insights.skippedUnreachable').replace('{count}', String(gaps.skippedHosts))}
         </div>
       )}
-      {gaps.nucleiTruncated && <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>Nuclei&apos;s target list was cut at its cap</div>}
+      {gaps.nucleiTruncated && <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{t('insights.nucleiTargetCap')}</div>}
     </div>
   )
 }
@@ -89,9 +93,10 @@ export function ReconGapsList({ gaps }: { gaps: InsightsSummary['reconGaps'] }) 
 export function CoverageCard({ s, pipelines, pipelineError, c }: {
   s: InsightsSummary; pipelines: PipelineStatus | undefined; pipelineError: boolean; c: ChartColors
 }) {
+  const { t } = useI18n()
   return (
-    <Card icon={Radar} title="Collection & coverage" sub="Source availability and per-host scan coverage. Unknown is never zero." flush>
-      {pipelineError ? <div className={cx('kv')}><span className={cx('k')}>Collection status</span><span className={cx('v')}><span className={cx('status', 'unknown')}>unknown · could not be read</span></span></div> : (
+    <Card icon={Radar} title={t('insights.collectionCoverage')} sub={t('insights.collectionCoverageSub')} flush>
+      {pipelineError ? <div className={cx('kv')}><span className={cx('k')}>{t('insights.collectionStatus')}</span><span className={cx('v')}><span className={cx('status', 'unknown')}>{t('insights.unknownUnreadable')}</span></span></div> : (
         <>
           <PipelineLine name="Recon" st={pipelines?.recon} />
           <PipelineLine name="GVM" st={pipelines?.gvm} />
@@ -99,7 +104,7 @@ export function CoverageCard({ s, pipelines, pipelineError, c }: {
         </>
       )}
       {s.coverage === null ? (
-        <div className={cx('kv')}><span className={cx('k')}>Coverage</span><span className={cx('v')}><span className={cx('status', 'unknown')}>could not be read</span></span></div>
+        <div className={cx('kv')}><span className={cx('k')}>{t('insights.coverage')}</span><span className={cx('v')}><span className={cx('status', 'unknown')}>{t('insights.couldNotBeRead')}</span></span></div>
       ) : (
         <>
           <CoverageRow module="nuclei" x={s.coverage.nuclei} c={c} compact />
