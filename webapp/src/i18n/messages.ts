@@ -1751,6 +1751,10 @@
     'settings.mcpTokens.muteReview': "Findings this token muted stay muted. Review them in Muted Nodes with the Token filter {prefix}; after a delete the prefix is the only record of which token did it.",
     'settings.mcpTokens.profileChangeConfirm': "Switching to {profile} resets the permissions to that profile's recommendation, discarding the ones you picked by hand.",
     'settings.mcpTokens.profileChangeEditConfirm': "Switching to {profile} resets the permissions to that profile's recommendation. Adding one still asks for your password; removing one does not.",
+    'settings.mcpTokens.changeProfileTitle': 'Change Agent Profile',
+    'settings.mcpTokens.useProfilePermissions': "Use the profile's permissions",
+    'settings.mcpTokens.keepMine': 'Keep mine',
+    'settings.mcpTokens.keepCurrent': 'Keep the current ones'
     'settings.mcpTokens.loadFailed': "Could not load tokens",
     'settings.mcpTokens.saveFailed': "Could not save the token",
     'settings.mcpTokens.createFailed': "Could not create the token",
@@ -5115,6 +5119,11 @@
   },
 
   'zh-CN': {
+    'settings.mcpTokens.changeProfileTitle': '更改 Agent 配置',
+    'settings.mcpTokens.useProfilePermissions': '使用此配置的权限',
+    'settings.mcpTokens.keepMine': '保留我的选择',
+    'settings.mcpTokens.keepCurrent': '保留当前选择'
+
     'settings.mcpTokens.muteReview': "此令牌隐藏的发现会继续保持隐藏。请在“已静音节点”中使用令牌筛选器 {prefix} 查看；删除令牌后，前缀是唯一能识别该令牌的记录。",
     'settings.mcpTokens.profileChangeConfirm': "切换到 {profile} 会将权限重置为该配置的推荐值，并丢弃你手动选择的权限。",
     'settings.mcpTokens.profileChangeEditConfirm': "切换到 {profile} 会将权限重置为该配置的推荐值。增加权限仍需输入密码，移除权限则不需要。",
