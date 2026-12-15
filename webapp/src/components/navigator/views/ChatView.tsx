@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { MessageBubble } from '../MessageBubble'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { ChatMessage } from '../useNavigatorChat'
 import styles from '../Navigator.module.css'
 
@@ -16,6 +17,7 @@ export function ChatView({ messages, onRetry, onOpenAgent, agentAllowed, empty }
   agentAllowed: boolean
   empty: React.ReactNode
 }) {
+  const { t } = useI18n()
   const end = useRef<HTMLDivElement>(null)
   const last = messages.at(-1)
   useEffect(() => {
@@ -43,8 +45,8 @@ export function ChatView({ messages, onRetry, onOpenAgent, agentAllowed, empty }
             />
             {unanswered && (
               <p className={styles.muted}>
-                No answer was saved.
-                {isLast && <>{' '}<button type="button" className={styles.linkButton} onClick={() => onRetry(m.content)}>Retry</button></>}
+                {t('navigator.noAnswerSaved')}
+                {isLast && <>{' '}<button type="button" className={styles.linkButton} onClick={() => onRetry(m.content)}>{t('navigator.retry')}</button></>}
               </p>
             )}
           </div>
