@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryClass } from '@/lib/queryKeys'
 import { Compass, History, MoreHorizontal, Plus, Square, X, Send } from 'lucide-react'
 import { useAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useFeatureModelGate } from '@/components/shared/FeatureModelGate'
 import { IntroView, type IntroVariant } from './views/IntroView'
 import { ChatView } from './views/ChatView'
@@ -91,6 +92,7 @@ export function NavigatorPanel({
   onResizeStart?: (e: React.PointerEvent<HTMLElement>, handle: ResizeHandle) => void
   onResetSize?: () => void
 }) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const { dangerConfirm } = useAlertModal()
   const { ensureFeatureModel } = useFeatureModelGate()
@@ -223,41 +225,41 @@ export function NavigatorPanel({
   const statusError = status.error ? (status.error as Error).message : null
 
   return (
-    <div id={id} role="dialog" aria-modal="false" aria-label="AI Navigator" className={styles.panel} style={style}
+    <div id={id} role="dialog" aria-modal="false" aria-label={t('navigator.panelTitle')} className={styles.panel} style={style}
       data-testid="navigator-panel">
       <header className={styles.header}>
         <Compass size={16} aria-hidden />
-        <span className={styles.title}>AI Navigator</span>
+        <span className={styles.title}>{t('navigator.panelTitle')}</span>
         <span className={styles.projectChip} title={projectName ?? undefined}>
           {status.isLoading ? <span className={styles.spinner} aria-hidden /> : (projectName ?? 'No project')}
         </span>
         <span className={styles.headerSpacer} />
-        <button type="button" className={styles.iconButton} aria-label="History" aria-pressed={view === 'history'}
+        <button type="button" className={styles.iconButton} aria-label={t('navigator.history')} aria-pressed={view === 'history'}
           disabled={!allowed} onClick={() => setView(view === 'history' ? 'chat' : 'history')}><History size={15} /></button>
-        <button type="button" className={styles.iconButton} aria-label="New conversation" disabled={!allowed}
+        <button type="button" className={styles.iconButton} aria-label={t('navigator.newConversation')} disabled={!allowed}
           onClick={newConversation}><Plus size={15} /></button>
         <div className={styles.menuWrap}>
-          <button type="button" className={styles.iconButton} aria-label="More" aria-expanded={menuOpen}
+          <button type="button" className={styles.iconButton} aria-label={t('navigator.more')} aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}><MoreHorizontal size={15} /></button>
           {menuOpen && (
             <div className={styles.menu} role="menu" onMouseLeave={() => setMenuOpen(false)}>
-              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void ensureFeatureModel('navigator', { force: true }) }}>Change model</button>
-              <a role="menuitem" href="/settings?tab=models" onClick={() => setMenuOpen(false)}>Models by feature</a>
-              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onResetPosition() }}>Reset button position</button>
+              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void ensureFeatureModel('navigator', { force: true }) }}>{t('navigator.changeModel')}</button>
+              <a role="menuitem" href="/settings?tab=models" onClick={() => setMenuOpen(false)}>{t('navigator.modelsByFeature')}</a>
+              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onResetPosition() }}>{t('navigator.resetButtonPosition')}</button>
               {onResetSize && (
-                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onResetSize() }}>Reset panel size</button>
+                <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onResetSize() }}>{t('navigator.resetPanelSize')}</button>
               )}
             </div>
           )}
         </div>
-        <button type="button" className={styles.iconButton} aria-label="Close AI Navigator" onClick={onClose}><X size={15} /></button>
+        <button type="button" className={styles.iconButton} aria-label={t('navigator.close')} onClick={onClose}><X size={15} /></button>
       </header>
 
       <div className={styles.body}>
         {statusError && (
           <div className={styles.inlineError}>
             AI Navigator couldn&apos;t load ({statusError}).{' '}
-            <button type="button" className={styles.linkButton} onClick={() => void status.refetch()}>Retry</button>
+            <button type="button" className={styles.linkButton} onClick={() => void status.refetch()}>{t('navigator.retry')}</button>
           </div>
         )}
         {variant && <IntroView variant={variant} agentAllowed={agentAllowed} onOpenAgent={projectId ? onOpenAgent : undefined} />}
@@ -291,10 +293,10 @@ export function NavigatorPanel({
         <div className={styles.errorBar} role="alert">
           {actingAsNoModel ? ACTING_AS_NO_MODEL : errorText}
           {chat.error?.code === 'too_many_threads' && (
-            <button type="button" className={styles.linkButton} onClick={() => setView('history')}>Open History</button>
+            <button type="button" className={styles.linkButton} onClick={() => setView('history')}>{t('navigator.openHistory')}</button>
           )}
           {chat.error?.code === 'thread_full' && (
-            <button type="button" className={styles.linkButton} onClick={newConversation}>New conversation</button>
+            <button type="button" className={styles.linkButton} onClick={newConversation}>{t('navigator.newConversation')}</button>
           )}
           {chat.error?.phase === 'load' && chat.threadId && (
             <button type="button" className={styles.linkButton} onClick={() => void openThread(chat.threadId)}>Retry</button>
@@ -307,7 +309,7 @@ export function NavigatorPanel({
               void fetch(`${api(projectId!)}/threads/${encodeURIComponent(chat.error!.threadId!)}/stop`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
               }).then(() => chat.clearError())
-            }}>Stop it</button>
+            }}>{t('navigator.stopIt')}</button>
           )}
         </div>
       )}
@@ -321,7 +323,7 @@ export function NavigatorPanel({
           rows={2}
           placeholder={!projectId ? 'Select a project first' : 'Ask about RedAmon or this project…'}
           disabled={inputDisabled}
-          aria-label="Message AI Navigator"
+          aria-label={t('navigator.messageInput')}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -331,8 +333,8 @@ export function NavigatorPanel({
           }}
         />
         {chat.streaming
-          ? <button type="button" className={styles.sendButton} aria-label="Stop" onClick={chat.stop}><Square size={14} /></button>
-          : <button type="submit" className={styles.sendButton} aria-label="Send" disabled={inputDisabled || !draft.trim()}><Send size={14} /></button>}
+          ? <button type="button" className={styles.sendButton} aria-label={t('navigator.stop')} onClick={chat.stop}><Square size={14} /></button>
+          : <button type="submit" className={styles.sendButton} aria-label={t('navigator.send')} disabled={inputDisabled || !draft.trim()}><Send size={14} /></button>}
       </form>
 
       {onResizeStart && resizeHandles.map((h) => (
