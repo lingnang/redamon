@@ -180,7 +180,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
           }}
         />
       )}
-      {status.kind === 'loading' && <div className={css.state}}>{t('settings.loading')}</div>}
+      {status.kind === 'loading' && <div className={css.state}>{t('settings.loading')}</div>}
       {status.kind === 'denied' && <div className={css.state} role="alert">{t('settings.cannotUseResources')} {status.text}.</div>}
       {status.kind === 'error' && (
         <div className={css.state} role="alert">
