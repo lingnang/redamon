@@ -42,35 +42,6 @@ export type TableViewMode =
   | 'nodeFilters'
   | 'muted'
 
-const TABLE_MODE_LABELS: Record<TableViewMode, string> = {
-  nodeDetails: 'Node Inspector',
-  all: 'All Nodes',
-  jsRecon: 'JS Recon',
-  aiSurface: 'AI Surface',
-  aiRisk: 'AI Risk (LLM)',
-  killChain: 'Kill-Chain',
-  blastRadius: 'Blast Radius',
-  takeover: 'Takeover',
-  secrets: 'Secrets',
-  netInitAccess: 'Net Init-Access',
-  graphql: 'GraphQL',
-  webInitAccess: 'Web Init-Access',
-  paramMatrix: 'Parameter Matrix',
-  sharedInfra: 'Shared Infra',
-  dnsEmail: 'DNS & Email',
-  threatIntel: 'Threat Intel',
-  jsDepSignals: 'JS Dep Signals',
-  supplyChainSca: 'Supply-Chain SCA',
-  dnsDrift: 'DNS Drift',
-  webCachePoison: 'Web Cache Poisoning',
-  routeExposure: 'Route Exposure',
-  reconDelta: 'Recon Delta',
-  scanSchedule: 'Scans',
-  triage: 'Priority Board',
-  nodeFilters: 'Mute Rules',
-  muted: 'Muted Nodes',
-}
-
 /**
  * Modes that have their own top-level tab, so the table dropdown must NOT also
  * advertise them - it would render a second, identical-looking tab beside the
@@ -113,7 +84,7 @@ const TABLE_MODE_LABEL_KEYS: Record<TableViewMode, MessageKey> = {
   muted: 'graph.viewTabs.mutedNodes',
 }
 
-const TABLE_VIEW_MODES = new Set<string>(Object.keys(TABLE_MODE_LABELS))
+const TABLE_VIEW_MODES = new Set<string>(Object.keys(TABLE_MODE_LABEL_KEYS))
 
 /**
  * Deep links carry the table mode as a raw query param (`/graph?table=aiRisk`),
