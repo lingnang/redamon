@@ -112,7 +112,7 @@ export default function AccountPage() {
       <div className={styles.header}>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{t('account.title')}</h1>
-          <WikiInfoButton target="settingsUsers" title="Open Identity & Access Management wiki page" size={15} />
+          <WikiInfoButton target="settingsUsers" title={t('account.openIamWiki')} size={15} />
         </div>
         <p className={styles.subtitle}>
           {full ? t('account.profileSubtitle') : t('account.changePasswordSubtitle')}
@@ -132,7 +132,7 @@ export default function AccountPage() {
         )}
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           {error && <div className={styles.error} role="alert">{error}</div>}
-          {changed && <div className={styles.success} role="status">Your password was changed.</div>}
+          {changed && <div className={styles.success} role="status">{t('account.passwordChangedSuccess')}</div>}
           <div className={styles.field}>
             <label className={styles.label} htmlFor="account-current-password">{t('account.currentPassword')}</label>
             <input
