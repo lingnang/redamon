@@ -33,6 +33,7 @@ import {
 import styles from '@/components/settings/Settings.module.css'
 import { failureText, saveWarningLines } from '@/components/settings/failureText'
 import { readApiError, toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 
 // ── Egress-guard toggles (mirror scanners/capture_proxy/egress.py). All default true (block).
 type EgressToggleKey =
@@ -117,6 +118,7 @@ const row13 = { display: 'flex', alignItems: 'center', justifyContent: 'space-be
 export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
   isOpen: boolean; onClose: () => void; userId: string | null
 }) {
+  const { t } = useI18n()
   const toast = useToast()
   const alerts = useAlertModal()
   const [s, setS] = useState<CaptureSettings>(DEFAULT_CAPTURE)
@@ -187,14 +189,14 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
       setS((prev) => adoptCanonical(prev, submitted, canonical, keys))
       // A non-admin's capture fields are dropped by the route with a 200.
       if (Array.isArray(body.ignoredFields) && body.ignoredFields.length > 0) {
-        toast.error('Not saved - TrafficMind settings are admin-only')
+        toast.error(t('traffic.settingsAdminOnly'))
         return
       }
-      toast.success('TrafficMind settings applied')
+      toast.success(t('traffic.settingsApplied'))
       const warnings = saveWarningLines(body)
-      if (warnings.length) toast.warning(warnings.join('\n'), 'Saved, but not applied')
+      if (warnings.length) toast.warning(warnings.join('\n'), t('traffic.savedNotApplied'))
     } catch (e) {
-      toast.error(`Not saved - ${toApiError(e, 'the request failed').message}`)
+      toast.error(`Not saved - ${toApiError(e, t('traffic.requestFailed')).message}`)
     } finally {
       setSaving(false)
     }
@@ -214,48 +216,42 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
   }, [s, alerts, onClose])
 
   return (
-    <Modal isOpen={isOpen} onClose={requestClose} size="large" title="TrafficMind settings">
+    <Modal isOpen={isOpen} onClose={requestClose} size="large" title={t('traffic.settingsTitle')}>
       <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '75vh' }}>
         <div style={{ overflowY: 'auto', paddingRight: 6, flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
             <div>
               <p style={{ margin: '0 0 6px', color: 'var(--text-tertiary)', fontSize: 'var(--text-sm, 13px)' }}>
-                Master switch for the TrafficMind capture proxy. Enabling starts the proxy + ingest containers;
-                disabling stops them - the change takes effect when you click <strong>Apply</strong>. Turn capture
-                on/off per project in the matrix below, or from the toggle on the TrafficMind page.{' '}
-                <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/TrafficMind" title="Open TrafficMind wiki page" />
+                {t('traffic.masterSwitchDescription')}{' '}
+                <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/TrafficMind" title={t('traffic.openWiki')} />
               </p>
               <p style={{ margin: '0', color: 'var(--text-tertiary)', fontSize: 'var(--text-sm, 13px)' }}>
-                There is a single
-                shared capture proxy, so the master switch, container config, and egress guard apply to{' '}
-                <strong>every user and every project</strong>. A change here is propagated to all of them, and the
-                last save wins. Only administrators can edit them. (The one exception is the per-project routing
-                matrix at the bottom, which is per-project.)
+                {t('traffic.globalScopeDescription')}
               </p>
             </div>
             <Toggle checked={s.captureProxyEnabled}
-              onChange={(v) => setField('captureProxyEnabled', v)} aria-label="Enable TrafficMind capture" />
+              onChange={(v) => setField('captureProxyEnabled', v)} aria-label={t('traffic.enableCapture')} />
           </div>
 
           {s.captureProxyEnabled && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginTop: 18 }}>
               <label style={label13}>
-                Listen port
+                {t('traffic.listenPort')}
                 <input type="number" className="textInput" value={s.captureProxyPort}
                   onChange={(e) => setField('captureProxyPort', parseInt(e.target.value) || 8888)} />
               </label>
               <label style={label13}>
-                Scope
+                {t('traffic.scope')}
                 <select className="select" value={s.captureProxyScope} onChange={(e) => setField('captureProxyScope', e.target.value)}>
-                  <option value="both">Recon + Agent</option>
-                  <option value="recon">Recon only</option>
-                  <option value="agent">Agent only</option>
+                  <option value="both">{t('traffic.reconAgent')}</option>
+                  <option value="recon">{t('traffic.reconOnly')}</option>
+                  <option value="agent">{t('traffic.agentOnly')}</option>
                 </select>
               </label>
               <label style={label13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  Inline body cap (KB)
-                  <Tooltip content="Text bodies at or under this size are stored INLINE in the database (fast, shown directly in the UI). Larger text and all binary go to disk. This is a DB-vs-disk routing threshold, not a size limit - nothing is dropped by it." position="top" maxWidth={460}>
+                  {t('traffic.inlineBodyCap')}
+                  <Tooltip content="{t('traffic.inlineBodyCapHint')}" position="top" maxWidth={460}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
@@ -264,8 +260,8 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
               </label>
               <label style={label13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  Max store (MB)
-                  <Tooltip content="Hard ceiling: any body larger than this is NOT stored (only its size + sha256 are kept), regardless of family policy. 0 = unlimited. This is the real size cap that keeps multi-MB blobs off disk." position="top" maxWidth={460}>
+                  {t('traffic.maxStore')}
+                  <Tooltip content="{t('traffic.maxStoreHint')}" position="top" maxWidth={460}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
@@ -273,15 +269,15 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                   onChange={(e) => setField('captureProxyMaxStoreMb', Math.max(0, parseInt(e.target.value) || 0))} />
               </label>
               <label style={label13}>
-                Retention (days)
+                {t('traffic.retentionDays')}
                 <input type="number" className="textInput" value={s.captureProxyRetentionDays}
                   onChange={(e) => setField('captureProxyRetentionDays', parseInt(e.target.value) || 14)} />
               </label>
               <label style={label13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  Hosts to ignore for incident matching
+                  {t('traffic.ignoreIncidentHosts')}
                   <Tooltip
-                    content="Captured requests are compared against a catalog of published supply-chain incidents. That catalog legitimately lists OAST / interaction-server providers as indicators, so without this list your own Burp Collaborator callbacks would be flagged on every engagement. Comma-separated; clearing it restores the shipped defaults."
+                    content="{t('traffic.ignoreIncidentHostsHint')}"
                     position="top" maxWidth={460}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
@@ -292,27 +288,27 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
               </label>
               <div style={row13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  Store bodies
-                  <Tooltip content="Master switch. Off = keep only metadata (size + sha256) for every body. On = keep bodies per the direction toggles and family policy below." position="top" maxWidth={420}>
+                  {t('traffic.storeBodies')}
+                  <Tooltip content="{t('traffic.storeBodiesHint')}" position="top" maxWidth={420}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
                 <Toggle checked={s.captureProxyStoreBodies} onChange={(v) => setField('captureProxyStoreBodies', v)} aria-label="Store bodies" />
               </div>
               <div style={row13}>
-                <span>Store request bodies</span>
+                <span>{t('traffic.storeRequestBodies')}</span>
                 <Toggle checked={s.captureProxyStoreReqBodies} onChange={(v) => setField('captureProxyStoreReqBodies', v)} aria-label="Store request bodies" />
               </div>
               <div style={row13}>
-                <span>Store response bodies</span>
+                <span>{t('traffic.storeResponseBodies')}</span>
                 <Toggle checked={s.captureProxyStoreRespBodies} onChange={(v) => setField('captureProxyStoreRespBodies', v)} aria-label="Store response bodies" />
               </div>
               <div style={row13}>
-                <span>Redact secrets</span>
+                <span>{t('traffic.redactSecrets')}</span>
                 <Toggle checked={s.captureProxyRedactSecrets} onChange={(v) => setField('captureProxyRedactSecrets', v)} aria-label="Redact secrets" />
               </div>
               <div style={row13}>
-                <span>Passive detections</span>
+                <span>{t('traffic.passiveDetections')}</span>
                 <Toggle checked={s.captureProxyPassiveDetect} onChange={(v) => setField('captureProxyPassiveDetect', v)} aria-label="Passive detections" />
               </div>
             </div>
@@ -324,13 +320,13 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                 Body storage
                 <Tooltip position="top" maxWidth={460} content={
                   <div style={{ fontSize: 12, lineHeight: 1.45, textAlign: 'left' }}>
-                    <div style={{ marginBottom: 6 }}>Per content-type family, choose where each captured body goes:</div>
+                    <div style={{ marginBottom: 6 }}>{t('traffic.bodyPolicyDescription')}</div>
                     <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                       <thead>
                         <tr>
-                          <th style={{ textAlign: 'left', padding: '2px 8px 4px 0', borderBottom: '1px solid var(--border-default)' }}>Policy</th>
-                          <th style={{ textAlign: 'left', padding: '2px 8px 4px 0', borderBottom: '1px solid var(--border-default)' }}>What&apos;s kept</th>
-                          <th style={{ textAlign: 'left', padding: '2px 0 4px 0', borderBottom: '1px solid var(--border-default)' }}>Bytes</th>
+                          <th style={{ textAlign: 'left', padding: '2px 8px 4px 0', borderBottom: '1px solid var(--border-default)' }}>{t('traffic.policy')}</th>
+                          <th style={{ textAlign: 'left', padding: '2px 8px 4px 0', borderBottom: '1px solid var(--border-default)' }}>{t('traffic.whatsKept')}</th>
+                          <th style={{ textAlign: 'left', padding: '2px 0 4px 0', borderBottom: '1px solid var(--border-default)' }}>{t('traffic.bytes')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -343,18 +339,18 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                         ))}
                       </tbody>
                     </table>
-                    <div style={{ marginTop: 6 }}>The <strong>Max store (MB)</strong> ceiling overrides disk/inline for oversized bodies.</div>
+                    <div style={{ marginTop: 6 }}>{t('traffic.maxStoreOverride')}</div>
                   </div>
                 }>
                   <Info size={14} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                 </Tooltip>
               </h4>
               <p style={{ margin: '0 0 12px', color: 'var(--text-tertiary)', fontSize: 'var(--text-sm, 13px)' }}>
-                Where each body is kept. <strong>Recommended</strong> keeps text/JSON, drops media noise (images, fonts, video), and offloads leak-worthy downloads (documents, archives, binaries) to disk.
+                {t('traffic.bodyStorageDescription')}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, flexWrap: 'wrap' }}>
-                <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>Preset</span>
-                <div className={styles.segmentedControl} role="tablist" aria-label="Body storage preset">
+                <span style={{ color: 'var(--text-tertiary)', fontSize: 12 }}>{t('traffic.preset')}</span>
+                <div className={styles.segmentedControl} role="tablist" aria-label={t('traffic.bodyStoragePreset')}>
                   {BODY_PRESETS.map((preset) => {
                     const active = activeBodyPreset(s.captureProxyBodyRules) === preset.name
                     return (
@@ -367,7 +363,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                   })}
                 </div>
                 {activeBodyPreset(s.captureProxyBodyRules) === null && (
-                  <span style={{ color: 'var(--text-tertiary)', fontSize: 12, fontStyle: 'italic' }}>Custom</span>
+                  <span style={{ color: 'var(--text-tertiary)', fontSize: 12, fontStyle: 'italic' }}>{t('traffic.custom')}</span>
                 )}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
@@ -397,19 +393,19 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
             <div style={{ marginTop: 18, borderTop: '1px solid var(--border-default)', paddingTop: 16 }}>
               <h4 style={{ margin: '0 0 4px', color: 'var(--text-primary)', fontSize: 'var(--text-md, 14px)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 Egress guard
-                <Tooltip content="The egress guard stops the capture proxy becoming an SSRF pivot into RedAmon's internal network. Each condition below is REFUSED (returns 403, nothing forwarded). All default to block; relaxing one lets the proxy reach that class of destination. RedAmon's own service IPs stay blocked via the separate blocked-IPs denylist regardless." position="top" maxWidth={520}>
+                <Tooltip content="{t('traffic.egressGuardHint')}" position="top" maxWidth={520}>
                   <Info size={14} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                 </Tooltip>
               </h4>
               <p style={{ margin: '0 0 12px', color: 'var(--text-tertiary)', fontSize: 'var(--text-sm, 13px)' }}>
-                Which destinations the proxy refuses. Every toggle is <strong>block</strong> by default; turn one off only to deliberately allow that class (e.g. private IPs to reach an internal / lab target on a private Docker network).
+                {t('traffic.egressDescription')}
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
                 {EGRESS_TOGGLES.map((t) => (
                   <div key={t.key} style={row13}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       <span>{t.title}</span>
-                      {t.danger && <span title="Relaxing this has a real security cost" style={{ color: 'var(--danger, #e5484d)', fontSize: 12, lineHeight: 1 }}>⚠</span>}
+                      {t.danger && <span title={t('traffic.securityCost')} style={{ color: 'var(--danger, #e5484d)', fontSize: 12, lineHeight: 1 }}>⚠</span>}
                       <Tooltip content={t.tip} position="top" maxWidth={480}>
                         <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                       </Tooltip>
@@ -427,20 +423,20 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12, borderTop: '1px solid var(--border-default)', paddingTop: 14, marginTop: 6 }}>
           {loadError ? (
             <span role="alert" style={{ marginRight: 'auto', fontSize: 12, color: 'var(--status-error-text)' }}>
-              {loadError}. Apply is off until they load.{' '}
-              <button className="textButton" onClick={load} type="button">Retry</button>
+              {loadError}. {t('traffic.applyDisabledUntilLoaded')}{' '}
+              <button className="textButton" onClick={load} type="button">{t('traffic.retry')}</button>
             </span>
           ) : (
             <span style={{ marginRight: 'auto', fontSize: 12, color: dirty ? 'var(--warning, #e5a54d)' : 'var(--text-tertiary)' }}>
-              {dirty ? '● Unsaved changes' : 'All changes saved'}
+              {dirty ? `● ${t('traffic.unsavedChanges')}` : t('traffic.allChangesSaved')}
             </span>
           )}
           {dirty && (
-            <button className="secondaryButton" onClick={revert} type="button" disabled={saving}>Revert</button>
+            <button className="secondaryButton" onClick={revert} type="button" disabled={saving}>{t('traffic.revert')}</button>
           )}
-          <button className="secondaryButton" onClick={requestClose} type="button">Close</button>
+          <button className="secondaryButton" onClick={requestClose} type="button">{t('traffic.close')}</button>
           <button className="primaryButton" onClick={applyChanges} type="button" disabled={!loaded || !dirty || saving}>
-            {saving ? 'Applying…' : 'Apply'}
+            {saving ? t('traffic.applying') : t('traffic.apply')}
           </button>
         </div>
       </div>
