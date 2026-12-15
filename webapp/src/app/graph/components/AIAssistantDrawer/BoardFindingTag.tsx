@@ -19,7 +19,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 
 export function BoardFindingTag({ item }: { item: BoardFindingItem }) {
   const { t } = useI18n()
-  const href = priorityBoardHref(item.projectId, { finding: item.findingId, label: 'Vulnerability' })
+  const href = priorityBoardHref(item.projectId, { finding: item.findingId, label: t('triage.table.finding') })
   return (
     <div className={styles.tag} data-testid="board-finding-tag">
       {item.proven ? <ShieldCheck size={12} className={styles.icon} /> : <ListChecks size={12} className={styles.icon} />}
