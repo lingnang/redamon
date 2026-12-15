@@ -67,13 +67,11 @@ interface PasswordAsk {
 
 /** The prompt's words: the consent (step 5.6) and the Exploitation step-up (ID-25), one password for both. */
 function passwordAskText(consent: boolean, exploit: boolean, verb: 'share' | 'save', t: (key: string) => string): Pick<PasswordAsk, 'title' | 'message' | 'confirmLabel'> {
-  const message = [consent ? CONSENT_PROMPT : null, exploit ? EXPLOIT_STEP_UP : null, 'Confirm with your password.'].filter(Boolean).join(' ')
-  const action = verb === 'share' ? 'share' : 'save'
+  const message = [consent ? t('sharing.warning.consent') : null, exploit ? t('sharing.warning.exploitStepUp') : null, t('sharing.dialog.passwordConfirm')].filter(Boolean).join(' ')
   return consent
-    ? { title: 'Allow spending your credentials', message, confirmLabel: `Allow and ${action}` }
-    : { title: 'Grant Exploitation & shells', message, confirmLabel: verb === 'share' ? 'Share' : 'Save' }
+    ? { title: t('sharing.dialog.allowCredentials'), message, confirmLabel: verb === 'share' ? t('sharing.dialog.allowAndShare') : t('sharing.dialog.allowAndSave') }
+    : { title: t('sharing.dialog.grantExploit'), message, confirmLabel: verb === 'share' ? t('sharing.dialog.share') : t('sharing.dialog.save') }
 }
-
 /**
  * The share dialog (steps 4.12, 5.14; UI-07, SH-05, SH-20, SH-29, HD-22, ID-25, ID-31; feature document
  * §6.1, §6.4, §6.5): share the project with a person by exact email at a preset (Viewer, Analyst and,
