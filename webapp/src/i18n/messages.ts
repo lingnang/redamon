@@ -4094,6 +4094,8 @@
     'projects.presetAppliedTitle': 'The project still holds the settings produced by loading the "{name}" preset. Changing a setting and saving removes this.',
     'projects.partialReconTitle': 'Partial Recon: {phase}',
     'projects.partialReconRunning': 'Running'
+    'projects.projectNameRequired': 'Project name is required',
+    'projects.validationErrors': 'Validation errors:\n{errors}'
     'projects.loadingWorkflow': "Loading workflow…",
     'projects.checkingLlmProvider': "Checking LLM provider…",
     'projects.createNewProject': "Create New Project",
@@ -5031,6 +5033,9 @@
   },
 
   'zh-CN': {
+    'projects.projectNameRequired': '项目名称为必填项',
+    'projects.validationErrors': '存在以下验证错误：\n{errors}'
+
     'projects.projectChangedElsewhere': '此项目已在另一个窗口中修改；请重新加载后再保存。',
     'projects.skillTogglesChangedElsewhere': '技能开关已被其他位置的保存操作修改；请重新加载后再保存。',
     'projects.staleFieldNotice': '此设置已在其他位置更改。请重新加载项目后重试。',
