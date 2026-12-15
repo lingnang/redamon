@@ -1262,7 +1262,7 @@ function GlobalSettings() {
                 {settingsDirty && <span className={styles.unsavedHint} role="status">{t('settings.unsavedChanges')}</span>}
                 <button className="primaryButton" onClick={saveSettings} disabled={!settingsDirty || settingsSaving}>
                   {settingsSaving && <Loader2 size={14} className={styles.spin} />}
-                  {t('settings.save')} Settings
+                  {t('settings.saveSettings')}
                 </button>
               </>
             )}
@@ -1669,7 +1669,7 @@ function GlobalSettings() {
               onClick={confirmChatSkillUpload}
             >
               {chatSkillUploading ? <Loader2 size={14} className={styles.spin} /> : <Upload size={14} />}
-              Upload
+              {t('settings.upload')}
             </button>
           </>
         }
@@ -1700,7 +1700,7 @@ function GlobalSettings() {
           </span>
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
-          <label className="formLabel">Category</label>
+          <label className="formLabel">{t('settings.category')}</label>
           <select
             className="textInput"
             value={pendingChatSkillCategory}
@@ -1741,7 +1741,7 @@ function GlobalSettings() {
               className="secondaryButton"
               onClick={() => { setEditChatDescModal(false); setEditingChatSkillId(''); setEditingChatSkillDescription('') }}
             >
-              Cancel
+              {t('settings.cancel')}
             </button>
             <button
               className="primaryButton"
@@ -1749,7 +1749,7 @@ function GlobalSettings() {
               onClick={saveEditChatDescription}
             >
               {editChatDescSaving ? <Loader2 size={14} className={styles.spin} /> : <Pencil size={14} />}
-              Save
+              {t('settings.save')}
             </button>
           </>
         }
