@@ -8,6 +8,7 @@ import styles from '../ProjectForm.module.css'
 import { AUTH_TYPES, type AuthProfileMetadata } from '@/lib/authProfile'
 import { RecordingModal } from '@/components/traffic/RecordingModal'
 import { readApiError, toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -21,6 +22,7 @@ interface AuthenticationSectionProps {
 const NEEDS_NAME = new Set(['header', 'apikey'])
 
 export function AuthenticationSection({ projectId, mode }: AuthenticationSectionProps) {
+  const { t } = useI18n()
   const { alertError, alert } = useAlertModal()
   const [isOpen, setIsOpen] = useState(false)
   const [meta, setMeta] = useState<AuthProfileMetadata | null>(null)
@@ -48,7 +50,7 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
     setLoadError(null)
     try {
       const res = await fetch(`/api/projects/${projectId}/auth-profile`)
-      if (!res.ok) throw await readApiError(res, 'Could not load the auth profile')
+      if (!res.ok) throw await readApiError(res, t('projects.authProfileLoadFailed'))
       const { authProfile } = await res.json()
       setMeta(authProfile)
       setAuthType(authProfile?.authType ?? 'none')
@@ -60,11 +62,11 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
       setDirty(false)
     } catch (err) {
       // The empty state below would otherwise read as "no profile set".
-      setLoadError(toApiError(err, 'Could not load the auth profile').message)
+      setLoadError(toApiError(err, t('projects.authProfileLoadFailed')).message)
     } finally {
       setLoading(false)
     }
-  }, [projectId])
+  }, [projectId, t])
 
   useEffect(() => { void load() }, [load])
 
@@ -84,13 +86,13 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
       const res = await fetch(`/api/projects/${projectId}/auth-profile`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       })
-      if (!res.ok) { alertError((await readApiError(res, 'Failed to save the auth profile')).message); return }
+      if (!res.ok) { alertError((await readApiError(res, t('projects.authProfileSaveFailed'))).message); return }
       const json = await res.json()
       setMeta(json.authProfile)
       setAuthValue('')
       setDirty(false)
     } catch (err) {
-      alertError(toApiError(err, 'Failed to save the auth profile').message)
+      alertError(toApiError(err, t('projects.authProfileSaveFailed')).message)
     } finally {
       setSaving(false)
     }
@@ -103,10 +105,10 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ clearValue: true, authType: 'none' }),
       })
-      if (!res.ok) { alertError((await readApiError(res, 'Failed to clear the stored value')).message); return }
+      if (!res.ok) { alertError((await readApiError(res, t('projects.authProfileClearFailed'))).message); return }
       setMeta((await res.json()).authProfile); setAuthType('none'); setAuthValue(''); setDirty(false)
     } catch (err) {
-      alertError(toApiError(err, 'Failed to clear the stored value').message)
+      alertError(toApiError(err, t('projects.authProfileClearFailed')).message)
     }
   }
 
@@ -121,28 +123,28 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [which]: v }),
       })
-      if (!res.ok) { setter(!v); alertError((await readApiError(res, 'Failed to update the toggle')).message); return }
+      if (!res.ok) { setter(!v); alertError((await readApiError(res, t('projects.authProfileToggleFailed'))).message); return }
       setMeta((await res.json()).authProfile)
     } catch (err) {
       setter(!v)
-      alertError(toApiError(err, 'Failed to update the toggle').message)
+      alertError(toApiError(err, t('projects.authProfileToggleFailed')).message)
     }
   }
 
   const valuePlaceholder = meta?.hasValue
-    ? '•••••••••• (a value is set — type to replace it)'
-    : authType === 'basic' ? 'username:password'
-    : authType === 'cookie' ? 'session=…; other=…'
-    : 'the token / header value'
+    ? t('projects.authValueAlreadySetPlaceholder')
+     : authType === 'basic' ? t('projects.authBasicPlaceholder')
+    : authType === 'cookie' ? t('projects.authCookiePlaceholder')
+    : t('projects.authTokenPlaceholder')
 
   return (
     <div className={`${styles.section} ${styles.formSkin}`}>
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <KeyRound size={16} />
-          Authenticated Session
+          {t('projects.authenticatedSession')}
           <WikiInfoButton target="Authenticated-Session-Recording" />
-          {meta?.hasValue && <span className={styles.badgeActive}>{meta.source === 'recorded' ? 'Recorded' : 'Set'}</span>}
+          {meta?.hasValue && <span className={styles.badgeActive}>{meta.source === 'recorded' ? t('projects.recorded') : t('projects.set')}</span>}
         </h2>
         <div className={styles.sectionHeaderRight}>
           <ChevronDown size={16} className={`${styles.sectionIcon} ${isOpen ? styles.sectionIconOpen : ''}`} />
@@ -152,38 +154,33 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            One login identity every recon tool and the agent attach to in-scope
-            requests, so the post-login surface is crawled and tested. The value is
-            <strong> write-only</strong>: it is stored for scanners and the agent but
-            never shown back here. Record it automatically by driving your own browser
-            through the capture proxy, or enter it by hand.
+            {t('projects.authenticatedSessionDescription')}
           </p>
 
           {mode === 'create' || !projectId ? (
-            <p className={styles.fieldHint}>Save the project first, then configure its authenticated session.</p>
+            <p className={styles.fieldHint}>{t('projects.saveProjectBeforeAuth')}</p>
           ) : (
             <>
               {loadError && <p className={styles.inlineError} role="alert">{loadError}</p>}
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Apply this identity to</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.applyIdentityTo')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>Recon pipeline</div>
+                    <div className={styles.toggleLabel}>{t('projects.reconPipeline')}</div>
                     <div className={styles.toggleDescription}>
-                      Crawlers, fuzzers and probes attach the session to in-scope hosts.
+                      {t('projects.authReconDescription')}
                     </div>
                   </div>
-                  <Toggle checked={reconEnabled} onChange={(v) => setGate('reconEnabled', v)} disabled={loading} aria-label="Apply to recon" />
+                  <Toggle checked={reconEnabled} onChange={(v) => setGate('reconEnabled', v)} disabled={loading} aria-label={t('projects.applyToRecon')} />
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>AI agent</div>
+                    <div className={styles.toggleLabel}>{t('projects.aiAgent')}</div>
                     <div className={styles.toggleDescription}>
-                      Replay, browser and curl send logged-in for in-scope hosts. Turn off to
-                      keep agent probing anonymous (e.g. for access-control testing).
+                      {t('projects.authAgentDescription')}
                     </div>
                   </div>
-                  <Toggle checked={agentEnabled} onChange={(v) => setGate('agentEnabled', v)} disabled={loading} aria-label="Apply to agent" />
+                  <Toggle checked={agentEnabled} onChange={(v) => setGate('agentEnabled', v)} disabled={loading} aria-label={t('projects.applyToAgent')} />
                 </div>
               </div>
 
@@ -197,7 +194,7 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
                 </button>
                 {meta && (
                   <p className={styles.fieldHint}>
-                    Current: <strong>{meta.hasValue ? meta.authType : 'none'}</strong>
+                    {t('projects.current')}: <strong>{meta.hasValue ? t(`projects.authType.${meta.authType}` as never) : t('projects.none')}</strong>
                     {meta.hasValue && ` · source ${meta.source} · status ${meta.status}`}
                     {meta.extraHeaderNames.length > 0 && ` · extra: ${meta.extraHeaderNames.join(', ')}`}
                   </p>
@@ -205,19 +202,19 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Manual entry</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.manualEntry')}</h3>
 
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Type</label>
+                  <label className={styles.fieldLabel}>{t('projects.type')}</label>
                   <select className="textInput" value={authType} disabled={loading}
                     onChange={(e) => { setAuthType(e.target.value); markDirty() }}>
-                    {AUTH_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                    {AUTH_TYPES.map(type => <option key={type} value={type}>{t(`projects.authType.${type}` as never)}</option>)}
                   </select>
                 </div>
 
                 {authType !== 'none' && (
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Value</label>
+                    <label className={styles.fieldLabel}>{t('projects.value')}</label>
                     <input type="password" className="textInput" autoComplete="off"
                       value={authValue} placeholder={valuePlaceholder}
                       onChange={(e) => { setAuthValue(e.target.value); markDirty() }} />
@@ -232,7 +229,7 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
 
                 {NEEDS_NAME.has(authType) && (
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Header name</label>
+                    <label className={styles.fieldLabel}>{t('projects.headerName')}</label>
                     <input type="text" className="textInput" value={authHeaderName}
                       placeholder={authType === 'apikey' ? 'X-API-Key' : 'X-Auth-Token'}
                       onChange={(e) => { setAuthHeaderName(e.target.value); markDirty() }} />
@@ -240,22 +237,21 @@ export function AuthenticationSection({ projectId, mode }: AuthenticationSection
                 )}
 
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Scope hosts</label>
+                  <label className={styles.fieldLabel}>{t('projects.scopeHosts')}</label>
                   <input type="text" className="textInput" value={scopeHosts}
-                    placeholder="blank = the project's target hosts"
+                    placeholder={t('projects.scopeHostsPlaceholder')}
                     onChange={(e) => { setScopeHosts(e.target.value); markDirty() }} />
                   <p className={styles.fieldHint}>
                     {/* Plain text, not <code>: global.css pins code to --text-sm,
                         which is larger than the hint and made "*.suffix" tower
                         over the sentence around it. */}
-                    Comma-separated. Auth is attached ONLY to these hosts (exact, *.suffix or CIDR),
-                    never cross-origin. Leave blank to default to the project&apos;s own target hosts.
+                    {t('projects.scopeHostsHint')}
                   </p>
                 </div>
 
                 <button type="button" onClick={save} disabled={!dirty || saving}
                   className={styles.actionButton}>
-                  <Save size={12} /> {saving ? 'Saving…' : 'Save'}
+                  <Save size={12} /> {saving ? t('projects.saving') : t('projects.save')}
                 </button>
               </div>
             </>
