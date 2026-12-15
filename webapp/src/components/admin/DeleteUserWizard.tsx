@@ -332,9 +332,7 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
       {offer ? (
         <div className={styles.offer}>
           <span>
-            Offered to {who(offer.to)}: {offer.status === 'failed'
-              ? `the last attempt failed (${offer.error ?? 'unknown'}); they can accept again`
-              : `waiting for their answer until ${day(offer.expiresAt)}`}.
+            {t('admin.deleteWizard.offerStatus').replace('{who}', who(offer.to, t)).replace('{status}', offer.status === 'failed' ? t('admin.deleteWizard.offerFailed').replace('{error}', offer.error ?? 'unknown') : t('admin.deleteWizard.offerWaiting').replace('{date}', day(offer.expiresAt, locale)))}
           </span>
           <button type="button" className={styles.button} onClick={onWithdraw}>{t('admin.deleteWizard.withdrawOffer')}</button>
         </div>
@@ -343,26 +341,26 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
           <label className={styles.radio}>
             <input type="radio" name={name} value="offer" checked={choice.mode === 'offer'} disabled={!canGive}
               onChange={() => onChoose({ mode: 'offer' })} />
-            Offer it to a collaborator (they accept or decline)
+            {t('admin.deleteWizard.offerToCollaborator')}
           </label>
           {mayForce && (
             <label className={styles.radio}>
               <input type="radio" name={name} value="force" checked={choice.mode === 'force'} disabled={!canGive}
                 onChange={() => onChoose({ mode: 'force' })} />
-              Give it to a collaborator now, without their acceptance (Root)
+              {t('admin.deleteWizard.forceTransfer')}
             </label>
           )}
           <label className={styles.radio}>
             <input type="radio" name={name} value="delete" checked={choice.mode === 'delete'}
               onChange={() => onChoose({ mode: 'delete' })} />
-            Delete it anyway with the account
+            {t('admin.deleteWizard.deleteAnyway')}
           </label>
           {(choice.mode === 'offer' || choice.mode === 'force') && (
             <div className={styles.send}>
               <label htmlFor={selectId} className={styles.label}>{t('admin.deleteWizard.collaborator')}</label>
               <select id={selectId} className={styles.select} value={choice.toUserId} onChange={(e) => onChoose({ toUserId: e.target.value })}>
                 <option value="">{t('admin.deleteWizard.choose')}</option>
-                {active.map((c) => <option key={c.id} value={c.id}>{who(c)}</option>)}
+                {active.map((c) => <option key={c.id} value={c.id}>{who(c, t)}</option>)}
               </select>
               <button type="button" className={styles.button} disabled={!choice.toUserId}
                 onClick={() => onSend(choice.mode as 'offer' | 'force', choice.toUserId)}>
