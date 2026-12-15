@@ -36,7 +36,7 @@ import { TriageDetailPanel, type DetailTarget, type DuplicateTarget, type OpenHi
 import type { OpenChat } from './AgentEvidenceSection'
 import { DispositionChip } from './DispositionChip'
 import {
-  DISPOSITIONS, DISPOSITION_LABELS, readDisposition, type Disposition, type DispositionResult,
+  DISPOSITIONS, readDisposition, type Disposition, type DispositionResult,
 } from '@/lib/triage/disposition'
 import {
   FACTOR_KEYS, FACTOR_NAMES, TIER_LABELS, TIER_ORDER, baseLine, changedFactors,
