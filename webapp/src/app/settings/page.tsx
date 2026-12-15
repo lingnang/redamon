@@ -1202,7 +1202,7 @@ function GlobalSettings() {
                         textTransform: 'uppercase',
                         letterSpacing: '0.03em',
                       }}>
-                        {skill.category}
+                        {(({ general: t('settings.categoryGeneral'), vulnerabilities: t('settings.categoryVulnerabilities'), tooling: t('settings.categoryTooling'), scan_modes: t('settings.categoryScanModes'), frameworks: t('settings.categoryFrameworks'), technologies: t('settings.categoryTechnologies'), protocols: t('settings.categoryProtocols'), coordination: t('settings.categoryCoordination'), cloud: t('settings.categoryCloud'), mobile: t('settings.categoryMobile'), api_security: t('settings.categoryApiSecurity'), wireless: t('settings.categoryWireless'), network: t('settings.categoryNetwork'), active_directory: t('settings.categoryActiveDirectory'), social_engineering: t('settings.categorySocialEngineering'), reporting: t('settings.categoryReporting') } as Record<string, string>)[skill.category] ?? skill.category}
                       </span>
                     )}
                   </div>
@@ -1580,11 +1580,11 @@ function GlobalSettings() {
           {tunnelActingAs ? TUNNEL_ACTING_AS_HINT : canManageTunnels ? TUNNEL_SECTION_HINT_MANAGE : TUNNEL_SECTION_HINT_READ}
         </p>
         {settingsLoading ? (
-          <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> Loading...</div>
+          <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
         ) : settingsLoadError ? (
           <div className={styles.emptyState} role="alert">
             {settingsLoadError}. Saving is off until they load, so nothing stored is overwritten.{' '}
-            <button type="button" className="textButton" onClick={retrySettings}>Retry</button>
+            <button type="button" className="textButton" onClick={retrySettings}>{t('settings.retry')}</button>
           </div>
         ) : !canManageTunnels ? (
           ownTunnelStatus
@@ -1706,22 +1706,22 @@ function GlobalSettings() {
             value={pendingChatSkillCategory}
             onChange={(e) => setPendingChatSkillCategory(e.target.value)}
           >
-            <option value="general">general</option>
-            <option value="vulnerabilities">vulnerabilities</option>
-            <option value="tooling">tooling</option>
+            <option value="general">{t('settings.categoryGeneral')}</option>
+            <option value="vulnerabilities">{t('settings.categoryVulnerabilities')}</option>
+            <option value="tooling">{t('settings.categoryTooling')}</option>
             <option value="scan_modes">scan_modes</option>
-            <option value="frameworks">frameworks</option>
-            <option value="technologies">technologies</option>
-            <option value="protocols">protocols</option>
-            <option value="coordination">coordination</option>
-            <option value="cloud">cloud</option>
-            <option value="mobile">mobile</option>
+            <option value="frameworks">{t('settings.categoryFrameworks')}</option>
+            <option value="technologies">{t('settings.categoryTechnologies')}</option>
+            <option value="protocols">{t('settings.categoryProtocols')}</option>
+            <option value="coordination">{t('settings.categoryCoordination')}</option>
+            <option value="cloud">{t('settings.categoryCloud')}</option>
+            <option value="mobile">{t('settings.categoryMobile')}</option>
             <option value="api_security">api_security</option>
-            <option value="wireless">wireless</option>
-            <option value="network">network</option>
+            <option value="wireless">{t('settings.categoryWireless')}</option>
+            <option value="network">{t('settings.categoryNetwork')}</option>
             <option value="active_directory">active_directory</option>
             <option value="social_engineering">social_engineering</option>
-            <option value="reporting">reporting</option>
+            <option value="reporting">{t('settings.categoryReporting')}</option>
           </select>
           <span className="formHint">
             {t('settings.categorizeSkillHint')}
