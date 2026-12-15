@@ -31,9 +31,9 @@ interface Props {
   onDeleted: () => void
 }
 
-const who = (p: DeletionPerson | null | undefined) => (p ? p.name || p.email || p.id : 'someone')
-const day = (iso: string) => new Date(iso).toLocaleDateString()
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+const who = (p: DeletionPerson | null | undefined, t: ReturnType<typeof useI18n>['t']) => (p ? p.name || p.email || p.id : t('admin.deleteWizard.someone'))
+const day = (iso: string, locale: string) => new Date(iso).toLocaleDateString(locale)
+const count = (n: number, noun: string, t: ReturnType<typeof useI18n>['t']) => t(`admin.deleteWizard.count.${noun}.${n === 1 ? 'one' : 'many'}` as Parameters<typeof t>[0]).replace('{count}', String(n))
 
 /**
  * Deleting an account (step 5.13; SH-16, SH-17): the deletion plan says what the deletion does, and each
@@ -111,10 +111,10 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
       ...(password ? { stepUpPassword: password } : {}),
     })
     setStatus(pending.kind === 'offer'
-      ? `${project.name} was offered to ${who(recipient)}. The account can be deleted once they accept, or once you choose otherwise.`
+      ? t('admin.deleteWizard.offerSent').replace('{project}', project.name).replace('{who}', who(recipient, t))
       : pending.kind === 'force'
-        ? `${project.name} now belongs to ${who(recipient)}.`
-        : `The offer of ${project.name} was withdrawn.`)
+        ? t('admin.deleteWizard.transferDone').replace('{project}', project.name).replace('{who}', who(recipient, t))
+        : t('admin.deleteWizard.offerWithdrawn').replace('{project}', project.name))
     setActionError('')
     await load()
   }
@@ -124,7 +124,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
       setPending({ kind: 'cancel', project })
       return
     }
-    const ok = await confirm(`Withdraw the offer of ${project.name} to ${who(project.offer?.to)}?`, 'Withdraw the offer', { confirmLabel: 'Withdraw' })
+    const ok = await confirm(t('admin.deleteWizard.withdrawConfirm').replace('{project}', project.name).replace('{who}', who(project.offer?.to, t)), t('admin.deleteWizard.withdrawOffer'), { confirmLabel: t('admin.deleteWizard.withdraw') })
     if (!ok) return
     try {
       await act({ action: 'cancel', projectId: project.id })
@@ -132,7 +132,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
       setActionError('')
       await load()
     } catch (err) {
-      setActionError(errorMessage(err, 'The offer could not be withdrawn'))
+      setActionError(errorMessage(err, t('admin.deleteWizard.withdrawFailed')))
     }
   }
 
@@ -256,7 +256,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
                   : (
                     <ul className={styles.list}>
                       {plan.memberships.map((m) => (
-                        <li key={m.project.id}>{m.project.name} <span className={styles.hint}>(owned by {who(m.owner)}, {m.access === 'write' ? 'Read + Write' : 'Read'}): ends with the account</span></li>
+                        <li key={m.project.id}>{m.project.name} <span className={styles.hint}>({t('admin.deleteWizard.ownedBy')} {who(m.owner, t)}, {m.access === 'write' ? t('admin.deleteWizard.readWrite') : t('admin.deleteWizard.read')}): {t('admin.deleteWizard.endsWithAccount')}</span></li>
                       ))}
                     </ul>
                   )}
@@ -265,13 +265,12 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
               <section aria-labelledby="del-also">
                 <h3 id="del-also" className={styles.heading}>{t('admin.deleteWizard.also')}</h3>
                 <ul className={styles.list}>
-                  <li>{plural(plan.conversationsReassigned, 'conversation')} in other people&apos;s projects stay there, with their project&apos;s owner.</li>
+                  <li>{t('admin.deleteWizard.reassignedConversations').replace('{count}', count(plan.conversationsReassigned, 'conversation', t))}</li>
                   <li>
-                    {plan.liveWork.agentRuns === null ? 'Agent runs (the agent could not say how many)' : plural(plan.liveWork.agentRuns, 'agent run')} stopped,{' '}
-                    {plural(plan.liveWork.queuedScans, 'queued scan')} cancelled, {plural(plan.liveWork.schedules, 'schedule')} paused.
+                    {t('admin.deleteWizard.liveWorkSummary').replace('{agentRuns}', plan.liveWork.agentRuns === null ? t('admin.deleteWizard.agentRunsUnknown') : count(plan.liveWork.agentRuns, 'agentRun', t)).replace('{queuedScans}', count(plan.liveWork.queuedScans, 'queuedScan', t)).replace('{schedules}', count(plan.liveWork.schedules, 'schedule', t))}
                   </li>
-                  <li>{plural(plan.endsWithAccount.mcpTokens, 'MCP token')} and {plural(plan.endsWithAccount.deviceSessions, 'device session')} end with the account.</li>
-                  <li>{plural(plan.endsWithAccount.nucleiTemplates, 'own Nuclei template')} move to you.</li>
+                  <li>{t('admin.deleteWizard.tokensAndSessions').replace('{tokens}', count(plan.endsWithAccount.mcpTokens, 'mcpToken', t)).replace('{sessions}', count(plan.endsWithAccount.deviceSessions, 'deviceSession', t))}</li>
+                  <li>{t('admin.deleteWizard.templatesMove').replace('{count}', count(plan.endsWithAccount.nucleiTemplates, 'nucleiTemplate', t))}</li>
                   <li>{t('admin.deleteWizard.aiNavigatorDeleted')}</li>
                   <li>{t('admin.deleteWizard.auditRecorded')}</li>
                 </ul>
@@ -317,7 +316,7 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
   onSend: (kind: 'offer' | 'force', toUserId: string) => void
   onWithdraw: () => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const active = project.collaborators.filter((c) => c.active)
   const canGive = transfersAvailable && active.length > 0
   const name = `del-choice-${project.id}`
@@ -327,7 +326,7 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
     <fieldset className={styles.project}>
       <legend className={styles.legend}>{project.name}</legend>
       <p className={styles.hint}>
-        {t('admin.deleteWizard.sharedWith')} {project.collaborators.map((c) => `${who(c)}${c.active ? '' : ` (${t('admin.deleteWizard.inactive')})`}`).join(', ')}
+        {t('admin.deleteWizard.sharedWith')} {project.collaborators.map((c) => `${who(c, t)}${c.active ? '' : ` (${t('admin.deleteWizard.inactive')})`}`).join(', ')}
       </p>
       {project.running && <p className={styles.hint}>{t('admin.deleteWizard.runningWait').replace('{running}', project.running)}</p>}
       {offer ? (
