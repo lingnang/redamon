@@ -21,6 +21,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface HistoricResolution {
   address: string | null
@@ -97,6 +98,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const DnsDriftTable = memo(function DnsDriftTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<DnsDriftRow>('dnsDrift', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -141,11 +143,11 @@ export const DnsDriftTable = memo(function DnsDriftTable({ projectId }: Props) {
 
   return (
     <RedZoneTableShell
-      title="Historic DNS Drift & Orphaned Asset Watch"
+      title={t('graph.redZone.dnsDrift.title')}
       meta={rows.length ? `${rows.length} domain${rows.length === 1 ? '' : 's'} with drift signal` : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search domain, ASN, country, external, dangling sub..."
+      searchPlaceholder={t('graph.redZone.dnsDrift.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -153,20 +155,20 @@ export const DnsDriftTable = memo(function DnsDriftTable({ projectId }: Props) {
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No historic DNS drift or external-domain sightings yet. Enable OTX / passive-DNS enrichment to populate."
+      emptyLabel={t('graph.redZone.dnsDrift.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Domain</th>
-            <th>Historic IPs</th>
-            <th>Current IPs</th>
-            <th>ASN drift</th>
-            <th>Country drift</th>
-            <th>Last hist. seen</th>
-            <th>External sightings</th>
-            <th>Dangling subs</th>
+            <th>{t('graph.redZone.dnsDrift.header1')}</th>
+            <th>{t('graph.redZone.dnsDrift.header2')}</th>
+            <th>{t('graph.redZone.dnsDrift.header3')}</th>
+            <th>{t('graph.redZone.dnsDrift.header4')}</th>
+            <th>{t('graph.redZone.dnsDrift.header5')}</th>
+            <th>{t('graph.redZone.dnsDrift.header6')}</th>
+            <th>{t('graph.redZone.dnsDrift.header7')}</th>
+            <th>{t('graph.redZone.dnsDrift.header8')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
