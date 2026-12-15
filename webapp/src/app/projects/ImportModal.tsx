@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { Upload, Loader2, CheckCircle, AlertCircle, FileArchive } from 'lucide-react'
 import { useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { IMPORT_MAX_UPLOAD_LABEL } from '@/app/api/projects/import/limits'
 import styles from './page.module.css'
@@ -35,6 +36,7 @@ interface ImportModalProps {
 
 export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalProps) {
   const toast = useToast()
+  const { t } = useI18n()
   const [file, setFile] = useState<File | null>(null)
   const [status, setStatus] = useState<'idle' | 'uploading' | 'success' | 'error'>('idle')
   const [result, setResult] = useState<ImportResult | null>(null)
@@ -67,16 +69,16 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
         body: formData,
       })
 
-      if (!res.ok) throw await readApiError(res, 'Import failed')
+      if (!res.ok) throw await readApiError(res, t('projects.importFailed'))
       const data: ImportResult = await res.json()
       setResult(data)
       setStatus('success')
-      toast.success('Project imported')
+      toast.success(t('projects.importedToast'))
       onSuccess()
     } catch (err) {
-      setErrorMessage(toApiError(err, 'Import failed').message)
+      setErrorMessage(toApiError(err, t('projects.importFailed')).message)
       setStatus('error')
-      toast.error('Import failed')
+      toast.error(t('projects.importFailedToast'))
     }
   }
 
@@ -91,12 +93,12 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
   return (
     <div className={styles.modalOverlay} onClick={handleClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <h2 className={styles.modalTitle}>Import Project</h2>
+        <h2 className={styles.modalTitle}>{t('projects.importTitle')}</h2>
 
         {status === 'idle' && (
           <form onSubmit={handleSubmit}>
             <div className="formGroup">
-              <label className="formLabel">Project Backup File</label>
+              <label className="formLabel">{t('projects.backupFile')}</label>
               <div
                 style={{
                   border: '2px dashed var(--border-default)',
@@ -116,7 +118,7 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
                 ) : (
                   <div style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
                     <Upload size={24} style={{ margin: '0 auto var(--space-2)', display: 'block' }} />
-                    Click to select a RedAmon export ZIP file
+                    {t('projects.selectExportZip')}
                   </div>
                 )}
                 <input
@@ -128,7 +130,7 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
                 />
               </div>
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: 'var(--space-1)' }}>
-                The project will be created under the currently selected user. Archives up to {IMPORT_MAX_UPLOAD_LABEL}.
+                {t('projects.importUnderCurrentUser').replace('{size}', IMPORT_MAX_UPLOAD_LABEL)}
               </p>
             </div>
             <div className={styles.modalActions}>
@@ -137,7 +139,7 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
                 className="secondaryButton"
                 onClick={handleClose}
               >
-                Cancel
+                {t('projects.cancel')}
               </button>
               <button
                 type="submit"
@@ -145,7 +147,7 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
                 disabled={!file}
               >
                 <Upload size={14} />
-                Import
+                {t('projects.import')}
               </button>
             </div>
           </form>
@@ -155,10 +157,10 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
           <div style={{ textAlign: 'center', padding: 'var(--space-4)' }}>
             <Loader2 size={32} style={{ animation: 'spin 1s linear infinite', margin: '0 auto var(--space-3)', display: 'block' }} />
             <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-              Importing project data...
+              {t('projects.importingData')}
             </p>
             <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
-              This may take a moment for large projects.
+              {t('projects.largeImportHint')}
             </p>
           </div>
         )}
@@ -167,10 +169,10 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--success)' }}>
               <CheckCircle size={20} />
-              <span style={{ fontWeight: 'var(--font-semibold)' }}>Import Successful</span>
+              <span style={{ fontWeight: 'var(--font-semibold)' }}>{t('projects.importSuccessful')}</span>
             </div>
             <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', margin: 0 }}>
-              Project &quot;{result.projectName}&quot; has been restored.
+              {t('projects.restoredProject').replace('{name}', result.projectName)}
             </p>
             <div style={{
               fontSize: 'var(--text-xs)',
@@ -182,13 +184,13 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
               gridTemplateColumns: '1fr 1fr',
               gap: 'var(--space-1)',
             }}>
-              <span>Conversations: {result.stats.conversations}</span>
-              <span>Messages: {result.stats.messages}</span>
-              <span>Remediations: {result.stats.remediations}</span>
-              <span>Reports: {result.stats.reports}</span>
-              <span>Graph Nodes: {result.stats.neo4jNodes}</span>
-              <span>Relationships: {result.stats.neo4jRelationships}</span>
-              <span>Artifacts: {result.stats.artifacts}</span>
+              <span>{t('projects.conversations')}: {result.stats.conversations}</span>
+              <span>{t('projects.messages')}: {result.stats.messages}</span>
+              <span>{t('projects.remediations')}: {result.stats.remediations}</span>
+              <span>{t('projects.reports')}: {result.stats.reports}</span>
+              <span>{t('projects.graphNodes')}: {result.stats.neo4jNodes}</span>
+              <span>{t('projects.relationships')}: {result.stats.neo4jRelationships}</span>
+              <span>{t('projects.artifacts')}: {result.stats.artifacts}</span>
             </div>
             {result.warnings && result.warnings.length > 0 && (
               <ul style={{ fontSize: 'var(--text-xs)', color: 'var(--status-warning-text)', margin: 0, paddingLeft: 'var(--space-4)' }}>
@@ -197,7 +199,7 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
             )}
             <div className={styles.modalActions}>
               <button className="primaryButton" onClick={handleClose}>
-                Done
+                {t('projects.done')}
               </button>
             </div>
           </div>
@@ -207,17 +209,17 @@ export function ImportModal({ isOpen, userId, onClose, onSuccess }: ImportModalP
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--danger)' }}>
               <AlertCircle size={20} />
-              <span style={{ fontWeight: 'var(--font-semibold)' }}>Import Failed</span>
+              <span style={{ fontWeight: 'var(--font-semibold)' }}>{t('projects.importFailed')}</span>
             </div>
             <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', margin: 0 }}>
               {errorMessage}
             </p>
             <div className={styles.modalActions}>
               <button className="secondaryButton" onClick={handleClose}>
-                Close
+                {t('projects.close')}
               </button>
               <button className="primaryButton" onClick={() => { setStatus('idle'); setErrorMessage('') }}>
-                Try Again
+                {t('projects.tryAgain')}
               </button>
             </div>
           </div>
