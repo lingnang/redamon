@@ -50,6 +50,7 @@ import { MINIMAL_DEFAULTS, NEW_PROJECT_DEFAULTS } from './formDefaults'
 import { ReconLogsDrawer } from '@/app/graph/components/ReconLogsDrawer'
 import { PartialReconBadges } from '@/components/PartialReconBadges'
 import styles from './ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 import {
   TargetSection, AuthenticationSection, ScanModulesSection, NaabuSection, MasscanSection,
@@ -97,9 +98,14 @@ import { STALE_FIELD_NOTICE, saveProjectFields } from '@/lib/projectFieldSave'
 import { shareSecretFields } from '@/lib/reconSettings/registry'
 import { ChunkFailed, loadChunk, type ChunkFailedProps, type ChunkFallback } from '@/components/ui/LazyChunk/LazyChunk'
 
+function WorkflowLoading() {
+  const { t } = useI18n()
+  return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('projects.loadingWorkflow')}</div>
+}
+
 const WorkflowView = dynamic(
   () => import('./WorkflowView/WorkflowView').then(m => ({ default: m.WorkflowView })),
-  { ssr: false, loading: () => <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>Loading workflow...</div> }
+  { ssr: false, loading: WorkflowLoading }
 )
 
 /** A dialog whose code did not load says so where it would have opened, with its Retry. */
@@ -431,6 +437,7 @@ export function ProjectForm({
   projectIdFromRoute,
   activityHref,
 }: ProjectFormProps) {
+  const { t: tr } = useI18n()
   const { alertError, alertWarning, confirm: confirmModal, dangerConfirm } = useAlertModal()
   const toast = useToast()
   const router = useRouter()
@@ -438,6 +445,14 @@ export function ProjectForm({
   // Saves a loaded preset. The mutation (not a bare fetch) so the cached project
   // is invalidated and a later visit is not seeded with the pre-preset settings.
   const presetSaveMutation = useUpdateProject()
+  const tabLabels: Record<string, string> = {
+    preset: tr('projects.tab.preset'), target: tr('projects.tab.target'), discovery: tr('projects.tab.discovery'), port: tr('projects.tab.port'),
+    http: tr('projects.tab.http'), resource: tr('projects.tab.resource'), jsrecon: tr('projects.tab.jsrecon'), vuln: tr('projects.tab.vuln'),
+    cve: tr('projects.tab.cve'), security: tr('projects.tab.security'), integrations: tr('projects.tab.integrations'), roe: tr('projects.tab.roe'),
+    agent: tr('projects.tab.agent'), toolmatrix: tr('projects.tab.toolmatrix'), attack: tr('projects.tab.attack'), sourcecode: tr('projects.tab.sourcecode'),
+    cypherfix: tr('projects.tab.cypherfix'), logging: tr('projects.tab.logging'),
+  }
+  const groupLabel = (label: string) => label === 'Recon Pipeline' ? tr('projects.group.recon') : label === 'Scope' ? tr('projects.group.scope') : label === 'AI Agent' ? tr('projects.group.aiAgent') : label === 'Remediation' ? tr('projects.group.remediation') : label === 'Logs' ? tr('projects.group.logs') : label
   const [activeTab, setActiveTab] = useState<TabId>('target')
   const [viewMode, setViewMode] = useState<'tabs' | 'workflow'>('workflow')
   // A section anchor waiting to be scrolled to, e.g. arriving from an Other
@@ -1510,7 +1525,7 @@ export function ProjectForm({
     return (
       <div className={styles.loadingContainer}>
         <Loader2 size={24} className={styles.spinner} />
-        <p>Checking LLM provider...</p>
+        <p>{tr('projects.checkingLlmProvider')}</p>
       </div>
     )
   }
@@ -1541,10 +1556,10 @@ export function ProjectForm({
     <form onSubmit={handleSubmit} className={styles.form}>
       <div className={styles.header}>
         <h1 className={styles.title}>
-          {mode === 'create' ? 'Create New Project' : 'Project Settings'}
+          {mode === 'create' ? tr('projects.createNewProject') : tr('projects.projectSettings')}
           <WikiInfoButton
             target={mode === 'create' ? 'projectsNew' : 'projectSettings'}
-            title={mode === 'create' ? 'Open Creating a Project wiki page' : 'Open Project Settings Reference wiki page'}
+            title={mode === 'create' ? tr('projects.openCreateProjectWiki') : tr('projects.openProjectSettingsWiki')}
           />
         </h1>
         <div className={styles.actions}>
@@ -1555,14 +1570,14 @@ export function ProjectForm({
                 className={`reconStartButton${isReconBusy ? ' reconStartButtonActive' : ''}`}
                 onClick={() => guardedNavigate(() => router.push(isReconBusy ? `/graph?project=${projectId}&openlogs=recon` : `/graph?project=${projectId}&autostart=true`))}
                 disabled={isSubmitting || runningPartialToolIds.size > 0 || (!isReconBusy && !!reconStartRefusal)}
-                title={!isReconBusy && reconStartRefusal ? reconStartRefusal : runningPartialToolIds.size > 0 ? 'Partial recon is running -- stop it first' : isReconRunning ? 'Recon is running -- click to view progress' : isReconPaused ? 'Recon is paused -- click to view' : reconStatusError ? `${reconStatusError} -- a recon may be running; the graph page shows it` : 'Navigate to the graph page and start the full recon pipeline'}
+                title={!isReconBusy && reconStartRefusal ? reconStartRefusal : runningPartialToolIds.size > 0 ? tr('projects.partialReconRunningStopFirst') : isReconRunning ? tr('projects.reconRunningViewProgress') : isReconPaused ? tr('projects.reconPausedView') : reconStatusError ? `${reconStatusError} -- a recon may be running; the graph page shows it` : tr('projects.startFullReconPipeline')}
               >
                 {isReconRunning ? (
                   <Loader2 size={14} className={styles.spinner} />
                 ) : (
                   <Play size={14} />
                 )}
-                {isReconRunning ? 'Running...' : isReconPaused ? 'Paused' : 'Start Recon Pipeline'}
+                {isReconRunning ? tr('projects.running') : isReconPaused ? tr('projects.paused') : tr('projects.startReconPipeline')}
               </button>
 
               <ScanActions scans={scans} stealthMode={formData.stealthMode} />
@@ -1584,10 +1599,10 @@ export function ProjectForm({
               className="secondaryButton"
               onClick={() => guardedNavigate(onCancel)}
               disabled={isSubmitting}
-              title="Discard all unsaved changes and return to the previous page"
+              title={tr('projects.discardUnsavedChanges')}
             >
               <X size={14} />
-              Cancel
+              {tr('projects.cancel')}
             </button>
           )}
           <button
@@ -1595,20 +1610,20 @@ export function ProjectForm({
             className="secondaryButton"
             onClick={() => setIsUserPresetDrawerOpen(true)}
             disabled={isSubmitting || isLoadingDefaults || !!presetRefusal}
-            title={presetRefusal ?? "Replace this project's settings with a saved preset. Asks first, and saves the project straight away. The target, RoE, uploaded files and credentials are kept"}
+            title={presetRefusal ?? tr('projects.loadPresetHint')}
           >
             <FolderOpen size={14} />
-            Load Preset
+            {tr('projects.loadPreset')}
           </button>
           <button
             type="button"
             className="secondaryButton"
             onClick={() => setIsSavePresetModalOpen(true)}
             disabled={isSubmitting || isLoadingDefaults}
-            title="Save every project setting as a reusable preset. Not included: the name, the target and scope, the RoE, uploaded files and credentials"
+            title={tr('projects.savePresetHint')}
           >
             <Bookmark size={14} />
-            Save as Preset
+            {tr('projects.saveAsPreset')}
           </button>
           {mode === 'edit' && projectId && (
             <button
@@ -1616,10 +1631,10 @@ export function ProjectForm({
               className="secondaryButton"
               onClick={() => void exportProject()}
               disabled={isExporting || !!exportRefusal}
-              title={exportRefusal ?? "Download a full project backup as a ZIP file including settings, conversations, graph data, reports, and artifacts"}
+              title={exportRefusal ?? tr('projects.exportProjectHint')}
             >
               {isExporting ? <Loader2 size={14} className={styles.spinner} /> : <Download size={14} />}
-              {isExporting ? 'Exporting...' : 'Export'}
+              {isExporting ? tr('projects.exporting') : tr('projects.export')}
             </button>
           )}
           {mode === 'edit' && activityHref && (
@@ -1627,10 +1642,10 @@ export function ProjectForm({
               type="button"
               className="secondaryButton"
               onClick={() => guardedNavigate(() => router.push(activityHref))}
-              title="Who did what on this project: shares, admin oversight, scans, settings changes"
+              title={tr('projects.projectActivityHint')}
             >
               <History size={14} />
-              Activity
+              {tr('projects.activity')}
             </button>
           )}
           <button
@@ -1638,17 +1653,17 @@ export function ProjectForm({
             className="primaryButton"
             disabled={!canSubmit || !isDirty || readOnly}
             aria-describedby={saveBlockedReason ? 'project-save-blocked' : undefined}
-            title={readOnlyText ?? saveBlockedReason ?? (mode === 'create' ? 'Create the project with the current settings and start working' : !isDirty ? 'No unsaved changes' : 'Save all changes to the project settings')}
+            title={readOnlyText ?? saveBlockedReason ?? (mode === 'create' ? tr('projects.createProjectWithSettings') : !isDirty ? tr('projects.noUnsavedChanges') : tr('projects.saveAllProjectSettings'))}
           >
             {isLoadingDefaults ? (
               <>
                 <Loader2 size={14} className={styles.spinner} />
-                Loading...
+                {tr('projects.loading')}
               </>
             ) : (
               <>
                 <Save size={14} />
-                {isSubmitting ? 'Saving...' : mode === 'edit' ? 'Update Settings' : 'Save Project'}
+                {isSubmitting ? tr('projects.saving') : mode === 'edit' ? tr('projects.updateSettings') : tr('projects.saveProject')}
               </>
             )}
           </button>
@@ -1669,7 +1684,7 @@ export function ProjectForm({
       {defaultsWarning && (
         <div className={`${styles.callout} ${styles.calloutWarning}`} role="alert" data-testid="defaults-warning">
           <span>
-            <strong>The recon defaults could not be loaded, so this form starts from built-in fallbacks.</strong>{' '}
+            <strong>{tr('projects.reconDefaultsFallback')}</strong>{' '}
             {defaultsWarning}
           </span>
         </div>
@@ -1679,7 +1694,7 @@ export function ProjectForm({
       {isLoadingDefaults ? (
         <div className={styles.loadingContainer}>
           <Loader2 size={24} className={styles.spinner} />
-          <p>Loading configuration defaults...</p>
+          <p>{tr('projects.loadingConfigurationDefaults')}</p>
         </div>
       ) : (
         <>
@@ -1695,7 +1710,7 @@ export function ProjectForm({
                           type="button"
                           className={`${styles.viewModeOption} ${viewMode === 'tabs' ? styles.viewModeOptionActive : ''}`}
                           onClick={() => setViewMode('tabs')}
-                          title="Tab view"
+                          title={tr('projects.tabView')}
                         >
                           <List size={11} />
                         </button>
@@ -1706,13 +1721,13 @@ export function ProjectForm({
                             setViewMode('workflow')
                             if (!RECON_TAB_IDS.has(activeTab)) setActiveTab('target')
                           }}
-                          title="Workflow view"
+                          title={tr('projects.workflowView')}
                         >
                           <GitBranch size={11} />
                         </button>
                       </div>
                       <div className={styles.reconGroupContent}>
-                        <span className={styles.tabGroupLabel}>{group.label}</span>
+                        <span className={styles.tabGroupLabel}>{groupLabel(group.label)}</span>
                         <div className={styles.tabGroupTabs}>
                           {group.tabs.map(tab => (
                             <button
@@ -1730,7 +1745,7 @@ export function ProjectForm({
                               }}
                             >
                               {tab.id === 'preset' && <Zap size={15} className={styles.presetIcon} />}
-                              {tab.label}
+                              {tabLabels[tab.id] ?? tab.label}
                             </button>
                           ))}
                         </div>
@@ -1740,7 +1755,7 @@ export function ProjectForm({
                 ) : (
                   <>
                     {group.label && (
-                      <span className={styles.tabGroupLabel}>{group.label}</span>
+                      <span className={styles.tabGroupLabel}>{groupLabel(group.label)}</span>
                     )}
                     <div className={styles.tabGroupTabs}>
                       {group.tabs.map(tab => (
@@ -1757,7 +1772,7 @@ export function ProjectForm({
                           }}
                         >
                           {(tab.id as string) === 'preset' && <Zap size={15} className={styles.presetIcon} />}
-                          {tab.id === 'attack' && tradecraftV2 ? TAB_LABEL_V2 : tab.label}
+                          {tabLabels[tab.id] ?? (tab.id === 'attack' && tradecraftV2 ? TAB_LABEL_V2 : tab.label)}
                         </button>
                       ))}
                     </div>
@@ -1770,7 +1785,7 @@ export function ProjectForm({
                 className={styles.presetApplied}
                 title={`The project still holds the settings that loading the "${loadedPresetName}" preset produced. Changing a setting and saving removes this.`}
               >
-                <span className={styles.tabGroupLabel}>Preset applied</span>
+                <span className={styles.tabGroupLabel}>{tr('projects.presetApplied')}</span>
                 <span className={styles.presetAppliedName}>
                   <Check size={13} strokeWidth={3} />
                   <span>{loadedPresetName}</span>
@@ -1838,7 +1853,7 @@ export function ProjectForm({
             {!formData.naabuEnabled && !formData.masscanEnabled && (
               <div className={styles.shodanWarning}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <span>Both port scanners are disabled. The recon pipeline will skip port scanning entirely - downstream modules (HTTP probe, vulnerability scanning) require open ports to function and will produce no results.</span>
+                <span>{tr('projects.bothPortScannersDisabled')}</span>
               </div>
             )}
             <NaabuSection data={formData} updateField={updateField} onRun={runPartial('Naabu')} />
@@ -2030,7 +2045,7 @@ export function ProjectForm({
               <div className={styles.guardrailIconWrapper}>
                 <ShieldAlert size={32} />
               </div>
-              <h2 className={styles.guardrailTitle}>Target Blocked</h2>
+              <h2 className={styles.guardrailTitle}>{tr('projects.targetBlocked')}</h2>
               <p className={styles.guardrailMessage}>{guardrailError}</p>
               <p className={styles.guardrailHint}>
                 This target appears to be a well-known public service that you are unlikely authorized to test.
