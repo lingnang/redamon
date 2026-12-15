@@ -448,7 +448,7 @@ export const messages = {
     'graph.reconLogs.exportedAt': 'Exported',
     'graph.reconLogs.exportTotalLines': 'Total lines',
     'graph.reconLogs.exportDropped': 'Dropped',
-    'graph.reconLogs.exportEarliestLines': 'earliest lines'
+    'graph.reconLogs.exportEarliestLines': 'earliest lines',
     'graph.reconLogs.clearLogs': 'Clear logs',
     'graph.reconLogs.waitingForLogs': 'Waiting for logs…',
     'graph.reconLogs.scrollToBottom': 'Scroll to bottom',
@@ -736,7 +736,7 @@ export const messages = {
     'graph.confirm.startReconTitle': 'Start Reconnaissance',
     'graph.confirm.startRecon': 'Start Recon',
     'graph.confirm.saveVersionStart': 'Save Version & Start',
-    'graph.confirm.discardStart': 'Discard & Start',
+    'graph.confirm.discardStart': 'Discard & Start',,
     'graph.confirm.scanEveryHostname': 'Every hostname found on these IPs will be scanned',
     'graph.confirm.existingDataFound': 'Existing Data Found',
     'graph.confirm.graphModeLabel': 'What to do with the current graph',
@@ -832,7 +832,7 @@ export const messages = {
     'graph.logs.refusalIoError': 'the server could not remove its files',
     'graph.logs.refusalCountOne': 'log was',
     'graph.logs.refusalCountMany': 'logs were',
-    'graph.logs.refusalNotDeleted': 'not deleted'
+    'graph.logs.refusalNotDeleted': 'not deleted',
     'graph.logs.logGroup': 'Log group',
     'graph.logs.all': 'All',
     'graph.logs.searchLogs': 'Search logs',
@@ -1232,7 +1232,7 @@ export const messages = {
     'graph.supplyChain.orgBatchSetOrg': 'Set the organization to enumerate in project settings first',
     'graph.supplyChain.orgBatchQueueHint': 'Queue one scan per repository',
     'graph.supplyChain.orgBatchQueuing': 'Queuing…',
-    'graph.supplyChain.orgBatchQueue': 'Queue organization batch'
+    'graph.supplyChain.orgBatchQueue': 'Queue organization batch',
     'graph.routeExposure.pending': 'Pending',
     'graph.routeExposure.confirmed': 'Confirmed',
     'graph.routeExposure.finding': 'Finding',
@@ -3497,7 +3497,7 @@ export const messages = {
     'navigator.yesterday': 'yesterday',
     'navigator.daysAgo': '{count} days ago',
     'navigator.day': 'day',
-    'navigator.days': 'days'
+    'navigator.days': 'days',
     'navigator.retentionNotice': 'Conversations are deleted after {days} days without activity.',
     'navigator.intro.help': 'AI Navigator helps you find your way around RedAmon and this project.',
     'navigator.intro.askRedAmon': 'Ask me about RedAmon: how a feature works, where a setting lives, what a permission means. I answer from the RedAmon documentation and link the exact page.',
@@ -4806,7 +4806,7 @@ export const messages = {
     'plugins.sessionSkill.turns': 'turns',
     'plugins.sessionSkill.reason.deleted': 'deleted',
     'plugins.sessionSkill.reason.credentials': 'holds a key or token',
-    'plugins.sessionSkill.reason.quarantined': 'quarantined'
+    'plugins.sessionSkill.reason.quarantined': 'quarantined',
     'plugins.installFile': 'Install from file',
     'plugins.noneInstalled': 'No plugins installed',
     'plugins.noneAvailable': 'No plugins available',
@@ -5071,7 +5071,7 @@ export const messages = {
     'insights.sectionNotTriaged': 'Not triaged yet',
     'insights.sectionLikelyFalsePositive': 'Likely false positive',
     'insights.sectionResolved': 'Resolved',
-    'insights.sectionOther': 'Other'
+    'insights.sectionOther': 'Other',
     'insights.target': 'Target',
     'insights.whatShown': 'What was shown',
     'insights.noCveTechnology': 'No CVE is associated with observed technology.',
@@ -9224,7 +9224,7 @@ export const messages = {
     'graph.supplyChain.orgBatchSetOrg': '请先在项目设置中填写要枚举的组织',
     'graph.supplyChain.orgBatchQueueHint': '为每个仓库排队一个扫描任务',
     'graph.supplyChain.orgBatchQueuing': '正在排队…',
-    'graph.supplyChain.orgBatchQueue': '排队组织批量扫描'
+    'graph.supplyChain.orgBatchQueue': '排队组织批量扫描',
     'graph.routeExposure.pending': '待确认',
     'graph.routeExposure.confirmed': '已确认',
     'graph.routeExposure.finding': '发现项',
@@ -10149,7 +10149,7 @@ export const messages = {
     'graph.reconLogs.exportedAt': '导出时间',
     'graph.reconLogs.exportTotalLines': '总行数',
     'graph.reconLogs.exportDropped': '已省略',
-    'graph.reconLogs.exportEarliestLines': '条最早的日志行'
+    'graph.reconLogs.exportEarliestLines': '条最早的日志行',
     'graph.reconLogs.clearLogs': '清除日志',
     'graph.reconLogs.waitingForLogs': '等待日志…',
     'graph.reconLogs.scrollToBottom': '滚动到底部',
@@ -10664,7 +10664,7 @@ export const messages = {
     'graph.logs.refusalIoError': '服务器无法删除相关文件',
     'graph.logs.refusalCountOne': '条日志未能删除',
     'graph.logs.refusalCountMany': '条日志未能删除',
-    'graph.logs.refusalNotDeleted': '未能删除'
+    'graph.logs.refusalNotDeleted': '未能删除',
     'graph.logs.logGroup': '日志分组',
     'graph.logs.all': '全部',
     'graph.logs.searchLogs': '搜索日志',
@@ -10771,7 +10771,7 @@ export const messages = {
     'graph.confirm.startReconTitle': '启动侦察',
     'graph.confirm.startRecon': '开始侦察',
     'graph.confirm.saveVersionStart': '保存版本并开始',
-    'graph.confirm.discardStart': '丢弃并开始'
+    'graph.confirm.discardStart': '丢弃并开始',
     'graph.confirm.scanEveryHostname': '将扫描在这些 IP 上发现的每个主机名',
     'graph.confirm.existingDataFound': '发现已有数据',
     'graph.confirm.graphModeLabel': '如何处理当前图谱',
@@ -11157,7 +11157,7 @@ export const messages = {
     'insights.sectionNotTriaged': '尚未分诊',
     'insights.sectionLikelyFalsePositive': '疑似误报',
     'insights.sectionResolved': '已解决',
-    'insights.sectionOther': '其他',
+    'insights.sectionOther': '其他',,
     'insights.proofType': "证明类型",
     'insights.phaseInformational': "信息收集",
     'insights.phaseExploitation': "漏洞利用",
@@ -13011,7 +13011,7 @@ export const messages = {
     'navigator.yesterday': '昨天',
     'navigator.daysAgo': '{count} 天前',
     'navigator.day': '天',
-    'navigator.days': '天'
+    'navigator.days': '天',
     'navigator.retentionNotice': '对话在连续 {days} 天没有活动后会被删除。',
     'navigator.intro.help': 'AI 导航助手帮助你了解 RedAmon 和当前项目。',
     'navigator.intro.askRedAmon': '你可以询问 RedAmon：功能如何工作、设置在哪里、权限代表什么。我会依据 RedAmon 文档回答并提供对应页面链接。',
@@ -14055,7 +14055,7 @@ export const messages = {
     'plugins.sessionSkill.turns': '轮',
     'plugins.sessionSkill.reason.deleted': '已删除',
     'plugins.sessionSkill.reason.credentials': '包含密钥或令牌',
-    'plugins.sessionSkill.reason.quarantined': '已隔离'
+    'plugins.sessionSkill.reason.quarantined': '已隔离',
     'plugins.installFile': '从文件安装',
     'plugins.noneInstalled': '尚未安装插件',
     'plugins.noneAvailable': '暂无可用插件',
