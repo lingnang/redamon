@@ -99,7 +99,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
       const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
       setStatus({ kind: denied ? 'denied' : 'error', text: failureText(t('settings.ingestionLoadFailed'), e) })
     }
-  }, [userId, adopt])
+  }, [userId, adopt, t])
 
   useEffect(() => { load() }, [load])
 
