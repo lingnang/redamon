@@ -20,6 +20,7 @@ interface TodoListWidgetProps {
 }
 
 export function TodoListWidget({ items, headerRight }: TodoListWidgetProps) {
+  const { t } = useI18n()
   const [isExpanded, setIsExpanded] = useState(false)
 
   if ((!items || items.length === 0) && !headerRight) {
@@ -72,7 +73,7 @@ export function TodoListWidget({ items, headerRight }: TodoListWidgetProps) {
     }
 
     // Fallback
-    return 'No description'
+    return t('assistant.noDescription')
   }
 
   return (
@@ -80,12 +81,12 @@ export function TodoListWidget({ items, headerRight }: TodoListWidgetProps) {
       {/* Header: label + expand toggle grouped on the LEFT, live KPIs on the RIGHT */}
       <div className={styles.todoHeader}>
         <div className={styles.todoHeaderLeft}>
-          <span className={styles.todoLabel}>Todos</span>
+          <span className={styles.todoLabel}>{t('assistant.todos')}</span>
           {hasItems && (
             <button
               className={styles.expandButton}
               onClick={() => setIsExpanded(!isExpanded)}
-              title={isExpanded ? 'Collapse list' : 'Expand list'}
+              title={isExpanded ? t('assistant.collapseList') : t('assistant.expandList')}
             >
               {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </button>
