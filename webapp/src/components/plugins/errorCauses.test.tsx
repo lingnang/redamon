@@ -8,6 +8,7 @@ import { describe, test, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { operationFailure } from '@/app/plugins/PluginsPageClient'
+import { messages, type MessageKey } from '@/i18n/messages'
 import { PluginApiError, pluginPost } from '@/hooks/usePlugins'
 import type { CatalogView } from '@/lib/plugins/pageModel'
 import { CatalogStatus } from './CatalogStatus'
@@ -22,6 +23,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const t = (key: MessageKey) => messages.en[key]
+
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 const withQuery = (ui: React.ReactNode) =>
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>)
@@ -35,7 +38,7 @@ describe('lifecycle calls (Install, Update, Enable, Uninstall, ...)', () => {
     })))
     const err = (await pluginPost('/api/plugins/echo/install', {}).catch((e) => e)) as PluginApiError
     expect(err).toMatchObject({ code: 'manifest_invalid', status: 422 })
-    expect(operationFailure(err)).toEqual({
+    expect(operationFailure(err, t)).toEqual({
       title: 'The plugin operation was refused',
       message: 'The plugin does not match the platform schemas. (manifest_invalid · HTTP 422)\n• /actions/0/timeoutSeconds: must be <= 900\n• /permissions/1: unknown permission',
     })
@@ -44,26 +47,26 @@ describe('lifecycle calls (Install, Update, Enable, Uninstall, ...)', () => {
   test('a 500 is a failure, with the safe code', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(500, { error: 'The plugin operation failed; see the webapp log.', code: 'P2024' })))
     const err = (await pluginPost('/api/plugins/echo/enable', {}).catch((e) => e)) as PluginApiError
-    expect(operationFailure(err)).toEqual({ title: 'The plugin operation failed', message: 'The plugin operation failed; see the webapp log. (P2024 · HTTP 500)' })
+    expect(operationFailure(err, t)).toEqual({ title: 'The plugin operation failed', message: 'The plugin operation failed; see the webapp log. (P2024 · HTTP 500)' })
   })
 
   test("a proxy's page or no answer: the outcome is unknown, not refused", async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>504 Gateway Time-out</html>', { status: 504 })))
     const proxied = (await pluginPost('/api/plugins/echo/update', {}).catch((e) => e)) as PluginApiError
-    expect(operationFailure(proxied)).toEqual({
+    expect(operationFailure(proxied, t)).toEqual({
       title: 'The outcome of the plugin operation is unknown',
       message: 'The plugin operation failed (non_json_response · HTTP 504)\nIt may still be running; the page refreshes to show its state.',
     })
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch') }))
     const none = (await pluginPost('/api/plugins/echo/update', {}).catch((e) => e)) as PluginApiError
     expect(none).toMatchObject({ code: 'network_error', status: 0 })
-    expect(operationFailure(none).title).toBe('The outcome of the plugin operation is unknown')
+    expect(operationFailure(none, t).title).toBe('The outcome of the plugin operation is unknown')
   })
 
   test("an upload over the proxy's limit (a non-JSON 413) is refused, not pending", async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>413 Request Entity Too Large</html>', { status: 413 })))
     const err = (await pluginPost('/api/plugins/offline-install', {}).catch((e) => e)) as PluginApiError
-    expect(operationFailure(err).title).toBe('The plugin operation was refused')
+    expect(operationFailure(err, t).title).toBe('The plugin operation was refused')
   })
 
   test('a failure after the commit says the operation took effect', async () => {
@@ -73,8 +76,8 @@ describe('lifecycle calls (Install, Update, Enable, Uninstall, ...)', () => {
       committed: true,
     })))
     const err = (await pluginPost('/api/plugins/echo/install', {}).catch((e) => e)) as PluginApiError
-    expect(operationFailure(err).title).toBe('The plugin operation took effect, with an error')
-    expect(operationFailure(err).message).toContain('took effect')
+    expect(operationFailure(err, t).title).toBe('The plugin operation took effect, with an error')
+    expect(operationFailure(err, t).message).toContain('took effect')
   })
 })
 
