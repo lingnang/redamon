@@ -122,7 +122,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
   const localErrors = useMemo(() => {
     const out: Record<string, string> = {}
     for (const [k, raw] of Object.entries(draft.values)) {
-      const msg = draftError(settingDef(k)!, raw)
+      const msg = draftError(settingDef(k)!, raw, t)
       if (msg) out[k] = msg
     }
     const syn = parseSynonymLines(draft.synonyms, t)
