@@ -2570,6 +2570,20 @@
     'plugins.disableConfirmTitle': 'Disable {name}?',
     'plugins.disable': 'Disable',
     'plugins.rollbackConfirmTitle': 'Roll back to {version}?'
+    'plugins.accessRulesLoadFailed': 'The access rules could not be loaded',
+    'plugins.accessRulesSaveFailed': 'The access rules could not be saved',
+    'plugins.accessRulesOpenConfirm': 'Everyone who can use plugins will be able to use {name}.',
+    'plugins.accessRulesLimitedConfirm': 'Only holders of the {count} chosen permission set(s), and plugin admins, will be able to use {name}. Anyone else loses access immediately; an action already running stops at its next call.',
+    'plugins.accessRulesConfirmTitle': 'Change who may use this plugin?',
+    'plugins.whoMayUse': 'Who may use it',
+    'plugins.loadingAccessRules': 'Loading access rules',
+    'plugins.accessRulesOpenHint': 'Everyone who can use plugins can use it. Tick permission sets to limit it to their holders.',
+    'plugins.accessRulesLimitedHint': 'Only holders of the ticked sets can use it; plugin admins always can. Untick every set to open it to everyone.',
+    'plugins.builtIn': 'built-in',
+    'plugins.setNoLongerExists': 'this set no longer exists',
+    'plugins.saveAccessRules': 'Save who may use it',
+    'plugins.saved': 'Saved.',
+    'plugins.save': 'Save'
     'plugins.pageLoadFailed': 'The Plugins page could not be loaded.',
     'plugins.catalogNotReady': 'The catalog’s plugins appear here once it can be read; until then an admin can use Install from file.',
     'plugins.platform': 'RedAmon plugin platform',
@@ -4981,6 +4995,21 @@
   },
 
   'zh-CN': {
+    'plugins.accessRulesLoadFailed': '无法加载访问规则',
+    'plugins.accessRulesSaveFailed': '无法保存访问规则',
+    'plugins.accessRulesOpenConfirm': '所有拥有插件使用权限的用户都可以使用 {name}。',
+    'plugins.accessRulesLimitedConfirm': '只有所选的 {count} 个权限集持有者和插件管理员可以使用 {name}。其他用户会立即失去访问权限；正在运行的操作会在下一次调用时停止。',
+    'plugins.accessRulesConfirmTitle': '确定更改此插件的使用权限吗？',
+    'plugins.whoMayUse': '谁可以使用',
+    'plugins.loadingAccessRules': '正在加载访问规则',
+    'plugins.accessRulesOpenHint': '所有拥有插件使用权限的用户都可以使用。勾选权限集可将使用范围限制为这些权限集的持有者。',
+    'plugins.accessRulesLimitedHint': '只有勾选的权限集持有者可以使用；插件管理员始终可以使用。取消勾选所有权限集即可向所有人开放。',
+    'plugins.builtIn': '内置',
+    'plugins.setNoLongerExists': '此权限集已不存在',
+    'plugins.saveAccessRules': '保存使用权限设置',
+    'plugins.saved': '已保存。',
+    'plugins.save': '保存'
+
     'plugins.logReadFailed': '无法读取日志',
     'plugins.dataRows': '共 {maximum} 行，当前 {used} 行',
     'plugins.dormantVersions': '有 {count} 个已批准的技能版本；插件处于「{state}」状态时不会应用。',
