@@ -2,6 +2,7 @@
 
 import type { IngestionReport as Report } from '@/lib/tradecraft/agentContract'
 import css from './mapView.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const SKIP_WORDS: ReadonlyArray<[keyof Report['skipped'], string]> = [
   ['excluded', 'excluded'], ['outOfScope', 'out of scope'], ['tooLittleText', 'too little text'],
@@ -76,6 +77,7 @@ export function readinessText(readiness: Report['readiness'] | undefined): { lin
  * the report never holds a URL or page text.
  */
 export function IngestionReport({ report, testId, short = false }: { report: Partial<Report>; testId?: string; short?: boolean }) {
+  const { t } = useI18n()
   const skipped = report.skipped
   const skips = skipped ? SKIP_WORDS.filter(([k]) => (num(skipped[k]) ?? 0) > 0).map(([k, w]) => `${n(skipped[k])} ${w}`) : []
   const stored = report.stored
@@ -86,21 +88,21 @@ export function IngestionReport({ report, testId, short = false }: { report: Par
     <details className={css.report}>
       <summary data-testid={testId}>{reportSummary(report, short)}</summary>
       <dl className={css.reportList} data-testid="tc-report-full">
-        <dt>Pages visited</dt><dd>{n(num(report.visited) ?? 0)}</dd>
-        <dt>Pages kept</dt><dd>{n(num(report.kept) ?? 0)}</dd>
-        <dt>Skipped</dt><dd>{skips.length ? skips.join(', ') : 'none'}</dd>
-        <dt>Stop reason</dt><dd>{report.stopReason ? stopText(report.stopReason) : 'none'}</dd>
-        <dt>Model calls</dt><dd>{n(num(report.llmCalls) ?? 0)}</dd>
-        <dt>Duration</dt><dd>{Math.round(num(report.durationSec) ?? 0)} s</dd>
-        <dt>Stored copy</dt>
+        <dt>{t('settings.reportPagesVisited')}</dt><dd>{n(num(report.visited) ?? 0)}</dd>
+        <dt>{t('settings.reportPagesKept')}</dt><dd>{n(num(report.kept) ?? 0)}</dd>
+        <dt>{t('settings.reportSkipped')}</dt><dd>{skips.length ? skips.join(', ') : t('settings.reportNone')}</dd>
+        <dt>{t('settings.reportStopReason')}</dt><dd>{report.stopReason ? stopText(report.stopReason) : 'none'}</dd>
+        <dt>{t('settings.reportModelCalls')}</dt><dd>{n(num(report.llmCalls) ?? 0)}</dd>
+        <dt>{t('settings.reportDuration')}</dt><dd>{Math.round(num(report.durationSec) ?? 0)} s</dd>
+        <dt>{t('settings.reportStoredCopy')}</dt>
         <dd>
-          {stored && (num(stored.pages) ?? 0) > 0 ? `${n(stored.pages)} pages, ${bytesText(num(stored.bytes) ?? 0)}` : 'no page stored'}
-          {stored && (num(stored.notStoredQuota) ?? 0) > 0 ? `; ${n(stored.notStoredQuota)} not stored (storage quota)` : ''}
-          {stored && (num(stored.notStoredSize) ?? 0) > 0 ? `; ${n(stored.notStoredSize)} not stored (page too large)` : ''}
+          {stored && (num(stored.pages) ?? 0) > 0 ? `${n(stored.pages)} ${t('settings.reportPages')}, ${bytesText(num(stored.bytes) ?? 0)}` : 'no page stored'}
+          {stored && (num(stored.notStoredQuota) ?? 0) > 0 ? `; ${n(stored.notStoredQuota)} ${t('settings.reportNotStoredQuota')}` : ''}
+          {stored && (num(stored.notStoredSize) ?? 0) > 0 ? `; ${n(stored.notStoredSize)} ${t('settings.reportNotStoredLarge')}` : ''}
         </dd>
-        {focus && <><dt>Focus</dt><dd>{focus}</dd></>}
-        {ready.line && <><dt>Readiness</dt><dd>{ready.line}{ready.suggestion && <span className={css.hint}> {ready.suggestion}</span>}</dd></>}
-        {errors.length > 0 && <><dt>Errors</dt><dd>{errors.map(e => `${e.code} × ${n(e.count)}`).join(', ')}</dd></>}
+        {focus && <><dt>{t('settings.reportFocus')}</dt><dd>{focus}</dd></>}
+        {ready.line && <><dt>{t('settings.reportReadiness')}</dt><dd>{ready.line}{ready.suggestion && <span className={css.hint}> {ready.suggestion}</span>}</dd></>}
+        {errors.length > 0 && <><dt>{t('settings.reportErrors')}</dt><dd>{errors.map(e => `${e.code} × ${n(e.count)}`).join(', ')}</dd></>}
       </dl>
     </details>
   )
