@@ -48,14 +48,14 @@ export function SetHolders({ kind, set, refusal, onClose }: SetHoldersProps) {
   })
   const page = holders.data
   const failure = !page && holders.error && !holders.isFetching
-    ? toApiError(holders.error, `Could not list who holds the ${words.one}`)
+    ? toApiError(holders.error, t('admin.couldNotListSetHolders').replace('{kind}', one))
     : null
   const denied = failure ? forbiddenPermission(failure) : null
 
   return (
     <section className={styles.holders} aria-labelledby={headingId}>
       <div className={styles.holdersHead}>
-        <h2 id={headingId} className={styles.sectionTitle}{t('admin.whoHolds')} {set.name}</h2>
+        <h2 id={headingId} className={styles.sectionTitle}>{t('admin.whoHolds')} {set.name}</h2>
         <button type="button" className={pageStyles.actionButton} onClick={onClose}>{t('admin.close')}</button>
       </div>
       {refusal && <div className={pageStyles.error} role="alert">{refusal}</div>}
