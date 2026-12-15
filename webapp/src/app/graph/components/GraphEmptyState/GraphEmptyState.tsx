@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { Loader2, Play } from 'lucide-react'
 import { useRefusal } from '@/hooks/useRefusal'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -91,8 +92,8 @@ export function GraphEmptyState({ state, onStartRecon, onResumeRecon }: GraphEmp
           <circle className={styles.target} cx={TARGET.x} cy={TARGET.y} r={12} />
         </svg>
 
-        <h2 id="graph-empty-title" className={styles.title}>{t(title as any)}</h2>
-        <p className={styles.description}>{t(description as any)}</p>
+        <h2 id="graph-empty-title" className={styles.title}>{t(title as MessageKey)}</h2>
+        <p className={styles.description}>{t(description as MessageKey)}</p>
 
         {state === 'start' && (
           <button type="button" className={styles.startButton} onClick={onStartRecon} disabled={refused} title={refusedTitle}>

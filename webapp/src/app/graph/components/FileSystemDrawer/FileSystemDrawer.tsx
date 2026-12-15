@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   File as FileIcon,
@@ -114,7 +115,7 @@ const MIN_WIDTH_PX = 320
 const MAX_WIDTH_PX = 1200
 
 /** The API's message, plus the running job when a busy answer names it. */
-function busyAwareMessage(err: unknown, fallback: string, t: (key: any) => string): string {
+function busyAwareMessage(err: unknown, fallback: string, t: (key: MessageKey) => string): string {
   const message = errorMessage(err, fallback)
   const jobId = err instanceof ApiError && err.code === 'busy' && typeof err.body?.jobId === 'string' ? err.body.jobId : ''
   return jobId ? t('graph.fs.runningJob').replace('{message}', message).replace('{job}', jobId.slice(0, 8)) : message

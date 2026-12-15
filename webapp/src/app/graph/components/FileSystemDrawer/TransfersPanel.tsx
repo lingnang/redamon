@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useI18n } from '@/i18n/I18nProvider'
 import {
   File as FileIcon,
@@ -52,7 +53,7 @@ function GithubTokenFix() {
   )
 }
 
-function stateLabel(transfer: Transfer, t: (key: any) => string): string {
+function stateLabel(transfer: Transfer, t: (key: MessageKey) => string): string {
   if (transfer.waiting) return t('graph.fs.transfer.waiting')
   if (transfer.status === 'queued') return t('graph.fs.transfer.queued')
   if (transfer.status === 'uploading') return t('graph.fs.transfer.uploading')
@@ -69,7 +70,7 @@ function stateLabel(transfer: Transfer, t: (key: any) => string): string {
   return phase && phases[phase] ? phases[phase]() : t('graph.fs.transfer.processing')
 }
 
-function stopReasonText(reason: string | undefined, t: (key: any) => string): string {
+function stopReasonText(reason: string | undefined, t: (key: MessageKey) => string): string {
   switch (reason) {
     case 'max_pages': return t('graph.fs.transfer.stop.maxPages')
     case 'max_depth': return t('graph.fs.transfer.stop.maxDepth')
@@ -81,7 +82,7 @@ function stopReasonText(reason: string | undefined, t: (key: any) => string): st
 }
 
 /** Fraction done (null when unknown) and the numbers beside the bar. */
-function progressOf(t: Transfer, tr: (key: any) => string): { fraction: number | null; detail: string } {
+function progressOf(t: Transfer, tr: (key: MessageKey) => string): { fraction: number | null; detail: string } {
   if (t.status !== 'processing') {
     const fraction = t.totalBytes > 0 ? t.sentBytes / t.totalBytes : null
     return { fraction, detail: `${formatBytes(t.sentBytes)} / ${formatBytes(t.totalBytes)}` }

@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Search, Folder } from 'lucide-react'
 import { GraphNode } from '../../types'
@@ -15,7 +16,7 @@ interface ClusterNodeListProps {
 const ROW_HEIGHT = 44
 const OVERSCAN = 6
 
-function subtitleFor(node: GraphNode, t: (key: any) => string): string {
+function subtitleFor(node: GraphNode, t: (key: MessageKey) => string): string {
   if (node.isCluster) {
     const size = (node.properties?.cluster_size as number | undefined) ?? node.clusterChildren?.length ?? 0
     return t('graph.cluster.itemsCount').replace('{count}', String(size))

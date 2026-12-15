@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowLeft, Bot, Check, Copy, Trash2 } from 'lucide-react'
 import { Drawer, ExternalLink, useToast } from '@/components/ui'
@@ -111,7 +112,7 @@ function ipHostnameView(node: GraphNode, graph: GraphData | null | undefined): I
   return null
 }
 
-const yesNo = (v: boolean | null, t: (key: any) => string) => (v === null ? t('graph.nodeDrawer.unknown') : v ? t('graph.nodeDrawer.yes') : t('graph.nodeDrawer.no'))
+const yesNo = (v: boolean | null, t: (key: MessageKey) => string) => (v === null ? t('graph.nodeDrawer.unknown') : v ? t('graph.nodeDrawer.yes') : t('graph.nodeDrawer.no'))
 
 /**
  * The per-IP SEEN_ON evidence of a recorded name, which the graph payload does

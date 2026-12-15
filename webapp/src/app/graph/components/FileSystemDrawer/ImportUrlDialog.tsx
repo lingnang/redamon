@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, GitBranch, Globe, Info, Lock } from 'lucide-react'
 import { Modal } from '@/components/ui'
@@ -37,7 +38,7 @@ const REPOSITORY_KINDS = new Set(['github-repo', 'gitlab-repo', 'bitbucket-repo'
 const SINGLE_FILE_KINDS = new Set(['github-file', 'file'])
 const MIRROR_KINDS = new Set(['website', 'docs-site'])
 
-export function importKindLabel(kind: string, translate?: (key: any) => string): string {
+export function importKindLabel(kind: string, translate?: (key: MessageKey) => string): string {
   const keys: Record<string, string> = {
     'github-repo': 'graph.import.kind.githubRepo', 'github-file': 'graph.import.kind.githubFile',
     'github-gist': 'graph.import.kind.githubGist', 'gitlab-repo': 'graph.import.kind.gitlabRepo',
@@ -155,7 +156,7 @@ const GITHUB_TOKEN_KEY = 'githubAccessToken'
 
 
 /** The line a GitHub failure gets, and whether the token editor helps with it. */
-function tokenAdvice(code: string | undefined, hasToken: boolean, t: (key: any) => string): { line: ReactNode; editor: boolean } | null {
+function tokenAdvice(code: string | undefined, hasToken: boolean, t: (key: MessageKey) => string): { line: ReactNode; editor: boolean } | null {
   switch (code) {
     case 'not_found':
       return hasToken
@@ -379,7 +380,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
   const effectiveUserId = useOptionalProject()?.userId ?? null
   const signedInId = useAuth().user?.id
   // Saving a token now would write the simulated user's settings, and the
-  // server sends no token under act-as anyway.
+  // server sends no token under act-as MessageKeyway.
   const actingAs = Boolean(effectiveUserId && signedInId && effectiveUserId !== signedInId)
   const keys = useCredentialKeys()
   const hasToken = keys.isSet(GITHUB_TOKEN_KEY)
