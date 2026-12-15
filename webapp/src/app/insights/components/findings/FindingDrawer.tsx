@@ -9,6 +9,7 @@ import { fetchJson } from '@/lib/apiError'
 import { copyText } from '@/lib/copyText'
 import { chatDeepLinkHref, graphNodeHref, priorityBoardHref } from '@/app/graph/deepLinks'
 import { useOwnChatSessions } from '@/hooks/useOwnChatSessions'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   FACTOR_KEYS, FACTOR_NAMES, REVIEW_VERDICT_LABELS, duplicateTargetText, formatFactor, parseFactors, parseJson,
   personDecided, personDuplicate, reviewedVia, type TriageFinding,
@@ -30,7 +31,7 @@ interface FindingDetail {
 interface EvidenceAnswer { evidence: string; matches_last_run: boolean; reviewable: boolean; not_reviewable_because: string | null }
 
 const GATE_NAME: Record<string, string> = {
-  reachable_now: 'Reachable now', attributed: 'Attributed to the target', controlled: 'Passed its control', impactful: 'Impact shown',
+  reachable_now: t('findingDrawer.reachableNow'), attributed: t('findingDrawer.attributed'), controlled: t('findingDrawer.passedControl'), impactful: t('findingDrawer.impactShown'),
 }
 
 function gatesOf(f: TriageFinding): Record<string, boolean | null> | null | 'none' {
@@ -52,6 +53,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
   projectId: string; row: TriageFinding; proof?: ProofInfo | null; onClose: () => void
   onOpenFinding: (id: string, label: string) => void; shareUrl: string
 }) {
+  const { t } = useI18n()
   const q = `projectId=${encodeURIComponent(projectId)}&findingId=${encodeURIComponent(row.id)}&label=${encodeURIComponent(row.label)}`
   const detail = useQuery({
     queryKey: ['insights-v2', 'finding', projectId, row.label, row.id],
@@ -129,14 +131,14 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
               <h4>A person&apos;s decision</h4>
               <p className={cx('para')}>
                 <b>{personDuplicate(f) ? `Same as ${duplicateTargetText(f)}`
-                  : f.triage_status === 'confirmed' ? 'Real' : 'False positive'}</b> · via {f.decided_via === 'mcp' ? 'an MCP token' : 'the app'}
+                  : f.triage_status === 'confirmed' ? 'Real' : t('findingDrawer.falsePositive')}</b> · via {f.decided_via === 'mcp' ? 'an MCP token' : 'the app'}
                 {f.triage_reason ? <> — “{f.triage_reason}”</> : null}. A person&apos;s decision outranks every review.
               </p>
             </section>
           )}
           {closed && (
             <section className={cx('drawer-sec')}>
-              <h4>{r.section === 3 ? 'Resolved' : 'Out of the ranking'}</h4>
+              <h4>{r.section === 3 ? 'Resolved' : t('findingDrawer.outOfRanking')}</h4>
               <p className={cx('para')}>
                 Stored rule: <b>{f.triage_tier_rule || dispositionLine(r)}</b>. A finding that is not open has score 0 and tier T4 on the board, which is not a rank
                 {r.section === 2 && r.disposition === 'candidate' ? '; an AI review alone never removes it from a deliverable, so it stays a candidate' : ''}.
@@ -250,7 +252,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
         </div>
         <div className={cx('drawer-f')}>
           <Link className={cx('btn', 'primary')} href={priorityBoardHref(projectId, { finding: f.id, label: f.label })}><Workflow size={13} />Open in Priority Board</Link>
-          <Link className={cx('btn')} href={graphNodeHref(projectId, f.node_id, f.id)}><ExternalLink size={13} />{f.node_id ? `Node ${f.node_id} in Graph Map` : 'Find in Graph Map'}</Link>
+          <Link className={cx('btn')} href={graphNodeHref(projectId, f.node_id, f.id)}><ExternalLink size={13} />{f.node_id ? `Node ${f.node_id} in Graph Map` : t('findingDrawer.findGraphMap')}</Link>
           <span className={cx('grow')} />
           <button type="button" className={cx('icon-btn')} title="Copy a link to this finding" aria-label="Copy a link to this finding"
             onClick={() => { void copyText(shareUrl).catch(() => {}) }}><Copy size={13} /></button>
