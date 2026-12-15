@@ -1,6 +1,7 @@
 'use client'
 
 import { Layers } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { muteableLabel } from '@/lib/muteTarget'
 import { formatNodeId } from '../RedZoneTables/nodeId'
 import { READ_ONLY_REASON, unmuteableReason, useMuteNodeContext } from './MuteNodeContext'
@@ -20,13 +21,14 @@ const JS_FILE_REASON =
 /** Why Multi mute cannot start from this node, or null when it can. */
 export function multiMuteDisabledReason(
   seed: Pick<MultiMuteSeed, 'label' | 'findingType'>, readOnly: boolean, readOnlyReason?: string,
+  t?: (key: import('@/i18n/messages').MessageKey) => string,
 ): string | null {
   if (readOnly) return readOnlyReason ?? READ_ONLY_REASON
   const label = seed.label
   if (!label) return null
   if (!muteableLabel([label])) return unmuteableReason(label)
-  if (label === 'ExploitGvm') return EXPLOIT_GVM_REASON
-  if (label === 'JsReconFinding' && seed.findingType === 'js_file') return JS_FILE_REASON
+  if (label === 'ExploitGvm') return t ? t('graph.multiMute.disabledGvmExploit') : EXPLOIT_GVM_REASON
+  if (label === 'JsReconFinding' && seed.findingType === 'js_file') return t ? t('graph.multiMute.disabledJsFile') : JS_FILE_REASON
   return null
 }
 
@@ -41,18 +43,19 @@ interface MultiMuteButtonProps extends MultiMuteOptions {
  * `MuteNodeProvider`, or for a row that is not one node.
  */
 export function MultiMuteButton({ seed, compact = false, onSeedMuted, onMuted }: MultiMuteButtonProps) {
+  const { t } = useI18n()
   const { projectId, readOnly, readOnlyReason, openMultiMute } = useMuteNodeContext()
   const graphId = formatNodeId(seed.graphId)
   if (!projectId || !(seed.nodeId || graphId)) return null
-  const reason = multiMuteDisabledReason(seed, readOnly, readOnlyReason)
+  const reason = multiMuteDisabledReason(seed, readOnly, readOnlyReason, t)
 
   return (
     <button
       type="button"
       className={styles.muteButton}
       disabled={!!reason}
-      title={reason ?? MULTI_MUTE_TITLE}
-      aria-label="Multi mute"
+      title={reason ?? t('graph.multiMute.title')}
+      aria-label={t('graph.multiMute.button')}
       onClick={e => {
         // Several tables select or expand a row on click; this should do neither.
         e.stopPropagation()
@@ -60,7 +63,7 @@ export function MultiMuteButton({ seed, compact = false, onSeedMuted, onMuted }:
       }}
     >
       <Layers size={13} aria-hidden="true" />
-      {compact ? 'Multi' : 'Multi mute'}
+      {compact ? t('graph.multiMute.compact') : t('graph.multiMute.title')}
     </button>
   )
 }
