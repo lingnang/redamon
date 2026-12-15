@@ -147,7 +147,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
           <ChartCard span={5} source={t('insights.chartPriorityBoard')} q={t('insights.chartScoreDistribution')} id="chart-histogram"
             sub={t('insights.chartFinalPriorityScore')}
             legend={d.ranked ? tiers : undefined}
-            table={{ cols: ['Score', 'Findings'], rows: hist.map(h => [h.bucket, h.count]), onRow: i => filter({ tier: bucketTier(hist[i].lo) }) }}
+            table={{ cols: [t('insights.chartScore'), t('insights.chartFindings')], rows: hist.map(h => [h.bucket, h.count]), onRow: i => filter({ tier: bucketTier(hist[i].lo) }) }}
             foot={t('insights.chartBarTier')}>
             {d.hist === null ? <Unreadable /> : !d.ranked ? <div className={cx('empty')}>{t('insights.chartNoRank')}</div> : (
               <VBars c={c} data={hist} cat="bucket" val="count" name={t('insights.chartFindings')} height={270} interval={4}
@@ -162,20 +162,20 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
         <div className={cx('chart-group-h')}><h3>{t('insights.chartWhereFromTitle')}</h3><p>{t('insights.chartWhereFromDesc')}</p></div>
         <div className={cx('chart-grid')}>
           <ChartCard span={4} source={t('insights.chartPriorityBoard')} q={t('insights.chartFindingTypes')} sub={t('insights.chartEightLabels')} legend={disp} id="chart-types"
-            table={{ cols: ['Type', ...disp.map(x => x.label)], rows: byLabel.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ label: byLabel[i].label }) }}
+            table={{ cols: [t('insights.type'), ...disp.map(x => x.label)], rows: byLabel.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ label: byLabel[i].label }) }}
             foot={t('insights.chartSegmentFilters')}>
             {d.byLabel === null ? <Unreadable /> : byLabel.length ? <HStack c={c} data={byLabel} cat="name" series={disp} catWidth={128} onClick={(r, key) => filter({ label: String(r.label), disp: key as Disposition })} />
               : <div className={cx('empty')}>{t('insights.chartNoCountedFinding')}</div>}
           </ChartCard>
           <ChartCard span={4} source={t('insights.chartPriorityBoard')} q={t('insights.chartToolsFound')} sub={t('insights.chartTopSources')} legend={disp} id="chart-sources"
-            table={{ cols: ['Source', ...disp.map(x => x.label)], rows: sources.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ source: sources[i].source }) }}
+            table={{ cols: [t('insights.source'), ...disp.map(x => x.label)], rows: sources.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ source: sources[i].source }) }}
             foot={t('insights.chartSegmentFilters')}>
             {d.sources === null ? <Unreadable /> : sources.length ? <HStack c={c} data={sources} cat="name" series={disp} catWidth={112} onClick={(r, key) => filter({ source: String(r.source), disp: key as Disposition })} />
               : <div className={cx('empty')} >{t('insights.chartNoCountedFinding')}</div>}
           </ChartCard>
           <ChartCard span={4} source={t('insights.chartGraph')} q={t('insights.chartSecretsLive')} sub={t('insights.chartSecretValidation')} id="chart-secrets"
             legend={secKeys}
-            table={{ cols: ['Type', ...secKeys.map(k => k.label)], rows: secretRows.map(r => [r.name, ...SECRET_BUCKETS.map(k => r[k])]), onRow: i => filter({ label: secretRows[i].label }) }}
+            table={{ cols: [t('insights.type'), ...secKeys.map(k => k.label)], rows: secretRows.map(r => [r.name, ...SECRET_BUCKETS.map(k => r[k])]), onRow: i => filter({ label: secretRows[i].label }) }}
             foot={t('insights.chartRejectedCredentials')}>
             {d.secretRows === null ? <Unreadable /> : secretRows.some(r => sum(r, SECRET_BUCKETS) > 0)
               ? <HStack c={c} data={secretRows} cat="name" series={secKeys} catWidth={86} barSize={28} height={150} onClick={r => filter({ label: String(r.label) })} />
@@ -190,7 +190,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
           <ChartCard span={7} source={t('insights.chartPriorityBoard')} q={t('insights.chartFixesClose')} id="chart-fixes"
             sub={t('insights.chartOpenFixGroups')}
             legend={openDisp}
-            table={{ cols: ['Fix', 'Reportable', 'Candidate', 'Info', 'Hosts'], rows: fixes.map(g => [g.fix ?? g.key, g.reportable, g.candidate, g.info, g.hosts]), onRow: i => open(fixes[i].best) }}
+            table={{ cols: [t('insights.chartFix'), t('insights.reportable'), t('insights.chartCandidate'), t('insights.info'), t('insights.chartHost')], rows: fixes.map(g => [g.fix ?? g.key, g.reportable, g.candidate, g.info, g.hosts]), onRow: i => open(fixes[i].best) }}
             foot={t('insights.chartFixBarOpens')}>
             {d.fixes === null ? <Unreadable /> : fixes.length ? <HStack c={c} data={fixes} cat="name" series={openDisp} catWidth={268} barSize={12} onClick={r => open(String(r.best))} />
               : <div className={cx('empty')}>{t('insights.chartNoFixGroups')}</div>}
@@ -198,7 +198,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
           <ChartCard span={5} source={t('insights.chartPriorityBoard')} q={t('insights.chartHostsCarry')} id="chart-hosts"
             sub={t('insights.chartCountedHosts')}
             legend={openDisp}
-            table={{ cols: ['Host', 'Reportable', 'Candidate', 'Info', 'Total'], rows: hosts.map(h => [h.host || '(no host)', h.reportable, h.candidate, h.info, h.total]), onRow: i => filter({ host: hosts[i].host }) }}
+            table={{ cols: [t('insights.chartHost'), t('insights.reportable'), t('insights.chartCandidate'), t('insights.info'), t('insights.chartTotal')], rows: hosts.map(h => [h.host || '(no host)', h.reportable, h.candidate, h.info, h.total]), onRow: i => filter({ host: hosts[i].host }) }}
             foot={t('insights.chartHostBarFilters')}>
             {d.hosts === null ? <Unreadable /> : hosts.length ? <HStack c={c} data={hosts} cat="name" series={openDisp} catWidth={180} barSize={12} onClick={r => filter({ host: String(r.host) })} />
               : <div className={cx('empty')}>{t('insights.chartNoOpenFinding')}</div>}
