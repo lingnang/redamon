@@ -3,6 +3,7 @@
 import { memo, useState } from 'react'
 import { Check, X, MessageSquare } from 'lucide-react'
 import styles from './DiffBlock.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface BlockActionsProps {
   blockId: string
@@ -17,6 +18,7 @@ export const BlockActions = memo(function BlockActions({
   onAccept,
   onReject,
 }: BlockActionsProps) {
+  const { t } = useI18n()
   const [showRejectInput, setShowRejectInput] = useState(false)
   const [rejectReason, setRejectReason] = useState('')
 
@@ -25,7 +27,7 @@ export const BlockActions = memo(function BlockActions({
       <div className={styles.actionsBar}>
         <span className={styles.acceptedLabel}>
           <Check size={14} />
-          Accepted
+          {t('cypherfix.accepted')}
         </span>
       </div>
     )
@@ -36,7 +38,7 @@ export const BlockActions = memo(function BlockActions({
       <div className={styles.actionsBar}>
         <span className={styles.rejectedLabel}>
           <X size={14} />
-          Rejected
+          {t('cypherfix.rejected')}
         </span>
       </div>
     )
@@ -59,7 +61,7 @@ export const BlockActions = memo(function BlockActions({
           <input
             type="text"
             className={styles.rejectInput}
-            placeholder="Reason for rejection (optional)"
+            placeholder={t('cypherfix.reasonForRejection')}
             value={rejectReason}
             onChange={e => setRejectReason(e.target.value)}
             onKeyDown={e => {
@@ -70,20 +72,20 @@ export const BlockActions = memo(function BlockActions({
           />
           <button className={styles.rejectConfirmBtn} onClick={handleReject}>
             <X size={12} />
-            Reject
+            {t('cypherfix.reject')}
           </button>
           <button
             className={styles.cancelBtn}
             onClick={() => setShowRejectInput(false)}
           >
-            Cancel
+            {t('cypherfix.cancel')}
           </button>
         </div>
       ) : (
         <>
           <button className={styles.acceptBtn} onClick={() => onAccept(blockId)}>
             <Check size={14} />
-            Accept
+            {t('cypherfix.accept')}
           </button>
           <button className={styles.rejectBtn} onClick={handleReject}>
             <X size={14} />
