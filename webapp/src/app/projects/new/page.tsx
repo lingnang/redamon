@@ -10,10 +10,12 @@ import type { Project } from '@prisma/client'
 import { useAlertModal, useToast } from '@/components/ui'
 import styles from './page.module.css'
 import { rememberedDefaults } from '@/lib/agentInTheLoop'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type ProjectFormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
 export default function NewProjectPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const { userId, setCurrentProject } = useProject()
   const createProjectMutation = useCreateProject()
@@ -22,7 +24,7 @@ export default function NewProjectPage() {
 
   const createProject = async (data: ProjectFormData & { roeFile?: File | null }) => {
     if (!userId) {
-      await alertWarning('Please select a user first')
+      await alertWarning(t('projects.selectUserFirst'))
       router.push('/projects')
       return null
     }
@@ -56,11 +58,11 @@ export default function NewProjectPage() {
     try {
       const project = await createProject(data)
       if (project) {
-        toast.success('Project created')
+        toast.success(t('projects.projectCreated'))
         router.push(`/graph?project=${project.id}`)
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to create project'
+      const message = error instanceof Error ? error.message : t('projects.createFailed')
       if (message.toLowerCase().includes('guardrail')) {
         throw error
       }
@@ -71,7 +73,7 @@ export default function NewProjectPage() {
   const handleSaveAndStay = async (data: ProjectFormData & { roeFile?: File | null }) => {
     const project = await createProject(data)
     if (project) {
-      toast.success('Project created')
+      toast.success(t('projects.projectCreated'))
       router.replace(`/projects/${project.id}/settings`)
     }
   }
@@ -84,7 +86,7 @@ export default function NewProjectPage() {
     return (
       <div className={styles.container}>
         <div className={styles.message}>
-          <p>Please select a user first before creating a project.</p>
+          <p>{t('projects.selectUserBeforeCreate')}</p>
           <button className="primaryButton" onClick={() => router.push('/projects')}>
             Go to Projects
           </button>
