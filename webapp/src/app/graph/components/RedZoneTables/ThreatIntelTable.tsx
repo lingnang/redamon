@@ -24,6 +24,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ThreatIntelRow {
   nodeId: string | null
@@ -138,6 +139,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<ThreatIntelRow>('threatIntel', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -164,11 +166,11 @@ export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Pr
 
   return (
     <RedZoneTableShell
-      title="OSINT Threat Intelligence Overlay"
+      title={t('graph.redZone.threatIntel.title')}
       meta={rows.length ? `${data?.meta?.domainCount ?? 0} domain · ${data?.meta?.ipCount ?? 0} ip flagged` : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search asset, adversary, malware, tag..."
+      searchPlaceholder={t('graph.redZone.threatIntel.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -176,24 +178,24 @@ export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Pr
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No threat-intel signal on any asset. Run OSINT enrichment (OTX, VT, CriminalIP) to populate."
+      emptyLabel={t('graph.redZone.threatIntel.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Type</th>
-            <th>Asset</th>
-            <th>VT mal.</th>
-            <th>VT rep.</th>
-            <th>OTX pulses</th>
-            <th>Adversaries</th>
-            <th>Malware fams</th>
+            <th>{t('graph.redZone.threatIntel.header1')}</th>
+            <th>{t('graph.redZone.threatIntel.header2')}</th>
+            <th>{t('graph.redZone.threatIntel.header3')}</th>
+            <th>{t('graph.redZone.threatIntel.header4')}</th>
+            <th>{t('graph.redZone.threatIntel.header5')}</th>
+            <th>{t('graph.redZone.threatIntel.header6')}</th>
+            <th>{t('graph.redZone.threatIntel.header7')}</th>
             <th>ATT&amp;CK</th>
-            <th>CrimIP</th>
-            <th>Proxy/Tor/VPN</th>
-            <th>Tags</th>
-            <th>Contacted host</th>
+            <th>{t('graph.redZone.threatIntel.header8')}</th>
+            <th>{t('graph.redZone.threatIntel.header9')}</th>
+            <th>{t('graph.redZone.threatIntel.header10')}</th>
+            <th>{t('graph.redZone.threatIntel.header11')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
