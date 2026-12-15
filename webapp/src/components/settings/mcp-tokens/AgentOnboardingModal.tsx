@@ -18,6 +18,7 @@ import {
   Copy, Check, Download, Loader2, GraduationCap, AlertTriangle, FileText,
 } from 'lucide-react'
 import { Modal, useAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { MCP_SCOPES, type McpScope } from '@/lib/mcpAuth'
 import { copyText } from '@/lib/copyText'
 import { readApiError, toApiError } from '@/lib/apiError'
@@ -99,6 +100,9 @@ function shapeWarnings(scopes: McpScope[]): string[] {
 export default function AgentOnboardingModal({
   userId, isOpen, onClose, initialProfile, initialScopes, tokenName, loopOn = false, limits,
 }: Props) {
+  const { t } = useI18n()
+  const profileLabel = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.label` as any)
+  const profileBlurb = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.blurb` as any)
   const { alertError } = useAlertModal()
 
   const [profile, setProfile] = useState<ProfileId>(profileOrDefault(initialProfile))
@@ -139,7 +143,7 @@ export default function AgentOnboardingModal({
         body: JSON.stringify({ profile, scopes, serverUrl, style, layout, client }),
       })
       if (!r.ok) {
-        setError((await readApiError(r, 'Could not generate the pack')).message)
+        setError((await readApiError(r, t('settings.mcpTokens.generateFailed'))).message)
         return
       }
       const data = await r.json()
@@ -150,7 +154,7 @@ export default function AgentOnboardingModal({
     } finally {
       setGenerating(false)
     }
-  }, [userId, profile, scopes, serverUrl, style, layout, client])
+  }, [userId, profile, scopes, serverUrl, style, layout, client, t])
 
   const skillDir = profile === 'custom' ? 'redamon-mcp' : `redamon-${profile.replace(/_/g, '-')}`
 
@@ -161,7 +165,7 @@ export default function AgentOnboardingModal({
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      await alertError('Could not copy to the clipboard. Select the text and copy it manually.', 'Copy')
+      await alertError(t('settings.mcpTokens.copyFailed'), t('settings.mcpTokens.copyTitle'))
     }
   }
 
@@ -213,7 +217,7 @@ export default function AgentOnboardingModal({
       for (const f of files) root.file(f.path, f.content)
       saveBlob(await zip.generateAsync({ type: 'blob' }), `${skillDir}.zip`)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not build the archive')
+      setError(e instanceof Error ? e.message : t('settings.mcpTokens.archiveFailed'))
     } finally {
       setZipping(false)
     }
@@ -225,26 +229,22 @@ export default function AgentOnboardingModal({
       onClose={onClose}
       size="large"
       className={styles.onboardModal}
-      title={tokenName ? `Agent Onboarding - ${tokenName}` : 'Agent Onboarding'}
+      title={tokenName ? t('settings.mcpTokens.onboardingTitle').replace('{name}', tokenName) : t('settings.mcpTokens.agentOnboarding')}
     >
       <div className={styles.onboardBody}>
         <p className={styles.onboardLede}>
-          RedAmon writes the instructions your agent loads: what RedAmon is, what its recon pipeline
-          produces, how to work the job you pick, and exactly what this token can and cannot do.
-          <br />
-          <em>Agent Skills teach RedAmon&apos;s agent. Agent Onboarding teaches yours.</em>
+          {t('settings.mcpTokens.onboardingLede')}<br /><em>{t('settings.mcpTokens.onboardingDistinction')}</em>
         </p>
 
         <div className={styles.onboardNotice}>
           <AlertTriangle size={14} />
           <span>
-            This generates a document. It does <strong>not</strong> change the token: ticking a
-            permission here previews what the instructions would say, and grants nothing.
+            {t('settings.mcpTokens.onboardingPreviewNotice')}
           </span>
         </div>
 
         <div className={`formGroup ${styles.field}`}>
-          <label className="formLabel" htmlFor="onboardProfile">Agent Profile</label>
+          <label className="formLabel" htmlFor="onboardProfile">{t('settings.mcpTokens.agentProfile')}</label>
           <select
             id="onboardProfile"
             className={`select ${styles.control}`}
@@ -259,10 +259,10 @@ export default function AgentOnboardingModal({
             }}
           >
             {PROFILE_LIST.filter(p => profileOffered(p.id, loopOn)).map(p => (
-              <option key={p.id} value={p.id}>{p.label}</option>
+              <option key={p.id} value={p.id}>{profileLabel(p.id)}</option>
             ))}
           </select>
-          <span className="formHint">{PROFILES[profile].blurb}</span>
+          <span className="formHint">{profileBlurb(profile)}</span>
         </div>
 
         <ScopeChecklist
@@ -284,32 +284,32 @@ export default function AgentOnboardingModal({
 
         <div className={styles.onboardRow}>
           <div className={`formGroup ${styles.field}`}>
-            <label className="formLabel" htmlFor="onboardUrl">Server URL</label>
+            <label className="formLabel" htmlFor="onboardUrl">{t('settings.mcpTokens.serverUrl')}</label>
             <input
               id="onboardUrl"
               className={`textInput ${styles.control}`}
               value={serverUrl}
-              placeholder="https://your-redamon-host"
+              placeholder={t('settings.mcpTokens.serverUrlPlaceholder')}
               onChange={e => { setServerUrl(e.target.value); setFiles(null) }}
             />
-            <span className="formHint">Where your agent reaches this RedAmon.</span>
+            <span className="formHint">{t('settings.mcpTokens.serverUrlHint')}</span>
           </div>
 
           <div className={`formGroup ${styles.field}`}>
-            <label className="formLabel" htmlFor="onboardStyle">Connection style</label>
+            <label className="formLabel" htmlFor="onboardStyle">{t('settings.mcpTokens.connectionStyle')}</label>
             <select
               id="onboardStyle"
               className={`select ${styles.control}`}
               value={style}
               onChange={e => { setStyle(e.target.value as 'mcp' | 'http'); setFiles(null) }}
             >
-              <option value="mcp">MCP client</option>
-              <option value="http">Raw HTTP (adds curl examples)</option>
+              <option value="mcp">{t('settings.mcpTokens.mcpClient')}</option>
+              <option value="http">{t('settings.mcpTokens.rawHttp')}</option>
             </select>
           </div>
 
           <div className={`formGroup ${styles.field}`}>
-            <label className="formLabel" htmlFor="onboardClient">Client</label>
+            <label className="formLabel" htmlFor="onboardClient">{t('settings.mcpTokens.client')}</label>
             <select
               id="onboardClient"
               className={`select ${styles.control}`}
@@ -318,20 +318,20 @@ export default function AgentOnboardingModal({
             >
               <option value="claude-code">Claude Code</option>
               <option value="codex">Codex</option>
-              <option value="other">Other MCP client</option>
+              <option value="other">{t('settings.mcpTokens.otherMcpClient')}</option>
             </select>
           </div>
 
           <div className={`formGroup ${styles.field}`}>
-            <label className="formLabel" htmlFor="onboardLayout">Output</label>
+            <label className="formLabel" htmlFor="onboardLayout">{t('settings.mcpTokens.output')}</label>
             <select
               id="onboardLayout"
               className={`select ${styles.control}`}
               value={layout}
               onChange={e => { setLayout(e.target.value as 'folder' | 'single'); setFiles(null) }}
             >
-              <option value="folder">SKILL.md plus reference files</option>
-              <option value="single">One single file</option>
+              <option value="folder">{t('settings.mcpTokens.skillFolderOutput')}</option>
+              <option value="single">{t('settings.mcpTokens.singleFileOutput')}</option>
             </select>
           </div>
         </div>
@@ -341,7 +341,7 @@ export default function AgentOnboardingModal({
         <div className={styles.formActions}>
           <button className={styles.primaryBtn} onClick={() => void generate()} disabled={generating}>
             {generating ? <Loader2 className={styles.spin} size={14} /> : <GraduationCap size={14} />}
-            {files ? 'Regenerate' : 'Generate'}
+            {files ? t('settings.mcpTokens.regenerate') : t('settings.mcpTokens.generate')}
           </button>
         </div>
 
@@ -366,7 +366,7 @@ export default function AgentOnboardingModal({
                 {copied ? <Check size={14} /> : <Copy size={14} />} Copy this file
               </button>
               <button className={styles.secondaryBtn} onClick={() => download(files[active])}>
-                <Download size={14} /> Download this file
+                <Download size={14} /> {t('settings.mcpTokens.downloadThisFile')}
               </button>
               <button
                 className={styles.secondaryBtn}
@@ -374,7 +374,7 @@ export default function AgentOnboardingModal({
                 disabled={zipping}
               >
                 {zipping ? <Loader2 className={styles.spin} size={14} /> : <Download size={14} />}
-                Download all {files.length} as .zip
+                {t('settings.mcpTokens.downloadAllZip').replace('{count}', String(files.length))}
               </button>
             </div>
 
