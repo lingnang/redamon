@@ -23,6 +23,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface GraphqlRow {
   nodeId: string | null
@@ -78,6 +79,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const GraphqlLedgerTable = memo(function GraphqlLedgerTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<GraphqlRow>('graphql', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -107,11 +109,11 @@ export const GraphqlLedgerTable = memo(function GraphqlLedgerTable({ projectId }
 
   return (
     <RedZoneTableShell
-      title="GraphQL & Modern API Risk Ledger"
+      title={t('graph.redZone.graphqlLedger.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search endpoint, subdomain, vuln type..."
+      searchPlaceholder={t('graph.redZone.graphqlLedger.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -119,24 +121,24 @@ export const GraphqlLedgerTable = memo(function GraphqlLedgerTable({ projectId }
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No GraphQL endpoints discovered yet. Enable GraphQL scan in project settings."
+      emptyLabel={t('graph.redZone.graphqlLedger.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Endpoint</th>
-            <th>Introspect</th>
-            <th>GraphiQL</th>
-            <th>Fld Sugg</th>
-            <th>GET</th>
-            <th>Batch</th>
-            <th>Trace</th>
+            <th>{t('graph.redZone.graphqlLedger.header1')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header2')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header3')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header4')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header5')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header6')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header7')}</th>
             <th>Q</th>
             <th>M</th>
             <th>S</th>
-            <th>Vulns</th>
-            <th>Sensitive fields</th>
+            <th>{t('graph.redZone.graphqlLedger.header8')}</th>
+            <th>{t('graph.redZone.graphqlLedger.header9')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
