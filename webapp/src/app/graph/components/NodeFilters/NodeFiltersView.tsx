@@ -91,10 +91,10 @@ export function NodeFiltersView({
     if (run.status === 'completed') {
       toast.success(
         t('graph.nodeFilters.rulesApplied').replace('{muted}', (totals.muted ?? 0).toLocaleString()).replace('{unmuted}', (totals.unmuted ?? 0).toLocaleString()),
-        'Mute rules',
+        t('graph.nodeFilters.title'),
       )
     } else {
-      toast.error(t('graph.nodeFilters.applyStatus').replace('{status}', run.status).replace('{error}', run.error ? `: ${run.error}` : '.'), 'Mute rules')
+      toast.error(t('graph.nodeFilters.applyStatus').replace('{status}', run.status).replace('{error}', run.error ? `: ${run.error}` : '.'), t('graph.nodeFilters.title'))
     }
     void nf.load(true)
     preview.retry()
@@ -114,8 +114,7 @@ export function NodeFiltersView({
     if (result.ok) return result.revision
     if (result.conflict) {
       const overwrite = await confirm(
-        'Someone saved these rules since you opened them. Overwrite their version with yours, or keep editing: '
-          + 'your changes stay on screen, and Discard replaces them with theirs.',
+        t('graph.nodeFilters.concurrentEdit'),
         t('graph.nodeFilters.rulesChangedElsewhere'),
         { confirmLabel: t('graph.nodeFilters.overwrite'), cancelLabel: t('graph.nodeFilters.keepEditing') },
       )
@@ -182,7 +181,7 @@ export function NodeFiltersView({
       await nf.load(true)
       onStatusChange?.()
     } catch (e) {
-      await alertError(e instanceof Error ? e.message : t('graph.nodeFilters.turnOffFailed'), 'Mute rules')
+      await alertError(e instanceof Error ? e.message : t('graph.nodeFilters.turnOffFailed'), t('graph.nodeFilters.title'))
     } finally {
       setBusyAction(false)
     }
@@ -201,8 +200,7 @@ export function NodeFiltersView({
       const preset = await res.json() as { name: string; mode: NodeFilterMode; rules: NodeFilterDoc }
       const armedNote = saved?.applyToScans
         ? preset.mode === 'allowlist'
-          ? ' These rules are active on new scans, so the next scan mutes in ALLOWLIST mode: '
-            + 'every finding of an active kind that no rule keeps.'
+          ? ` ${t('graph.nodeFilters.allowlistActiveOnScans')}`
           : ` ${t('graph.nodeFilters.presetActiveOnScans')}`
         : ''
       const ok = await confirm(
@@ -220,8 +218,7 @@ export function NodeFiltersView({
       let result = await nf.applyPreset(next)
       if (!result.ok && result.conflict) {
         const overwrite = await confirm(
-          'Someone saved these rules since you opened them. Overwrite their version with the preset, or keep '
-            + 'the preset on screen unsaved: Discard replaces it with theirs.',
+          t('graph.nodeFilters.presetConcurrentEdit'),
           t('graph.nodeFilters.rulesChangedElsewhere'),
           { confirmLabel: t('graph.nodeFilters.overwrite'), cancelLabel: t('graph.nodeFilters.keepUnsaved') },
         )
