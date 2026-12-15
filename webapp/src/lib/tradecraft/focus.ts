@@ -169,7 +169,15 @@ export function focusCost({ mode, entries, maxContentChecks }: { mode: FocusMode
   return { triageCalls: Math.ceil(entries / batch), contentChecks: Math.min(maxContentChecks, entries) }
 }
 
-export function focusCostText({ triageCalls, contentChecks }: FocusCost): string {
+export function focusCostText({ triageCalls, contentChecks }: FocusCost, translate?: (key: any) => string): string {
+  if (translate) {
+    if (triageCalls === 0 && contentChecks === 0) return translate('settings.focus.costNone')
+    const triage = triageCalls === null
+      ? translate('settings.focus.costTriagePerPages').replace('{pages}', String(SETTINGS_CONSTANTS.titleTriageBatch))
+      : translate('settings.focus.costTriageCalls').replace('{count}', String(triageCalls))
+    const checks = contentChecks > 0 ? translate('settings.focus.costContentChecks').replace('{count}', String(contentChecks)) : ''
+    return translate('settings.focus.costEstimated').replace('{triage}', triage).replace('{checks}', checks)
+  }
   if (triageCalls === 0 && contentChecks === 0) return 'No model calls: every page is kept'
   const triage = triageCalls === null
     ? `title triage ≈ 1 small LLM call per ${SETTINGS_CONSTANTS.titleTriageBatch} pages`
@@ -179,7 +187,12 @@ export function focusCostText({ triageCalls, contentChecks }: FocusCost): string
 }
 
 /** The preview's counts in words. A model error drops nothing (TD-20): the sample stays kept. */
-export function previewSummary(r: PreviewResult): string {
+export function previewSummary(r: PreviewResult, translate?: (key: any) => string): string {
+  if (translate) {
+    if (r.error_code) return translate('settings.focus.previewModelError').replace('{code}', r.error_code)
+    const maybe = r.maybe > 0 ? translate('settings.focus.previewUncertain').replace('{count}', String(r.maybe)) : ''
+    return translate('settings.focus.previewSummary').replace('{kept}', String(r.kept)).replace('{dropped}', String(r.dropped)).replace('{maybe}', maybe).replace('{total}', String(r.kept + r.maybe + r.dropped))
+  }
   if (r.error_code) return `The model could not judge the titles (${r.error_code}): every page would be kept`
   const total = r.kept + r.maybe + r.dropped
   const maybe = r.maybe > 0 ? `, ${r.maybe} uncertain,` : ''
