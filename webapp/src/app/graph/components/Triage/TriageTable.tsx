@@ -881,7 +881,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
           />
           {onViewMuted && (
             <button className={styles.button} onClick={onViewMuted} title={t('triage.table.openMutedNodes')}>
-              <EyeOff size={14} /> Muted
+              <EyeOff size={14} /> {t('triage.table.muted')}
             </button>
           )}
         </div>
@@ -987,13 +987,9 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                             {foundByAgent(f) && (
                               <span
                                 className={styles.foundByChip}
-                                title={
-                                  'Found by the RedAmon agent in a chat session, not by a ' +
-                                  'scanner: its own claim. Until it is demonstrated or you ' +
-                                  'mark it Real, it is a candidate.'
-                                }
+                                title={t('triage.table.foundByAgentTitle')}
                               >
-                                Found by the agent
+                                {t('triage.table.foundByAgent')}
                               </span>
                             )}
                             {agentDemonstrated(f) && (
@@ -1001,18 +997,15 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                 className={styles.demonstratedChip}
                                 title={t('triage.table.agentDemonstratedTitle')}
                               >
-                                Demonstrated
+                                {t('triage.table.demonstrated')}
                               </span>
                             )}
                             {stale && (
                               <span
                                 className={styles.staleTag}
-                                title={
-                                  'Scored by an earlier run. Its facts were true ' +
-                                  'on that date; re-triage to refresh it.'
-                                }
+                                title={t('triage.table.earlierRunTitle')}
                               >
-                                from {fmtWhen(f.triaged_at ?? null)}
+                                {t('triage.table.scoredFromDate').replace('{date}', fmtWhen(f.triaged_at ?? null))}
                               </span>
                             )}
                           </td>
@@ -1078,7 +1071,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                   className={styles.verdictChip}
                                   title={t('triage.table.rulesOnlyTitle')}
                                 >
-                                  Rules only
+                                  {t('triage.table.rulesOnly')}
                                 </span>
                               )}
                             </div>
@@ -1115,7 +1108,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                 ? t('triage.table.alreadyMarkedReal')
                                 : t('triage.table.markRealTitle')}
                             >
-                              <Check size={13} /> Real
+                              <Check size={13} /> {t('triage.table.real')}
                             </button>
                             <button
                               className={styles.verdictButton}
@@ -1125,7 +1118,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                 ? t('triage.table.alreadyFalsePositive')
                                 : t('triage.table.falsePositiveTitle')}
                             >
-                              <X size={13} /> False
+                              <X size={13} /> {t('triage.table.false')}
                             </button>
                             {decided && (
                               <button
@@ -1157,7 +1150,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                     className={styles.rowErrorButton}
                                     onClick={() => void load()}
                                   >
-                                    Reload
+                                    {t('triage.table.reload')}
                                   </button>
                                 )}
                               </div>
