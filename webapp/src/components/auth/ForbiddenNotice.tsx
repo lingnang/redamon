@@ -60,6 +60,7 @@ interface RefusalNoticeProps {
  * ("Read access, shared by <owner>").
  */
 export function RefusalNotice({ refusal, className }: RefusalNoticeProps) {
+  const { t } = useI18n()
   if (refusal.kind === 'permission') return <ForbiddenNotice permission={refusal.permission} className={className} />
   return (
     <div role="status" className={className ? `${styles.notice} ${className}` : styles.notice}>
