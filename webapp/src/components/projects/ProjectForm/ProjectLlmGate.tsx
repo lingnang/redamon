@@ -8,6 +8,7 @@ import { ModelPicker } from '@/components/shared/ModelPicker'
 import { excludeLoop } from '@/lib/agentInTheLoop'
 import { bothModelsSelected } from './projectLlmGate.logic'
 import styles from './ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * The layer the save gates (provider, model choice, blocked target) open in. A save can start
@@ -35,6 +36,7 @@ export function ProviderRequiredModal({
   /** Offered while Agent in the Loop is on: it needs no provider. */
   onUseLoop?: () => void
 }) {
+  const { t } = useI18n()
   const router = useRouter()
   return (
     <GateLayer>
@@ -43,23 +45,22 @@ export function ProviderRequiredModal({
           <div className={styles.gateIconWrapper}>
             <Cpu size={28} />
           </div>
-          <h2 className={styles.gateTitle}>Configure an LLM provider first</h2>
+          <h2 className={styles.gateTitle}>{t('projects.llmGate.configureProviderFirst')}</h2>
           <p className={styles.gateMessage}>
-            RedAmon needs at least one LLM provider (DeepSeek, Anthropic, OpenAI, ...) before
-            you can create a project. The autonomous agent and the AI recon pipeline both rely on it.
+            {t('projects.llmGate.providerRequiredDescription')}
           </p>
           <div className={styles.gateActions}>
             <button type="button" className="secondaryButton" onClick={onCancel}>
-              Back to Projects
+              {t('projects.llmGate.backToProjects')}
             </button>
             {onUseLoop && (
               <button
                 type="button"
                 className="secondaryButton"
                 onClick={onUseLoop}
-                title="Your own Claude Code or Codex answers each step; no API key needed"
+                title={t('projects.llmGate.agentInLoopHint')}
               >
-                Use Agent in the Loop instead
+                {t('projects.llmGate.useAgentInLoop')}
               </button>
             )}
             <button
@@ -67,14 +68,13 @@ export function ProviderRequiredModal({
               className="primaryButton"
               onClick={() => router.push('/settings')}
             >
-              Configure Provider
+              {t('projects.llmGate.configureProvider')}
               <ArrowRight size={14} />
             </button>
           </div>
           {onUseLoop && (
             <p className={styles.gateHint}>
-              With Agent in the Loop the recon AI features need a provider model too. They stay off
-              until you add one in Global Settings.
+              {t('projects.llmGate.agentInLoopReconHint')}
             </p>
           )}
         </div>
@@ -110,6 +110,7 @@ export function ModelSelectionModal({
   onCancel,
   pipelineOptional = false,
 }: ModelSelectionModalProps) {
+  const { t } = useI18n()
   const ready = bothModelsSelected(agentModel, aiPipelineModel, pipelineOptional)
   return (
     <GateLayer>
@@ -118,46 +119,43 @@ export function ModelSelectionModal({
           <div className={styles.gateIconWrapper}>
             <Sparkles size={28} />
           </div>
-          <h2 className={styles.gateTitle}>Select the AI models</h2>
+          <h2 className={styles.gateTitle}>{t('projects.llmGate.selectAiModels')}</h2>
           <p className={styles.gateMessage}>
-            Choose the models RedAmon will use for this project. We&apos;ll remember them as the
-            default for your next project.
+            {t('projects.llmGate.selectModelsDescription')}
           </p>
 
           <div className={styles.gateField}>
             <label className={styles.gateLabel}>
-              <Bot size={14} /> Agent model
+              <Bot size={14} /> {t('projects.llmGate.agentModel')}
             </label>
             <span className={styles.gateHint}>
-              Used by the autonomous agent (chat, graph NL-to-Cypher queries).
+              {t('projects.llmGate.agentModelHint')}
             </span>
             <ModelPicker
               userId={userId}
               value={agentModel}
               onChange={onChangeAgent}
-              placeholder="Search agent models..."
+              placeholder={t('projects.llmGate.searchAgentModels')}
             />
           </div>
 
           <div className={styles.gateField}>
             <label className={styles.gateLabel}>
-              <Cpu size={14} /> AI recon pipeline model
+              <Cpu size={14} /> {t('projects.llmGate.aiReconModel')}
             </label>
             <span className={styles.gateHint}>
-              Used by recon AI hooks: Nuclei tag cascade, FP filter, WAF and takeover classifiers,
-              FFuf extensions.
+              {t('projects.llmGate.aiReconModelHint')}
             </span>
             {pipelineOptional && (
               <span className={styles.gateHint} role="note">
-                Recon AI features need a provider model. They stay off until you add one in Global
-                Settings.
+                {t('projects.llmGate.reconModelRequiredHint')}
               </span>
             )}
             <ModelPicker
               userId={userId}
               value={aiPipelineModel}
               onChange={onChangeAiPipeline}
-              placeholder="Search pipeline models..."
+              placeholder={t('projects.llmGate.searchPipelineModels')}
               filter={excludeLoop}
             />
           </div>
@@ -171,7 +169,7 @@ export function ModelSelectionModal({
               className="primaryButton"
               disabled={!ready}
               onClick={onConfirm}
-              title={ready ? 'Save the project with the selected models' : 'Select both models to continue'}
+              title={ready ? t('projects.llmGate.saveWithSelectedModels') : t('projects.llmGate.selectBothModels')}
             >
               Save Project
             </button>
