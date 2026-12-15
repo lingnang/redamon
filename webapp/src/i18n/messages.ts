@@ -7490,7 +7490,7 @@ export const messages = {
     'admin.deleteWizard.collaborator': "Collaborator",
     'admin.deleteWizard.choose': "Choose…",
     'admin.deleteWizard.someone': "someone",
-    'admin.deleteWizard.reassignedConversations': "{count} in other people’s projects stay there, with their project’s owner.",
+    'admin.deleteWizard.reassignedConversations': "{count} in other people's projects stay there, with their project's owner.",
     'admin.deleteWizard.liveWorkSummary': "{agentRuns} stopped, {queuedScans} cancelled, {schedules} paused.",
     'admin.deleteWizard.tokensAndSessions': "{tokens} and {sessions} end with the account.",
     'admin.deleteWizard.templatesMove': "{count} move to you.",
