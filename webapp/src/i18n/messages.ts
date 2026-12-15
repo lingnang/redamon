@@ -16857,6 +16857,8 @@ export const messages = {
     'admin.notice.compatibilityBody': "REDAMON_SHARED_TOOLS_COMPAT 会让升级前创建的所有账户无需单独授权即可使用共享工具；每次使用都会记录审计日志。确认不再需要后，请在 .env 中关闭此选项。",
     'admin.notice.legacyReviewLabel': "旧版访问授权等待审核",
     'admin.notice.legacyReview.one': "有 {count} 项来自旧版本的授权等待你审核。",
+    'admin.notice.legacyReview.many': "有 {count} 项来自旧版本的授权等待你审核。",
+    'admin.notice.reviewUsersPage': "前往用户页面审核",
     'traffic.bodyPresetMinimal': "最少",
     'traffic.bodyPresetRecommended': "推荐",
     'traffic.bodyPresetEverything': "全部",
