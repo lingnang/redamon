@@ -4,10 +4,11 @@ import { usePathname } from 'next/navigation'
 import { Network, ShieldCheck, Target, ClipboardList, FolderOpen, ShieldAlert } from 'lucide-react'
 import { GuardedLink } from '@/components/GuardedLink'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import styles from './NavigationBar.module.css'
 
 interface NavItem {
-  labelKey: string
+  labelKey: MessageKey
   href: string
   icon: React.ReactNode
   enabled: boolean
@@ -67,7 +68,7 @@ export function NavigationBar() {
               <li key={item.href}>
                 <span className={`${styles.navItem} ${styles.navItemDisabled}`}>
                   <span className={styles.navIcon}>{item.icon}</span>
-                  <span className={styles.navLabel}>{t(item.labelKey as any)}</span>
+                  <span className={styles.navLabel}>{t(item.labelKey)}</span>
                   <span className={styles.comingSoon}>{t('layout.nav.soon')}</span>
                 </span>
               </li>
@@ -81,7 +82,7 @@ export function NavigationBar() {
                 className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
               >
                 <span className={styles.navIcon}>{item.icon}</span>
-                <span className={styles.navLabel}>{item.label}</span>
+                <span className={styles.navLabel}>{t(item.labelKey)}</span>
               </GuardedLink>
             </li>
           )
