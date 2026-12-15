@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useState, type ReactNode } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, ChevronRight, Info, Lightbulb, Link2, Route } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { ChainsAnswer } from '@/lib/insights/types'
@@ -15,15 +16,16 @@ const HIDDEN = <span className={cx('hidden-raw')}>hidden below raw-data access</
 const isProof = (t: string | null) => !!t && (PROOF_TYPES as readonly string[]).includes(t)
 
 function ChainDetail({ projectId, chainId, raw, onOpenFinding }: { projectId: string; chainId: string; raw: boolean; onOpenFinding: (id: string) => void }) {
+  const { t } = useI18n()
   const q = useChains(projectId, chainId)
-  if (q.isLoading) return <div className={cx('loading')}>Reading the steps…</div>
-  if (q.isError || !q.data?.steps) return <div className={cx('err')}>The steps could not be read.</div>
+  if (q.isLoading) return <div className={cx('loading')}>{t('insights.readingSteps')}</div>
+  if (q.isError || !q.data?.steps) return <div className={cx('err')}>{t('insights.stepsUnreadable')}</div>
   const d = q.data
   const hidden = (v: string | null): ReactNode => (v ?? (raw ? <span className={cx('faint')}>—</span> : HIDDEN))
   return (
     <div className={cx('expander-inner')}>
       <div>
-        <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>Recorded steps · {d.steps!.length}{d.steps!.length >= 200 ? ' (the first 200)' : ''}</div>
+        <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>{t('insights.recordedSteps').replace('{count}', String(d.steps!.length))}{d.steps!.length >= 200 ? ` ${t('insights.first200')}` : ''}</div>
         <ol className={cx('steps')}>
           {d.steps!.map((st, i) => (
             <li key={`${st.iteration ?? 'x'}-${i}`} className={cx(st.success === false && 'fail')}>
@@ -38,24 +40,24 @@ function ChainDetail({ projectId, chainId, raw, onOpenFinding }: { projectId: st
               </span>
             </li>
           ))}
-          {!d.steps!.length && <li><span className={cx('faint')}>No step recorded for this chain.</span></li>}
+          {!d.steps!.length && <li><span className={cx('faint')}>{t('insights.noStepRecorded')}</span></li>}
         </ol>
         {d.finalOutcome !== undefined && (
-          <div className={cx('muted')} style={{ fontSize: 11.5, marginTop: 8 }}>Final outcome: {hidden(d.finalOutcome ?? null)}</div>
+          <div className={cx('muted')} style={{ fontSize: 11.5, marginTop: 8 }}>{t('insights.finalOutcome')} {hidden(d.finalOutcome ?? null)}</div>
         )}
       </div>
       <div>
-        <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>Findings produced</div>
+        <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>{t('insights.findingsProduced')}</div>
         {(d.chainFindings ?? []).map((f, i) => (
           <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'baseline', padding: '5px 0', fontSize: 12, borderBottom: '1px solid var(--border-subtle)' }}>
             <span className={cx('chip', 'sm', isProof(f.type) && 'reportable')}>{(f.type ?? 'finding').replace(/_/g, ' ')}</span>
             <span style={{ flex: 1 }}>{f.title ?? ''}</span>
-            {f.confirms && <button type="button" className={cx('link')} onClick={() => onOpenFinding(f.confirms!)}><Link2 size={11} />CONFIRMS</button>}
-            {f.board && <span className={cx('muted')} data-testid="on-board-as">→ on the board as {f.board}</span>}
+            {f.confirms && <button type="button" className={cx('link')} onClick={() => onOpenFinding(f.confirms!)}><Link2 size={11} />{t('insights.confirms')}</button>}
+            {f.board && <span className={cx('muted')} data-testid="on-board-as">{t('insights.onBoardAs').replace('{name}', f.board)}</span>}
           </div>
         ))}
-        {!d.chainFindings?.length && <div className={cx('faint')} style={{ fontSize: 12 }}>None recorded.</div>}
-        <div className={cx('muted')} style={{ fontSize: 11, margin: '12px 0 6px' }}>Lessons from failures</div>
+        {!d.chainFindings?.length && <div className={cx('faint')} style={{ fontSize: 12 }}>{t('insights.noneRecorded')}</div>}
+        <div className={cx('muted')} style={{ fontSize: 11, margin: '12px 0 6px' }}>{t('insights.lessonsFromFailures')}</div>
         {(d.chainFailures ?? []).map((f, i) => (
           <div key={i} style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.55, padding: '3px 0' }}>
             <span className={cx('mono')} style={{ color: 'var(--text-primary)' }}>{f.type ?? 'failure'}</span> · {f.tool ?? '—'} · {hidden(f.lesson)}
@@ -69,49 +71,50 @@ function ChainDetail({ projectId, chainId, raw, onOpenFinding }: { projectId: st
 
 /** `raw` is the summary's word on raw-data access; until it answers, the chains answer's own `raw` stands in (the same check). */
 export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: string; raw?: boolean; c: ChartColors; onOpenFinding: (id: string) => void }) {
+  const { t } = useI18n()
   const q = useChains(projectId)
   const [open, setOpen] = useState<string | null>(null)
   const v: ChainsAnswer | undefined = q.data
-  if (!v) return <Card>{q.isError ? <div className={cx('err')}>The agent chains could not be read.</div> : <div className={cx('loading')}>Reading the agent chains…</div>}</Card>
+  if (!v) return <Card>{q.isError ? <div className={cx('err')}>{t('insights.agentChainsUnreadable')}</div> : <div className={cx('loading')}>{t('insights.readingAgentChains')}</div>}</Card>
   if (!v.chains.length && !v.kpis.chains) {
-    return <Card><div className={cx('empty')}><Route size={22} /><b>No agent chains in this project</b>An AttackChain is written for each agent session; none has run here.</div></Card>
+    return <Card><div className={cx('empty')}><Route size={22} /><b<b>{t('insights.noAgentChains')}</b>{t('insights.attackChainSession')}</div></Card>
   }
   const k = v.kpis
-  const outcome: Series[] = [{ key: 'ok', label: 'Succeeded', color: c['chart-ok'] }, { key: 'failed', label: 'Failed', color: c['chart-fail'] }]
+  const outcome: Series[] = [{ key: 'ok', label: t('insights.succeeded'), color: c['chart-ok'] }, { key: 'failed', label: t('insights.failed'), color: c['chart-fail'] }]
   const kindColor = (t: string) => (isProof(t) ? c['chart-ev-proven'] : c['chart-ev-general'])
   return (
     <div className={cx('col')}>
-      <section className={cx('card')} aria-label="Agent chain figures">
+      <section className={cx('card')} aria-label={t('insights.attackChainFigures')}>
         <div className={cx('stats')} style={{ '--cols': 4 } as React.CSSProperties}>
-          <div className={cx('stat')}><div className={cx('v')}>{fmt(k.chains)}</div><div className={cx('l')}>Attack chains</div><div className={cx('d')}>{fmt(k.active)} active · {fmt(k.completed)} completed · {fmt(k.aborted)} aborted</div></div>
-          <div className={cx('stat')}><div className={cx('v')}>{fmt(k.steps)}</div><div className={cx('l')}>Tool steps</div><div className={cx('d')}>{fmt(k.ok)} succeeded · {fmt(k.failed)} failed</div></div>
-          <div className={cx('stat')}><div className={cx('v')}>{fmt(k.findings)}</div><div className={cx('l')}>Agent findings (ChainFinding)</div><div className={cx('d')}>agent-reported; proof types are marked below · {fmt(k.promoted)} on the Priority Board as RedAmon agent findings</div></div>
-          <div className={cx('stat')}><div className={cx('v', 'proof-ink')}>{fmt(k.confirmsProof)}</div><div className={cx('l')}>Recon findings the agent proved</div><div className={cx('d')}>{fmt(k.confirms)} confirmed; proof needs a proof type and confidence ≥ 70</div></div>
+          <div className={cx('stat')}><div className={cx('v')}>{fmt(k.chains)}</div><div className={cx('l')}>{t('insights.attackChains')}</div><div className={cx('d')}>{t('insights.activeCompletedAborted').replace('{active}', fmt(k.active)).replace('{completed}', fmt(k.completed)).replace('{aborted}', fmt(k.aborted))}</div></div>
+          <div className={cx('stat')}><div className={cx('v')}>{fmt(k.steps)}</div><div className={cx('l')}>{t('insights.toolSteps')}</div><div className={cx('d')}>{t('insights.succeededFailed').replace('{ok}', fmt(k.ok)).replace('{failed}', fmt(k.failed))}</div></div>
+          <div className={cx('stat')}><div className={cx('v')}>{fmt(k.findings)}</div><div className={cx('l')}>{t('insights.agentFindings')}</div><div className={cx('d')}>{t('insights.agentReportedProof').replace('{count}', fmt(k.promoted))}</div></div>
+          <div className={cx('stat')}><div className={cx('v', 'proof-ink')}>{fmt(k.confirmsProof)}</div><div className={cx('l')}>{t('insights.reconFindingsProven')}</div><div className={cx('d')}>{t('insights.confirmedProofThreshold').replace('{count}', fmt(k.confirms))}</div></div>
         </div>
       </section>
 
       <div className={cx('chart-grid')}>
-        <ChartCard span={8} source="Agent" q="What did the agent do each day?" id="chart-activity"
-          sub="Tool steps per day over the last 30 days, by outcome. Findings produced each day are in the Table view."
-          legend={outcome} table={{ cols: ['Day', 'Succeeded', 'Failed', 'Findings'], rows: v.activity.map(a => [a.date, a.succeeded, a.failed, a.findings]) }}
+        <ChartCard span={8} source="Agent" q={t('insights.agentActivity')} id="chart-activity"
+          sub={t('insights.stepsPerDay')}
+          legend={outcome} table={{ cols: [t('insights.day'), t('insights.succeeded'), t('insights.failed'), t('insights.findings')], rows: v.activity.map(a => [a.date, a.succeeded, a.failed, a.findings]) }}
           foot="ChainStep.created_at, grouped by day (UTC)">
           <VStack c={c} data={v.activity} cat="date" height={210} barSize={14} tickFmt={x => x.slice(5)}
             series={[{ key: 'succeeded', label: 'Succeeded', color: c['chart-ok'] }, { key: 'failed', label: 'Failed', color: c['chart-fail'] }]} />
         </ChartCard>
-        <ChartCard span={4} source="Agent" q="Which agent tools succeed?" id="chart-tools"
-          sub="ChainStep.success by tool_name. A failed step is often a target defence, not a tool fault."
-          legend={outcome} table={{ cols: ['Tool', 'Uses', 'Succeeded'], rows: v.tools.map(t => [t.tool, t.uses, t.succeeded]) }}>
+        <ChartCard span={4} source="Agent" q={t('insights.whichToolsSucceed')} id="chart-tools"
+          sub={t('insights.successByTool')}
+          legend={outcome} table={{ cols: [t('settings.tool'), t('insights.uses'), t('insights.succeeded')], rows: v.tools.map(t => [t.tool, t.uses, t.succeeded]) }}>
           {v.tools.length ? <HStack c={c} data={v.tools.map(t => ({ tool: t.tool, ok: t.succeeded, failed: t.uses - t.succeeded }))} cat="tool" catWidth={118} barSize={11} series={outcome} />
-            : <div className={cx('empty')}>No agent steps.</div>}
+            : <div className={cx('empty')}>{t('insights.noAgentSteps')}</div>}
         </ChartCard>
       </div>
 
-      <Card icon={Route} title="Attack chains" flush
-        sub="One AttackChain per agent session. Steps are read by chain and iteration; targets and findings are the recorded STEP_TARGETED and PRODUCED edges, never inferred."
-        foot={<><Info size={12} /><span>A successful tool step is execution evidence, not a vulnerability. {v.raw ? 'Step output is shown because your access reaches raw data (R*).' : 'Your access is below raw data (R*): step output, commands and lessons are not sent to this page.'}</span></>}>
+      <Card icon={Route} title={t('insights.attackChainsTitle')} flush
+        sub={t('insights.oneChainPerSession')}
+        foot={<><Info size={12} /><span>{t('insights.successfulStepEvidence')} {v.raw ? '{t('insights.rawOutputVisible')}' : '{t('insights.rawOutputHidden')}'}</span></>}>
         <div className={cx('tbl-wrap')}>
           <table className={cx('tbl')}>
-            <thead><tr><th style={{ width: 28 }} aria-label="Expand" /><th scope="col">Chain</th><th scope="col">Status</th><th scope="col">Phases reached</th><th scope="col" className={cx('r')}>Steps ok / total</th><th scope="col" className={cx('r')}>Findings</th><th scope="col" className={cx('r')} title="The RedAmon agent's own findings this chain put on the Priority Board">Board findings</th><th scope="col" className={cx('r')}>Failures</th><th scope="col">Updated</th></tr></thead>
+            <thead><tr><th style={{ width: 28 }} aria-label={t('insights.expand')} /><th scope="col">{t('insights.chain')}</th><th scope="col">{t('insights.status')}</th><th scope="col">{t('insights.phasesReached')}</th><th scope="col" className={cx('r')}>{t('insights.stepsOkTotal')}</th><th scope="col" className={cx('r')}>{t('insights.findings')}</th><th scope="col" className={cx('r')} title={t('insights.boardFindings')}>{t('insights.boardFindings')}</th><th scope="col" className={cx('r')}>{t('insights.failures')}</th><th scope="col">{t('insights.updated')}</th></tr></thead>
             <tbody>
               {v.chains.map(ch => {
                 const isOpen = open === ch.chainId
@@ -143,24 +146,24 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
       </Card>
 
       <div className={cx('chart-grid')}>
-        <ChartCard span={6} source="Agent" q="What did the agent find?" id="chart-agent-findings"
-          sub="ChainFinding.finding_type. The five proof types count as proof of a recon finding they CONFIRM (with confidence ≥ 70); the rest are observations."
+        <ChartCard span={6} source="Agent" q={t('insights.whatAgentFound')} id="chart-agent-findings"
+          sub={t('insights.agentFindingTypes')}
           legend={[{ label: 'Proof type', color: c['chart-ev-proven'] }, { label: 'Observation', color: c['chart-ev-general'] }]}
-          table={{ cols: ['Finding type', 'Kind', 'Findings'], rows: v.findingTypes.map(t => [t.type.replace(/_/g, ' '), t.proof ? 'proof' : 'observation', t.count]) }}
+          table={{ cols: [t('insights.findingType'), t('insights.kind'), t('insights.findings')], rows: v.findingTypes.map(t => [t.type.replace(/_/g, ' '), t.proof ? t('insights.proof') : t('insights.observation'), t.count]) }}
           foot="Agent-reported: proof only where it confirms a finding">
           {v.findingTypes.length ? <HBars c={c} data={v.findingTypes.map(t => ({ ...t, label: t.type.replace(/_/g, ' ') }))} cat="label" val="count"
             colorOf={t => kindColor(String(t.type))} catWidth={170} name="Findings" />
-            : <div className={cx('empty')}>The agent has reported no finding.</div>}
+            : <div className={cx('empty')}>{t('insights.agentNoFinding')}</div>}
         </ChartCard>
-        <Card className={cx('span-6')} icon={Lightbulb} title="Failure lessons" flush
-          sub={v.raw ? 'ChainFailure.lesson_learned, newest first: what the agent will not retry.' : 'ChainFailure type and tool only: lesson_learned is raw data, hidden below R*.'}>
+        <Card className={cx('span-6')} icon={Lightbulb} title={t('insights.failureLessons')} flush
+          sub={v.raw ? t('insights.newestFirstLessons') : t('insights.failureMetadataOnly')}>
           {v.failures.map((f, i) => (
             <div key={i} className={cx('kv')} style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontSize: 12 }}><span className={cx('mono')} style={{ fontSize: 11 }}>{f.type ?? 'failure'}</span> <span className={cx('faint')}>· {f.tool ?? '—'} · {f.chain}</span></span>
               <span className={cx('muted')} style={{ fontSize: 11.5, lineHeight: 1.5 }}>{f.lesson ?? (v.raw ? '—' : HIDDEN)}</span>
             </div>
           ))}
-          {!v.failures.length && <div className={cx('note')}><Info size={13} />No failure recorded.</div>}
+          {!v.failures.length && <div className={cx('note')}><Info size={13} />{t('insights.noFailureRecorded')}</div>}
         </Card>
       </div>
     </div>
