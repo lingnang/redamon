@@ -8,8 +8,9 @@
  */
 
 import { CircleCheck, CircleHelp, CircleMinus, Info, type LucideIcon } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
-  DISPOSITION_LABELS, DISPOSITION_MEANINGS, dispositionText,
+  type Disposition,
   type Disposition, type DispositionResult,
 } from '@/lib/triage/disposition'
 import styles from './DispositionChip.module.css'
@@ -21,16 +22,35 @@ const ICONS: Record<Disposition, LucideIcon> = {
   excluded: CircleMinus,
 }
 
-function tooltip(r: DispositionResult): string {
-  return r.disposition === 'candidate'
-    ? dispositionText(r)
-    : `${DISPOSITION_LABELS[r.disposition]}: ${DISPOSITION_MEANINGS[r.disposition]}`
+function labelFor(value: Disposition, t: (key: any) => string): string {
+  switch (value) {
+    case 'reportable': return t('triage.table.disposition.reportable')
+    case 'candidate': return t('triage.table.disposition.candidate')
+    case 'info': return t('triage.table.disposition.info')
+    case 'excluded': return t('triage.table.disposition.excluded')
+  }
+}
+
+function meaningFor(value: Disposition, t: (key: any) => string): string {
+  switch (value) {
+    case 'reportable': return t('triage.disposition.meaning.reportable')
+    case 'candidate': return t('triage.disposition.meaning.candidate')
+    case 'info': return t('triage.disposition.meaning.info')
+    case 'excluded': return t('triage.disposition.meaning.excluded')
+  }
+}
+
+function tooltip(r: DispositionResult, t: (key: any) => string): string {
+  const label = labelFor(r.disposition, t)
+  if (r.disposition !== 'candidate' || !r.blocker) return `${label}: ${meaningFor(r.disposition, t)}`
+  return `${label}: ${r.blocker}`
 }
 
 export function DispositionChip({ result }: { result: DispositionResult | null }) {
+  const { t } = useI18n()
   if (!result) return null
   const Icon = ICONS[result.disposition]
-  const title = tooltip(result)
+  const title = tooltip(result, t)
   return (
     <span
       className={`${styles.dispositionChip} ${styles[`disposition_${result.disposition}`] ?? ''}`}
@@ -39,16 +59,17 @@ export function DispositionChip({ result }: { result: DispositionResult | null }
       aria-label={title}
     >
       <Icon size={12} aria-hidden="true" />
-      <span className={styles.dispositionText}>{DISPOSITION_LABELS[result.disposition]}</span>
+      <span className={styles.dispositionText}>{labelFor(result.disposition, t)}</span>
     </span>
   )
 }
 
 export function DispositionLine({ result, className }: { result: DispositionResult | null; className?: string }) {
+  const { t } = useI18n()
   if (!result) return null
   return (
     <p className={className} data-testid="disposition-line" data-disposition={result.disposition}>
-      Disposition: {dispositionText(result)}
+      {t('triage.table.disposition')}: {labelFor(result.disposition, t)}{result.disposition === 'candidate' && result.blocker ? ` · ${result.blocker}` : ''}
     </p>
   )
 }
