@@ -1270,11 +1270,11 @@ function GlobalSettings() {
         </div>
         <div className={`${styles.section} ${styles.cardBody}`}>
         {settingsLoading ? (
-          <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> Loading...</div>
+          <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
         ) : settingsLoadError ? (
           <div className={styles.emptyState} role="alert">
             {settingsLoadError}. Saving is off until they load, so nothing stored is overwritten.{' '}
-            <button type="button" className="textButton" onClick={retrySettings}>Retry</button>
+            <button type="button" className="textButton" onClick={retrySettings}>{t('settings.retry')}</button>
           </div>
         ) : (
           <div className={styles.settingsGrid}>
@@ -1755,7 +1755,7 @@ function GlobalSettings() {
         }
       >
         <div className="formGroup">
-          <label className="formLabel">Description</label>
+          <label className="formLabel">{t('settings.description')}</label>
           <textarea
             className="textInput"
             rows={3}
@@ -1797,7 +1797,7 @@ function GlobalSettings() {
                 Clear All Extra Keys
               </button>
             )}
-            <button className="secondaryButton" onClick={closeRotationModal}>Cancel</button>
+            <button className="secondaryButton" onClick={closeRotationModal}>{t('settings.cancel')}</button>
             <button
               className="primaryButton"
               onClick={saveRotationDraft}
@@ -1809,7 +1809,7 @@ function GlobalSettings() {
         }
       >
         <div className="formGroup">
-          <label className="formLabel">Extra API Keys</label>
+          <label className="formLabel">{t('settings.extraApiKeys')}</label>
           {rotationConfigs[rotationModal || '']?.extraKeyCount > 0 && !rotationDraftDirty ? (
             <>
               <div style={{
@@ -1830,7 +1830,7 @@ function GlobalSettings() {
                   setRotationDraft(prev => ({ ...prev, extraKeys: e.target.value }))
                   setRotationDraftDirty(true)
                 }}
-                placeholder="Paste API keys here, one per line..."
+                placeholder={t('settings.pasteApiKeys')}
                 style={{ fontFamily: 'monospace', fontSize: '12px' }}
               />
             </>
@@ -1853,7 +1853,7 @@ function GlobalSettings() {
           </span>
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
-          <label className="formLabel">Rotate Every N Calls</label>
+          <label className="formLabel">{t('settings.rotateEveryCalls')}</label>
           <input
             className="textInput"
             type="number"
@@ -1876,7 +1876,7 @@ function GlobalSettings() {
         size="small"
         footer={
           <>
-            <button className="secondaryButton" onClick={() => setPendingImport(null)}>Cancel</button>
+            <button className="secondaryButton" onClick={() => setPendingImport(null)}>{t('settings.cancel')}</button>
             <button className="primaryButton" onClick={confirmImport}>
               <Upload size={14} /> Import
             </button>
@@ -1885,14 +1885,14 @@ function GlobalSettings() {
       >
         {pendingImport && (
           <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            <p style={{ marginBottom: '12px' }}>The following will be loaded into the form:</p>
+            <p style={{ marginBottom: '12px' }}>{t('settings.importPreviewHeading')}</p>
             <ul style={{ margin: 0, paddingLeft: '18px' }}>
               {pendingImport.keyCount > 0 && <li><strong>{pendingImport.keyCount}</strong> API key{pendingImport.keyCount > 1 ? 's' : ''}</li>}
               {pendingImport.rotationCount > 0 && <li><strong>{pendingImport.rotationCount}</strong> rotation config{pendingImport.rotationCount > 1 ? 's' : ''}</li>}
               {pendingImport.tunnelingCount > 0 && <li><strong>{pendingImport.tunnelingCount}</strong> tunneling field{pendingImport.tunnelingCount > 1 ? 's' : ''}{!canManageTunnels && ' (not imported: turning on or changing a tunnel takes the Tunnels permission)'}</li>}
             </ul>
             <p style={{ marginTop: '12px', fontSize: '12px', color: 'var(--text-tertiary)' }}>
-              Empty values and masked values are skipped. You must click <strong>Save Settings</strong> after import to persist.
+              {t('settings.importPreviewNotice')}
             </p>
           </div>
         )}
@@ -1934,7 +1934,7 @@ function SystemSection() {
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
           <Info size={16} /> {t('settings.system')}
-          <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Troubleshooting" title="Open Troubleshooting wiki page" />
+          <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Troubleshooting" title={t('settings.openTroubleshootingWiki')} />
         </h2>
       </div>
 
