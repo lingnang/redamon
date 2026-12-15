@@ -82,8 +82,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
             })}
           </div>
           <p className={styles.codeNote}>
-            From a white-box session of the RedAmon agent, checked against the source attached then.
-            CodeFix starts from these places and reads each one first, since the repository may have changed.
+            {t('cypherfix.codeLocationNote')}
           </p>
         </div>
       )}
@@ -93,7 +92,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
         <div className={styles.subsection}>
           <h5 className={styles.subsectionTitle}>
             <Terminal size={12} />
-            Raw Evidence
+            {t('cypherfix.rawEvidence')}
           </h5>
           <pre className={styles.evidenceBlock}>{remediation.evidence}</pre>
         </div>
