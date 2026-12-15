@@ -8,6 +8,7 @@
 import { useMemo, useState } from 'react'
 import { Download, Eye, Loader2, Trash2 } from 'lucide-react'
 import { useRefusal } from '@/hooks/useRefusal'
+import { useI18n } from '@/i18n/I18nProvider'
 import { MAX_LOG_IDS, type LogEntry, type LogStatus } from '@/lib/logs/types'
 import {
   GROUP_LABELS, STATUS_LABELS, compareNewestFirst, entryDuration, formatBytes, formatStarted, runLabel,
@@ -41,9 +42,11 @@ interface LogsTableProps {
 }
 
 export function LogsTable({
-  projectId, entries, viewingId, busy = null, emptyText = 'No saved log matches these filters.',
+  projectId, entries, viewingId, busy = null, emptyText,
   onView, onDownload, onZip, onDelete,
 }: LogsTableProps) {
+  const { t } = useI18n()
+  const emptyLabel = emptyText ?? t('graph.logsTable.empty')
   const deleteRefusal = useRefusal('logs:delete', projectId)?.text ?? null
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set())
 
@@ -52,7 +55,7 @@ export function LogsTable({
   const chosen = rows.filter((e) => selected.has(e.id))
   const deletable = chosen.filter((e) => !e.inUse)
   const allChosen = rows.length > 0 && chosen.length === rows.length
-  const tooMany = chosen.length > MAX_LOG_IDS ? `At most ${MAX_LOG_IDS} logs at a time` : null
+  const tooMany = chosen.length > MAX_LOG_IDS ? t('graph.logsTable.tooMany').replace('{count}', String(MAX_LOG_IDS)) : null
 
   const toggle = (id: string) => setSelected((prev) => {
     const next = new Set(prev)
@@ -63,27 +66,27 @@ export function LogsTable({
   const toggleAll = () => setSelected(allChosen ? new Set() : new Set(rows.map((e) => e.id)))
 
   const running = chosen.length - deletable.length
-  let bulkDeleteTitle = 'Delete the selected logs'
+  let bulkDeleteTitle = t('graph.logsTable.deleteSelected')
   if (deleteRefusal) bulkDeleteTitle = deleteRefusal
   else if (tooMany) bulkDeleteTitle = tooMany
-  else if (chosen.length > 0 && deletable.length === 0) bulkDeleteTitle = 'Every selected log is still running'
-  else if (running > 0) bulkDeleteTitle = `Delete the selected logs; ${running} still running ${running === 1 ? 'is' : 'are'} left out`
+  else if (chosen.length > 0 && deletable.length === 0) bulkDeleteTitle = t('graph.logsTable.allRunning')
+  else if (running > 0) bulkDeleteTitle = t('graph.logsTable.someRunning').replace('{count}', String(running))
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.bulkBar} role="toolbar" aria-label="Selected logs">
+      <div className={styles.bulkBar} role="toolbar" aria-label={t('graph.logsTable.selectedLogs')}>
         <span className={styles.selectionNote}>
-          {chosen.length > 0 ? `${chosen.length} selected` : 'Select logs to download or delete them together'}
+          {chosen.length > 0 ? t('graph.logsTable.selectedCount').replace('{count}', String(chosen.length)) : t('graph.logsTable.selectHint')}
         </span>
         <button
           type="button"
           className={styles.bulkButton}
           disabled={chosen.length === 0 || !!tooMany || busy !== null}
-          title={tooMany ?? 'Download the selected logs as one .zip'}
+          title={tooMany ?? t('graph.logsTable.downloadSelectedHint')}
           onClick={() => onZip(chosen.map((e) => e.id))}
         >
           {busy === 'zip' ? <Loader2 size={12} className={styles.spinner} /> : <Download size={12} />}
-          <span>Download selected (.zip)</span>
+          <span>{t('graph.logsTable.downloadSelected')}</span>
         </button>
         <button
           type="button"
@@ -93,12 +96,12 @@ export function LogsTable({
           onClick={() => onDelete(deletable)}
         >
           {busy === 'delete' ? <Loader2 size={12} className={styles.spinner} /> : <Trash2 size={12} />}
-          <span>Delete selected</span>
+          <span>{t('graph.logsTable.deleteSelected')}</span>
         </button>
       </div>
 
       <div className={styles.scroll}>
-        <table className={styles.table} aria-label="Saved logs">
+        <table className={styles.table} aria-label={t('graph.logsTable.savedLogs')}>
           <thead>
             <tr>
               <th className={styles.checkCol}>
@@ -111,25 +114,25 @@ export function LogsTable({
                   onChange={toggleAll}
                 />
               </th>
-              <th scope="col">Started</th>
-              <th scope="col">Group</th>
-              <th scope="col">Run / chat</th>
-              <th scope="col">By</th>
-              <th scope="col">Status</th>
-              <th scope="col" className={styles.num}>Duration</th>
-              <th scope="col" className={styles.num}>Size</th>
-              <th scope="col" className={styles.num}>Lines</th>
-              <th scope="col"><span className={styles.srOnly}>Actions</span></th>
+              <th scope="col">{t('graph.logsTable.started')}</th>
+              <th scope="col">{t('graph.logsTable.group')}</th>
+              <th scope="col">{t('graph.logsTable.runChat')}</th>
+              <th scope="col">{t('graph.logsTable.by')}</th>
+              <th scope="col">{t('graph.logsTable.status')}</th>
+              <th scope="col" className={styles.num}>{t('graph.logsTable.duration')}</th>
+              <th scope="col" className={styles.num}>{t('graph.logsTable.size')}</th>
+              <th scope="col" className={styles.num}>{t('graph.logsTable.lines')}</th>
+              <th scope="col"><span className={styles.srOnly}>{t('graph.logsTable.actions')}</span></th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={10} className={styles.empty}>{emptyText}</td>
+                <td colSpan={10} className={styles.empty}>{emptyLabel}</td>
               </tr>
             ) : rows.map((entry) => {
               const label = runLabel(entry)
-              const deleteTitle = deleteRefusal ?? (entry.inUse ? STILL_RUNNING : 'Delete this log')
+              const deleteTitle = deleteRefusal ?? (entry.inUse ? t('graph.logsTable.stillRunning') : t('graph.logsTable.deleteThisLog'))
               return (
                 <tr
                   key={entry.id}
@@ -139,7 +142,7 @@ export function LogsTable({
                   <td className={styles.checkCol}>
                     <input
                       type="checkbox"
-                      aria-label={`Select ${GROUP_LABELS[entry.group]} ${label}`}
+                      aria-label={t('graph.logsTable.selectEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
                       checked={selected.has(entry.id)}
                       onChange={() => toggle(entry.id)}
                     />
@@ -153,7 +156,7 @@ export function LogsTable({
                       ? <span className={`${styles.status} ${STATUS_CLASS[entry.status]}`}>{STATUS_LABELS[entry.status]}</span>
                       : <span className={styles.muted}>—</span>}
                     {entry.truncated && (
-                      <span className={styles.capped} title="The writer stopped at its size cap: the rest of the run is not in this log">capped</span>
+                      <span className={styles.capped} title={t('graph.logsTable.cappedHint')}>{t('graph.logsTable.capped')}</span>
                     )}
                   </td>
                   <td className={`${styles.num} ${styles.muted}`}>{entryDuration(entry)}</td>
@@ -164,9 +167,9 @@ export function LogsTable({
                       <button
                         type="button"
                         className={styles.iconBtn}
-                        aria-label={`View ${GROUP_LABELS[entry.group]} ${label}`}
+                        aria-label={t('graph.logsTable.viewEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
                         aria-pressed={entry.id === viewingId}
-                        title="View"
+                        title={t('graph.logsTable.view')}
                         onClick={() => onView(entry)}
                       >
                         <Eye size={13} />
@@ -174,8 +177,8 @@ export function LogsTable({
                       <button
                         type="button"
                         className={styles.iconBtn}
-                        aria-label={`Download ${GROUP_LABELS[entry.group]} ${label}`}
-                        title="Download the log file"
+                        aria-label={t('graph.logsTable.downloadEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
+                        title={t('graph.logsTable.downloadLogFile')}
                         onClick={() => onDownload(entry)}
                       >
                         <Download size={13} />
@@ -183,7 +186,7 @@ export function LogsTable({
                       <button
                         type="button"
                         className={`${styles.iconBtn} ${styles.dangerBtn}`}
-                        aria-label={`Delete ${GROUP_LABELS[entry.group]} ${label}`}
+                        aria-label={t('graph.logsTable.deleteEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
                         title={deleteTitle}
                         disabled={!!deleteRefusal || entry.inUse || busy !== null}
                         onClick={() => onDelete([entry])}
