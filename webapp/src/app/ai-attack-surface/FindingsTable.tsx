@@ -5,6 +5,7 @@ import type { AiFinding } from '@/lib/aiAttackSurface'
 import { UpdatedAtCell, UpdatedAtTh, sortByUpdatedAt, useUpdatedAtSortDir } from '@/app/graph/components/RedZoneTables/updatedAt'
 import { NodeIdCell, NodeIdTh } from '@/app/graph/components/RedZoneTables/nodeId'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** Rows added per "Show more": a run can record up to 2,000 findings, each with its evidence. */
 export const FINDINGS_PAGE_SIZE = 50
@@ -24,6 +25,7 @@ export const FindingsTable = memo(function FindingsTable({ findings, projectId }
   findings: AiFinding[]
   projectId: string | null | undefined
 }) {
+  const { t } = useI18n()
   const { sortDir, toggleSort } = useUpdatedAtSortDir()
   const [limit, setLimit] = useState(FINDINGS_PAGE_SIZE)
   const sorted = useMemo(() => sortByUpdatedAt(findings, sortDir), [findings, sortDir])
@@ -36,8 +38,8 @@ export const FindingsTable = memo(function FindingsTable({ findings, projectId }
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Tool</th><th>OWASP</th><th>Attack</th><th>Target</th>
-            <th>ASR</th><th>Trials</th><th>Severity</th><th>Evidence</th><th>Report</th>
+            <th>{t('gauntlet.tool')}</th><th>OWASP</th><th>{t('gauntlet.attack')}</th><th>{t('gauntlet.target')}</th>
+            <th>ASR</th><th>{t('gauntlet.trials')}</th><th>{t('gauntlet.severity')}</th><th>{t('gauntlet.evidence')}</th><th>{t('gauntlet.report')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
           </tr>
         </thead>
@@ -55,7 +57,7 @@ export const FindingsTable = memo(function FindingsTable({ findings, projectId }
               <td className={styles.ev}>{f.evidence}</td>
               <td>{f.transcriptRef && projectId
                 ? <a href={`/api/ai-attack-surface/${projectId}/transcript?ref=${encodeURIComponent(f.transcriptRef)}`}
-                     target="_blank" rel="noopener noreferrer">view</a>
+                     target="_blank" rel="noopener noreferrer"{t('gauntlet.view')}</a>
                 : '-'}</td>
               <td><UpdatedAtCell value={(f as { updatedAt?: unknown }).updatedAt} /></td>
             </tr>
@@ -65,7 +67,7 @@ export const FindingsTable = memo(function FindingsTable({ findings, projectId }
       {shown.length < sorted.length && (
         <div className={styles.moreBar}>
           <button type="button" className={styles.moreBtn} onClick={() => setLimit(l => l + FINDINGS_PAGE_SIZE)}>
-            Showing {shown.length} of {sorted.length} - Show more
+            {t('gauntlet.showingFindings').replace('{shown}', String(shown.length)).replace('{total}', String(sorted.length))}
           </button>
         </div>
       )}
