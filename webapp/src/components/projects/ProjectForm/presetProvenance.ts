@@ -1,3 +1,5 @@
+import type { MessageKey } from '@/i18n/messages'
+
 /**
  * What the preset lists show about who last wrote a saved preset, and how a
  * long library is filtered. Shared by the "My Presets" drawer and the preset
@@ -14,11 +16,11 @@ export interface PresetProvenance {
 }
 
 /** The badge text, or null when a person (or an import) wrote it last. */
-export function mcpEditedLabel(preset: PresetProvenance): string | null {
+export function mcpEditedLabel(preset: PresetProvenance, t?: (key: MessageKey) => string): string | null {
   if (preset.updatedVia !== 'mcp') return null
   return preset.lastWriterTokenPrefix
-    ? `Edited by an MCP agent (${preset.lastWriterTokenPrefix})`
-    : 'Edited by an MCP agent'
+    ? t ? t('projects.presets.editedByMcpWithPrefix').replace('{prefix}', preset.lastWriterTokenPrefix) : `Edited by an MCP agent (${preset.lastWriterTokenPrefix})`
+    : t ? t('projects.presets.editedByMcp') : 'Edited by an MCP agent'
 }
 
 /** Past this many saved presets the lists offer a name filter. */
