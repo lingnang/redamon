@@ -30,7 +30,7 @@ export function SiteTypeSection({ ctx, forcedType, detectedType, onForcedType }:
   const rawDetection = overrideStatus(SECTION_KEYS.detection, ctx.overrides)
   const detection = rawDetection === 'Inherit' ? t('settings.inherit') : rawDetection === '1 override' ? t('settings.overrideCountOne') : t('settings.overrideCountMany').replace('{count}', String(SECTION_KEYS.detection.filter(k => Object.hasOwn(ctx.overrides, k)).length))
   return (
-     <FormSection title={t('settings.siteType')} status={detection === 'Inherit' ? status : `${status} · ${detection}`}>
+     <FormSection title={t('settings.siteType')} status={rawDetection === 'Inherit' ? status : `${status} · ${detection}`}>
       <div className={css.field}>
         <label className={css.fieldLabel} htmlFor="tc-site-type">{t('settings.type')}</label>
         <select id="tc-site-type" className="select" value={forcedType} onChange={e => onForcedType(e.target.value)}>
