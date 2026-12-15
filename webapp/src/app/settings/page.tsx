@@ -254,7 +254,7 @@ function chatImportSummary(data: { imported?: number; message?: string; skippedB
     by.invalid ? t('settings.chatImport.invalid').replace('{count}', String(by.invalid)) : '',
     by.saveFailed ? t('settings.chatImport.saveFailed').replace('{count}', String(by.saveFailed)) : '',
   ].filter(Boolean)
-  return t('settings.chatImport.summary').replace('{count}', String(data.imported ?? 0)).replace('{details}', parts.length ? `；${t('settings.chatImport.skipped')} ${parts.join('、')}。` : '。')
+  return t('settings.chatImport.summary').replace('{count}', String(data.imported ?? 0)).replace('{details}', parts.length ? t('settings.chatImport.details').replace('{items}', parts.join(t('settings.chatImport.separator'))) : '')
 }
 
 /** The form's fields from the settings answer (masked keys, tunnel and capture flags). */
@@ -382,7 +382,7 @@ function GlobalSettings() {
   const settings = useMemo((): UserSettings => ({ ...storedSettings, ...settingsEdits } as UserSettings), [storedSettings, settingsEdits])
   // A retry after a failure shows as loading, as the first read does.
   const settingsLoading = (!settingsFresh && !settingsRead.isError) || (settingsRead.isError && settingsRead.isFetching)
-  const settingsLoadError = settingsRead.isError && !settingsLoading ? failureText(SETTINGS_LOAD_FAILED, settingsRead.error) : null
+  const settingsLoadError = settingsRead.isError && !settingsLoading ? failureText(t('settings.settingsLoadFailed'), settingsRead.error) : null
   const [settingsDirty, setSettingsDirty] = useState(false)
   const [settingsSaving, setSettingsSaving] = useState(false)
   // A save that re-points a configured host or tunnel server waits on the password (ID-25).
@@ -774,7 +774,7 @@ function GlobalSettings() {
       const warnings = saveWarningLines(data)
       if (warnings.length) toast.warning(warnings.join('\n'), t('settings.savedNotApplied'))
     } catch (err) {
-      toast.error(failureText(TUNNEL_OFF_FAILED, err))
+      toast.error(failureText(t('settings.tunnelOffFailed'), err))
     } finally {
       setTunnelTurningOff(false)
     }
