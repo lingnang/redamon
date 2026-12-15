@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Info, Plus } from 'lucide-react'
 import { Toggle } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { CatalogKind, NodeFilterCatalog } from '@/lib/nodeFilters/catalog'
 import type { NodeFilterDoc, NodeFilterMode, NodeFilterRule } from '@/lib/nodeFilters/model'
 import { RuleCard } from './RuleCard'
@@ -39,6 +40,7 @@ export function KindPanel({
   projectId, catalog, kind, doc, mode, kindErrors, active, preview, previewState, partial, exemptions,
   focusRuleId, disabled, onChange, onClearExemptions,
 }: KindPanelProps) {
+  const { t } = useI18n()
   const entry = kindEntry(doc, kind.id)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -70,23 +72,23 @@ export function KindPanel({
   const would = preview?.would_mute ?? 0
   const ge = partial ? '≥ ' : ''
   const loadingCounts = previewState === 'loading' && !preview
-  const verb = mode === 'allowlist' ? 'muted (kept by no rule)' : 'muted'
+  const verb = mode === 'allowlist' ? t('graph.nodeFilters.mutedKeptByNoRule') : t('graph.nodeFilters.muted')
   const bigShare = scanned > 0 && would / scanned > 0.5
   const missing = Object.entries(preview?.missing ?? {}).filter(([, n]) => n > 0)
 
   return (
-    <section className={styles.panel} aria-label={`${kind.label} rules`}>
+    <section className={styles.panel} aria-label={t('graph.nodeFilters.kindRules').replace('{kind}', kind.label)}>
       <div className={styles.panelHead}>
         <h3 className={styles.panelTitle}>{kind.label}</h3>
-        <span className={styles.behaviour}>MUTE</span>
+        <span className={styles.behaviour}>{t('graph.nodeFilters.mute')}</span>
         <span className={styles.spacer} />
         <Toggle
           checked={entry.enabled}
           onChange={on => onChange(setKindEnabled(doc, kind.id, on))}
-          labelOn="On"
-          labelOff="Off"
+          labelOn={t('graph.nodeFilters.on')}
+          labelOff={t('graph.nodeFilters.off')}
           disabled={disabled}
-          aria-label={`Filter ${kind.label}`}
+          aria-label={t('graph.nodeFilters.filterKind').replace('{kind}', kind.label)}
         />
       </div>
 
@@ -95,35 +97,34 @@ export function KindPanel({
           // An inactive kind is only read for the rule mutes it still has, so
           // its counts would say "0 of 0" about a kind full of findings.
           <span>
-            Nothing is filtered.
-            {preview && preview.to_unmute > 0 && ` Applying unmutes ${preview.to_unmute.toLocaleString()} rule-muted findings.`}
+            {t('graph.nodeFilters.nothingFiltered')}
+            {preview && preview.to_unmute > 0 && ` ${t('graph.nodeFilters.applyingUnmutes').replace('{count}', preview.to_unmute.toLocaleString())}`}
           </span>
         ) : loadingCounts ? (
-          <span>Counting…</span>
+          <span>{t('graph.nodeFilters.counting')}</span>
         ) : preview ? (
           <>
-            <span><span className={styles.countStrong}>{ge}{would.toLocaleString()}</span> of {ge}{scanned.toLocaleString()} would be {verb}</span>
+            <span>{t('graph.nodeFilters.wouldBeMuted').replace('{would}', `${ge}${would.toLocaleString()}`).replace('{scanned}', `${ge}${scanned.toLocaleString()}`).replace('{verb}', verb)}</span>
             {preview.guarded > 0 && (
-              <span title="A person judged them, or the agent or a triage run confirmed them. Rules never mute these.">
-                · {preview.guarded.toLocaleString()} kept by guards <Info size={10} />
+              <span title={t('graph.nodeFilters.guardedHint')}>
+                · {t('graph.nodeFilters.keptByGuards').replace('{count}', preview.guarded.toLocaleString())} <Info size={10} />
               </span>
             )}
-            {preview.exempt > 0 && <span>· {preview.exempt.toLocaleString()} exempt</span>}
-            {preview.to_unmute > 0 && <span>· unmutes {preview.to_unmute.toLocaleString()}</span>}
-            {(previewState === 'busy' || previewState === 'updating') && <span>· updating…</span>}
+            {preview.exempt > 0 && <span>· {t('graph.nodeFilters.exempt').replace('{count}', preview.exempt.toLocaleString())}</span>}
+            {preview.to_unmute > 0 && <span>· {t('graph.nodeFilters.unmutes').replace('{count}', preview.to_unmute.toLocaleString())}</span>}
+            {(previewState === 'busy' || previewState === 'updating') && <span>· {t('graph.nodeFilters.updating')}…</span>}
           </>
         ) : (
-          <span>No preview yet.</span>
+          <span>{t('graph.nodeFilters.noPreview')}</span>
         )}
       </div>
 
       {bigShare && entry.enabled && (
-        <p className={styles.warnNote}>These rules would mute more than half of this kind.</p>
+        <p className={styles.warnNote}>{t('graph.nodeFilters.moreThanHalfMuted')}</p>
       )}
       {mode === 'allowlist' && missing.length > 0 && (
         <p className={styles.warnNote}>
-          {missing.map(([f, n]) => `${n.toLocaleString()} without ${kind.fields[f]?.label ?? f}`).join(', ')}: a node
-          without the field is never kept in allowlist mode.
+          {t('graph.nodeFilters.missingFields').replace('{fields}', missing.map(([f, n]) => `${n.toLocaleString()} ${kind.fields[f]?.label ?? f}`).join(', '))}
         </p>
       )}
       {kindErrors.filter(e => !/ rule \d+/.test(e)).map(e => <p key={e} className={styles.ruleError}>{e}</p>)}
@@ -183,16 +184,16 @@ export function KindPanel({
             className={styles.button}
             onClick={() => onClearExemptions(kind.graph_label)}
             disabled={disabled}
-            title={`Findings an operator unmuted are exempt from every rule. This clears the exemptions on all ${kind.graph_label} findings.`}
+            title={t('graph.nodeFilters.clearExemptionsHint').replace('{kind}', kind.graph_label)}
           >
-            Clear {exemptions.toLocaleString()} exemption{exemptions === 1 ? '' : 's'}
+            {t('graph.nodeFilters.clearExemptions').replace('{count}', exemptions.toLocaleString())}
           </button>
         )}
       </div>
 
       {kind.overlaps.length > 0 && (
         <div className={styles.overlaps}>
-          Cheaper at scan time:
+          {t('graph.nodeFilters.cheaperAtScanTime')}:
           {kind.overlaps.map(o => (
             <a
               key={o.setting}
