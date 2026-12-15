@@ -6,8 +6,6 @@
  * alone. Every provider-supplied string renders as text, and links come only
  * from the registry's dashboard/docs URLs (https only), never from a response.
  */
-const RENDER_NOW = Date.now()
-
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CircleAlert, CircleCheck, CircleDashed, CircleHelp, ExternalLink, Loader2, RotateCw } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
@@ -21,6 +19,8 @@ import {
   windowText,
 } from './format'
 import styles from './ApiUsageReportModal.module.css'
+
+const RENDER_NOW = Date.now()
 
 interface Props {
   controller: ApiUsageController
