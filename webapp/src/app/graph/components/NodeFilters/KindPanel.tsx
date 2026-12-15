@@ -156,13 +156,13 @@ export function KindPanel({
           onClick={newRule}
           disabled={disabled || entry.rules.length >= catalog.limits.rules_per_kind}
         >
-          <Plus size={12} /> Rule
+          <Plus size={12} /> {t('graph.nodeFilters.rule')}
         </button>
         {kind.examples.length > 0 && (
           <div className={styles.menuWrap} ref={menuRef}>
             <button type="button" className={styles.button} onClick={() => setMenuOpen(o => !o)}
               disabled={disabled} aria-haspopup="menu" aria-expanded={menuOpen}>
-              Suggested <ChevronDown size={12} />
+              {t('graph.nodeFilters.suggested')} <ChevronDown size={12} />
             </button>
             {menuOpen && (
               <div className={styles.menu} role="menu">
