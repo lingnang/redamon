@@ -5082,6 +5082,7 @@
     'plugins.downloadExportFirst': '请先下载数据导出文件',
     'plugins.ownSkillTextExcluded': '不会包含插件为用户个人技能提出的文本。',
     'plugins.typeIdConfirm': '输入 {id} 以确认',
+    'plugins.approvedSkillVersions': '已批准的技能版本',
     'plugins.detailsTitle': '{name} 详情',
     'plugins.detailsLoadFailed': '无法加载详情',
     'plugins.lastError': '上次错误',
