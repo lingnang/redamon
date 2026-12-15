@@ -119,7 +119,7 @@ export function PhaseIndicatorBar({
       >
         <PhaseIcon size={14} style={{ color: PHASE_CONFIG[currentPhase].color }} />
         <span style={{ color: PHASE_CONFIG[currentPhase].color }}>
-          {PHASE_CONFIG[currentPhase].label}
+          {t(PHASE_CONFIG[currentPhase].labelKey)}
         </span>
       </div>
 
@@ -312,7 +312,7 @@ export function PhaseIndicatorBar({
                     className={`${styles.settingsDropdownItem} ${styles.pluginItem}`}
                     onClick={() => void refetchContributions()}
                   >
-                    Retry
+                    {t('assistant.retry')}
                   </button>
                 </div>
               )}
@@ -381,8 +381,8 @@ export function ActiveCountsBadge({ counts, onOpen, librarianWarning = '' }: { c
   const { t } = useI18n()
   const dim = (n: number): React.CSSProperties => (n === 0 ? { opacity: 0.4 } : {})
   const notActive = [
-    ...(tradecraft.offInProject ? [`${tradecraft.offInProject} turned off in this project`] : []),
-    ...(tradecraft.disabledGlobally ? [`${tradecraft.disabledGlobally} disabled in Global Settings`] : []),
+    ...(tradecraft.offInProject ? [t('assistant.turnedOffInProjectCount').replace('{count}', String(tradecraft.offInProject))] : []),
+    ...(tradecraft.disabledGlobally ? [t('assistant.disabledInGlobalSettingsCount').replace('{count}', String(tradecraft.disabledGlobally))] : []),
   ]
   return (
     <Tooltip
@@ -391,7 +391,7 @@ export function ActiveCountsBadge({ counts, onOpen, librarianWarning = '' }: { c
         <div className={styles.skillTooltip} data-testid="active-counts-tooltip">
           <div className={styles.skillTooltipHeader}>{t('assistant.activeInProject')}</div>
           <div className={styles.skillTooltipGroup}>
-            <div className={styles.skillTooltipGroupLabel}>{builtIn.active} of {builtIn.total} built-in agent skills</div>
+            <div className={styles.skillTooltipGroupLabel}>{t('assistant.builtInAgentSkillsCount').replace('{active}', String(builtIn.active)).replace('{total}', String(builtIn.total))}</div>
             {builtIn.names.length > 0 && <div className={styles.skillTooltipItem}>{nameList(builtIn.names)}</div>}
           </div>
           <div className={styles.skillTooltipGroup}>
