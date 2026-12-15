@@ -41,20 +41,6 @@ export interface AuthorizationRecord {
   summary: string
 }
 
-const KIND_LABELS: Record<string, string> = {
-  hackerone_program: 'HackerOne program',
-  bugcrowd_program: 'Bugcrowd program',
-  roe_document: 'Rules of Engagement document',
-  internal_ticket: 'Internal ticket',
-  other: 'Other',
-}
-
-const VIA_LABELS: Record<string, string> = {
-  mcp: 'recorded by an agent over MCP',
-  ui: 'recorded in the app',
-  import: 'copied in with an imported project',
-}
-
 function kindLabel(kind: string, t: (key: any) => string): string {
   switch (kind) {
     case 'hackerone_program': return t('graph.roe.authorization.kind.hackerone')
