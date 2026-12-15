@@ -293,7 +293,7 @@ function VersionCell({ version }: { version: string | null }) {
   const { t } = useI18n()
   if (version) return <Mono>{version}</Mono>
   return (
-    <span className={`${rowStyles.listChip}`} title="No version resolved, so this package could not be OSV-verdicted">
+    <span className={`${rowStyles.listChip}`} title={t('graph.supplyChainSca.noVersionHint')}>
       no version
     </span>
   )
