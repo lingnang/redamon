@@ -48,12 +48,12 @@ function healthClass(m: Meter): string {
 function MeterRow({ m }: { m: Meter }) {
   const { t } = useI18n()
   const share = meterShare(m)
-  const figure = meterFigure(m)
+  const figure = meterFigure(m, t)
   return (
     <div className={styles.meter}>
       <div className={styles.meterHead}>
         <span className={styles.meterLabel}>{m.label}</span>
-        <span className={styles.meterFigure}>{figure} <span className={styles.muted}>· {windowText(m.window)}</span></span>
+        <span className={styles.meterFigure}>{figure} <span className={styles.muted}>· {windowText(m.window, t)}</span></span>
       </div>
       {share != null && (
         <div
@@ -84,7 +84,7 @@ function MeterRow({ m }: { m: Meter }) {
 function StatusBadge({ r }: { r: KeyResult }) {
   const { t } = useI18n()
   if (r.outcome === 'error') {
-    return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> {errorText(r.error?.kind).title}</span>
+    return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> {errorText(r.error?.kind, t).title}</span>
   }
   if (r.outcome === 'usage') {
     if (r.health === 'exhausted') return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> {t('settings.apiUsageExhausted')}</span>
@@ -92,7 +92,7 @@ function StatusBadge({ r }: { r: KeyResult }) {
     return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden /> {t('settings.apiUsageOk')}</span>
   }
   if (r.outcome === 'valid_no_usage') return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden /> {t('settings.apiUsageValid')}</span>
-  if (r.outcome === 'not_checked') return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleDashed size={12} aria-hidden /> {notCheckedText(r.notCheckedReason)}</span>
+  if (r.outcome === 'not_checked') return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleDashed size={12} aria-hidden /> {notCheckedText(r.notCheckedReason, t)}</span>
   return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleHelp size={12} aria-hidden /> {t('settings.apiUsageUnknown')}</span>
 }
 
@@ -102,13 +102,13 @@ function ResultRow({ r }: { r: KeyResult }) {
   const primary = r.meters.filter(m => m.primary)
   const secondary = r.meters.filter(m => !m.primary)
   const dashboard = safeHref(r.dashboardUrl)
-  const err = r.error ? errorText(r.error.kind) : null
+  const err = r.error ? errorText(r.error.kind, t) : null
   return (
     <li className={styles.row}>
       <div className={styles.rowHead}>
         <span className={styles.service}>{r.serviceLabel}{r.sourceName ? ` · ${r.sourceName}` : ''}</span>
         <code className={styles.hint}>{r.keyHint || '—'}</code>
-        <span className={styles.role}>{keyRoleText(r)}</span>
+        <span className={styles.role}>{keyRoleText(r, t)}</span>
         <StatusBadge r={r} />
       </div>
 
@@ -155,7 +155,7 @@ function ResultRow({ r }: { r: KeyResult }) {
         {r.experimental && <span className={styles.tag}>{t('settings.apiUsageExperimentalEndpoint')}</span>}
         {dashboard && (
           <a href={dashboard} target="_blank" rel="noopener noreferrer" className={styles.link}>
-            Dashboard <ExternalLink size={11} aria-hidden />
+            {t('settings.apiUsageDashboard')} <ExternalLink size={11} aria-hidden />
           </a>
         )}
       </div>
