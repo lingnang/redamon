@@ -195,7 +195,7 @@ export function PhaseIndicatorBar({
             <div className={styles.skillTooltip}>
               <div className={styles.skillTooltipHeader}>
                 <Swords size={11} />
-                Agent Skills
+                {t('assistant.agentSkillsHeader')}
               </div>
               {skillData && (
                 <>
