@@ -104,7 +104,7 @@ export interface Series { key: string; label: string; color: string }
 // Overview draws only FlowChart. One loader for all of them, so they share one fetch.
 const loadRecharts = () => import('./RechartsKit')
 // next/dynamic needs its options as an object literal at each call (the build rejects a shared const).
-const ChartLoading = () => <div className={cx('loading')}>Drawing the chart…</div>
+const ChartLoading = () => { const { t } = useI18n(); return <div className={cx('loading')}>{t('insights.drawingChart')}</div> }
 const CHART = { label: 'this chart' }
 /** Horizontal stacked bars: one row per category, segments apart by a 2px surface gap. */
 export const HStack = dynamic(() => loadChunk(() => loadRecharts().then((m) => m.HStack), CHART), { ssr: false, loading: ChartLoading })
