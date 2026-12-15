@@ -37,8 +37,15 @@ const REPOSITORY_KINDS = new Set(['github-repo', 'gitlab-repo', 'bitbucket-repo'
 const SINGLE_FILE_KINDS = new Set(['github-file', 'file'])
 const MIRROR_KINDS = new Set(['website', 'docs-site'])
 
-export function importKindLabel(kind: string): string {
-  return KIND_LABELS[kind] ?? kind
+export function importKindLabel(kind: string, translate?: (key: any) => string): string {
+  const keys: Record<string, string> = {
+    'github-repo': 'graph.import.kind.githubRepo', 'github-file': 'graph.import.kind.githubFile',
+    'github-gist': 'graph.import.kind.githubGist', 'gitlab-repo': 'graph.import.kind.gitlabRepo',
+    'bitbucket-repo': 'graph.import.kind.bitbucketRepo', 'codeberg-repo': 'graph.import.kind.codebergRepo',
+    git: 'graph.import.kind.gitRepo', archive: 'graph.import.kind.archive', file: 'graph.import.kind.file',
+    'docs-site': 'graph.import.kind.docsSite', website: 'graph.import.kind.website',
+  }
+  return translate && keys[kind] ? translate(keys[kind]) : KIND_LABELS[kind] ?? kind
 }
 
 export function isRepositoryKind(kind: string | undefined): boolean {
@@ -145,9 +152,6 @@ function mirrorDefaults(kind: string, d: Partial<MirrorOptions> | undefined): Mi
 }
 
 const GITHUB_TOKEN_KEY = 'githubAccessToken'
-const CHECK_FAILED = 'Could not check the link'
-const IMPORT_FAILED = 'Could not start the import'
-
 
 
 /** The line a GitHub failure gets, and whether the token editor helps with it. */
@@ -206,7 +210,7 @@ function PreviewFacts({ preview }: { preview: Preview }) {
     <div className={styles.card} role="group" aria-label={t('graph.import.preview')}>
       <div className={styles.kindRow}>
         <ImportKindIcon kind={preview.kind} />
-        <span className={styles.kindLabel}>{importKindLabel(preview.kind)}</span>
+        <span className={styles.kindLabel}>{importKindLabel(preview.kind, t)}</span>
         {d.private && <span className={styles.privateTag}><Lock size={10} /> {t('graph.import.private')}</span>}
       </div>
       <dl className={styles.facts}>
