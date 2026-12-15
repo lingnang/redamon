@@ -1,0 +1,51 @@
+name: Webapp validation
+
+on:
+  push:
+    branches:
+      - feature/chinese-i18n
+  pull_request:
+    branches:
+      - feature/chinese-i18n
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-webapp:
+    name: Type check, lint, tests, and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webapp
+    env:
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_AGENT_WS_URL: ""
+      NEXT_PUBLIC_REDAMON_VERSION: i18n-validation
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript type check
+        run: npm run type-check
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Vitest
+        run: npm test
+
+      - name: Next.js production build
+        run: npm run build
