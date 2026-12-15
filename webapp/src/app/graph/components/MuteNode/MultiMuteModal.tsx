@@ -12,6 +12,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronRight, Loader2, RotateCcw } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { FeatureModelGate } from '@/components/shared/FeatureModelGate'
 import { providerFailureDetail } from '@/lib/llmFeatures'
 import { NodeIdCell } from '../RedZoneTables/nodeId'
@@ -58,12 +59,14 @@ function plural(n: number, one: string, many = `${one}s`): string {
 }
 
 function AiTag() {
-  return <span className={styles.aiTag}>AI suggestion</span>
+  const { t } = useI18n()
+  return <span className={styles.aiTag}>{t('graph.multiMute.aiSuggestion')}</span>
 }
 
 export function MultiMuteModal({
   projectId, userId, seed, options, onDone, notifyMuted, onViewMuted, onOpenMuteRules,
 }: MultiMuteModalProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const mm = useMultiMute({ projectId, userId, seed, onStale: notifyMuted })
   const { phase, result } = mm
@@ -81,10 +84,10 @@ export function MultiMuteModal({
       notifyMuted()
       if (summary.seedMuted) options.onSeedMuted?.()
       options.onMuted?.(summary.muted)
-      let message = `Muted ${plural(summary.muted.length, 'finding')}.`
+      let message = t('graph.multiMute.mutedSummary').replace('{count}', String(summary.muted.length))
       if (summary.workItems > 0) {
-        message += ` ${plural(summary.workItems, 'CypherFix item')} will update ` +
-          `${summary.triageRunLive ? 'after the run in progress' : 'at the next triage run'}.`
+        message += ` ${t('graph.multiMute.cypherFixUpdate').replace('{count}', String(summary.workItems))} ` +
+          `${summary.triageRunLive ? t('graph.multiMute.afterCurrentRun') : t('graph.multiMute.atNextTriageRun')}.`
       }
       const focus: MutedNodesFocus = summary.batches.length === 1
         ? { token: summary.batches[0] }
@@ -92,7 +95,7 @@ export function MultiMuteModal({
       toast.addToast({
         type: 'success',
         message,
-        ...(onViewMuted ? { action: { label: 'View muted', onClick: () => onViewMuted(focus) } } : {}),
+        ...(onViewMuted ? { action: { label: t('graph.multiMute.viewMuted'), onClick: () => onViewMuted(focus) } } : {}),
       })
     }
     after?.()
@@ -106,7 +109,7 @@ export function MultiMuteModal({
         featureId="multi_mute"
         userId={userId}
         inline
-        confirmLabel="Save and run"
+        confirmLabel={t('graph.multiMute.saveAndRun')}
         message={phase.message}
         onSaved={model => void mm.run({ model })}
         onCancel={() => (phase.back ? mm.backToResults() : finish())}
@@ -114,12 +117,12 @@ export function MultiMuteModal({
     )
   } else if (phase.kind === 'loading') {
     const compared = result
-      ? `Comparing with ${result.pool.total.toLocaleString()} ${kindFindings(result.seed.kind)}.`
-      : `Comparing "${cleanText(seed.name) || 'this finding'}" with the other findings of its kind.`
+      ? t('graph.multiMute.comparingPool').replace('{count}', result.pool.total.toLocaleString()).replace('{kind}', kindFindings(result.seed.kind))
+      : t('graph.multiMute.comparingSeed').replace('{name}', cleanText(seed.name) || t('graph.multiMute.thisFinding'))
     body = (
       <div className={styles.loading} role="status">
         <Loader2 size={16} className={styles.spin} />
-        <span>{compared} Asking {phase.model ?? 'your Multi mute model'}…</span>
+        <span>{compared} {t('graph.multiMute.askingModel').replace('{model}', phase.model ?? t('graph.multiMute.yourModel'))}…</span>
       </div>
     )
     footer = (
@@ -146,7 +149,7 @@ export function MultiMuteModal({
         )}
       </div>
     )
-    footer = <button type="button" className="secondaryButton" onClick={() => finish()}>Close</button>
+    footer = <button type="button" className="secondaryButton" onClick={() => finish()}>{t('graph.multiMute.close')}</button>
   } else if (result) {
     body = (
       <Results
@@ -161,7 +164,7 @@ export function MultiMuteModal({
     <Modal
       isOpen
       onClose={() => finish()}
-      title="Multi mute"
+      title={t('graph.multiMute.title')}
       size="large"
       closeOnOverlayClick={false}
       className={phase.kind === 'gate' ? styles.gateDialog : undefined}
@@ -173,6 +176,7 @@ export function MultiMuteModal({
 }
 
 function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?: (kind: string) => void }) {
+  const { t } = useI18n()
   const r = mm.result!
   const [whyOpen, setWhyOpen] = useState(false)
   const kindText = kindFindings(r.seed.kind)
@@ -186,16 +190,16 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
     <>
       <div className={styles.seedBlock}>
         <div className={styles.titleRow}>
-          <h3 className={styles.seedTitle}>Findings like &ldquo;{cleanText(r.seed.name) || r.seed.key}&rdquo;</h3>
+          <h3 className={styles.seedTitle}>{t('graph.multiMute.findingsLike').replace('{name}', cleanText(r.seed.name) || r.seed.key)}</h3>
           <span className={styles.modelLine}>
-            Model: <span className={styles.modelId} title={r.model}>{r.model}</span>
+            {t('graph.multiMute.model')}: <span className={styles.modelId} title={r.model}>{r.model}</span>
             <span aria-hidden="true">·</span>
             <button
               type="button"
               className={styles.linkButton}
               onClick={mm.changeModel}
               disabled={mm.busy}
-              aria-label="Change the Multi mute model"
+              aria-label={t('graph.multiMute.changeModel')}
             >
               Change
             </button>
@@ -206,24 +210,23 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
         </div>
         {!r.seed.triaged && (
           <div className={styles.hint}>
-            Run triage for better suggestions: without it only the raw scanner fields are compared.
+            {t('graph.multiMute.runTriageHint')}
           </div>
         )}
         {r.status === 'ok' && r.read && (
           <div className={styles.aiRead}>
             <AiTag />
-            <span>AI read: {REASON_WORDS[r.read.reason] ?? 'unclear'}{readWhy ? `, ${readWhy}` : ''}</span>
+            <span>{t('graph.multiMute.aiRead')}: {REASON_WORDS[r.read.reason] ?? t('graph.multiMute.unclear')}{readWhy ? `, ${readWhy}` : ''}</span>
           </div>
         )}
         {r.status === 'model_unreadable' && (
           <div className={styles.banner} role="alert">
             {r.model_call_failed ? (
               <span>
-                The model call failed{providerFailureDetail(r) ? ` (${providerFailureDetail(r)})` : ''}, so
-                only the exact groups are shown, all unticked.
+                {t('graph.multiMute.modelCallFailed').replace('{detail}', providerFailureDetail(r) ? ` (${providerFailureDetail(r)})` : '')}
               </span>
             ) : (
-              <span>The model&apos;s answer could not be read, so only the exact groups are shown, all unticked.</span>
+              <span>{t('graph.multiMute.unreadableAnswer')}</span>
             )}
             <button type="button" className={styles.linkButton} onClick={() => void mm.run()} disabled={mm.busy}>
               Retry
@@ -232,10 +235,10 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
         )}
         {r.status !== 'empty_pool' && (
           <div className={styles.poolLine}>
-            Compared with {r.pool.total.toLocaleString()} {kindText}
+            {t('graph.multiMute.comparedWith').replace('{count}', r.pool.total.toLocaleString()).replace('{kind}', kindText)}
             {leftOut > 0 && (
               <>
-                {' · '}{leftOut.toLocaleString()} left out (
+                {' · '}{leftOut.toLocaleString()} {t('graph.multiMute.leftOut')} (
                 <button
                   type="button"
                   className={styles.linkButton}
@@ -246,11 +249,11 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
                 </button>)
               </>
             )}
-            {r.pool.truncated && ' · only the closest were compared'}
+            {r.pool.truncated && ` · ${t('graph.multiMute.closestCompared')}`}
           </div>
         )}
         {whyOpen && (
-          <ul className={styles.whyList} aria-label="Why findings were left out">
+          <ul className={styles.whyList} aria-label={t('graph.multiMute.whyLeftOut')}>
             {excluded.map(([reason, n]) => (
               <li key={reason}>{n.toLocaleString()} {exclusionWords(reason)}</li>
             ))}
@@ -267,7 +270,7 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
             Mute this finding too
           </label>
           {mm.seedPending ? (
-            <MuteButton onClick={mm.muteSeed} disabled={mm.busy} title="Mute this finding alone, now" />
+            <MuteButton onClick={mm.muteSeed} disabled={mm.busy} title={t('graph.multiMute.muteFindingAlone')} />
           ) : (
             <OutcomeTag outcome={seedOutcome} />
           )}
@@ -275,9 +278,9 @@ function Results({ mm, onOpenMuteRules }: { mm: MultiMuteState; onOpenMuteRules?
       </div>
 
       {r.status === 'empty_pool' ? (
-        <div className={styles.empty}>No other {kindText} to compare.</div>
+        <div className={styles.empty}>{t('graph.multiMute.noOtherToCompare').replace('{kind}', kindText)}</div>
       ) : r.groups.length === 0 ? (
-        <div className={styles.empty}>No findings like this one were found. You can still mute it alone.</div>
+        <div className={styles.empty}>{t('graph.multiMute.noSimilarFindings')}</div>
       ) : (
         <div className={styles.groups}>
           {r.groups.map((group, i) => (
@@ -303,6 +306,7 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
   ruleKind: string | null
   onOpenMuteRules?: (kind: string) => void
 }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(defaultOpen)
   const [openNo, setOpenNo] = useState(false)
   const heading = groupHeading(group)
@@ -324,11 +328,11 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
           <span className={styles.groupTitle} title={heading}>{heading}</span>
         </button>
         {group.ai ? (
-          <span className={styles.aiBadge} title="Grouped by the model alone; check each row">AI suggestion</span>
+          <span className={styles.aiBadge} title={t('graph.multiMute.aiGroupedHint')}>{t('graph.multiMute.aiSuggestion')}</span>
         ) : (
-          <span className={styles.exactBadge} title="Matched by code on the stored fields">exact</span>
+          <span className={styles.exactBadge} title={t('graph.multiMute.exactMatchHint')}>{t('graph.multiMute.exact')}</span>
         )}
-        <span className={styles.groupCount} aria-label={`${total} findings`}>{total}</span>
+        <span className={styles.groupCount} aria-label={t('graph.multiMute.findingCount').replace('{count}', String(total))}>{total}</span>
         <button
           type="button"
           className={styles.groupMute}
@@ -367,7 +371,7 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
               className={`${styles.linkButton} ${styles.ruleLink}`}
               onClick={() => onOpenMuteRules(ruleKind)}
               disabled={mm.busy}
-              title="These mutes hide what is here now; a Mute Rule also hides new matches from future scans"
+              title={t('graph.multiMute.keepHidingHint')}
             >
               Keep hiding new ones: create a Mute Rule
             </button>
@@ -379,6 +383,7 @@ function GroupCard({ group, mm, defaultOpen, ruleKind, onOpenMuteRules }: {
 }
 
 function MemberRows({ members, group, mm }: { members: MultiMuteMember[]; group: MultiMuteGroup; mm: MultiMuteState }) {
+  const { t } = useI18n()
   const [shown, setShown] = useState(ROWS_PER_PAGE)
   if (members.length === 0) return null
   const rest = members.length - shown
@@ -397,7 +402,7 @@ function MemberRows({ members, group, mm }: { members: MultiMuteMember[]; group:
                   <td className={styles.checkCell}>
                     <input
                       type="checkbox"
-                      aria-label={`Select ${name}`}
+                      aria-label={t('graph.multiMute.selectFinding').replace('{name}', name)}
                       checked={!done && mm.selected.has(m.key)}
                       disabled={done || mm.busy}
                       onChange={() => mm.toggle(m.key)}
@@ -414,14 +419,14 @@ function MemberRows({ members, group, mm }: { members: MultiMuteMember[]; group:
                       className={`${styles.verdict} ${m.verdict ? VERDICT_CLASS[m.verdict] : styles.verdictNone}`}
                       title={verdictTooltip(m)}
                     >
-                      {m.verdict ?? 'not judged'}
+                      {m.verdict ?? t('graph.multiMute.notJudged')}
                     </span>
                   </td>
                   <td className={styles.actionCell}>
                     {done ? (
                       <OutcomeTag outcome={outcome} />
                     ) : (
-                      <MuteButton onClick={() => mm.muteRow(m, group)} disabled={mm.busy} title="Mute this finding now" />
+                      <MuteButton onClick={() => mm.muteRow(m, group)} disabled={mm.busy} title={t('graph.multiMute.muteFindingNow')} />
                     )}
                   </td>
                 </tr>
@@ -453,13 +458,14 @@ function OutcomeTag({ outcome }: { outcome: string | undefined }) {
 }
 
 function ActivityLine({ entry, mm }: { entry: ActivityEntry; mm: MultiMuteState }) {
+  const { t } = useI18n()
   const muted = entry.mutedKeys.length
   const undone = entry.undoneKeys.length
   return (
     <div className={styles.activityLine}>
       <span>
-        {muted > 0 ? `Muted ${muted.toLocaleString()}` : 'Nothing muted'}
-        {entry.skipped > 0 && ` · ${entry.skipped.toLocaleString()} skipped`}
+        {muted > 0 ? t('graph.multiMute.activityMuted').replace('{count}', muted.toLocaleString()) : t('graph.multiMute.nothingMuted')}
+        {entry.skipped > 0 && ` · ${t('graph.multiMute.skipped').replace('{count}', entry.skipped.toLocaleString())}`}
       </span>
       {entry.undo === 'idle' && muted > undone && (
         <>
@@ -474,9 +480,9 @@ function ActivityLine({ entry, mm }: { entry: ActivityEntry; mm: MultiMuteState 
           </button>
         </>
       )}
-      {entry.undo === 'running' && <span>· undoing…</span>}
+      {entry.undo === 'running' && <span>· {t('graph.multiMute.undoing')}…</span>}
       {entry.undo === 'done' && muted > 0 && (
-        <span>· {undone === muted ? 'undone' : `${undone.toLocaleString()} of ${muted.toLocaleString()} undone; the rest changed since`}</span>
+        <span>· {undone === muted ? t('graph.multiMute.undone') : t('graph.multiMute.undoPartial').replace('{done}', undone.toLocaleString()).replace('{total}', muted.toLocaleString())}</span>
       )}
       {entry.error && <span className={styles.activityError} role="alert">{entry.error}</span>}
     </div>
@@ -484,6 +490,7 @@ function ActivityLine({ entry, mm }: { entry: ActivityEntry; mm: MultiMuteState 
 }
 
 function Footer({ mm, onClose }: { mm: MultiMuteState; onClose: () => void }) {
+  const { t } = useI18n()
   const total = mm.allSelection.length + (mm.includeSeed && mm.seedPending ? 1 : 0)
   return (
     <div className={styles.footer}>
@@ -496,7 +503,7 @@ function Footer({ mm, onClose }: { mm: MultiMuteState; onClose: () => void }) {
                 Run Multi mute again
               </button>
             ) : (
-              <button type="button" className={styles.linkButton} onClick={mm.dismissActionError}>Dismiss</button>
+              <button type="button" className={styles.linkButton} onClick={mm.dismissActionError}>{t('graph.multiMute.dismiss')}</button>
             )}
           </div>
         )}
@@ -504,9 +511,9 @@ function Footer({ mm, onClose }: { mm: MultiMuteState; onClose: () => void }) {
       </div>
       <div className={styles.footerActions}>
         <span className={styles.selectionCount}>
-          {mm.allSelection.length.toLocaleString()} selected in {plural(mm.groupsWithSelection, 'group')}
+          {t('graph.multiMute.selectedInGroups').replace('{count}', mm.allSelection.length.toLocaleString()).replace('{groups}', String(mm.groupsWithSelection))}
         </span>
-        <button type="button" className="secondaryButton" onClick={onClose} disabled={mm.busy}>Close</button>
+        <button type="button" className="secondaryButton" onClick={onClose} disabled={mm.busy}>{t('graph.multiMute.close')}</button>
         <button
           type="button"
           className="primaryButton"
@@ -514,7 +521,7 @@ function Footer({ mm, onClose }: { mm: MultiMuteState; onClose: () => void }) {
           disabled={mm.busy || total === 0}
         >
           {mm.busy && <Loader2 size={12} className={styles.spin} />}
-          Mute all selected ({total.toLocaleString()})
+          {t('graph.multiMute.muteAllSelected').replace('{count}', total.toLocaleString())}
         </button>
       </div>
     </div>
