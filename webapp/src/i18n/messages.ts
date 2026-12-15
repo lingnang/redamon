@@ -1148,6 +1148,12 @@
     'graph.multiMute.dismiss': "Dismiss",
     'graph.multiMute.selectedInGroups': "{count} selected in {groups} groups",
     'graph.multiMute.muteAllSelected': "Mute all selected ({count})",
+    'graph.reconDelta.compareFailed': "Failed to compare versions",
+    'graph.reconDelta.overlayLoadFailed': "Failed to load the graph overlay",
+    'graph.reconDelta.state.added': "added",
+    'graph.reconDelta.state.removed': "removed",
+    'graph.reconDelta.state.changed': "changed",
+    'graph.reconDelta.state.stable': "unchanged",
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -5561,6 +5567,13 @@
   },
 
   'zh-CN': {
+    'graph.reconDelta.compareFailed': "比较版本失败",
+    'graph.reconDelta.overlayLoadFailed': "加载图谱叠加视图失败",
+    'graph.reconDelta.state.added': "新增",
+    'graph.reconDelta.state.removed': "已移除",
+    'graph.reconDelta.state.changed': "已更改",
+    'graph.reconDelta.state.stable': "未更改",
+
     'graph.multiMute.aiSuggestion': "AI 建议",
     'graph.multiMute.mutedSummary': "已静默 {count} 条发现。",
     'graph.multiMute.cypherFixUpdate': "{count} 个 CypherFix 项目将更新",
