@@ -355,6 +355,8 @@
     'triage.table.section.2.description': 'A review or a person judged these not real. They are not muted or deleted, and one click puts them back.',
     'triage.table.section.3.title': 'Resolved',
     'triage.table.section.3.description': 'Fixed, gone, or a credential that no longer works. Kept so they can come back if a scan finds them again.',
+    'triage.detail.cancel': 'Cancel',
+    'triage.detail.agentDuplicatesHint': 'A person marked these agent findings the same as this one, so they are counted here and not on their own.',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4726,6 +4728,9 @@
   },
 
   'zh-CN': {
+    'triage.detail.cancel': '取消',
+    'triage.detail.agentDuplicatesHint': '人工将这些智能体发现标记为与当前发现相同，因此它们计入当前发现，而不再单独计数。',
+
     'triage.table.section.0.title': '已排序',
     'triage.table.section.0.description': '由上次分诊运行评分，按紧急程度从高到低排列。',
     'triage.table.section.1.title': '尚未分诊',
