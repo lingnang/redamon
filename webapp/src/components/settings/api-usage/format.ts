@@ -4,6 +4,8 @@
  * newer build than the one rendering it.
  */
 import type { ErrorKind, KeyResult, Meter, MeterUnit, MeterWindow, NotCheckedReason } from '@/lib/apiUsage/types'
+import type { MessageKey } from '@/i18n/messages'
+type Translate = (key: MessageKey) => string
 
 export const ERROR_TEXT: Record<ErrorKind, { title: string; action: string }> = {
   invalid_key: { title: 'Key rejected', action: 'Re-enter the key or remove it' },
@@ -27,12 +29,41 @@ export const NOT_CHECKED_TEXT: Record<NotCheckedReason, string> = {
   pending: 'Not supported yet',
 }
 
-export function errorText(kind: string | undefined): { title: string; action: string } {
-  return (kind && ERROR_TEXT[kind as ErrorKind]) || { title: 'Unknown error', action: 'Run a new check' }
+const ERROR_KEYS: Record<ErrorKind, [MessageKey, MessageKey]> = {
+  invalid_key: ['settings.apiUsageErrorInvalidKey', 'settings.apiUsageActionReenter'],
+  forbidden: ['settings.apiUsageErrorForbidden', 'settings.apiUsageActionPermissions'],
+  rate_limited: ['settings.apiUsageErrorRateLimited', 'settings.apiUsageActionMinute'],
+  quota_exhausted: ['settings.apiUsageErrorQuotaExhausted', 'settings.apiUsageActionTopUp'],
+  timeout: ['settings.apiUsageErrorTimeout', 'settings.apiUsageActionLater'],
+  network: ['settings.apiUsageErrorNetwork', 'settings.apiUsageActionNetwork'],
+  provider_error: ['settings.apiUsageErrorProvider', 'settings.apiUsageActionLater'],
+  unexpected_response: ['settings.apiUsageErrorUnexpected', 'settings.apiUsageActionApiChanged'],
 }
 
-export function notCheckedText(reason: string | undefined): string {
-  return (reason && NOT_CHECKED_TEXT[reason as NotCheckedReason]) || 'Unknown reason'
+export function errorText(kind: string | undefined, t?: Translate): { title: string; action: string } {
+  if (kind && t && ERROR_KEYS[kind as ErrorKind]) {
+    const [title, action] = ERROR_KEYS[kind as ErrorKind]
+    return { title: t(title), action: t(action) }
+  }
+  return (kind && ERROR_TEXT[kind as ErrorKind]) || (t
+    ? { title: t('settings.apiUsageUnknownError'), action: t('settings.apiUsageRunCheck') }
+    : { title: 'Unknown error', action: 'Run a new check' })
+}
+
+const NOT_CHECKED_KEYS: Record<NotCheckedReason, MessageKey> = {
+  costs_credits: 'settings.apiUsageReasonCredits',
+  plan_restricted: 'settings.apiUsageReasonPlan',
+  companion_missing: 'settings.apiUsageReasonIncomplete',
+  host_per_scan: 'settings.apiUsageReasonHostScan',
+  needs_username: 'settings.apiUsageReasonUsername',
+  custom_endpoint: 'settings.apiUsageReasonCustomEndpoint',
+  no_api: 'settings.apiUsageReasonNoApi',
+  pending: 'settings.apiUsageReasonPending',
+}
+
+export function notCheckedText(reason: string | undefined, t?: Translate): string {
+  if (reason && t && NOT_CHECKED_KEYS[reason as NotCheckedReason]) return t(NOT_CHECKED_KEYS[reason as NotCheckedReason])
+  return (reason && NOT_CHECKED_TEXT[reason as NotCheckedReason]) || (t ? t('settings.apiUsageUnknownReason') : 'Unknown reason')
 }
 
 const WINDOW_TEXT: Record<MeterWindow, string> = {
