@@ -95,13 +95,13 @@ export function SkillVersionsModal({
         setOwnList([])
       })
     return () => { cancelled = true }
-  }, [scopeOwnerId, ownGeneration])
+  }, [scopeOwnerId, ownGeneration, t])
 
   const load = useCallback(() => {
     if (!skill || skill.startsWith(USER_PREFIX)) return
     setModel(null)
     setError(null)
-    fetchVersions(skill, projectId).then(setModel, (e) => setError(errorMessage(e, t('pluginVersions.loading'))))
+    fetchVersions(skill, projectId).then(setModel, (e) => setError(errorMessage(e, t('pluginVersions.actionFailed'))))
   }, [skill, projectId, t])
   useEffect(() => load(), [load])
 
@@ -149,7 +149,7 @@ export function SkillVersionsModal({
   }
 
   const ownName = userSkillId ? ownSkills.find((s) => s.id === userSkillId)?.name : undefined
-  const title = userSkillId ? `版本 · ${ownName ?? '你的技能'}` : model ? `版本 · ${model.skillDisplayName}` : t('pluginVersions.skill')
+  const title = userSkillId ? t('pluginVersions.title').replace('{name}', ownName ?? t('pluginVersions.skill')) : model ? t('pluginVersions.title').replace('{name}', model.skillDisplayName) : t('pluginVersions.defaultTitle')
 
   return (
     <Modal isOpen onClose={onClose} title={title} size="xlarge" closeOnOverlayClick={false}>
