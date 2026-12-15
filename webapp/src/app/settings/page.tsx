@@ -45,7 +45,10 @@ import {
 
 // Each tab's code, and the report dialog, is a chunk loaded when it shows (SET-2): the default tab
 // (LLM Providers) draws without them. LlmProviderForm stays static, JevProviderSection draws it too.
-const ChunkLoading = () => <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> Loading...</div>
+function ChunkLoading() {
+  const { t } = useI18n()
+  return <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
+}
 const AgentSkillsTab = dynamic(
   () => loadChunk(() => import('@/components/settings/AgentSkillsTab').then((m) => m.AgentSkillsTab), { label: 'Agent Skills' }),
   { ssr: false, loading: ChunkLoading },
@@ -67,9 +70,10 @@ const McpTokensTab = dynamic(
   { ssr: false, loading: ChunkLoading },
 )
 // Mounted only while open; a report that cannot load says so in the dialog the person opened.
-const ReportFailed: ChunkFallback<{ controller: ApiUsageController }> = ({ props, ...failed }) => (
-  <Modal isOpen onClose={props.controller.close} title="API usage report" size="small"><ChunkFailed {...failed} /></Modal>
-)
+const ReportFailed: ChunkFallback<{ controller: ApiUsageController }> = ({ props, ...failed }) => {
+  const { t } = useI18n()
+  return <Modal isOpen onClose={props.controller.close} title={t('settings.apiUsageReport')} size="small"><ChunkFailed {...failed} /></Modal>
+}
 const ApiUsageReportModal = dynamic(
   () => loadChunk(() => import('@/components/settings/api-usage/ApiUsageReportModal').then((m) => m.ApiUsageReportModal), {
     label: 'the API usage report', fallback: ReportFailed,
@@ -977,7 +981,7 @@ function GlobalSettings() {
       <div className={styles.page}>
         <h1 className={styles.pageTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
           <span>{t('settings.globalTitle')} <span style={{ fontSize: '0.55em', fontWeight: 400, opacity: 0.5 }}>({t('settings.userScopedShort')})</span></span>
-          <WikiInfoButton target="settings" title="Open Global Settings wiki page" />
+          <WikiInfoButton target="settings" title={t('settings.openGlobalWiki')} />
         </h1>
         <div className={styles.emptyState}>{t('settings.selectUser')}</div>
       </div>
@@ -1088,7 +1092,7 @@ function GlobalSettings() {
                     <button className="iconButton" title="Edit" onClick={() => setEditingProvider(p)}>
                       <Pencil size={14} />
                     </button>
-                    <button className="iconButton" title="Delete" onClick={() => deleteProvider(p.id!)}>
+                    <button className="iconButton" title={t('settings.delete')} onClick={() => deleteProvider(p.id!)}>
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -1203,17 +1207,17 @@ function GlobalSettings() {
                     )}
                   </div>
                   <div className={styles.providerMeta}>
-                    {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>No description</span>}
+                    {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>{t('settings.noDescription')}</span>}
                   </div>
                   <div className={styles.providerMeta}>
                     {t('settings.upload')}ed {new Date(skill.createdAt).toLocaleDateString()}
                   </div>
                 </div>
                 <div className={styles.providerActions}>
-                  <button className="iconButton" title="Edit description" onClick={() => openEditChatDescription(skill.id)}>
+                  <button className="iconButton" title={t('settings.editDescription')} onClick={() => openEditChatDescription(skill.id)}>
                     <Pencil size={14} />
                   </button>
-                  <button className="iconButton" title="Download" onClick={() => downloadChatSkill(skill.id, skill.name)}>
+                  <button className="iconButton" title={t('settings.download')} onClick={() => downloadChatSkill(skill.id, skill.name)}>
                     <Download size={14} />
                   </button>
                   <button className="iconButton" title="Delete" onClick={() => deleteChatSkill(skill.id)}>
@@ -1240,11 +1244,11 @@ function GlobalSettings() {
           </h2>
           <div className={styles.sectionHeaderActions}>
             <ApiUsageControls controller={apiUsage} buttonClassName={styles.sectionHeaderBtn} />
-            <button className={styles.sectionHeaderBtn} onClick={downloadKeysTemplate} title="Download a JSON template to fill in your API keys offline">
-              <Download size={13} /> Download Template
+            <button className={styles.sectionHeaderBtn} onClick={downloadKeysTemplate} title={t('settings.downloadTemplateHint')}>
+              <Download size={13} /> {t('settings.downloadTemplate')}
             </button>
-            <button className={styles.sectionHeaderBtn} onClick={() => importFileRef.current?.click()} title="Import API keys from a JSON template file">
-              <Upload size={13} /> Import Keys
+            <button className={styles.sectionHeaderBtn} onClick={() => importFileRef.current?.click()} title={t('settings.importKeysHint')}>
+              <Upload size={13} /> {t('settings.importKeys')}
             </button>
             <input
               ref={importFileRef}
@@ -1255,7 +1259,7 @@ function GlobalSettings() {
             />
             {settingsLoaded && (
               <>
-                {settingsDirty && <span className={styles.unsavedHint} role="status">Unsaved changes</span>}
+                {settingsDirty && <span className={styles.unsavedHint} role="status">{t('settings.unsavedChanges')}</span>}
                 <button className="primaryButton" onClick={saveSettings} disabled={!settingsDirty || settingsSaving}>
                   {settingsSaving && <Loader2 size={14} className={styles.spin} />}
                   {t('settings.save')} Settings
