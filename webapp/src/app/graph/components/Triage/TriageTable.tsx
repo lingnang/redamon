@@ -282,6 +282,25 @@ const SECTION_COUNT_CLASS: Record<number, string> = {
  *  space on a board that is mostly table. Later sections keep theirs in place,
  *  because there is no toolbar to share.
  */
+function tierLabel(tier: TriageTier, t: (key: any) => string): string {
+  switch (tier) {
+    case 'T1': return t('triage.table.tier.t1')
+    case 'T2': return t('triage.table.tier.t2')
+    case 'T3': return t('triage.table.tier.t3')
+    case 'T4': return t('triage.table.tier.t4')
+  }
+}
+
+function factorLabel(key: string, t: (key: any) => string): string {
+  switch (key) {
+    case 'C': return t('triage.table.factor.real')
+    case 'L': return t('triage.table.factor.exploit')
+    case 'I': return t('triage.table.factor.impact')
+    case 'R': return t('triage.table.factor.reach')
+    default: return key
+  }
+}
+
 function SectionHead({ sectionKey, count }: { sectionKey: number; count: number }) {
   const { t } = useI18n()
   const titleKeys = ['triage.table.section.0.title', 'triage.table.section.1.title', 'triage.table.section.2.title', 'triage.table.section.3.title'] as const
@@ -309,13 +328,14 @@ function SectionHead({ sectionKey, count }: { sectionKey: number; count: number 
  * clicks on that detector have taught it ("you judged 2 of 10 of these real").
  */
 function FactorLine({ factors, base }: { factors: Factors; base: Factors | null }) {
+  const { t } = useI18n()
   const moved = changedFactors(factors, base)
   const parts: ReactNode[] = []
   FACTOR_KEYS.forEach((key, i) => {
     if (i > 0) parts.push(' · ')
     const value = formatFactor(key, factors[key]?.value)
     if (moved.has(key)) {
-      parts.push(`${FACTOR_NAMES[key]} `)
+      parts.push(`${factorLabel(key, t)} `)
       parts.push(
         <mark key={key} className={styles.factorMoved}
               title={`rules: ${formatFactor(key, base?.[key]?.value)}`}>
@@ -844,7 +864,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
               onClick={() => setTierFilter(tier)}
               title={t('triage.table.rankedInTier')}
             >
-              {TIER_LABELS[tier]} ({counts[tier] ?? 0})
+              {tierLabel(tier, t)} ({counts[tier] ?? 0})
             </button>
           ))}
         </div>
