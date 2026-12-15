@@ -14,7 +14,6 @@ import { useLibrarianGate } from './LibrarianModel'
 import css from './tradecraft.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
-const LOAD_FAILED = "Couldn't load your tradecraft resources"
 
 type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; text: string } | { kind: 'denied'; text: string }
 
@@ -57,9 +56,9 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
       onLoadedRef.current?.(list)
     } catch (e) {
       const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
-      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(LOAD_FAILED, e) })
+      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(t('settings.tradecraftResourcesLoadFailed'), e) })
     }
-  }, [userId])
+  }, [userId, t])
 
   useEffect(() => { load() }, [load])
   const editOpened = useRef(false)
@@ -119,7 +118,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
     } catch (e) {
       const job = e instanceof ApiError ? (e.body?.job as JobView | undefined) : undefined
       if (job) setJob(r.id, job)
-      toast.error(actionFailedText('Refresh', e))
+      toast.error(actionFailedText(t('settings.refresh'), e, t))
     }
   })
 
@@ -127,7 +126,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
     try {
       setJob(r.id, (await tradecraftClient.cancel(userId, r.id)).job)
     } catch (e) {
-      toast.error(actionFailedText('Cancel', e))
+      toast.error(actionFailedText(t('settings.cancel'), e, t))
     }
   })
 
@@ -139,7 +138,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
         await tradecraftClient.remove(userId, r.id)
         toast.success(t('settings.tradecraftDeleted'))
       } catch (e) {
-        toast.error(actionFailedText('Delete', e))
+        toast.error(actionFailedText(t('settings.delete'), e, t))
       }
       await load()
     })
@@ -150,7 +149,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
     try {
       await tradecraftClient.update(userId, r.id, { enabled: next }, librarianGate)
     } catch (e) {
-      toast.error(actionFailedText('Toggle', e))
+      toast.error(actionFailedText(t('settings.toggle'), e, t))
       load()
     }
   }
@@ -175,8 +174,8 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
           onCancel={() => setForm(null)}
           onSaved={saved => {
             setForm(null)
-            if (saved.jobError) toast.error(`Saved, but the ingestion did not start (${saved.jobError})`)
-            else toast.success(saved.job ? 'Saved: ingestion started' : 'Saved')
+            if (saved.jobError) toast.error(t('settings.tradecraftSavedIngestionNotStarted').replace('{error}', saved.jobError))
+            else toast.success(saved.job ? t('settings.tradecraftSavedIngestionStarted') : t('settings.settingsSaved'))
             load()
           }}
         />
