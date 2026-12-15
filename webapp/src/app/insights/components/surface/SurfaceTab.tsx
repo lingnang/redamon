@@ -15,8 +15,9 @@ const PORT_CLASS = { web: 'Web', admin: 'Remote admin', database: 'Database', ot
 export function SurfaceTab({ projectId, s, surface, state, c }: {
   projectId: string; s: InsightsSummary; surface: SurfaceAnswer | undefined; state: 'ok' | 'loading' | 'error'; c: ChartColors
 }) {
+  const { t } = useI18n()
   if (!surface) {
-    return <Card>{state === 'loading' ? <div className={cx('loading')}>Reading the attack surface…</div> : <div className={cx('err')}>The attack surface could not be read.</div>}</Card>
+    return <Card>{state === 'loading' ? <div className={cx('loading')}>{t('insights.surfaceReading')}</div> : <div className={cx('err')}>{t('insights.surfaceUnreadable')}</div>}</Card>
   }
   const own = surface.ipOwnership
   const ownParts = [
@@ -37,14 +38,14 @@ export function SurfaceTab({ projectId, s, surface, state, c }: {
   const graphHref = `/graph?project=${encodeURIComponent(projectId)}`
   return (
     <div className={cx('col')}>
-      <Card icon={Network} title="Asset path" flush
+      <Card icon={Network} title={t('insights.assetPath')} flush
         sub={surface.ipMode ? 'IP mode: the listed addresses are the targets; hostnames seen on them are recorded, not scanned.' : 'Domain → Subdomain → IP → Port → Service → BaseURL → Endpoint → Parameter, as the graph holds it.'}
         actions={<Link className={cx('btn')} href={graphHref}><Share2 size={13} />Open Graph Map</Link>}>
         <AssetPath s={surface} />
       </Card>
 
-      <section className={cx('chart-group')} aria-label="Hosts and addresses">
-        <div className={cx('chart-group-h')}><h3>Hosts and addresses</h3><p>What the discovered hosts answer, and whose server answers for them</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.hostsAddresses')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.hostsAddresses')}</h3><p>{t('insights.hostsAnswer')}</p></div>
         <div className={cx('chart-grid')}>
           {hasStatus && (
             <ChartCard span={6} source="Recon" q="What do discovered hosts answer?" id="chart-subdomain-status"
@@ -54,25 +55,25 @@ export function SurfaceTab({ projectId, s, surface, state, c }: {
               <HBars c={c} data={surface.subdomainStatus} cat="label" val="count" color={c['chart-cat-1']} catWidth={168} name="Subdomains" />
             </ChartCard>
           )}
-          <Card className={cx(hasStatus ? 'span-6' : 'span-12')} icon={Cloud} title="Edge & origins" flush
+          <Card className={cx(hasStatus ? 'span-6' : 'span-12')} icon={Cloud} title={t('insights.edgeOrigins')} flush
             sub="IP.ownership from IP attribution: a CDN edge serving many tenants is not the target's server.">
             <div style={{ padding: '14px 16px 6px' }}><SegBar parts={ownParts} tall /><div style={{ marginTop: 8 }}><Legend items={ownParts} /></div></div>
             {own.cdn.map(x => <div className={cx('kv')} key={x.name}><span className={cx('k')}>CDN · {x.name}</span><span className={cx('v')}>{fmt(x.count)}</span></div>)}
             {surface.ipMode && surface.ipHostnames && <>
-              <div className={cx('kv')}><span className={cx('k')}>Hostnames scanned (the current policy admits)</span><span className={cx('v')}>{fmt(surface.ipHostnames.scanned)}</span></div>
-              <div className={cx('kv')}><span className={cx('k')}>Hostnames recorded, not scanned</span><span className={cx('v')}>{fmt(surface.ipHostnames.recorded)}</span></div>
+              <div className={cx('kv')}><span className={cx('k')}>{t('insights.hostnamesScanned')}</span><span className={cx('v')}>{fmt(surface.ipHostnames.scanned)}</span></div>
+              <div className={cx('kv')}><span className={cx('k')}>{t('insights.hostnamesRecorded')}</span><span className={cx('v')}>{fmt(surface.ipHostnames.recorded)}</span></div>
               {surface.ipHostnames.reasons.map(x => (
                 <div className={cx('kv')} key={x.reason}><span className={cx('k', 'mono')} style={{ paddingLeft: 12, fontSize: 11 }}>{x.reason}</span><span className={cx('v')} style={{ fontWeight: 400 }}>{fmt(x.count)}</span></div>
               ))}
             </>}
-            {!surface.ipMode && <div className={cx('kv')}><span className={cx('k')}>Origins found behind the CDN (HAS_ORIGIN)</span><span className={cx('v')}>{fmt(surface.origins.originsFound)}</span></div>}
-            {!surface.ipMode && <div className={cx('kv')}><span className={cx('k')}>WAF bypass findings</span><span className={cx('v')}>{fmt(surface.origins.wafBypass)}</span></div>}
+            {!surface.ipMode && <div className={cx('kv')}><span className={cx('k')}>{t('insights.originsBehindCdn')}</span><span className={cx('v')}>{fmt(surface.origins.originsFound)}</span></div>}
+            {!surface.ipMode && <div className={cx('kv')}><span className={cx('k')}>{t('insights.wafBypassFindings')}</span><span className={cx('v')}>{fmt(surface.origins.wafBypass)}</span></div>}
           </Card>
         </div>
       </section>
 
-      <section className={cx('chart-group')} aria-label="Ports and services">
-        <div className={cx('chart-group-h')}><h3>Ports and services</h3><p>What listens, on how many hosts, and with which known CVEs</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.portsServices')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.portsServices')}</h3><p>{t('insights.portServiceDescription')}</p></div>
         <div className={cx('chart-grid')}>
           <ChartCard span={5} source="Recon" q="Which ports are open on the most hosts?" id="chart-ports"
             sub="Port nodes with state open, coloured by service class. Passive-only ports are a provider's report the scan did not confirm."
@@ -80,13 +81,13 @@ export function SurfaceTab({ projectId, s, surface, state, c }: {
             table={{ cols: ['Port', 'Service', 'Class', 'Hosts', 'Passive only'], rows: surface.ports.map(p => [p.number, p.service, PORT_CLASS[p.cls], p.hosts, p.passiveOnly]) }}>
             {surface.ports.length ? <HBars c={c} data={surface.ports.map(p => ({ ...p, label: `${p.number} · ${p.service}` }))} cat="label" val="hosts"
               colorOf={p => portCls[p.cls as keyof typeof PORT_CLASS]} catWidth={120} name="Hosts" />
-              : <div className={cx('empty')}>No open port recorded.</div>}
+              : <div className={cx('empty')}>{t('insights.noOpenPort')}</div>}
           </ChartCard>
-          <Card className={cx('span-7')} icon={Server} title="Exposed services" sub="Port → Service → Technology, with the CVEs known for the detected version." flush>
+          <Card className={cx('span-7')} icon={Server} title={t('insights.exposedServices')} sub={t('insights.exposedServicesSub')} flush>
             {surface.services.length ? (
               <div className={cx('tbl-wrap')}>
                 <table className={cx('tbl')}>
-                  <thead><tr><th scope="col">Service · product</th><th scope="col" className={cx('r')}>Port</th><th scope="col" className={cx('r')}>Hosts</th><th scope="col" className={cx('r')}>CVEs</th><th scope="col" className={cx('r')}>KEV</th></tr></thead>
+                  <thead><tr><th scope="col">{t('insights.serviceProduct')}</th><th scope="col" className={cx('r')}>{t('insights.port')}</th><th scope="col" className={cx('r')}>Hosts</th><th scope="col" className={cx('r')}>CVEs</th><th scope="col" className={cx('r')}>KEV</th></tr></thead>
                   <tbody>
                     {surface.services.map(x => (
                       <tr key={`${x.product}|${x.port}|${x.version ?? ''}`}>
@@ -99,13 +100,13 @@ export function SurfaceTab({ projectId, s, surface, state, c }: {
                   </tbody>
                 </table>
               </div>
-            ) : <div className={cx('empty')}>No service recorded.</div>}
+            ) : <div className={cx('empty')}>{t('insights.noServiceRecorded')}</div>}
           </Card>
         </div>
       </section>
 
-      <section className={cx('chart-group')} aria-label="Web surface">
-        <div className={cx('chart-group-h')}><h3>Web surface</h3><p>Where the web surface can be entered, and what can be tested on it</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.webSurface')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.webSurface')}</h3><p>{t('insights.webSurfaceSub')}</p></div>
         <div className={cx('chart-grid')}>
           <ChartCard span={7} source="Recon" q="Where can the web surface be entered?" id="chart-entry-points"
             sub="Endpoint.category under a BaseURL: observed by a crawler or probe, against declared only by an API specification and never observed."
@@ -114,35 +115,35 @@ export function SurfaceTab({ projectId, s, surface, state, c }: {
             foot="Anonymous 2xx (Table view): the route exposure scan's anonymous GET answered with content · a quarantined endpoint is counted, never linked">
             {surface.endpointCategories.length ? <HStack c={c} data={surface.endpointCategories} cat="category" catWidth={110} barSize={13}
               series={[{ key: 'observed', label: 'Observed', color: c['chart-cat-1'] }, { key: 'declaredOnly', label: 'Declared only', color: c['chart-cat-2'] }]} />
-              : <div className={cx('empty')}>No endpoint recorded under a base URL.</div>}
+              : <div className={cx('empty')}>{t('insights.noEndpoint')}</div>}
           </ChartCard>
           <ChartCard span={5} source="Recon" q="Which parameters can be tested?" id="chart-parameters"
             sub="Parameter.category. Redirect and URL-typed parameters are open-redirect and SSRF candidates."
             table={{ cols: ['Category', 'Parameters'], rows: params.map(p => [p.label, p.count]) }}
             foot={`GraphQL: ${fmt(surface.graphql.endpoints)} endpoints · introspection on ${fmt(surface.graphql.introspection)} · IDE exposed on ${fmt(surface.graphql.ideExposed)}`}>
             {params.length ? <HBars c={c} data={params} cat="label" val="count" color={c['chart-cat-1']} catWidth={120} name="Parameters" />
-              : <div className={cx('empty')}>No categorised parameter recorded.</div>}
+              : <div className={cx('empty')}>{t('insights.noCategorisedParameter')}</div>}
           </ChartCard>
         </div>
       </section>
 
-      <section className={cx('chart-group')} aria-label="Certificates and coverage">
-        <div className={cx('chart-group-h')}><h3>Certificates and coverage</h3><p>Certificate health, and whether a missing finding can be trusted</p></div>
+      <section className={cx('chart-group')} aria-label={t('insights.certificatesCoverage')}>
+        <div className={cx('chart-group-h')}><h3>{t('insights.certificatesCoverage')}</h3><p>{t('insights.certificatesCoverageSub')}</p></div>
         <div className={cx('chart-grid')}>
-          <Card className={cx('span-4')} icon={LockKeyhole} title="TLS certificates" flush
+          <Card className={cx('span-4')} icon={LockKeyhole} title={t('insights.tlsCertificates')} flush
             sub="Certificates on a BaseURL or IP, as the report counts them: expiry from not_after, then the tlsx flags. A certificate can carry several flags.">
             {([['Expiring within 30 days', cert.expiringSoon, 'warn'], ['Expired', cert.expired, 'danger'], ['Self-signed', cert.selfSigned, 'amber'], ['Name mismatch', cert.mismatched, 'amber']] as const).map(([k, v, cls]) => (
               <div className={cx('kv')} key={k}><span className={cx('k')}>{k}</span><span className={cx('v')}>{v ? <span className={cx('chip', cls, 'sm')}>{fmt(v)}</span> : 0}</span></div>
             ))}
-            <div className={cx('kv')}><span className={cx('k')}>Total</span><span className={cx('v')}>{fmt(cert.total)}</span></div>
+            <div className={cx('kv')}><span className={cx('k')}>{t('insights.total')}</span><span className={cx('v')}>{fmt(cert.total)}</span></div>
           </Card>
           <ChartCard span={8} source="Recon" q="Can a missing finding be read as clean?" id="chart-coverage"
             sub="Base URLs by what Nuclei and JS analysis did in their last run. Not scanned and failed hosts prove nothing."
             legend={covKeys} table={{ cols: ['Module', ...covKeys.map(k => k.label)], rows: covRows.map(r => [r.name, ...COVERAGE_PARTS.map(p => r[p.key])]) }}
             foot="BaseURL nuclei_* / js_recon_* coverage stamps">
-            {s.coverage === null ? <div className={cx('err')}>Coverage could not be read.</div>
+            {s.coverage === null ? <div className={cx('err')}>{t('insights.coverageUnreadable')}</div>
               : covRows.length ? <HStack c={c} data={covRows} cat="name" catWidth={84} barSize={22} height={110} series={covKeys} />
-                : <div className={cx('empty')}>Coverage not recorded for this project: its hosts were scanned before the stamps existed, or never by these modules.</div>}
+                : <div className={cx('empty')}>{t('insights.coverageNotRecordedProject')}</div>}
             <ReconGapsList gaps={s.reconGaps} />
           </ChartCard>
         </div>
