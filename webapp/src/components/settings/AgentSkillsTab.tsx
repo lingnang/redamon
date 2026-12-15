@@ -68,6 +68,7 @@ function downloadText(name: string, content: string) {
  * version puts on what it proposed.
  */
 export function AgentSkillsTab({ userId }: { userId: string | null | undefined }) {
+  const { t } = useI18n()
   const { alertError, alert: showAlert, confirm: showConfirm, dangerConfirm } = useAlertModal()
   const toast = useToast()
   const { ensureFeatureModel, fetchWithFeatureModel } = useFeatureModelGate()
