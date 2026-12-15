@@ -3987,6 +3987,7 @@
     'assistant.importedManySkills': "Imported {count} skills",
     'assistant.skippedSkills': "{count} skipped",
     'assistant.agentConnectionDetail': "Agent connection detail",
+    'cypher.openWiki': 'Open CypherFix wiki page',
     'admin.navLabel': 'Identity and Access Management',
     'admin.section.users': 'Users',
     'admin.section.permissionSets': 'Permission sets',
@@ -3999,6 +4000,8 @@
   },
 
   'zh-CN': {
+    'cypher.openWiki': '打开 CypherFix Wiki 页面',
+
     'assistant.skipAlreadyExists': "已存在",
     'assistant.skipOverLimit': "超过 50 个技能的上限",
     'assistant.skipFetchFailed': "获取失败",
