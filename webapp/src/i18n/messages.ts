@@ -383,6 +383,7 @@
     'graph.logsSettings.close': 'Close',
     'graph.logsSettings.retry': 'Retry',
     'graph.logsSettings.loading': 'Loading the logging settings…',
+    'graph.logsTable.selectEveryLog': 'Select every log shown',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4400,6 +4401,7 @@
   },
 
   'zh-CN': {
+    'graph.logsTable.selectEveryLog': '选择当前显示的所有日志',
     'graph.logsSettings.notChanged': '未更改',
     'graph.logsSettings.saved': '日志设置已保存。',
     'graph.logsSettings.discardConfirm': '日志设置的更改尚未保存。',
