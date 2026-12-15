@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react'
 import { BookOpen, type LucideIcon } from 'lucide-react'
 import { getWikiUrl } from './wiki-links'
 import styles from './WikiInfoButton.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface WikiInfoButtonProps {
   /** Wiki key (PAGE_WIKI / TOOL_WIKI / SECTION_WIKI) or a fully-qualified https URL. */
@@ -25,12 +26,14 @@ interface WikiInfoButtonProps {
 export function WikiInfoButton({
   target,
   label,
-  title = 'View wiki documentation',
+  title,
   size = 13,
   className,
   stopPropagation = true,
   icon: Icon = BookOpen,
 }: WikiInfoButtonProps) {
+  const { t } = useI18n()
+  const buttonTitle = title ?? t('ui.viewWikiDocumentation')
   const href = target.startsWith('http') ? target : getWikiUrl(target)
   if (!href) return null
 
@@ -48,8 +51,8 @@ export function WikiInfoButton({
       target="_blank"
       rel="noopener noreferrer"
       className={cls}
-      title={title}
-      aria-label={title}
+      title={buttonTitle}
+      aria-label={buttonTitle}
       onClick={handleClick}
     >
       <Icon size={size} />
