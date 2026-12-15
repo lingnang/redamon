@@ -86,7 +86,9 @@ export function ModelPicker({
     ? !lockedReason && ownerSource.modelsStatus === 'loading'
     : provided ? false : fetchLoading
   const modelsError = ownerSource
-    ? (ownerSource.modelsStatus === 'error' ? ownerSource.modelsError ?? MODELS_LOAD_FAILED : null)
+    ? (ownerSource.modelsStatus === 'error'
+      ? ownerSource.modelsError === MODELS_LOAD_FAILED ? t('modelPicker.loadFailed') : ownerSource.modelsError ?? t('modelPicker.loadFailed')
+      : null)
     : provided ? null : fetchError
 
   useEffect(() => {
