@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, GitBranch, Globe, Info, Lock } from 'lucide-react'
 import { Modal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys, type CredentialKeysApi } from '@/hooks/useCredentialKeys'
 import { useAuth } from '@/providers/AuthProvider'
@@ -202,25 +203,26 @@ function normalizeDestDir(raw: string): string {
 // =============================================================================
 
 function PreviewFacts({ preview }: { preview: Preview }) {
+  const { t } = useI18n()
   const d = preview.details
-  const rows: Array<[string, ReactNode]> = [['Host', preview.host]]
+  const rows: Array<[string, ReactNode]> = [[t('graph.import.host'), preview.host]]
   if (d.ref) {
-    rows.push(['Ref', d.sha7 ? <><span>{d.ref}</span> · <code>{d.sha7}</code></> : <span>{d.ref}</span>])
+    rows.push([t('graph.import.ref'), d.sha7 ? <><span>{d.ref}</span> · <code>{d.sha7}</code></> : <span>{d.ref}</span>])
   }
   if (typeof d.files === 'number') {
-    rows.push(['Content', `${d.files.toLocaleString()} file${d.files === 1 ? '' : 's'} · ${formatBytes(d.bytes ?? 0)}`])
+    rows.push([t('graph.import.content'), `${d.files.toLocaleString()} file${d.files === 1 ? '' : 's'} · ${formatBytes(d.bytes ?? 0)}`])
   } else if (typeof d.bytes === 'number') {
-    rows.push(['Size', formatBytes(d.bytes)])
+    rows.push([t('graph.import.size'), formatBytes(d.bytes)])
   }
-  if (d.contentType) rows.push(['Type', d.contentType])
-  if (d.scopeHost) rows.push(['Scope', <code key="scope">{`${d.scopeHost}${d.scopePath ?? '/'}`}</code>])
+  if (d.contentType) rows.push([t('graph.import.type'), d.contentType])
+  if (d.scopeHost) rows.push([t('graph.import.scope'), <code key="scope">{`${d.scopeHost}${d.scopePath ?? '/'}`}</code>])
 
   return (
-    <div className={styles.card} role="group" aria-label="Preview">
+    <div className={styles.card} role="group" aria-label={t('graph.import.preview')}>
       <div className={styles.kindRow}>
         <ImportKindIcon kind={preview.kind} />
         <span className={styles.kindLabel}>{importKindLabel(preview.kind)}</span>
-        {d.private && <span className={styles.privateTag}><Lock size={10} /> Private</span>}
+        {d.private && <span className={styles.privateTag}><Lock size={10} /> {t('graph.import.private')}</span>}
       </div>
       <dl className={styles.facts}>
         {rows.map(([label, value]) => (
@@ -250,15 +252,16 @@ function MirrorOptionsFields({ kind, value, onChange, pagesText, depthText, onPa
   onPagesText: (s: string) => void
   onDepthText: (s: string) => void
 }) {
+  const { t } = useI18n()
   const ids = { output: useId(), pages: useId(), depth: useId() }
   const set = <K extends keyof MirrorOptions>(key: K, v: MirrorOptions[K]) => onChange({ ...value, [key]: v })
   return (
-    <div className={styles.mirrorOptions} role="group" aria-label="Mirror options">
+    <div className={styles.mirrorOptions} role="group" aria-label={t('graph.import.mirrorOptions')}>
       <fieldset className={styles.conflict}>
-        <legend>Output</legend>
+        <legend>{t('graph.import.output')}</legend>
         <label>
           <input type="radio" name={ids.output} checked={value.outputMode === 'raw'} onChange={() => set('outputMode', 'raw')} />
-          Raw files
+          {t('graph.import.rawFiles')}
         </label>
         <label>
           <input
@@ -267,17 +270,17 @@ function MirrorOptionsFields({ kind, value, onChange, pagesText, depthText, onPa
             checked={value.outputMode === 'readable'}
             onChange={() => set('outputMode', 'readable')}
           />
-          Readable copy
+          {t('graph.import.readableCopy')}
         </label>
         <p className={styles.hint}>
           {value.outputMode === 'raw'
-            ? 'The exact pages, stylesheets, scripts and images.'
-            : 'Pages as Markdown and PDFs as text, nothing else: the lightest copy for the agent to read.'}
+            ? t('graph.import.rawOutputHint')
+            : t('graph.import.readableOutputHint')}
         </p>
       </fieldset>
       <div className={styles.numbers}>
         <div className={styles.field}>
-          <label htmlFor={ids.pages}>Max pages</label>
+          <label htmlFor={ids.pages}>{t('graph.import.maxPages')}</label>
           <input
             id={ids.pages}
             className="textInput"
@@ -291,7 +294,7 @@ function MirrorOptionsFields({ kind, value, onChange, pagesText, depthText, onPa
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor={ids.depth}>Max depth</label>
+          <label htmlFor={ids.depth}>{t('graph.import.maxDepth')}</label>
           <input
             id={ids.depth}
             className="textInput"
@@ -307,11 +310,11 @@ function MirrorOptionsFields({ kind, value, onChange, pagesText, depthText, onPa
       </div>
       <label className={styles.check}>
         <input type="checkbox" checked={value.respectRobots} onChange={(e) => set('respectRobots', e.target.checked)} />
-        Respect robots.txt
+        {t('graph.import.respectRobots')}
       </label>
       <label className={styles.check}>
         <input type="checkbox" checked={value.englishOnly} onChange={(e) => set('englishOnly', e.target.checked)} />
-        {kind === 'docs-site' ? 'English only (skip translated copies)' : 'English only'}
+        {kind === 'docs-site' ? t('graph.import.englishOnlySkipTranslated') : t('graph.import.englishOnly')}
       </label>
       {value.outputMode === 'raw' && (
         <label className={styles.check}>
@@ -320,20 +323,21 @@ function MirrorOptionsFields({ kind, value, onChange, pagesText, depthText, onPa
             checked={value.externalAssets}
             onChange={(e) => set('externalAssets', e.target.checked)}
           />
-          Also fetch assets from other hosts
+          {t('graph.import.fetchExternalAssets')}
         </label>
       )}
-      <p className={styles.note}><Info size={12} /> <span>{MIRROR_NOTE}</span></p>
+      <p className={styles.note}><Info size={12} /> <span>{t('graph.import.mirrorNote')}</span></p>
     </div>
   )
 }
 
 function TokenEditor({ keys }: { keys: CredentialKeysApi }) {
+  const { t } = useI18n()
   return (
     <>
       <CredentialShortcut settingsKey={GITHUB_TOKEN_KEY} keys={keys} optional compact />
       <p className={styles.hint}>
-        This is the token Global Settings lists as {credentialField(GITHUB_TOKEN_KEY)?.label}.
+        {t('graph.import.tokenEditorHint').replace('{label}', credentialField(GITHUB_TOKEN_KEY)?.label ?? GITHUB_TOKEN_KEY)}
       </p>
     </>
   )
@@ -352,6 +356,7 @@ function TokenEditor({ keys }: { keys: CredentialKeysApi }) {
  * changes and lets the user save one in place.
  */
 export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJob }: ImportUrlDialogProps) {
+  const { t } = useI18n()
   const ids = { url: useId(), name: useId(), subpath: useId(), dest: useId(), conflict: useId() }
 
   const [url, setUrl] = useState('')
@@ -551,9 +556,9 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
 
   const footer = (
     <>
-      <button type="button" className="secondaryButton" onClick={onClose}>Cancel</button>
+      <button type="button" className="secondaryButton" onClick={onClose}>{t('graph.import.cancel')}</button>
       <button type="button" className="primaryButton" onClick={() => void startImport()} disabled={!canImport}>
-        {importing ? 'Importing…' : 'Import'}
+        {importing ? t('graph.import.importing') : t('graph.import.import')}
       </button>
     </>
   )
@@ -561,7 +566,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
   return (
     <Modal isOpen onClose={onClose} title="Import from URL" footer={footer} className={styles.dialog}>
       <div className={styles.body}>
-        <div className={styles.presets} role="group" aria-label="Quick import">
+        <div className={styles.presets} role="group" aria-label={t('graph.import.quickImport')}>
           {IMPORT_PRESETS.map((p) => (
             <button
               key={p.label}
@@ -579,7 +584,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
         </div>
 
         <div className={styles.field}>
-          <label htmlFor={ids.url}>Link</label>
+          <label htmlFor={ids.url}>{t('graph.import.link')}</label>
           <div className={styles.inline}>
             <input
               id={ids.url}
@@ -589,7 +594,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
               autoFocus
               spellCheck={false}
               autoComplete="off"
-              placeholder="https://github.com/owner/repository"
+              placeholder={t('graph.import.urlPlaceholder')}
               value={url}
               onChange={(e) => handleUrlChange(e.target.value)}
               onKeyDown={(e) => {
@@ -609,23 +614,22 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
             </button>
           </div>
           <p className={styles.hint}>
-            A repository, a folder or a file on GitHub, a gist, a GitLab, Bitbucket or Codeberg repository, a git
-            link, an archive, a file, a website or a documentation site.
+            {t('graph.import.supportedSources')}
           </p>
         </div>
 
         {check.phase === 'checking' && (
-          <div className={styles.checking} role="status" aria-label="Checking the link">
+          <div className={styles.checking} role="status" aria-label={t('graph.import.checkingLink')}>
             <span className={`spinner spinnerSmall ${styles.spinner}`} aria-hidden="true" /> Checking…
           </div>
         )}
 
         {disabled ? (
-          <p className={styles.disabled} role="status">{DISABLED_TEXT}</p>
+          <p className={styles.disabled} role="status">{t('graph.import.disabled')}</p>
         ) : (
           <>
             {tokenSaved && check.phase !== 'checking' && (
-              <p className={styles.saved}>Token saved to Global Settings. The link was checked again with it.</p>
+              <p className={styles.saved}>{t('graph.import.tokenSavedAndRechecked')}</p>
             )}
             {check.phase === 'error' && (
               <p className={styles.error} role="alert">{check.error.message}</p>
@@ -635,13 +639,13 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
             {preview && (
               <>
                 <PreviewFacts preview={preview} />
-                {!preview.supported && <p className={styles.note}><Info size={12} /> <span>{NOT_SUPPORTED_TEXT}</span></p>}
+                {!preview.supported && <p className={styles.note}><Info size={12} /> <span>{t('graph.import.notSupported')}</span></p>}
                 {renderPreviewHelp()}
 
                 {preview.supported && (
                   <>
                     <div className={styles.field}>
-                      <label htmlFor={ids.name}>Name</label>
+                      <label htmlFor={ids.name}>{t('graph.import.name')}</label>
                       <input
                         id={ids.name}
                         className="textInput"
@@ -670,14 +674,14 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
 
                     {preview.kind === 'github-repo' && (
                       <div className={styles.field}>
-                        <label htmlFor={ids.subpath}>Subfolder</label>
+                        <label htmlFor={ids.subpath}>{t('graph.import.subfolder')}</label>
                         <div className={styles.inline}>
                           <input
                             id={ids.subpath}
                             className="textInput"
                             spellCheck={false}
                             autoComplete="off"
-                            placeholder="the whole repository"
+                            placeholder={t('graph.import.wholeRepository')}
                             value={subpath}
                             onChange={(e) => setSubpath(e.target.value)}
                             onKeyDown={(e) => {
@@ -699,7 +703,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
                           )}
                         </div>
                         {subpathStale && (
-                          <p className={styles.hint}>Check again to preview this subfolder before importing it.</p>
+                          <p className={styles.hint}>{t('graph.import.checkSubfolderAgain')}</p>
                         )}
                       </div>
                     )}
@@ -710,23 +714,23 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
 
             {(preview?.supported ?? true) && (
               <div className={styles.field}>
-                <label htmlFor={ids.dest}>Destination folder</label>
+                <label htmlFor={ids.dest}>{t('graph.import.destinationFolder')}</label>
                 <input
                   id={ids.dest}
                   className="textInput"
                   spellCheck={false}
                   autoComplete="off"
                   value={destDir}
-                  placeholder="."
+                  placeholder={t('graph.import.workspaceRootPlaceholder')}
                   onChange={(e) => setDestDir(e.target.value)}
                 />
-                <p className={styles.hint}>A workspace folder, such as uploads or notes/wordlists. A dot is the workspace root.</p>
+                <p className={styles.hint}>{t('graph.import.destinationHint')}</p>
               </div>
             )}
 
             {(preview?.supported ?? true) && (
               <fieldset className={styles.conflict}>
-                <legend>If the name is taken</legend>
+                <legend>{t('graph.import.ifNameTaken')}</legend>
                 <label>
                   <input
                     type="radio"
@@ -734,7 +738,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
                     checked={onConflict === 'keep_both'}
                     onChange={() => setOnConflict('keep_both')}
                   />
-                  Keep both
+                  {t('graph.import.keepBoth')}
                 </label>
                 <label>
                   <input
@@ -743,11 +747,11 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
                     checked={onConflict === 'replace'}
                     onChange={() => setOnConflict('replace')}
                   />
-                  Replace
+                  {t('graph.import.replace')}
                 </label>
                 {onConflict === 'replace' && (
                   <p className={styles.warningLine}>
-                    <AlertTriangle size={11} /> <span>Replace overwrites the entry of that name in the folder, with everything inside it.</span>
+                    <AlertTriangle size={11} /> <span>{t('graph.import.replaceWarning')}</span>
                   </p>
                 )}
               </fieldset>
@@ -758,7 +762,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
             {runningJobId && (
               <p className={styles.note} role="status">
                 <Info size={12} />{' '}
-                <span>{`An identical import is already running (job ${runningJobId.slice(0, 8)}). Its progress is in the Transfers panel.`}</span>
+                <span>{`{t('graph.import.identicalImportRunning').replace('{job}', runningJobId.slice(0, 8))}`}</span>
               </p>
             )}
           </>
