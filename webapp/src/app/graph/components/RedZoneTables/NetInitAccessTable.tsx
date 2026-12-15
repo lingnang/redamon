@@ -22,6 +22,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface NetInitAccessRow {
   /** The Port for a port row; the Vulnerability (or its IP) for an IP-level finding. */
@@ -93,6 +94,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const NetInitAccessTable = memo(function NetInitAccessTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<NetInitAccessRow>('netInitAccess', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -119,11 +121,11 @@ export const NetInitAccessTable = memo(function NetInitAccessTable({ projectId }
 
   return (
     <RedZoneTableShell
-      title="Network Initial-Access Surface"
+      title={t('graph.redZone.netInitAccess.title')}
       meta={rows.length ? `${rows.length} sensitive exposures (DB / mgmt / origin)` : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search IP, port, tag, service, country..."
+      searchPlaceholder={t('graph.redZone.netInitAccess.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -131,20 +133,20 @@ export const NetInitAccessTable = memo(function NetInitAccessTable({ projectId }
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No sensitive network exposures yet. Run port scan + security checks to populate."
+      emptyLabel={t('graph.redZone.netInitAccess.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>IP</th>
-            <th>Port</th>
-            <th>Category</th>
-            <th>Service</th>
-            <th>Subdomains</th>
-            <th>Findings</th>
-            <th>CDN</th>
-            <th>ASN / Country</th>
+            <th>{t('graph.redZone.netInitAccess.header1')}</th>
+            <th>{t('graph.redZone.netInitAccess.header2')}</th>
+            <th>{t('graph.redZone.netInitAccess.header3')}</th>
+            <th>{t('graph.redZone.netInitAccess.header4')}</th>
+            <th>{t('graph.redZone.netInitAccess.header5')}</th>
+            <th>{t('graph.redZone.netInitAccess.header6')}</th>
+            <th>{t('graph.redZone.netInitAccess.header7')}</th>
+            <th>{t('graph.redZone.netInitAccess.header8')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
