@@ -4,6 +4,7 @@ import { useState, useCallback, memo } from 'react'
 import { Terminal, AlertCircle, Clock, Plug } from 'lucide-react'
 import type { MsfSession, MsfJob, NonMsfSession, SessionInteractResult } from '@/lib/websocket-types'
 import { useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { errorMessage } from '@/lib/apiError'
 import { partialAnswerLine } from '@/lib/sandbox/contract'
 import { reversePortLine } from '@/lib/sandbox/reversePort'
@@ -78,7 +79,7 @@ export const ActiveSessions = memo(function ActiveSessions({
       await onKillSession(target)
     } catch (err) {
       // No answer in time: the kill may still have happened, so it is not "not killed".
-      toast.error(errorMessage(err, `Failed to kill session ${target.id}`), noAnswerInTime(err) ? 'Kill not confirmed' : 'Session not killed')
+      toast.error(errorMessage(err, t('graph.sessions.killSessionFailed').replace('{id}', String(target.id))), noAnswerInTime(err) ? t('graph.sessions.killNotConfirmed') : t('graph.sessions.sessionNotKilled'))
       return
     } finally {
       setKilling(prev => {
@@ -94,7 +95,7 @@ export const ActiveSessions = memo(function ActiveSessions({
     try {
       await onKillJob(target)
     } catch (err) {
-      toast.error(errorMessage(err, `Failed to kill job ${target.id}`), noAnswerInTime(err) ? 'Stop not confirmed' : 'Job not stopped')
+      toast.error(errorMessage(err, t('graph.sessions.killJobFailed').replace('{id}', String(target.id))), noAnswerInTime(err) ? t('graph.sessions.stopNotConfirmed') : t('graph.sessions.jobNotStopped'))
     }
   }, [onKillJob, toast])
 
@@ -117,7 +118,7 @@ export const ActiveSessions = memo(function ActiveSessions({
     return (
       <div className={styles.loading}>
         <div className={styles.spinner} />
-        Loading sessions...
+        {t('graph.sessions.loading')}
       </div>
     )
   }
@@ -156,7 +157,7 @@ export const ActiveSessions = memo(function ActiveSessions({
     return (
       <div className={styles.emptyState} role="alert">
         <AlertCircle size={40} className={styles.emptyIcon} />
-        <p className={styles.emptyTitle}>Could not load sessions</p>
+        <p className={styles.emptyTitle}>{t('graph.sessions.loadFailed')}</p>
         <p className={styles.emptyText}>{error}</p>
       </div>
     )
@@ -168,10 +169,9 @@ export const ActiveSessions = memo(function ActiveSessions({
       <div className={styles.emptyState}>
         {notices}
         <Terminal size={40} className={styles.emptyIcon} />
-        <p className={styles.emptyTitle}>No Reverse Shells</p>
+        <p className={styles.emptyTitle}>{t('graph.sessions.noReverseShells')}</p>
         <p className={styles.emptyText}>
-          Sessions appear here when the agent establishes connections -
-          reverse shells, meterpreter sessions, bind shells, and listeners.
+          {t('graph.sessions.emptyDescription')}
         </p>
       </div>
     )
@@ -183,7 +183,7 @@ export const ActiveSessions = memo(function ActiveSessions({
       <div className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
           <span className={styles.sidebarTitle}>
-            Sessions
+            {t('graph.sessions.sessions')}
             <span className={styles.count}>{totalSessions}</span>
           </span>
         </div>
@@ -193,16 +193,16 @@ export const ActiveSessions = memo(function ActiveSessions({
         {error && (
           <div className={styles.listError} role="alert">
             <AlertCircle size={12} />
-            <span>Not refreshed: {error}</span>
+            <span>{t('graph.sessions.notRefreshed')}: {error}</span>
           </div>
         )}
 
         <div className={styles.sidebarBody}>
           {nothingListed && (
             <div className={styles.nothingListed}>
-              <span>No sessions listed.</span>
+              <span>{t('graph.sessions.noneListed')}</span>
               <button type="button" className={styles.closeTerminal} onClick={() => setSelected(null)}>
-                Close terminal
+                {t('graph.sessions.closeTerminal')}
               </button>
             </div>
           )}
@@ -210,7 +210,7 @@ export const ActiveSessions = memo(function ActiveSessions({
           {/* Metasploit sessions */}
           {sessions.length > 0 && (
             <>
-              <p className={styles.sectionLabel}>Metasploit</p>
+              <p className={styles.sectionLabel}>{t('graph.sessions.metasploit')}</p>
               {sessions.map(s => (
                 <SessionCard
                   key={sessionRowKey(s)}
@@ -227,7 +227,7 @@ export const ActiveSessions = memo(function ActiveSessions({
           {nonMsfSessions.length > 0 && (
             <>
               {sessions.length > 0 && <div className={styles.divider} />}
-              <p className={styles.sectionLabel}>Other</p>
+              <p className={styles.sectionLabel}>{t('graph.sessions.other')}</p>
               {nonMsfSessions.map(s => (
                 <NonMsfCard
                   key={sessionRowKey(s)}
@@ -244,7 +244,7 @@ export const ActiveSessions = memo(function ActiveSessions({
             <>
               <div className={styles.divider} />
               <p className={styles.sectionLabel}>
-                Background Jobs ({jobs.length})
+                {t('graph.sessions.backgroundJobs').replace('{count}', String(jobs.length))}
               </p>
               {jobs.map(j => (
                 <JobCard
