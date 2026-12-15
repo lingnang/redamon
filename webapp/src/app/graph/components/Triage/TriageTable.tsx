@@ -249,14 +249,16 @@ const SECTION_COUNT_CLASS: Record<number, string> = {
  */
 function SectionHead({ sectionKey, count }: { sectionKey: number; count: number }) {
   const { t } = useI18n()
+  const titleKeys = ['triage.table.section.0.title', 'triage.table.section.1.title', 'triage.table.section.2.title', 'triage.table.section.3.title'] as const
+  const descriptionKeys = ['triage.table.section.0.description', 'triage.table.section.1.description', 'triage.table.section.2.description', 'triage.table.section.3.description'] as const
   const tint = styles[SECTION_COUNT_CLASS[sectionKey] ?? ''] ?? ''
   return (
     <div className={styles.sectionHead}>
       <h3 className={styles.sectionHeading}>
-        {t(`triage.table.section.${sectionKey}.title`)}
+        {t(titleKeys[sectionKey] ?? titleKeys[0])}
         <span className={`${styles.sectionCount} ${tint}`}>{count}</span>
       </h3>
-      <p className={styles.sectionBlurb}>{t(`triage.table.section.${sectionKey}.description`)}</p>
+      <p className={styles.sectionBlurb}>{t(descriptionKeys[sectionKey] ?? descriptionKeys[0])}</p>
     </div>
   )
 }
