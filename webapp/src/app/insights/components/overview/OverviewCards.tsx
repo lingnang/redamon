@@ -43,9 +43,10 @@ export function BoardAccessNotice() {
 }
 
 export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c: ChartColors; onHost: (host: string) => void }) {
+  const { t } = useI18n()
   return (
-    <Card icon={Crosshair} title="High-signal targets" flush
-      sub="Hosts and assets carrying reportable or Act now / Act soon findings, by the host the board row names (triage_host, else the finding's parent)."
+    <Card icon={Crosshair} title=t('insights.highSignalTargets') flush
+      sub=t('insights.highSignalTargetsSub')
       actions={<span className={cx('count-pill')}>{targets.length} hosts</span>}>
       {targets.length ? (
         <div className={cx('targets')}>
@@ -70,6 +71,7 @@ export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c
 }
 
 export function BoardStatus({ s, c, projectId }: { s: InsightsSummary; c: ChartColors; projectId: string }) {
+  const { t } = useI18n()
   const sections = s.sections ?? [0, 0, 0, 0]
   const parts = SECTION_NAMES.map((label, i) => ({ label, value: sections[i], color: c[`chart-cat-${i + 1}` as keyof ChartColors] }))
   const tiers = s.tiers
@@ -78,21 +80,21 @@ export function BoardStatus({ s, c, projectId }: { s: InsightsSummary; c: ChartC
   const sub = s.run ? `Run ${s.run.id} · score model ${s.run.scoreModelVersion || 'unknown'}`
     : s.triaged ? 'Triaged; the run record was not kept' : 'No triage run has published results'
   return (
-    <Card icon={Workflow} title="Priority Board status" sub={sub} flush
+    <Card icon={Workflow} title=t('insights.priorityBoardStatus') sub={sub} flush
       foot={<>
-        <span>Final values · rules {fmt(s.decidedBy?.rules)} · review {fmt(s.decidedBy?.review)} · person {fmt(s.decidedBy?.person)}</span>
+        <span>{t('insights.finalValues')} · {t('insights.rules')} {fmt(s.decidedBy?.rules)} · {t('insights.review')} {fmt(s.decidedBy?.review)} · {t('insights.person')} {fmt(s.decidedBy?.person)}</span>
         <span className={cx('grow')} />
-        <Link className={cx('link')} href={priorityBoardHref(projectId)}>Open <ExternalLink size={11} /></Link>
+        <Link className={cx('link')} href={priorityBoardHref(projectId)}>{t('common.open')} <ExternalLink size={11} /></Link>
       </>}>
       <div style={{ padding: '12px 16px 4px' }}>
         <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>
-          The {fmt(s.total)} counted findings by board section (the board also lists {fmt(notHere)} not counted here)
+          {t('insights.countedBySection').replace('{count}', fmt(s.total)).replace('{other}', fmt(notHere))}
         </div>
         <SegBar parts={parts} tall />
         <div style={{ marginTop: 8 }}><Legend items={parts} /></div>
       </div>
       <div style={{ padding: '10px 16px 12px' }}>
-        <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>Ranked findings by tier</div>
+        <div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>{t('insights.rankedByTier')}</div>
         {TIERS.map(t => (
           <div key={t} style={{ display: 'grid', gridTemplateColumns: '96px 1fr 32px', gap: 10, alignItems: 'center', padding: '3px 0', fontSize: 12 }}>
             <span className={cx('muted')}>{t} · {TIER_NAME[t]}</span>
@@ -108,9 +110,10 @@ export function BoardStatus({ s, c, projectId }: { s: InsightsSummary; c: ChartC
 }
 
 export function BlockersCard({ blockers, onBlocker }: { blockers: InsightsSummary['blockers']; onBlocker: (b: string) => void }) {
+  const { t } = useI18n()
   return (
-    <Card icon={CircleDashed} title="Validation blockers" flush
-      sub="What keeps candidates out of a report: the first report gate that failed or could not be told."
+    <Card icon={CircleDashed} title=t('insights.validationBlockers') flush
+      sub=t('insights.validationBlockersSub')
       foot={<span>An AI review alone never excludes a finding.</span>}>
       {blockers === null ? <div className={cx('note')}><Info size={13} />Blockers could not be read.</div>
         : blockers.length ? blockers.slice(0, 6).map(b => (
@@ -124,6 +127,7 @@ export function BlockersCard({ blockers, onBlocker }: { blockers: InsightsSummar
 }
 
 export function CveSignalsCard({ s, onOpen }: { s: InsightsSummary; onOpen: () => void }) {
+  const { t } = useI18n()
   const v = s.cveSignals
   const rows: [string, number | null | undefined, boolean?][] = [
     ['Proof recorded on the target', v?.evidence, true],
@@ -133,7 +137,7 @@ export function CveSignalsCard({ s, onOpen }: { s: InsightsSummary; onOpen: () =
     ['Association only', v?.associationOnly],
   ]
   return (
-    <Card icon={Bug} title="CVEs & exploit evidence" sub="Proof on the target first, then signals worth validating." flush
+    <Card icon={Bug} title=t('insights.cvesExploitEvidence') sub=t('insights.cveSignalsSub') flush
       foot={<span>A CVE on a detected version is a lead, not a vulnerability.</span>}>
       {rows.map(([k, n, proof]) => (
         <div className={cx('kv', 'click')} key={k} role="button" tabIndex={0} onClick={onOpen} onKeyDown={activate(onOpen)}>
