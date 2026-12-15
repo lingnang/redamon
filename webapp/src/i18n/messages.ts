@@ -3973,6 +3973,11 @@
     'cve.version': "Version",
     'cve.maxEpss': "Max EPSS",
     'cve.name': "Name",
+    'cve.cves': "CVEs",
+    'cve.scannerHitOnTarget': "Scanner hit on the target",
+    'cve.inCisaKev': "In CISA KEV",
+    'cve.notInKev': "Not in KEV",
+    'cve.redamonAgent': "RedAmon agent",
     'admin.navLabel': 'Identity and Access Management',
     'admin.section.users': 'Users',
     'admin.section.permissionSets': 'Permission sets',
@@ -3985,6 +3990,12 @@
   },
 
   'zh-CN': {
+    'cve.cves': "CVE",
+    'cve.scannerHitOnTarget': "目标上的扫描器命中",
+    'cve.inCisaKev': "已列入 CISA KEV",
+    'cve.notInKev': "未列入 KEV",
+    'cve.redamonAgent': "RedAmon 智能体",
+
     'cve.scannerHitOnTarget': "目标上的扫描器命中",
     'cve.kevCves': "KEV CVE",
     'cve.otherCves': "其他 CVE",
