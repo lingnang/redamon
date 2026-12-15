@@ -12571,7 +12571,7 @@
     'traffic.capturedTransactions': '已捕获的 HTTP 事务',
     'traffic.openWiki': '打开 TrafficMind Wiki 页面',
     'traffic.transactions': '条事务',
-    'traffic.confirmDeleteSelected': '确定删除选中的 {count} 条事务？此操作无法撤销。',
+    'traffic.confirmDeleteSelected': '确定删除选中的事务？此操作无法撤销。',
     'traffic.deleteTraffic': '删除流量记录',
     'traffic.deletedCount': '已删除 {count} 条事务',
     'traffic.deleteFailed': '删除失败',
