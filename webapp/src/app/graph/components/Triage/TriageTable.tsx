@@ -211,6 +211,33 @@ const FILTER_GROUPS: Array<{ label: string; options: Array<{ param: FilterParam;
   },
 ]
 
+function filterGroupLabel(label: string, t: (key: any) => string): string {
+  switch (label) {
+    case 'Decided by': return t('triage.table.filterGroup.decidedBy')
+    case 'Reviewed by': return t('triage.table.filterGroup.reviewedBy')
+    case 'Review': return t('triage.table.filterGroup.review')
+    case 'Found by': return t('triage.table.filterGroup.foundBy')
+    default: return label
+  }
+}
+
+function filterOptionLabel(param: FilterParam, value: string, t: (key: any) => string): string {
+  const key = `${param}:${value}`
+  switch (key) {
+    case 'decidedBy:person': return t('triage.table.filterOption.you')
+    case 'decidedBy:review': return t('triage.table.filterOption.aReview')
+    case 'decidedBy:rules': return t('triage.table.filterOption.rulesOnly')
+    case 'reviewedVia:builtin': return t('triage.table.filterOption.builtInAi')
+    case 'reviewedVia:mcp': return t('triage.table.filterOption.externalAgent')
+    case 'reviewedVia:none': return t('triage.table.filterOption.nobody')
+    case 'reviewCurrent:current': return t('triage.table.filterOption.reviewCurrent')
+    case 'reviewCurrent:stale': return t('triage.table.filterOption.reviewStale')
+    case 'foundBy:agent': return t('triage.table.filterOption.redamonAgent')
+    case 'foundBy:scanners': return t('triage.table.filterOption.scanners')
+    default: return value
+  }
+}
+
 /** The review chip's tint, by what it concluded. A decision overrides all of
  *  these (see .verdictHuman). */
 const REVIEW_TONE_CLASS: Record<string, string> = {
@@ -765,10 +792,10 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
               {t('triage.table.decidedByAnyone')}{typeof facets?.total === 'number' ? ` (${facets.total})` : ''}
             </option>
             {FILTER_GROUPS.map(group => (
-              <optgroup key={group.label} label={group.label}>
+              <optgroup key={group.label} label={filterGroupLabel(group.label, t)}>
                 {group.options.map(o => (
                   <option key={`${o.param}:${o.value}`} value={`${o.param}:${o.value}`}>
-                    {o.label}{facetCount(o.param, o.value)}
+                    {filterOptionLabel(o.param, o.value, t)}{facetCount(o.param, o.value)}
                   </option>
                 ))}
               </optgroup>
