@@ -15,11 +15,11 @@ import { ChartCard, Dots, HBars, HStack, VBars, VStack, type Series } from '../c
 type Filter = (f: { tier?: Tier | null; disp?: Disposition | null; label?: string | null; source?: string | null; decided?: DecidedBy | null; host?: string | null; blocker?: string | null }) => void
 
 const SECRET_NAME: Record<(typeof SECRET_BUCKETS)[number], [string, keyof ChartColors]> = {
-  live: ['Live · the provider accepted it', 'chart-sec-live'],
-  no_verdict: ['No verdict (the check failed)', 'chart-sec-noverdict'],
-  never_checked: ['Never checked', 'chart-sec-never'],
-  format_only: ['Format only', 'chart-sec-format'],
-  rejected: ['Rejected', 'chart-sec-rejected'],
+  live: ['insights.secretLive', 'chart-sec-live'],
+  no_verdict: ['insights.secretNoVerdict', 'chart-sec-noverdict'],
+  never_checked: ['insights.secretNeverChecked', 'chart-sec-never'],
+  format_only: ['insights.secretFormatOnly', 'chart-sec-format'],
+  rejected: ['insights.secretRejected', 'chart-sec-rejected'],
 }
 const OPEN: Disposition[] = ['reportable', 'candidate', 'info']
 /** A 5-point bin's tier band: 25 x tier + 25 x risk, so no bin straddles two tiers. */
@@ -27,12 +27,14 @@ export const bucketTier = (lo: number): Tier => (lo >= 75 ? 'T1' : lo >= 50 ? 'T
 const sum = (r: Record<string, unknown>, keys: readonly string[]) => keys.reduce((n, k) => n + (Number(r[k]) || 0), 0)
 const short = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t)
 
-function series(c: ChartColors) {
-  const disp: Series[] = DISPOSITIONS.map(k => ({ key: k, label: DISPOSITION_TITLE[k], color: dispColor(c, k) }))
+function series(c: ChartColors, t: (key: import('@/i18n/messages').MessageKey) => string) {
+  const dispositionLabels = { reportable: 'insights.reportable', candidate: 'insights.candidates', info: 'insights.info', excluded: 'insights.excluded' } as const
+  const tierLabels = { T1: 'insights.actNow', T2: 'insights.actSoon', T3: 'insights.plan', T4: 'insights.track' } as const
+  const disp: Series[] = DISPOSITIONS.map(k => ({ key: k, label: t(dispositionLabels[k]), color: dispColor(c, k) }))
   return {
     disp,
     open: disp.filter(x => (OPEN as string[]).includes(x.key)),
-    tiers: TIERS.map(t => ({ key: t, label: `${t} · ${TIER_NAME[t]}`, color: tierColor(c, t) })),
+    tiers: TIERS.map(tier => ({ key: tier, label: `${tier} · ${t(tierLabels[tier])}`, color: tierColor(c, tier) })),
   }
 }
 
@@ -50,7 +52,7 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
   const { t } = useI18n()
   const query = useFindingsCharts(projectId)
   const d = query.data
-  const { disp } = series(c)
+  const { disp } = series(c, t)
   if (!d) return <div className={cx('chart-grid')}><div className={cx('card', 'span-12')}><State q="finding charts" isLoading={query.isLoading} isError={query.isError} /></div></div>
   const dec = d.decidedBy ?? { rules: 0, review: 0, person: 0 }
   const ai = d.ai ?? { real: 0, doubtful: 0, unclear: 0, false_positive: 0 }
@@ -114,12 +116,12 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
   const d: FindingsCharts | undefined = query.data
   const { disp, open: openDisp, tiers } = series(c)
   if (!d) return null
-  const secKeys: Series[] = SECRET_BUCKETS.map(k => ({ key: k, label: SECRET_NAME[k][0], color: c[SECRET_NAME[k][1]] }))
+  const secKeys: Series[] = SECRET_BUCKETS.map(k => ({ key: k, label: t(SECRET_NAME[k][0] as import('@/i18n/messages').MessageKey), color: c[SECRET_NAME[k][1]] }))
   const byLabel = (d.byLabel ?? []).map(r => ({ ...r, name: LABEL_SHORT[r.label] ?? r.label }))
   const sources = (d.sources ?? []).map(r => ({ ...r, name: sourceLabel(r.source) }))
   const secretRows = (d.secretRows ?? []).map(r => ({ ...r, name: LABEL_SHORT[r.label] ?? r.label }))
   const fixes = (d.fixes ?? []).map(g => ({ ...g, name: short(g.fix ?? g.key, 40) }))
-  const hosts = (d.hosts ?? []).map(h => ({ ...h, name: short(h.host || '(no host)', 30) }))
+  const hosts = (d.hosts ?? []).map(h => ({ ...h, name: short(h.host || t('insights.noHost'), 30) }))
   const hist = (d.hist ?? []).map(h => ({ ...h, bucket: `${h.lo}–${h.lo + 5}` }))
   const scatter = d.scatter ?? []
   return (
@@ -130,7 +132,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
           <ChartCard span={7} source={t('insights.chartPriorityBoard')} q={t('insights.chartHowLikelyDamaging')} id="chart-scatter"
             sub={t('insights.chartScatterSub')}
             legend={d.ranked ? tiers : undefined}
-            table={{ cols: ['Finding', 'L', 'I', 'R', 'Tier'], rows: scatter.slice(0, 40).map(p => [p.name, p.L, p.I, p.R, p.tier]), onRow: i => open(scatter[i].id) }}
+            table={{ cols: [t('insights.finding'), 'L', 'I', 'R', t('insights.chartTier')], rows: scatter.slice(0, 40).map(p => [p.name, p.L, p.I, p.R, p.tier]), onRow: i => open(scatter[i].id) }}
             foot={t('insights.chartFinalFactors')}>
             {d.scatter === null ? <Unreadable /> : !d.ranked ? <div className={cx('empty')}>{t('insights.chartNoRank')}</div>
               : <Dots c={c} data={scatter} x="L" y="I" z="R" xLabel="Exploit likelihood (L)" yLabel="Impact (I)" xDomain={[0, 1]} yDomain={[0, 1.2]} refX={0.5} refY={0.5}
@@ -148,7 +150,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
             table={{ cols: ['Score', 'Findings'], rows: hist.map(h => [h.bucket, h.count]), onRow: i => filter({ tier: bucketTier(hist[i].lo) }) }}
             foot={t('insights.chartBarTier')}>
             {d.hist === null ? <Unreadable /> : !d.ranked ? <div className={cx('empty')}>{t('insights.chartNoRank')}</div> : (
-              <VBars c={c} data={hist} cat="bucket" val="count" name="Findings" height={270} interval={4}
+              <VBars c={c} data={hist} cat="bucket" val="count" name={t('insights.chartFindings')} height={270} interval={4}
                 tickFmt={v => String(v).split('–')[0]} colorOf={h => tierColor(c, bucketTier(Number(h.lo)))}
                 onClick={h => filter({ tier: bucketTier(Number(h.lo ?? 0)) })} />
             )}
@@ -169,7 +171,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
             table={{ cols: ['Source', ...disp.map(x => x.label)], rows: sources.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => filter({ source: sources[i].source }) }}
             foot={t('insights.chartSegmentFilters')}>
             {d.sources === null ? <Unreadable /> : sources.length ? <HStack c={c} data={sources} cat="name" series={disp} catWidth={112} onClick={(r, key) => filter({ source: String(r.source), disp: key as Disposition })} />
-              : <div className={cx('empty')}>No counted finding.</div>}
+              : <div className={cx('empty')} >{t('insights.chartNoCountedFinding')}</div>}
           </ChartCard>
           <ChartCard span={4} source={t('insights.chartGraph')} q={t('insights.chartSecretsLive')} sub={t('insights.chartSecretValidation')} id="chart-secrets"
             legend={secKeys}
