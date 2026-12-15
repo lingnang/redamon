@@ -202,9 +202,9 @@ export function shareTermsLabel(terms: ShareTermsLike, translate?: (key: Message
 /** The labels of the toggles a share holds, Raw data included once Read + Write includes it. */
 export function toggleLabels(terms: ShareTermsLike, translate?: (key: MessageKey) => string): string[] {
   const full = fullTerms(terms)
-  const keys: Record<ShareToggleId, string> = { rawData: 'rawData', runScans: 'runScans', useAgent: 'useAgent', exploit: 'exploit', manage: 'manage' }
+  const keys: Record<ShareToggleId, MessageKey> = { rawData: 'sharing.toggle.rawData', runScans: 'sharing.toggle.runScans', useAgent: 'sharing.toggle.useAgent', exploit: 'sharing.toggle.exploit', manage: 'sharing.toggle.manage' }
   return SHARE_TOGGLES.filter(toggle => full[toggle.id]).map(toggle =>
-    translate ? translate(`sharing.toggle.${keys[toggle.id]}`) : toggle.label,
+    translate ? translate(keys[toggle.id]) : toggle.label,
   )
 }
 
