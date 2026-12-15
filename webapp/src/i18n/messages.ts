@@ -4237,6 +4237,9 @@
   },
 
   'zh-CN': {
+    'cve.filter.kev': 'CISA 已知被利用漏洞（KEV）',
+    'cve.filter.epss': 'EPSS ≥ 0.1',
+
     'graph.confirm.reconAuthorization': '侦察会主动扫描并探测目标系统。此操作可能触发安全警报，也可能被视为侵入性行为。继续操作即表示你确认自己拥有该目标，或已获得所有者明确的书面扫描授权。未经授权的扫描可能违法并受到刑事处罚。',
     'graph.confirm.existingDataDescription': '此项目的图数据库中有 {count} 个节点。扫描会从头重建实时图谱；请先选择是否将当前图谱保存为一个版本。',
     'graph.confirm.saveVersionDescription': '先将当前图谱保存为 {version}，然后开始扫描。之后可以查看、比较并重新激活该版本。',
