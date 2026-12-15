@@ -14,6 +14,8 @@ import {
 import { normalizeSeverity, SEVERITY_RANK, type Severity } from './types'
 import { isHttpUrl } from '@/lib/url-utils'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 /**
  * Supply-Chain SCA: the Package / MalPackageFinding / Vulnerability model that
@@ -388,19 +390,16 @@ const EXPORT_COLUMNS: Record<SheetKey, { key: string; header: string }[]> = {
   ],
 }
 
-const SHEET_LABEL: Record<SheetKey, string> = {
-  verdicts: 'Verdicts',
-  packages: 'Packages',
-  advisories: 'Advisories',
+const SHEET_LABEL: Record<SheetKey, MessageKey> = {
+  verdicts: 'graph.supplyChainSca.tabs.verdicts',
+  packages: 'graph.supplyChainSca.tabs.packages',
+  advisories: 'graph.supplyChainSca.tabs.advisories',
 }
 
-const SHEET_EMPTY: Record<SheetKey, string> = {
-  verdicts:
-    'No malicious or suspicious package verdicts. Enable Supply-Chain Recon on a scan, or run a Supply-Chain scan from Other Scans (the offline OSV DB must be synced first).',
-  packages:
-    'No packages harvested yet. L2 mines them from source maps, imports, detected technologies and retire.js during recon; L1 reads an uploaded SBOM/lockfile or a cloned repo.',
-  advisories:
-    'No CVE/GHSA advisories matched. Note that packages with no resolved version are never checked at all - see the "unversioned" count above.',
+const SHEET_EMPTY: Record<SheetKey, MessageKey> = {
+  verdicts: 'graph.supplyChainSca.empty.verdicts',
+  packages: 'graph.supplyChainSca.empty.packages',
+  advisories: 'graph.supplyChainSca.empty.advisories',
 }
 
 interface Props {
@@ -414,6 +413,7 @@ function isSheetKey(v: string | null | undefined): v is SheetKey {
 }
 
 export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId, initialSheet }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneRoute<ScaResponse>('supplyChainSca', projectId)
   const [active, setActive] = useState<SheetKey>(isSheetKey(initialSheet) ? initialSheet : 'verdicts')
   const [search, setSearch] = useState('')
@@ -445,7 +445,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
 
   const exportConfig = useMemo<RedZoneExportConfig | undefined>(() =>
     filtered.length > 0
-      ? { rows: sortedRows, sheetName: SHEET_LABEL[active], fileSlug: `supply-chain-sca-${active}`, columns: EXPORT_COLUMNS[active] }
+      ? { rows: sortedRows, sheetName: t(SHEET_LABEL[active]), fileSlug: `supply-chain-sca-${active}`, columns: EXPORT_COLUMNS[active] }
       : undefined,
     [filtered.length, sortedRows, active])
 
@@ -455,14 +455,14 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
   // means "mostly unchecked", not "mostly clean".
   const meta = m
     ? [
-        `packages: ${m.totalPackages}`,
-        m.unversioned ? `unversioned (unchecked): ${m.unversioned}` : null,
-        `malicious: ${m.malicious}`,
-        `suspicious: ${m.suspicious}`,
-        m.notAnalysed ? `not analysed: ${m.notAnalysed}` : null,
-        `advisories: ${m.advisories}`,
+        t('graph.supplyChainSca.meta.packages').replace('{count}', String(m.totalPackages)),
+        m.unversioned ? t('graph.supplyChainSca.meta.unversioned').replace('{count}', String(m.unversioned)) : null,
+        t('graph.supplyChainSca.meta.malicious').replace('{count}', String(m.malicious)),
+        t('graph.supplyChainSca.meta.suspicious').replace('{count}', String(m.suspicious)),
+        m.notAnalysed ? t('graph.supplyChainSca.meta.notAnalysed').replace('{count}', String(m.notAnalysed)) : null,
+        t('graph.supplyChainSca.meta.advisories').replace('{count}', String(m.advisories)),
         m.byEcosystem?.length ? m.byEcosystem.map(e => `${e.ecosystem} ${e.count}`).join(', ') : null,
-        m.truncated?.[active] ? `SHEET CAPPED - showing the first ${rows.length}` : null,
+        m.truncated?.[active] ? t('graph.supplyChainSca.meta.sheetCapped').replace('{count}', String(rows.length)) : null,
       ].filter(Boolean).join(' · ')
     : undefined
 
@@ -474,11 +474,11 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
 
   return (
     <RedZoneTableShell
-      title="Supply-Chain SCA (packages, verdicts, advisories)"
+      title={t('graph.supplyChainSca.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder={`Search ${SHEET_LABEL[active].toLowerCase()}...`}
+      searchPlaceholder={t('graph.supplyChainSca.search').replace('{sheet}', t(SHEET_LABEL[active]))}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -486,7 +486,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel={SHEET_EMPTY[active]}
+      emptyLabel={t(SHEET_EMPTY[active])}
       toolbar={(
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '8px 4px' }}>
           {(Object.keys(SHEET_LABEL) as SheetKey[]).map(key => {
@@ -502,7 +502,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
                   color: isActive ? '#f59e0b' : 'inherit', fontWeight: isActive ? 600 : 400,
                 }}
               >
-                {SHEET_LABEL[key]} <span style={{ opacity: 0.6 }}>({counts[key]})</span>
+                {t(SHEET_LABEL[key])} <span style={{ opacity: 0.6 }}>({counts[key]})</span>
               </button>
             )
           })}
@@ -514,9 +514,9 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
           <thead>
             <tr>
               <NodeIdTh />
-              <th>Verdict</th><th>Sev</th><th>Advisory / Rule</th><th>Package</th>
-              <th>Version</th><th>Eco</th><th>Tool</th><th>Origin</th>
-              <th>Anchor</th><th>Title</th><th>Detail</th><th>Incident</th>
+              <th>{t('graph.supplyChainSca.columns.verdict')}</th><th>{t('graph.supplyChainSca.columns.severity')}</th><th>{t('graph.supplyChainSca.columns.advisoryRule')}</th><th>{t('graph.supplyChainSca.columns.package')}</th>
+              <th>{t('graph.supplyChainSca.columns.version')}</th><th>{t('graph.supplyChainSca.columns.ecosystemShort')}</th><th>{t('graph.supplyChainSca.columns.tool')}</th><th>{t('graph.supplyChainSca.columns.origin')}</th>
+              <th>{t('graph.supplyChainSca.columns.anchor')}</th><th>{t('graph.supplyChainSca.columns.title')}</th><th>{t('graph.supplyChainSca.columns.detail')}</th><th>{t('graph.supplyChainSca.columns.incident')}</th>
               <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
               <th />
             </tr>
@@ -554,9 +554,9 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
           <thead>
             <tr>
               <NodeIdTh />
-              <th>Status</th><th>Package</th><th>Version</th><th>Eco</th>
-              <th>Harvest</th><th>Origin</th><th>Anchor</th>
-              <th>Mal</th><th>Susp</th><th>Unchecked</th><th>Advisories</th><th>Worst</th>
+              <th>{t('graph.supplyChainSca.columns.status')}</th><th>{t('graph.supplyChainSca.columns.package')}</th><th>{t('graph.supplyChainSca.columns.version')}</th><th>{t('graph.supplyChainSca.columns.ecosystemShort')}</th>
+              <th>{t('graph.supplyChainSca.columns.harvest')}</th><th>{t('graph.supplyChainSca.columns.origin')}</th><th>{t('graph.supplyChainSca.columns.anchor')}</th>
+              <th>{t('graph.supplyChainSca.columns.maliciousShort')}</th><th>{t('graph.supplyChainSca.columns.suspiciousShort')}</th><th>{t('graph.supplyChainSca.columns.unchecked')}</th><th>{t('graph.supplyChainSca.columns.advisories')}</th><th>{t('graph.supplyChainSca.columns.worst')}</th>
               <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
               <th />
             </tr>
@@ -592,9 +592,9 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
           <thead>
             <tr>
               <NodeIdTh />
-              <th>Advisory</th><th>Sev</th><th>CVSS</th><th>Package</th>
-              <th>Version</th><th>Eco</th><th>Origin</th><th>Anchor</th>
-              <th>Title</th><th>Description</th>
+              <th>{t('graph.supplyChainSca.columns.advisory')}</th><th>{t('graph.supplyChainSca.columns.severity')}</th><th>{t('graph.supplyChainSca.columns.cvss')}</th><th>{t('graph.supplyChainSca.columns.package')}</th>
+              <th>{t('graph.supplyChainSca.columns.version')}</th><th>{t('graph.supplyChainSca.columns.ecosystemShort')}</th><th>{t('graph.supplyChainSca.columns.origin')}</th><th>{t('graph.supplyChainSca.columns.anchor')}</th>
+              <th>{t('graph.supplyChainSca.columns.title')}</th><th>{t('graph.supplyChainSca.columns.description')}</th>
               <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
               <th />
             </tr>
