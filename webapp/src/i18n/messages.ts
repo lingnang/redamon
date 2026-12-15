@@ -6315,6 +6315,13 @@ export const messages = {
     'userSkillVersions.deleteOlderVersions': 'Delete older versions',
     'userSkillVersions.proposalDeleted': 'Proposal deleted.',
     'userSkillVersions.olderVersionsDeleted': 'Older versions deleted.'
+    'userSkillVersions.became': 'became “{name}”',
+    'userSkillVersions.deleteProposalBody': 'Delete this proposal? This cannot be undone.',
+    'userSkillVersions.deleteProposalTitle': 'Delete this proposal?',
+    'userSkillVersions.deleteOlderBody': 'Delete {count} older versions ({names})? The newest one, this one, and any version on in a project stay. Their proposals waiting for review are deleted too. This cannot be undone.',
+    'userSkillVersions.deleteOlderTitle': 'Delete older versions?',
+    'userSkillVersions.loadFailed': 'Could not load the versions.',
+    'userSkillVersions.actionFailed': 'The action failed.'
 
     'findingDrawer.real': "Real",
     'findingDrawer.mcpToken': "an MCP token",
@@ -9467,6 +9474,13 @@ export const messages = {
     'userSkillVersions.deleteOlderVersions': '删除旧版本',
     'userSkillVersions.proposalDeleted': '提议已删除。',
     'userSkillVersions.olderVersionsDeleted': '旧版本已删除。'
+    'userSkillVersions.became': '已变为“{name}”',
+    'userSkillVersions.deleteProposalBody': '删除此提议？此操作无法撤销。',
+    'userSkillVersions.deleteProposalTitle': '删除此提议？',
+    'userSkillVersions.deleteOlderBody': '删除 {count} 个旧版本（{names}）？最新版本、当前版本以及任何项目正在使用的版本都会保留。等待审核的相关提议也会被删除。此操作无法撤销。',
+    'userSkillVersions.deleteOlderTitle': '删除旧版本？',
+    'userSkillVersions.loadFailed': '无法加载版本列表。',
+    'userSkillVersions.actionFailed': '操作失败。'
     'findingDrawer.real': "真实问题",
     'findingDrawer.mcpToken': "MCP 令牌",
     'findingDrawer.theApp': "应用程序",
