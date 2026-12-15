@@ -111,7 +111,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
 
       <Card icon={Route} title={t('insights.attackChainsTitle')} flush
         sub={t('insights.oneChainPerSession')}
-        foot={<><Info size={12} /><span>{t('insights.successfulStepEvidence')} {v.raw ? '{t('insights.rawOutputVisible')}' : '{t('insights.rawOutputHidden')}'}</span></>}>
+        foot={<><Info size={12} /><span>{t('insights.successfulStepEvidence')} {v.raw ? t('insights.rawOutputVisible') : t('insights.rawOutputHidden')}</span></>}>
         <div className={cx('tbl-wrap')}>
           <table className={cx('tbl')}>
             <thead><tr><th style={{ width: 28 }} aria-label={t('insights.expand')} /><th scope="col">{t('insights.chain')}</th><th scope="col">{t('insights.status')}</th><th scope="col">{t('insights.phasesReached')}</th><th scope="col" className={cx('r')}>{t('insights.stepsOkTotal')}</th><th scope="col" className={cx('r')}>{t('insights.findings')}</th><th scope="col" className={cx('r')} title={t('insights.boardFindings')}>{t('insights.boardFindings')}</th><th scope="col" className={cx('r')}>{t('insights.failures')}</th><th scope="col">{t('insights.updated')}</th></tr></thead>
