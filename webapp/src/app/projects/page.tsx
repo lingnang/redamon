@@ -29,12 +29,8 @@ import styles from './page.module.css'
 
 type ListFilter = 'all' | 'owned' | 'shared' | 'oversight'
 
-const LIST_FILTERS: ReadonlyArray<{ value: ListFilter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'owned', label: 'My projects' },
-  { value: 'shared', label: 'Shared with me' },
-]
-const OVERSIGHT_FILTER: { value: ListFilter; label: string } = { value: 'oversight', label: 'All projects (oversight)' }
+const LIST_FILTERS: ReadonlyArray<ListFilter> = ['all', 'owned', 'shared']
+const OVERSIGHT_FILTER: ListFilter = 'oversight'
 
 export default function ProjectsPage() {
   const { t } = useI18n()
@@ -83,8 +79,8 @@ export default function ProjectsPage() {
   const showOversight = sharingInForce && canOversee && !auth?.user?.actingAs
   const showFilter = showShared || showOversight
   const filters = [
-    ...LIST_FILTERS.filter(f => f.value !== 'shared' || showShared),
-    ...(showOversight ? [OVERSIGHT_FILTER] : []),
+    ...LIST_FILTERS.filter(value => value !== 'shared' || showShared).map(value => ({ value, label: t(value === 'all' ? 'projects.filterAll' : value === 'owned' ? 'projects.filterOwned' : 'projects.filterShared') })),
+    ...(showOversight ? [{ value: OVERSIGHT_FILTER, label: t('projects.filterOversight') }] : []),
   ]
   const oversight = useOversightProjects(showOversight && listFilter === 'oversight')
   const [glassTarget, setGlassTarget] = useState<BreakGlassTarget | null>(null)
@@ -125,12 +121,12 @@ export default function ProjectsPage() {
   }
 
   const handleDeleteProject = async (projectId: string) => {
-    if (await dangerConfirm('Delete this project? Its graph, scan results and agent workspace files are deleted. This action cannot be undone.')) {
+    if (await dangerConfirm(t('projects.deleteConfirm'))) {
       try {
         await deleteProjectMutation.mutateAsync(projectId)
-        toast.success('Project deleted')
+        toast.success(t('projects.deleted'))
       } catch (error) {
-        alertError(errorMessage(error, 'Failed to delete project'))
+        alertError(errorMessage(error, t('projects.deleteFailed')))
         // A proxy timeout can answer after the row is already gone.
         void refetch()
       }
@@ -156,9 +152,9 @@ export default function ProjectsPage() {
       setNewUserName('')
       setNewUserEmail('')
       setNewUserSet(NO_INITIAL_SET)
-      toast.success('User created')
+      toast.success(t('projects.userCreated'))
     } catch (error) {
-      alertError(error instanceof Error ? error.message : 'Failed to create user')
+      alertError(error instanceof Error ? error.message : t('projects.createUserFailed'))
     }
   }
 
@@ -167,16 +163,16 @@ export default function ProjectsPage() {
     const selectedUser = users?.find(u => u.id === userId)
     const projectCount = selectedUser?._count?.projects ?? 0
     const warning = projectCount > 0
-      ? `This will permanently delete user "${selectedUser?.name}" and their ${projectCount} project(s). This action cannot be undone.`
-      : `Are you sure you want to delete user "${selectedUser?.name}"? This action cannot be undone.`
+      ? t('projects.deleteUserWithProjects').replace('{name}', selectedUser?.name ?? '').replace('{count}', String(projectCount))
+      : t('projects.deleteUserConfirm').replace('{name}', selectedUser?.name ?? '')
     if (await dangerConfirm(warning)) {
       try {
         await deleteUserMutation.mutateAsync(userId)
         setUserId(null)
         setCurrentProject(null)
-        toast.success('User deleted')
+        toast.success(t('projects.userDeleted'))
       } catch (error) {
-        alertError(error instanceof Error ? error.message : 'Failed to delete user')
+        alertError(error instanceof Error ? error.message : t('projects.deleteUserFailed'))
       }
     }
   }
@@ -189,15 +185,15 @@ export default function ProjectsPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason: input.reason, durationMinutes: input.durationMinutes, stepUpPassword: input.password }),
-    }, 'Break-glass was refused')
-    toast.success(`Break-glass open until ${new Date(breakGlass.expiresAt).toLocaleTimeString()}`)
+    }, t('projects.breakGlassRefused'))
+    toast.success(t('projects.breakGlassOpened').replace('{time}', new Date(breakGlass.expiresAt).toLocaleTimeString()))
     oversight.refetch()
   }
 
   const closeBreakGlass = async (project: ProjectListItem) => {
-    if (!(await confirm(`Close your break-glass access to "${project.name}" now? You keep reading it by oversight.`, 'Close break-glass', { confirmLabel: 'Close it' }))) return
+    if (!(await confirm(t('projects.breakGlassCloseConfirm').replace('{name}', project.name), t('projects.closeBreakGlassTitle'), { confirmLabel: t('projects.closeBreakGlassAction') }))) return
     try {
-      await fetchOk(`/api/projects/${project.id}/breakglass`, { method: 'DELETE' }, 'Could not close break-glass')
+      await fetchOk(`/api/projects/${project.id}/breakglass`, { method: 'DELETE' }, t('projects.breakGlassCloseFailed'))
       toast.success('Break-glass closed')
     } catch (error) {
       alertError(errorMessage(error, 'Could not close break-glass'))
@@ -216,8 +212,8 @@ export default function ProjectsPage() {
       <button
         type="button"
         className="iconButton"
-        title={glassOpen ? 'Close break-glass' : 'Break-glass: read everything, raw data included'}
-        aria-label={glassOpen ? `Close break-glass on ${project.name}` : `Open break-glass on ${project.name}`}
+        title={glassOpen ? t('projects.closeBreakGlass') : t('projects.openBreakGlassTitle')}
+        aria-label={glassOpen ? t('projects.closeBreakGlass') : t('projects.openBreakGlassOn').replace('{name}', project.name)}
         onClick={(e) => {
           e.stopPropagation()
           if (glassOpen) void closeBreakGlass(project)
@@ -269,8 +265,8 @@ export default function ProjectsPage() {
       <button
         type="button"
         className="iconButton"
-        title={refusal ? refusal.text : 'Share this project'}
-        aria-label={`Share ${project.name}`}
+        title={refusal ? refusal.text : t('projects.shareProject')}
+        aria-label={t('projects.shareProjectNamed').replace('{name}', project.name)}
         aria-disabled={refusal ? true : undefined}
         onClick={(e) => {
           e.stopPropagation()
@@ -309,7 +305,7 @@ export default function ProjectsPage() {
         <div className={styles.headerLeft}>
           <FolderOpen size={20} />
           <h1 className={styles.title}>{t('projects.title')}</h1>
-          <WikiInfoButton target="projects" title="Open Creating a Project wiki page" />
+          <WikiInfoButton target="projects" title={t('projects.openCreateWiki')} />
         </div>
         <div className={styles.headerActions}>
           <button
@@ -323,7 +319,7 @@ export default function ProjectsPage() {
             <button
               className="secondaryButton"
               onClick={() => setShowImportModal(true)}
-              title="Import project from backup"
+              title={t('projects.importBackup')}
             >
               <Upload size={14} />
               {t('projects.import')}
@@ -351,7 +347,7 @@ export default function ProjectsPage() {
           </div>
           <select
             className="select"
-            aria-label="User"
+            aria-label={t('projects.userLabel')}
             value={userId || ''}
             onChange={(e) => {
               const id = e.target.value || null
@@ -360,7 +356,7 @@ export default function ProjectsPage() {
               void setUserId(id, target ? { target } : undefined)
             }}
             disabled={!canSwitchUser}
-            title={canSwitchUser ? undefined : 'Acting as another user needs the users:impersonate permission'}
+            title={canSwitchUser ? undefined : t('projects.impersonatePermissionHint')}
           >
             <option value="">{t('projects.selectUser')}</option>
             {users?.map((user) => (
@@ -375,10 +371,10 @@ export default function ProjectsPage() {
             <Link
               href="/settings/users"
               className="secondaryButton"
-              title="With sharing on, accounts are created with a password or an invite on the Users page"
+              title={t('users.createWithPasswordOrInviteHint')}
             >
               <Plus size={12} />
-              New User
+              {t('projects.newUser')}
             </Link>
           ) : (
             <button
@@ -394,8 +390,8 @@ export default function ProjectsPage() {
               className="iconButton"
               onClick={handleDeleteUser}
               disabled={deleteUserMutation.isPending}
-              title="Delete selected user"
-              aria-label="Delete selected user"
+              title={t('projects.deleteSelectedUser')}
+              aria-label={t('projects.deleteSelectedUser')}
             >
               <Trash2 size={14} />
             </button>
@@ -404,20 +400,20 @@ export default function ProjectsPage() {
       )}
 
       {isLoading ? (
-        <div className={styles.loading}>Loading...</div>
+        <div className={styles.loading}>{t('projects.loading')}</div>
       ) : projectsError && !projects ? (
         <div className={styles.empty} role="alert">
           <AlertTriangle size={48} />
-          <h2>Could not load the projects</h2>
-          <p>{errorMessage(projectsError, 'Failed to fetch projects')}</p>
+          <h2>{t('projects.loadFailed')}</h2>
+          <p>{errorMessage(projectsError, t('projects.fetchFailed'))}</p>
           <button className="secondaryButton" onClick={() => refetch()}>
             <RefreshCw size={14} />
-            Retry
+            {t('projects.retry')}
           </button>
         </div>
       ) : showFilter ? (
         <>
-          <div className={styles.listFilter} role="group" aria-label="Show projects">
+          <div className={styles.listFilter} role="group" aria-label={t('projects.showProjects')}>
             {filters.map(f => (
               <button
                 key={f.value}
@@ -432,15 +428,15 @@ export default function ProjectsPage() {
           </div>
           {listFilter === 'oversight' && (
             <section className={styles.listSection} aria-labelledby="projects-oversight-heading">
-              <h2 id="projects-oversight-heading" className={styles.sectionTitle}>All projects (oversight)</h2>
+              <h2 id="projects-oversight-heading" className={styles.sectionTitle}>{t('projects.allProjectsOversight')}</h2>
               <p className={styles.sectionNote}>
-                Read only, without raw data and files. Opening a project is recorded in its activity, which its owner sees.
+                {t('projects.oversightReadOnlyNote')}
               </p>
               {oversight.isLoading && !oversight.data ? (
-                <div className={styles.loading} role="status">Loading every project...</div>
+                <div className={styles.loading} role="status">{t('projects.loadingEvery')}</div>
               ) : oversight.error && !oversight.data ? (
                 <div className={styles.sectionEmpty} role="alert">
-                  <p>{errorMessage(oversight.error, 'Could not list every project')}</p>
+                  <p>{errorMessage(oversight.error, t('projects.listEveryFailed'))}</p>
                   <button className="secondaryButton" onClick={() => oversight.refetch()}>
                     <RefreshCw size={14} />
                     Retry
@@ -449,22 +445,22 @@ export default function ProjectsPage() {
               ) : oversight.data && oversight.data.length > 0 ? (
                 <div className={styles.grid}>{oversight.data.map(renderOversightCard)}</div>
               ) : (
-                <div className={styles.sectionEmpty}><p>There are no projects on this instance yet.</p></div>
+                <div className={styles.sectionEmpty}><p>{t('projects.noInstanceProjects')}</p></div>
               )}
             </section>
           )}
           {listFilter !== 'shared' && listFilter !== 'oversight' && (
             <section className={styles.listSection} aria-labelledby="projects-owned-heading">
-              <h2 id="projects-owned-heading" className={styles.sectionTitle}>My projects</h2>
+              <h2 id="projects-owned-heading" className={styles.sectionTitle}>{t('projects.myProjects')}</h2>
               {owned.length > 0 ? (
                 <div className={styles.grid}>{owned.map(renderCard)}</div>
               ) : (
                 <div className={styles.sectionEmpty}>
-                  <p>You have no projects of your own yet.</p>
+                  <p>{t('projects.noOwnedProjects')}</p>
                   {userId && (
                     <Link href="/projects/new" className="secondaryButton">
                       <Plus size={14} />
-                      Create Project
+                      {t('projects.createProject')}
                     </Link>
                   )}
                 </div>
@@ -473,7 +469,7 @@ export default function ProjectsPage() {
           )}
           {listFilter !== 'owned' && listFilter !== 'oversight' && showShared && (
             <section className={styles.listSection} aria-labelledby="projects-shared-heading">
-              <h2 id="projects-shared-heading" className={styles.sectionTitle}>Shared with me</h2>
+              <h2 id="projects-shared-heading" className={styles.sectionTitle}>{t('projects.sharedWithMe')}</h2>
               <div className={styles.grid}>{shared.map(renderCard)}</div>
             </section>
           )}
@@ -483,12 +479,12 @@ export default function ProjectsPage() {
       ) : (
         <div className={styles.empty}>
           <FolderOpen size={48} />
-          <h2>No Projects Yet</h2>
-          <p>Create your first project to get started with reconnaissance.</p>
+          <h2>{t('projects.noProjectsYet')}</h2>
+          <p>{t('projects.createFirstProject')}</p>
           {userId ? (
             <Link href="/projects/new" className="primaryButton">
               <Plus size={14} />
-              Create Project
+              {t('projects.createProject')}
             </Link>
           ) : (
             <button className="primaryButton" disabled>
@@ -522,27 +518,27 @@ export default function ProjectsPage() {
       {canCreateUsers && showUserModal && !sharingInForce && (
         <div className={styles.modalOverlay} onClick={() => setShowUserModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h2 className={styles.modalTitle}>Create New User</h2>
+            <h2 className={styles.modalTitle}>{t('projects.createNewUser')}</h2>
             <form onSubmit={handleCreateUser}>
               <div className="formGroup">
-                <label className="formLabel formLabelRequired">Name</label>
+                <label className="formLabel formLabelRequired">{t('projects.name')}</label>
                 <input
                   type="text"
                   className="textInput"
                   value={newUserName}
                   onChange={(e) => setNewUserName(e.target.value)}
-                  placeholder="Enter user name"
+                  placeholder={t('projects.enterUserName')}
                   required
                 />
               </div>
               <div className="formGroup">
-                <label className="formLabel formLabelRequired">Email</label>
+                <label className="formLabel formLabelRequired">{t('projects.email')}</label>
                 <input
                   type="email"
                   className="textInput"
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
-                  placeholder="Enter email address"
+                  placeholder={t('projects.enterEmail')}
                   required
                 />
               </div>
@@ -553,7 +549,7 @@ export default function ProjectsPage() {
                   className="secondaryButton"
                   onClick={() => setShowUserModal(false)}
                 >
-                  Cancel
+                  {t('projects.cancel')}
                 </button>
                 <button
                   type="submit"
