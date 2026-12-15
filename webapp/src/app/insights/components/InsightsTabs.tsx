@@ -30,12 +30,12 @@ export function InsightsTabs({ view, onSelect, total }: { view: View; onSelect: 
   }
   return (
     <div className={cx('tabs')} role="tablist" aria-label={t('insights.views')}>
-      {TABS.map((t, i) => (
-        <button key={t.id} id={`insights-tab-${t.id}`} ref={el => { refs.current[t.id] = el }} type="button" role="tab"
-          aria-selected={view === t.id} aria-controls={`insights-panel-${t.id}`} tabIndex={view === t.id ? 0 : -1}
-          className={cx('tab', view === t.id && 'on')} onClick={() => onSelect(t.id)} onKeyDown={e => move(e, i)}>
-          <t.icon size={14} />{t(t.id === 'overview' ? 'insights.overview' : t.id === 'findings' ? 'insights.findings' : t.id === 'cves' ? 'insights.cvesExploits' : t.id === 'surface' ? 'insights.attackSurface' : 'insights.agentChains')}
-          {t.id === 'findings' && total != null && <span className={cx('badge')}>{fmt(total)}</span>}
+      {TABS.map((tab, i) => (
+        <button key={tab.id} id={`insights-tab-${tab.id}`} ref={el => { refs.current[tab.id] = el }} type="button" role="tab"
+          aria-selected={view === tab.id} aria-controls={`insights-panel-${tab.id}`} tabIndex={view === tab.id ? 0 : -1}
+          className={cx('tab', view === tab.id && 'on')} onClick={() => onSelect(tab.id)} onKeyDown={e => move(e, i)}>
+          <tab.icon size={14} />{t(tab.id === 'overview' ? 'insights.overview' : tab.id === 'findings' ? 'insights.findings' : tab.id === 'cves' ? 'insights.cvesExploits' : tab.id === 'surface' ? 'insights.attackSurface' : 'insights.agentChains')}
+          {tab.id === 'findings' && total != null && <span className={cx('badge')}>{fmt(total)}</span>}
         </button>
       ))}
     </div>
