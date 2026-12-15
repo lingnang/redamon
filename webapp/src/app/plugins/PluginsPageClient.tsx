@@ -82,7 +82,7 @@ export function PluginsPageClient() {
     else if (a === 'enable') await run(`${base}/enable`)
     else if (a === 'disable') {
       const ok = await confirm(
-        `${entry.displayName} stops for every user: its actions and screens disappear and its approved skill versions stop applying from the next message. Its code and data stay, so enabling it again restores everything. Skills that people saved from its proposals as their own stay and keep working, unless the catalog revokes the version that made them.`,
+        t('plugins.disableConfirmBody').replace('{name}', entry.displayName),
         t('plugins.disableConfirmTitle').replace('{name}', entry.displayName),
         { confirmLabel: t('plugins.disable') },
       )
@@ -92,7 +92,7 @@ export function PluginsPageClient() {
 
   const onRollback = async (pluginId: string, toVersion: string) => {
     const ok = await confirm(
-      `Version ${toVersion} becomes active again for every user. If the newer version moved the data, its down migration takes it back first; nothing changes if any of it fails.`,
+      t('plugins.rollbackConfirmBody').replace('{version}', toVersion),
       t('plugins.rollbackConfirmTitle').replace('{version}', toVersion),
       { confirmLabel: t('plugins.rollback') },
     )
