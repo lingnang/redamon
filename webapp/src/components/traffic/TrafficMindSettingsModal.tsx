@@ -334,7 +334,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                           <tr key={r.policy}>
                             <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}><code>{r.policy}</code></td>
                             <td style={{ padding: '3px 8px 3px 0', verticalAlign: 'top' }}>{r.kept}</td>
-                            <td style={{ padding: '3px 0', verticalAlign: 'top', color: r.bytes === 'dropped' ? 'var(--danger, #e5484d)' : 'var(--text-secondary)' }}>{r.bytes}</td>
+                            <td style={{ padding: '3px 0', verticalAlign: 'top', color: r.bytes === 'dropped' ? 'var(--danger, #e5484d)' : 'var(--text-secondary)' }}>{r.bytes === 'dropped' ? t('traffic.dropped') : t('traffic.kept')}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -379,7 +379,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                       </span>
                       <select className="select" style={{ maxWidth: 110 }} value={current}
                         onChange={(e) => setField('captureProxyBodyRules', { ...s.captureProxyBodyRules, [fam.key]: e.target.value })}
-                        aria-label={`${fam.title} storage policy`}>
+                        aria-label={`${t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary' } as const)[fam.key])} ${t('traffic.storagePolicy')}`}>
                         {BODY_POLICIES.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </div>
@@ -392,8 +392,8 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
           {s.captureProxyEnabled && (
             <div style={{ marginTop: 18, borderTop: '1px solid var(--border-default)', paddingTop: 16 }}>
               <h4 style={{ margin: '0 0 4px', color: 'var(--text-primary)', fontSize: 'var(--text-md, 14px)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                Egress guard
-                <Tooltip content="{t('traffic.egressGuardHint')}" position="top" maxWidth={520}>
+                {t('traffic.egressGuard')}
+                <Tooltip content={t('traffic.egressGuardHint')} position="top" maxWidth={520}>
                   <Info size={14} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                 </Tooltip>
               </h4>
@@ -410,7 +410,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                         <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                       </Tooltip>
                     </span>
-                    <Toggle checked={s[toggle.key]} onChange={(v) => setField(toggle.key, v)} aria-label={toggle.title} />
+                    <Toggle checked={s[toggle.key]} onChange={(v) => setField(toggle.key, v)} aria-label={t(({ captureEgressBlockPrivate: 'traffic.egressPrivate', captureEgressBlockLinkLocal: 'traffic.egressLinkLocal', captureEgressBlockLoopback: 'traffic.egressLoopback', captureEgressBlockCgnat: 'traffic.egressCgnat', captureEgressBlockReserved: 'traffic.egressReserved', captureEgressBlockMulticast: 'traffic.egressMulticast', captureEgressBlockUnspecified: 'traffic.egressUnspecified', captureEgressBlockHardGuardrail: 'traffic.egressSensitiveHosts', captureEgressBlockUnresolvable: 'traffic.egressUnresolvable', captureEgressBlockEmptyHost: 'traffic.egressEmptyHost', captureEgressFailClosed: 'traffic.egressFailClosed' } as const)[toggle.key])} />
                   </div>
                 ))}
               </div>
