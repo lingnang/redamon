@@ -118,7 +118,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
                     aria-label={t('sharing.collab.changeFor').replace('{name}', name)}
                     onClick={() => setEditing(share.user.id)}
                   >
-                    Change
+                    {t('sharing.collab.change')}
                   </button>
                   <button
                     type="button"
