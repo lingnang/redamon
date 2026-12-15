@@ -68,13 +68,13 @@ function toLines(text: string, scan: boolean): LogLineData[] {
   })
 }
 
-async function readChunk(url: string, signal: AbortSignal, failed: string): Promise<{ bytes: Uint8Array; next: number }> {
+async function readChunk(url: string, signal: AbortSignal, failed: string, missingOffset: string): Promise<{ bytes: Uint8Array; next: number }> {
   const res = await fetch(url, { signal, cache: 'no-store' })
   if (!res.ok) throw await readApiError(res, failed)
   const bytes = new Uint8Array(await res.arrayBuffer())
   const next = res.headers.get(LOG_NEXT_OFFSET_HEADER)
   if (!next || !OFFSET.test(next)) {
-    throw new ApiError({ reason: 'The log response did not specify where its text ends', status: res.status, code: 'missing_offset', message: 'The log response did not specify where its text ends' })
+    throw new ApiError({ reason: missingOffset, status: res.status, code: 'missing_offset' })
   }
   return { bytes, next: Number(next) }
 }
@@ -123,7 +123,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
   const anchor = useRef<number | null>(null)
 
   const readTail = useCallback(async (signal: AbortSignal, restarted: boolean) => {
-    const { bytes, next } = await readChunk(`${url}?tail=${MAX_TAIL_LINES}`, signal, t('graph.logViewer.readFailed'))
+    const { bytes, next } = await readChunk(`${url}?tail=${MAX_TAIL_LINES}`, signal, t('graph.logViewer.readFailed'), t('graph.logViewer.missingOffset'))
     if (signal.aborted) return
     // An offset smaller than the text it ends can only be a broken answer: nothing earlier to read.
     const start = Math.max(0, next - bytes.length)
