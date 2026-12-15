@@ -1156,7 +1156,7 @@ function GlobalSettings() {
               disabled={importingChatSkills}
             >
               {importingChatSkills ? <Loader2 size={14} className={styles.spin} /> : <Download size={14} />}
-              Import from Community
+              {t('settings.importFromCommunity')}
             </button>
             <label className="primaryButton" style={{ cursor: 'pointer' }}>
               <Upload size={14} /> {t('settings.uploadSkillMarkdown')}
@@ -1170,18 +1170,18 @@ function GlobalSettings() {
           </div>
         </div>
         <p className={styles.sectionHint}>
-          Upload and manage on-demand reference skills for the AI agent chat. Unlike Agent Skills (which drive attack classification and phase-aware workflows), Chat Skills are tactical reference docs that you inject into the agent&apos;s context on the fly using <code>/skill &lt;name&gt;</code> in the chat.
+          {t('settings.chatSkillsDescription')} <code>/skill &lt;name&gt;</code>。
         </p>
 
         {chatSkillsLoading ? (
-          <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> Loading...</div>
+          <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
         ) : chatSkillsError ? (
           <div className={styles.emptyState} role="alert">
             {chatSkillsError}.{' '}
-            <button type="button" className="textButton" onClick={fetchChatSkills}>Retry</button>
+            <button type="button" className="textButton" onClick={fetchChatSkills}>{t('settings.retry')}</button>
           </div>
         ) : chatSkills.length === 0 ? (
-          <div className={styles.emptyState}>No Chat Skills yet. Click Import from Community to add ready-to-use reference skills, or upload your own .md files.</div>
+          <div className={styles.emptyState}>{t('settings.noChatSkills')}</div>
         ) : (
           <div className={styles.providerList}>
             {chatSkills.map(skill => (
@@ -1220,7 +1220,7 @@ function GlobalSettings() {
                   <button className="iconButton" title={t('settings.download')} onClick={() => downloadChatSkill(skill.id, skill.name)}>
                     <Download size={14} />
                   </button>
-                  <button className="iconButton" title="Delete" onClick={() => deleteChatSkill(skill.id)}>
+                  <button className="iconButton" title={t('settings.deleteChatSkill')} onClick={() => deleteChatSkill(skill.id)}>
                     <Trash2 size={14} />
                   </button>
                 </div>
@@ -1573,7 +1573,7 @@ function GlobalSettings() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <span>{t('settings.tunneling')}</span>
-            <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Reverse-Shells" title="Open Reverse Shells wiki page" />
+            <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Reverse-Shells" title={t('settings.openReverseShellsWiki')} />
           </h2>
         </div>
         <p className={styles.sectionHint}>
@@ -1761,7 +1761,7 @@ function GlobalSettings() {
             rows={3}
             value={editingChatSkillDescription}
             onChange={(e) => setEditingChatSkillDescription(e.target.value)}
-            placeholder="e.g. Quick reference for OWASP Top 10 vulnerability categories"
+            placeholder={t('settings.skillDescriptionPlaceholder')}
             maxLength={500}
             autoFocus
           />
