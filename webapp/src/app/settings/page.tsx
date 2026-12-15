@@ -1273,7 +1273,7 @@ function GlobalSettings() {
           <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
         ) : settingsLoadError ? (
           <div className={styles.emptyState} role="alert">
-            {settingsLoadError}. Saving is off until they load, so nothing stored is overwritten.{' '}
+            {t('settings.loadErrorNote').replace('{error}', settingsLoadError)}{' '}
             <button type="button" className="textButton" onClick={retrySettings}>{t('settings.retry')}</button>
           </div>
         ) : (
@@ -1282,8 +1282,8 @@ function GlobalSettings() {
                 a KeyGroup header above it. */}
             <CredentialDrawer
               id="github-keys"
-              title="GitHub &amp; Supply Chain"
-              intro="One token per consumer. Secret Hunt and Supply Chain scan a different set of repositories, so they hold separate github.com tokens: scope them differently, or revoke one without stopping the other. A GitHub Enterprise repository uses the Enterprise token instead, which is never sent to github.com."
+              title={t('settings.githubSupplyChainTitle')}
+              intro={t('settings.githubSupplyChainIntro')}
               groups={githubKeyGroups()}
               value={name => (settings as unknown as Record<string, string>)[name] ?? ''}
               isSet={name => !!(settings as unknown as Record<string, string>)[name]}
@@ -1294,8 +1294,8 @@ function GlobalSettings() {
 
             <CredentialDrawer
               id="trufflehog-keys"
-              title="Secret Multiscanner"
-              intro="One key per source. A source whose key is mandatory cannot start until it is set; the scan card says which one is missing. Keys are stored per user and are never included in a project export."
+              title={t('settings.secretMultiscannerTitle')}
+              intro={t('settings.secretMultiscannerIntro')}
               groups={trufflehogKeyGroups()}
               value={name => (settings as unknown as Record<string, string>)[name] ?? ''}
               isSet={name => !!(settings as unknown as Record<string, string>)[name]}
