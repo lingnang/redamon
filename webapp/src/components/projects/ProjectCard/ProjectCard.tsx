@@ -5,6 +5,7 @@ import { Globe, Calendar, Settings, Trash2, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import styles from './ProjectCard.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ProjectCardProps {
   id: string
@@ -40,10 +41,11 @@ export function ProjectCard({
   onDelete
 }: ProjectCardProps) {
   const router = useRouter()
+  const { t } = useI18n()
   const settingsHref = `/projects/${id}/settings`
   // No viewport prefetch: the grid asked one settings route per card as it scrolled into view (PROJ-15).
   const warmSettings = () => router.prefetch(settingsHref)
-  const formattedDate = new Date(createdAt).toLocaleDateString('en-US', {
+  const formattedDate = new Date(createdAt).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
@@ -60,7 +62,7 @@ export function ProjectCard({
           {description && <p className="cardSubtitle">{description}</p>}
         </div>
         <div className={styles.actions}>
-          {accessLabel && <span className="tag" title="Your access to this project">{accessLabel}</span>}
+          {accessLabel && <span className="tag" title={t('projects.cardAccessTitle')}>{accessLabel}</span>}
           {extraActions}
           <Link
             href={settingsHref}
@@ -69,7 +71,7 @@ export function ProjectCard({
             onClick={(e) => e.stopPropagation()}
             onPointerEnter={warmSettings}
             onFocus={warmSettings}
-            title="Project Settings"
+            title={t('projects.projectSettingsAction')}
           >
             <Settings size={14} />
           </Link>
@@ -80,7 +82,7 @@ export function ProjectCard({
                 e.stopPropagation()
                 onDelete()
               }}
-              title="Delete Project"
+              title={t('projects.deleteProjectAction')}
             >
               <Trash2 size={14} />
             </button>
@@ -91,7 +93,7 @@ export function ProjectCard({
         <div className={styles.meta}>
           <div className={styles.metaItem}>
             <Globe size={12} />
-            <span>{target || 'No target set'}</span>
+            <span>{target || t('projects.noTargetSet')}</span>
           </div>
           <div className={styles.metaItem}>
             <Calendar size={12} />
@@ -100,13 +102,13 @@ export function ProjectCard({
           {sharedBy && (
             <div className={styles.metaItem}>
               <UserRound size={12} />
-              <span>Shared by {sharedBy}</span>
+              <span>{t('projects.sharedBy').replace('{name}', sharedBy)}</span>
             </div>
           )}
           {ownedBy && (
             <div className={styles.metaItem}>
               <UserRound size={12} />
-              <span>Owner: {ownedBy}</span>
+              <span>{t('projects.ownerLabel').replace('{name}', ownedBy)}</span>
             </div>
           )}
         </div>
