@@ -1,6 +1,7 @@
 'use client'
 
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { FindingsCharts } from '@/lib/insights/types'
 import {
   DISPOSITION_TITLE, DISPOSITIONS, LABEL_SHORT, SECRET_BUCKETS, TIER_NAME, TIERS, sourceLabel, type DecidedBy, type Tier,
@@ -35,17 +36,18 @@ function series(c: ChartColors) {
   }
 }
 
-const NO_RANK = 'No ranked finding yet. Run triage on the Priority Board to rank them.'
-const Unreadable = () => <div className={cx('err')}>This chart could not be read.</div>
+const Unreadable = () => { const { t } = useI18n(); return <div className={cx('err')}>{t('insights.chartUnreadable')}</div> }
 
 function State({ q, isLoading, isError }: { q: string; isLoading: boolean; isError: boolean }) {
-  if (isLoading) return <div className={cx('loading')}>Reading the {q}…</div>
-  if (isError) return <div className={cx('err')}>The {q} could not be read.</div>
+  const { t } = useI18n()
+  if (isLoading) return <div className={cx('loading')}>{t('insights.chartReading').replace('{item}', q)}</div>
+  if (isError) return <div className={cx('err')}>{t('insights.chartCouldNotRead').replace('{item}', q)}</div>
   return null
 }
 
 /** Above the worklist: how the board placed the counted findings. Each segment and table row filters the worklist. */
 export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: ChartColors; filter: Filter }) {
+  const { t } = useI18n()
   const query = useFindingsCharts(projectId)
   const d = query.data
   const { disp } = series(c)
@@ -53,43 +55,43 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
   const dec = d.decidedBy ?? { rules: 0, review: 0, person: 0 }
   const ai = d.ai ?? { real: 0, doubtful: 0, unclear: 0, false_positive: 0 }
   const decParts = [
-    { key: 'rules' as const, label: 'Rules only', value: dec.rules, color: c['chart-cat-1'] },
-    { key: 'review' as const, label: 'A review set it', value: dec.review, color: c['chart-cat-2'] },
-    { key: 'person' as const, label: 'A person decided', value: dec.person, color: c['chart-cat-3'] },
+    { key: 'rules' as const, label: t('insights.chartRulesOnly'), value: dec.rules, color: c['chart-cat-1'] },
+    { key: 'review' as const, label: t('insights.chartReviewSetIt'), value: dec.review, color: c['chart-cat-2'] },
+    { key: 'person' as const, label: t('insights.chartPersonDecided'), value: dec.person, color: c['chart-cat-3'] },
   ]
   const aiParts = [
-    { label: 'Real', value: ai.real, color: c['chart-cat-1'] },
-    { label: 'Doubtful', value: ai.doubtful, color: c['chart-cat-2'] },
-    { label: 'Unclear', value: ai.unclear, color: c['chart-cat-3'] },
-    { label: 'False positive', value: ai.false_positive, color: c['chart-cat-4'] },
+    { label: t('insights.chartReal'), value: ai.real, color: c['chart-cat-1'] },
+    { label: t('insights.chartDoubtful'), value: ai.doubtful, color: c['chart-cat-2'] },
+    { label: t('insights.chartUnclear'), value: ai.unclear, color: c['chart-cat-3'] },
+    { label: t('insights.chartFalsePositive'), value: ai.false_positive, color: c['chart-cat-4'] },
   ]
   const reviewed = aiParts.reduce((n, p) => n + p.value, 0)
   const tierRows = (d.tierDisp ?? []).map(r => ({ ...r, name: `${r.tier} · ${TIER_NAME[r.tier]}` }))
   const blockers = d.blockers ?? []
   return (
     <div className={cx('chart-grid')}>
-      <ChartCard span={4} source="Priority Board" q="Where do ranked findings sit?" id="chart-tier-disposition"
-        sub="Ranked findings by tier, split by disposition. Tier is how urgent; disposition is whether it can be reported."
+      <ChartCard span={4} source="Priority Board" q={t('insights.chartWhereRankedSit')} id="chart-tier-disposition"
+        sub={t('insights.chartRankedByTier')}
         legend={d.ranked ? disp : undefined}
-        table={{ cols: ['Tier', ...disp.map(x => x.label), 'Total'], rows: tierRows.map(r => [r.name, ...DISPOSITIONS.map(k => r[k]), sum(r, DISPOSITIONS)]), onRow: i => filter({ tier: tierRows[i].tier }) }}
-        foot="Only Ranked findings have a tier · click to filter">
+        table={{ cols: [t('insights.chartTier'), ...disp.map(x => x.label), t('insights.chartTotal')], rows: tierRows.map(r => [r.name, ...DISPOSITIONS.map(k => r[k]), sum(r, DISPOSITIONS)]), onRow: i => filter({ tier: tierRows[i].tier }) }}
+        foot={t('insights.chartOnlyRankedTier')}>
         {d.ranked === null || d.tierDisp === null ? <Unreadable />
           : d.ranked ? <VStack c={c} data={tierRows} cat="name" series={disp} height={196} barSize={30} totals
             onClick={(r, key) => filter({ tier: r.tier as Tier, disp: key as Disposition })} />
-            : <div className={cx('empty')}>{NO_RANK}</div>}
+            : <div className={cx('empty')}>{t('insights.chartNoRank')}</div>}
       </ChartCard>
-      <ChartCard span={4} source="Priority Board" q="What keeps candidates out of the report?" id="chart-blockers"
-        sub="The first report gate each candidate failed or could not be told."
-        table={{ cols: ['Blocker', 'Candidates'], rows: blockers.map(b => [b.blocker, b.count]), onRow: i => filter({ disp: 'candidate', blocker: blockers[i].blocker }) }}
-        foot="A bar filters the worklist">
+      <ChartCard span={4} source="Priority Board" q={t('insights.chartCandidateGate')} id="chart-blockers"
+        sub={t('insights.chartFirstGate')}
+        table={{ cols: [t('insights.chartBlocker'), t('insights.chartCandidates')], rows: blockers.map(b => [b.blocker, b.count]), onRow: i => filter({ disp: 'candidate', blocker: blockers[i].blocker }) }}
+        foot={t('insights.chartBarFilters')}>
         {d.blockers === null ? <Unreadable /> : blockers.length ? <HBars c={c} data={blockers} cat="blocker" val="count" color={dispColor(c, 'candidate')} catWidth={196} barSize={11} name="Candidates"
           onClick={r => filter({ disp: 'candidate', blocker: String(r.blocker) })} />
           : <div className={cx('empty')}>No candidate is waiting on a gate.</div>}
       </ChartCard>
-      <ChartCard span={4} source="Priority Board" q="Who set the final rank?" id="chart-decided-by"
-        sub="Which layer set each scored or person-decided finding's final values."
-        table={{ cols: ['Layer / verdict', 'Findings'], rows: [...decParts.map(p => [p.label, p.value]), ...aiParts.map(p => [`Review: ${p.label}`, p.value])], onRow: i => { if (i < 3) filter({ decided: decParts[i].key }) } }}
-        foot="A person outranks every review">
+      <ChartCard span={4} source="Priority Board" q={t('insights.chartWhoRank')} id="chart-decided-by"
+        sub={t('insights.chartLayerSetValues')}
+        table={{ cols: [t('insights.chartLayerVerdict'), t('insights.chartFindings')], rows: [...decParts.map(p => [p.label, p.value]), ...aiParts.map(p => [t('insights.chartReviewPrefix').replace('{label}', p.label), p.value])], onRow: i => { if (i < 3) filter({ decided: decParts[i].key }) } }}
+        foot={t('insights.chartPersonOutranks')}>
         {d.decidedBy === null ? <Unreadable /> : !decParts.some(p => p.value) ? <div className={cx('empty')}>No final values yet: nothing was scored or decided.</div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 2 }}>
             <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>Decided by</div><SegBar parts={decParts} tall /><div style={{ marginTop: 8 }}><Legend items={decParts} /></div></div>
@@ -107,6 +109,7 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
 
 /** Below the worklist: how the findings were scored, where they came from, what closes them. */
 export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: string; c: ChartColors; filter: Filter; open: (id: string) => void }) {
+  const { t } = useI18n()
   const query = useFindingsCharts(projectId)
   const d: FindingsCharts | undefined = query.data
   const { disp, open: openDisp, tiers } = series(c)
