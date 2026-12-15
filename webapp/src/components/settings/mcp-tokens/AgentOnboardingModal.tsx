@@ -24,7 +24,6 @@ import { copyText } from '@/lib/copyText'
 import { readApiError, toApiError } from '@/lib/apiError'
 import {
   PROFILE_LIST,
-  PROFILES,
   profileOrDefault,
   scopesForProfile,
   type ProfileId,
