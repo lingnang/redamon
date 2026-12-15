@@ -10,6 +10,7 @@ import {
   Upload as UploadIcon,
 } from 'lucide-react'
 import { Menu, MenuDivider, MenuItem } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './FileSystemDrawer.module.css'
 
 export interface UploadMenuProps {
@@ -29,12 +30,13 @@ const TRIGGER = '[aria-haspopup="menu"]'
  * of the import from a URL.
  */
 export function UploadMenu({ onFiles, onFolder, onArchive, onImportUrl, disabledReason = null }: UploadMenuProps) {
+  const { t } = useI18n()
   const wrapRef = useRef<HTMLSpanElement>(null)
 
   if (disabledReason) {
     return (
       <span className={styles.uploadSplit}>
-        <button className={styles.actionBtn} disabled title={disabledReason} aria-label="Upload">
+        <button className={styles.actionBtn} disabled title={disabledReason} aria-label={t('graph.fs.upload')}>
           <UploadIcon size={12} />
         </button>
       </span>
@@ -70,20 +72,20 @@ export function UploadMenu({ onFiles, onFolder, onArchive, onImportUrl, disabled
       <button
         className={styles.actionBtn}
         onClick={onFiles}
-        title="Upload file(s) to current directory"
+        title={t('graph.fs.uploadToCurrentDirectory')}
       >
         <UploadIcon size={12} />
       </button>
       <Menu
         align="right"
-        ariaLabel="Upload options"
+        ariaLabel={t('graph.fs.uploadOptions')}
         trigger={<span className={styles.uploadCaret}><ChevronDown size={12} /></span>}
       >
-        <MenuItem icon={<FileIcon size={12} />} onClick={onFiles}>Upload files…</MenuItem>
-        <MenuItem icon={<FolderIcon size={12} />} onClick={onFolder}>Upload folder…</MenuItem>
-        <MenuItem icon={<ArchiveIcon size={12} />} onClick={onArchive}>Upload archive and extract…</MenuItem>
+        <MenuItem icon={<FileIcon size={12} />} onClick={onFiles}>{t('graph.fs.uploadFiles')}</MenuItem>
+        <MenuItem icon={<FolderIcon size={12} />} onClick={onFolder}>{t('graph.fs.uploadFolder')}</MenuItem>
+        <MenuItem icon={<ArchiveIcon size={12} />} onClick={onArchive}>{t('graph.fs.uploadArchiveExtract')}</MenuItem>
         <MenuDivider />
-        <MenuItem icon={<LinkIcon size={12} />} onClick={onImportUrl}>Import from URL…</MenuItem>
+        <MenuItem icon={<LinkIcon size={12} />} onClick={onImportUrl}>{t('graph.fs.importFromUrl')}</MenuItem>
       </Menu>
     </span>
   )
