@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Modal, useAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { errorMessage, readApiError, toApiError } from '@/lib/apiError'
 import type { RbacFlags } from '@/lib/authz/flags'
@@ -41,6 +42,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  * until every shared project is resolved; the server refuses it too (409 deletion_plan_unresolved).
  */
 export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onClose, onDeleted }: Props) {
+  const { t } = useI18n()
   const { confirm, dangerConfirm } = useAlertModal()
   const [plan, setPlan] = useState<DeletionPlan | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'error' | 'denied'>('loading')
@@ -56,7 +58,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
     try {
       const res = await fetch(`/api/users/${encodeURIComponent(userId)}/deletion-plan`, { cache: 'no-store' })
       if (!res.ok) {
-        const err = await readApiError(res, 'Could not read what this deletion does')
+        const err = await readApiError(res, t('admin.deleteWizard.readPlanFailed'))
         setLoadError(err.message)
         setState(res.status === 403 ? 'denied' : 'error')
         return
@@ -65,7 +67,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
       setPlan(body.plan)
       setState('ready')
     } catch (err) {
-      setLoadError(errorMessage(err, 'Could not read what this deletion does'))
+      setLoadError(errorMessage(err, t('admin.deleteWizard.readPlanFailed')))
       setState('error')
     }
   }, [userId])
@@ -92,7 +94,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
     const res = await fetch(`/api/users/${encodeURIComponent(userId)}/deletion-plan`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     })
-    if (!res.ok) throw await readApiError(res, 'The deletion plan could not be changed')
+    if (!res.ok) throw await readApiError(res, t('admin.deleteWizard.changePlanFailed'))
   }
 
   async function runPending(password?: string): Promise<void> {
@@ -143,7 +145,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
         body: JSON.stringify({ deleteAnyway: deleteAnyway.map((p) => p.id), ...(password ? { stepUpPassword: password } : {}) }),
       })
       if (!res.ok) {
-        const err = await readApiError(res, 'Could not delete the user')
+        const err = await readApiError(res, t('admin.deleteWizard.deleteFailed'))
         // Shared since the plan was read, or an offer accepted meanwhile: show the plan as it is now.
         if (err.code === 'deletion_plan_unresolved') await load()
         throw err
@@ -158,11 +160,11 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
     if (deleteAnyway.length > 0) {
       const ok = await dangerConfirm(
         <div>
-          <p>These projects are shared, and their collaborators lose them with everything they hold:</p>
+          <p>{t('admin.deleteWizard.sharedProjectsWarning')}</p>
           <ul>{deleteAnyway.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
         </div>,
-        'Delete shared projects anyway?',
-        { confirmLabel: 'Delete them with the account' },
+        t('admin.deleteWizard.deleteSharedAnyway'),
+        { confirmLabel: t('admin.deleteWizard.deleteWithAccount') },
       )
       if (!ok) return
     }
@@ -173,35 +175,35 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
     try {
       await runDelete()
     } catch (err) {
-      setActionError(toApiError(err, 'Could not delete the user').message)
+      setActionError(toApiError(err, t('admin.deleteWizard.deleteFailed')).message)
     }
   }
 
   // `pending` is set only for an action that takes the admin's own password.
   const stepUp = pending
   const stepUpText: Record<Pending['kind'], { title: string; message: ReactNode; confirm: string }> = {
-    offer: { title: 'Offer the project', message: 'Confirm the offer with your own password.', confirm: 'Send the offer' },
+    offer: { title: t('admin.deleteWizard.offerProject'), message: t('admin.deleteWizard.confirmOffer'), confirm: t('admin.deleteWizard.sendOffer') },
     force: {
-      title: 'Transfer without acceptance',
-      message: 'The project goes to the collaborator now, without their acceptance. Confirm with your own (Root) password.',
-      confirm: 'Transfer now',
+      title: t('admin.deleteWizard.transferWithoutAcceptance'),
+      message: t('admin.deleteWizard.confirmTransfer'),
+      confirm: t('admin.deleteWizard.transferNow'),
     },
-    cancel: { title: 'Withdraw the offer', message: 'Confirm with your own password.', confirm: 'Withdraw' },
-    delete: { title: 'Delete an admin', message: `Delete ${userName}, an admin account? Confirm with your own password.`, confirm: 'Delete the account' },
+    cancel: { title: t('admin.deleteWizard.withdrawOffer'), message: t('admin.deleteWizard.confirmOwnPassword'), confirm: t('admin.deleteWizard.withdraw') },
+    delete: { title: t('admin.deleteWizard.deleteAdmin'), message: t('admin.deleteWizard.deleteAdminConfirm').replace('{name}', userName), confirm: t('admin.deleteWizard.deleteAccount') },
   }
 
   return (
     <>
-      <Modal isOpen={isOpen && !stepUp} onClose={deleting ? () => {} : onClose} title={`Delete ${userName}`} size="large">
+      <Modal isOpen={isOpen && !stepUp} onClose={deleting ? () => {} : onClose} title={t('admin.deleteWizard.title').replace('{name}', userName)} size="large">
         <div className={styles.wizard}>
-          {state === 'loading' && <p className={styles.state} role="status">Reading what this deletion does…</p>}
+          {state === 'loading' && <p className={styles.state} role="status">{t('admin.deleteWizard.readingPlan')}</p>}
           {state === 'denied' && (
-            <p className={styles.error} role="alert">You cannot delete this account: {loadError}</p>
+            <p className={styles.error} role="alert">{t('admin.deleteWizard.cannotDelete')} {loadError}</p>
           )}
           {state === 'error' && (
             <div className={styles.error} role="alert">
               <span>{loadError}</span>{' '}
-              <button type="button" className={styles.button} onClick={() => void load()}>Try again</button>
+              <button type="button" className={styles.button} onClick={() => void load()}>{t('admin.deleteWizard.tryAgain')}</button>
             </div>
           )}
           {state === 'ready' && plan && (
@@ -213,12 +215,12 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
               </div>
 
               <section aria-labelledby="del-shared">
-                <h3 id="del-shared" className={styles.heading}>Shared projects</h3>
+                <h3 id="del-shared" className={styles.heading}>{t('admin.deleteWizard.sharedProjects')}</h3>
                 {shared.length === 0
-                  ? <p className={styles.state}>None: no project of this account is shared with anyone.</p>
-                  : <p className={styles.hint}>Decide what happens to each before the account can be deleted.</p>}
+                  ? <p className={styles.state}>{t('admin.deleteWizard.noSharedProjects')}</p>
+                  : <p className={styles.hint}>{t('admin.deleteWizard.resolveEachProject')}</p>}
                 {!plan.transfers.available && shared.length > 0 && (
-                  <p className={styles.hint}>Root&apos;s sharing policy is at Read only, so these projects cannot change owner: they can only be deleted.</p>
+                  <p className={styles.hint}>{t('admin.deleteWizard.readOnlyPolicy')}</p>
                 )}
                 {shared.map((p) => (
                   <SharedProject
@@ -235,9 +237,9 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
               </section>
 
               <section aria-labelledby="del-unshared">
-                <h3 id="del-unshared" className={styles.heading}>Deleted with the account</h3>
+                <h3 id="del-unshared" className={styles.heading}>{t('admin.deleteWizard.deletedWithAccount')}</h3>
                 {plan.unsharedProjects.length === 0
-                  ? <p className={styles.state}>No other project.</p>
+                  ? <p className={styles.state}>{t('admin.deleteWizard.noOtherProjects')}</p>
                   : (
                     <ul className={styles.list}>
                       {plan.unsharedProjects.map((p) => (
@@ -248,9 +250,9 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
               </section>
 
               <section aria-labelledby="del-elsewhere">
-                <h3 id="del-elsewhere" className={styles.heading}>Shares in other people&apos;s projects</h3>
+                <h3 id="del-elsewhere" className={styles.heading}>{t('admin.deleteWizard.sharesElsewhere')}</h3>
                 {plan.memberships.length === 0
-                  ? <p className={styles.state}>None.</p>
+                  ? <p className={styles.state}>{t('admin.deleteWizard.none')}</p>
                   : (
                     <ul className={styles.list}>
                       {plan.memberships.map((m) => (
@@ -261,7 +263,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
               </section>
 
               <section aria-labelledby="del-also">
-                <h3 id="del-also" className={styles.heading}>Also</h3>
+                <h3 id="del-also" className={styles.heading}>{t('admin.deleteWizard.also')}</h3>
                 <ul className={styles.list}>
                   <li>{plural(plan.conversationsReassigned, 'conversation')} in other people&apos;s projects stay there, with their project&apos;s owner.</li>
                   <li>
@@ -270,15 +272,15 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
                   </li>
                   <li>{plural(plan.endsWithAccount.mcpTokens, 'MCP token')} and {plural(plan.endsWithAccount.deviceSessions, 'device session')} end with the account.</li>
                   <li>{plural(plan.endsWithAccount.nucleiTemplates, 'own Nuclei template')} move to you.</li>
-                  <li>AI Navigator conversations are private to the account and are deleted with it.</li>
-                  <li>The deletion is recorded in the audit log.</li>
+                  <li>{t('admin.deleteWizard.aiNavigatorDeleted')}</li>
+                  <li>{t('admin.deleteWizard.auditRecorded')}</li>
                 </ul>
               </section>
 
-              {!resolved && <p id="del-unresolved" className={styles.hint}>Resolve each shared project first.</p>}
+              {!resolved && <p id="del-unresolved" className={styles.hint}>{t('admin.deleteWizard.resolveFirst')}</p>}
               <div className={styles.actions}>
-                <button type="button" className={styles.button} onClick={() => void load()} disabled={deleting}>Refresh</button>
-                <button type="button" className={styles.button} onClick={onClose} disabled={deleting}>Cancel</button>
+                <button type="button" className={styles.button} onClick={() => void load()} disabled={deleting}>{t('admin.deleteWizard.refresh')}</button>
+                <button type="button" className={styles.button} onClick={onClose} disabled={deleting}>{t('admin.deleteWizard.cancel')}</button>
                 <button
                   type="button"
                   className={styles.danger}
@@ -286,7 +288,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
                   disabled={!resolved || deleting}
                   aria-describedby={resolved ? undefined : 'del-unresolved'}
                 >
-                  {deleting ? 'Deleting…' : 'Delete the account'}
+                  {deleting ? t('admin.deleteWizard.deleting') : t('admin.deleteWizard.deleteAccount')}
                 </button>
               </div>
             </>
@@ -315,6 +317,7 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
   onSend: (kind: 'offer' | 'force', toUserId: string) => void
   onWithdraw: () => void
 }) {
+  const { t } = useI18n()
   const active = project.collaborators.filter((c) => c.active)
   const canGive = transfersAvailable && active.length > 0
   const name = `del-choice-${project.id}`
@@ -324,9 +327,9 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
     <fieldset className={styles.project}>
       <legend className={styles.legend}>{project.name}</legend>
       <p className={styles.hint}>
-        Shared with {project.collaborators.map((c) => `${who(c)}${c.active ? '' : ' (inactive)'}`).join(', ')}
+        {t('admin.deleteWizard.sharedWith')} {project.collaborators.map((c) => `${who(c)}${c.active ? '' : ` (${t('admin.deleteWizard.inactive')})`}`).join(', ')}
       </p>
-      {project.running && <p className={styles.hint}>Running now: {project.running}. A transfer waits for it to end.</p>}
+      {project.running && <p className={styles.hint}>{t('admin.deleteWizard.runningWait').replace('{running}', project.running)}</p>}
       {offer ? (
         <div className={styles.offer}>
           <span>
@@ -334,7 +337,7 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
               ? `the last attempt failed (${offer.error ?? 'unknown'}); they can accept again`
               : `waiting for their answer until ${day(offer.expiresAt)}`}.
           </span>
-          <button type="button" className={styles.button} onClick={onWithdraw}>Withdraw the offer</button>
+          <button type="button" className={styles.button} onClick={onWithdraw}>{t('admin.deleteWizard.withdrawOffer')}</button>
         </div>
       ) : (
         <div className={styles.choices}>
@@ -357,14 +360,14 @@ function SharedProject({ project, choice, transfersAvailable, mayForce, onChoose
           </label>
           {(choice.mode === 'offer' || choice.mode === 'force') && (
             <div className={styles.send}>
-              <label htmlFor={selectId} className={styles.label}>Collaborator</label>
+              <label htmlFor={selectId} className={styles.label}>{t('admin.deleteWizard.collaborator')}</label>
               <select id={selectId} className={styles.select} value={choice.toUserId} onChange={(e) => onChoose({ toUserId: e.target.value })}>
-                <option value="">Choose…</option>
+                <option value="">{t('admin.deleteWizard.choose')}</option>
                 {active.map((c) => <option key={c.id} value={c.id}>{who(c)}</option>)}
               </select>
               <button type="button" className={styles.button} disabled={!choice.toUserId}
                 onClick={() => onSend(choice.mode as 'offer' | 'force', choice.toUserId)}>
-                {choice.mode === 'offer' ? 'Send the offer' : 'Transfer now'}
+                {choice.mode === 'offer' ? t('admin.deleteWizard.sendOffer') : t('admin.deleteWizard.transferNow')}
               </button>
             </div>
           )}
