@@ -2,6 +2,7 @@
 
 import { Loader2, Play } from 'lucide-react'
 import { useRefusal } from '@/hooks/useRefusal'
+import { useI18n } from '@/i18n/I18nProvider'
 import { RefusalNotice } from '@/components/auth/ForbiddenNotice'
 import type { EmptyGraphState } from '../../utils/emptyGraph'
 import styles from './GraphEmptyState.module.css'
@@ -14,24 +15,24 @@ interface GraphEmptyStateProps {
 
 const COPY: Record<EmptyGraphState, { title: string; description: string }> = {
   start: {
-    title: 'No graph yet',
+    title: 'graph.empty.startTitle',
     description:
-      'This project has no recon data. Start the recon pipeline to map its attack surface: subdomains, IPs, ports, services, technologies and vulnerabilities appear here as they are discovered.',
+      'graph.empty.startDescription',
   },
   paused: {
-    title: 'Recon paused',
+    title: 'graph.empty.pausedTitle',
     description:
-      'The pipeline was paused before it wrote anything to the graph. Resume it to keep mapping the attack surface.',
+      'graph.empty.pausedDescription',
   },
   running: {
-    title: 'Recon in progress',
+    title: 'graph.empty.runningTitle',
     description:
-      'Nothing has been written to the graph yet. Nodes appear here as soon as the first results come in.',
+      'graph.empty.runningDescription',
   },
   readOnly: {
-    title: 'This version is empty',
+    title: 'graph.empty.readOnlyTitle',
     description:
-      'The saved version you are viewing has no nodes. Switch back to the active version to run a scan.',
+      'graph.empty.readOnlyDescription',
   },
 }
 
@@ -50,6 +51,7 @@ const GHOSTS: { x: number; y: number; r: number; color: string; from?: number }[
 ]
 
 export function GraphEmptyState({ state, onStartRecon, onResumeRecon }: GraphEmptyStateProps) {
+  const { t } = useI18n()
   const { title, description } = COPY[state]
   // Start and resume both ask recon:scan (route manifest).
   const refusal = useRefusal('recon:scan')
@@ -89,19 +91,19 @@ export function GraphEmptyState({ state, onStartRecon, onResumeRecon }: GraphEmp
           <circle className={styles.target} cx={TARGET.x} cy={TARGET.y} r={12} />
         </svg>
 
-        <h2 id="graph-empty-title" className={styles.title}>{title}</h2>
-        <p className={styles.description}>{description}</p>
+        <h2 id="graph-empty-title" className={styles.title}>{t(title as any)}</h2>
+        <p className={styles.description}>{t(description as any)}</p>
 
         {state === 'start' && (
           <button type="button" className={styles.startButton} onClick={onStartRecon} disabled={refused} title={refusedTitle}>
             <Play size={15} />
-            <span>Start Recon Pipeline</span>
+            <span>{t('graph.empty.startPipeline')}</span>
           </button>
         )}
         {state === 'paused' && (
           <button type="button" className={styles.startButton} onClick={onResumeRecon} disabled={refused} title={refusedTitle}>
             <Play size={15} />
-            <span>Resume Recon</span>
+            <span>{t('graph.empty.resumeRecon')}</span>
           </button>
         )}
         {refusal && (state === 'start' || state === 'paused') && (
@@ -110,7 +112,7 @@ export function GraphEmptyState({ state, onStartRecon, onResumeRecon }: GraphEmp
         {state === 'running' && (
           <div className={styles.running} role="status">
             <Loader2 size={14} className={styles.spinner} />
-            <span>Scan running</span>
+            <span>{t('graph.empty.scanRunning')}</span>
           </div>
         )}
       </section>
