@@ -294,6 +294,7 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
 }
 
 function RunningView({ startedAt, pending }: { startedAt: string | null; pending: { id: string; label: string }[] }) {
+  const { t } = useI18n()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -304,10 +305,10 @@ function RunningView({ startedAt, pending }: { startedAt: string | null; pending
   return (
     <div className={styles.report} aria-busy="true">
       <p className={styles.summary}>
-        <Loader2 size={14} className={styles.spin} aria-hidden /> Checking {pending.length > 0 ? `${pending.length} service${pending.length === 1 ? '' : 's'}` : 'your keys'}… {elapsed} s
+        <Loader2 size={14} className={styles.spin} aria-hidden /> {t('settings.apiUsageChecking')} {pending.length > 0 ? `${pending.length} ${t('settings.apiUsageServices')}` : t('settings.apiUsageYourKeys')}… {elapsed} {t('settings.apiUsageSeconds')}
       </p>
       <p className={styles.muted}>
-        Closing this window does not stop the check: it finishes and is saved, and this page picks it up again.
+        {t('settings.apiUsageCloseDoesNotStop')}
       </p>
       {pending.length > 0 && (
         <ul className={styles.pending}>
@@ -321,18 +322,19 @@ function RunningView({ startedAt, pending }: { startedAt: string | null; pending
 }
 
 export function ApiUsageReportModal({ controller }: Props) {
+  const { t } = useI18n()
   const { view, shown, close, startCheck, running, runStartedAt, stale } = controller
   const pending = controller.summary.services
   return (
     <Modal
       isOpen={view !== 'closed'}
       onClose={close}
-      title="API usage report"
+      title={t('settings.apiUsageTitle')}
       size="large"
       className={styles.modal}
       headerActions={
         <button type="button" className={styles.headerButton} onClick={() => void startCheck()} disabled={running}>
-          <RotateCw size={13} aria-hidden /> Run new check
+          <RotateCw size={13} aria-hidden /> {t('settings.apiUsageRunCheck')}
         </button>
       }
     >
