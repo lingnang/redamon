@@ -97,6 +97,7 @@ interface LogViewerProps {
 export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VIEWER_MAX_LINES }: LogViewerProps) {
   const { t } = useI18n()
   const headingId = useId()
+  const failedMessage = t('graph.logViewer.readFailed')
   const url = entryUrl(projectId, entry)
   const scan = SCAN_LOG_GROUPS.includes(entry.group)
   const live = isEntryLive(entry)
@@ -158,7 +159,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
         await readTail(ctrl.signal, false)
       } catch (err) {
         if (ctrl.signal.aborted) return
-        setLoad({ status: 'error', message: errorMessage(err, FAILED) })
+        setLoad({ status: 'error', message: errorMessage(err, failedMessage) })
         timer = setTimeout(retry, TAIL_POLL_MS)
       }
     }
@@ -197,7 +198,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
         await readOn(ctrl.signal)
         if (!ctrl.signal.aborted) setFollowError(null)
       } catch (err) {
-        if (!ctrl.signal.aborted) setFollowError(errorMessage(err, FAILED))
+        if (!ctrl.signal.aborted) setFollowError(errorMessage(err, failedMessage))
       }
       if (!ctrl.signal.aborted) timer = setTimeout(tick, TAIL_POLL_MS)
     }
@@ -223,7 +224,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
       try {
         await readOn(ctrl.signal)
       } catch (err) {
-        if (!ctrl.signal.aborted) setFollowError(errorMessage(err, FAILED))
+        if (!ctrl.signal.aborted) setFollowError(errorMessage(err, failedMessage))
       }
     }
     void finish()
@@ -259,7 +260,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
       setDrawAll(true)
       setEarlier({ busy: false, error: null })
     } catch (err) {
-      if (!signal.aborted) setEarlier({ busy: false, error: errorMessage(err, FAILED) })
+      if (!signal.aborted) setEarlier({ busy: false, error: errorMessage(err, failedMessage) })
     }
   }, [url, scan, maxLines])
 
@@ -353,7 +354,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
       {entry.truncated && (
         <p className={styles.notice}>{t('graph.logViewer.cappedNotice')}</p>
       )}
-      {logDetailLabel(entry.detail, t) && <p className={styles.notice}>{DETAIL_LABELS[entry.detail]}</p>}
+      {logDetailLabel(entry.detail, t) && <p className={styles.notice}>{logDetailLabel(entry.detail, t)}</p>}
       {followError && <p className={styles.error} role="alert">{t('graph.logViewer.followFailed')}: {followError}</p>}
       {earlier.error && <p className={styles.error} role="alert">{earlier.error}</p>}
 
