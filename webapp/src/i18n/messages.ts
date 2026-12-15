@@ -375,6 +375,10 @@
     'triage.table.disposition.candidate': 'Candidate',
     'triage.table.disposition.info': 'Info',
     'triage.table.disposition.excluded': 'Excluded',
+    'triage.disposition.meaning.reportable': 'Proven (an exploit or a validator showed it), or a person confirmed it.',
+    'triage.disposition.meaning.candidate': 'Might be real. Verify it before reporting it.',
+    'triage.disposition.meaning.info': 'No impact, even if real.',
+    'triage.disposition.meaning.excluded': 'A person judged it a false positive or the same as another finding, or it was resolved (fixed, gone, inactive).',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4746,6 +4750,11 @@
   },
 
   'zh-CN': {
+    'triage.disposition.meaning.reportable': '已验证（通过漏洞利用或验证器证明），或经人工确认。',
+    'triage.disposition.meaning.candidate': '可能是真实问题。提交报告前请先验证。',
+    'triage.disposition.meaning.info': '即使问题真实，也没有实际影响。',
+    'triage.disposition.meaning.excluded': '人工判定为误报、与其他发现重复，或问题已解决（已修复、已消失或已失效）。',
+
     'triage.table.disposition.reportable': '可纳入报告',
     'triage.table.disposition.candidate': '待确认',
     'triage.table.disposition.info': '信息',
