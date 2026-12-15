@@ -132,7 +132,7 @@ export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }
     valueInput = (
       <input type="number" className={`${styles.input} ${styles.numberInput}`}
         value={typeof condition.value === 'number' ? String(condition.value) : ''}
-        onChange={e => setValue(e.target.value === '' ? '' : Number(e.target.value))} aria-label="Value" />
+        onChange={e => setValue(e.target.value === '' ? '' : Number(e.target.value))} aria-label={t('graph.nodeFilters.value')} />
     )
   } else if (type === 'date') {
     valueInput = (
@@ -143,7 +143,7 @@ export function ConditionEditor({ catalog, kind, condition, onChange, onRemove }
     valueInput = (
       <input className={styles.input} value={String(condition.value ?? '')}
         placeholder={op === 'glob' || op === 'not_glob' ? '*.example.com' : 'value'}
-        onChange={e => setValue(e.target.value)} aria-label="Value" />
+        onChange={e => setValue(e.target.value)} aria-label={t('graph.nodeFilters.value')} />
     )
   }
 
