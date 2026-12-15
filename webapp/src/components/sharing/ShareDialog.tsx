@@ -114,7 +114,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       )
       setList({ kind: 'ready', shares: answer.collaborators, grantable: answer.grantable ?? null })
     } catch (err) {
-      const apiError = toApiError(err, "Could not list the project's shares")
+      const apiError = toApiError(err, t('sharing.dialog.listShares'))
       const permission = forbiddenPermission(apiError)
       if (permission) setList({ kind: 'denied', permission })
       else if (apiError.status === 404) setList({ kind: 'unavailable' })
@@ -197,7 +197,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
         void load()
       })
       if (outcome === 'cancelled') setGrantError(t('sharing.dialog.notShared'))
-      else if (outcome) setGrantError(toApiError(outcome, 'Could not share the project'))
+      else if (outcome) setGrantError(toApiError(outcome, t('sharing.dialog.shareFailed')))
     } finally {
       setPending(false)
     }
@@ -228,7 +228,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
         method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ownerCredentialConsent: false }),
       }, t('sharing.dialog.withdrawFailed'))
     } catch (err) {
-      await alertError(errorMessage(err, 'Could not withdraw your consent'))
+      await alertError(errorMessage(err, t('sharing.dialog.withdrawFailed')))
     } finally {
       setWithdrawing(false)
     }
@@ -246,7 +246,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
         ? `${displayName(share)}'s share is revoked. The agent could not confirm that their open connections closed; they cannot open new ones.`
         : null)
     } catch (err) {
-      await alertError(errorMessage(err, 'Could not revoke the share'))
+      await alertError(errorMessage(err, t('sharing.dialog.revokeFailed')))
     }
     await load()
   }
