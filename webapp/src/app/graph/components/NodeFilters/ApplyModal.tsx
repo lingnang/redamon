@@ -184,7 +184,7 @@ export function ApplyModal({
           !!blocker || loading)}
         {option('scans', t('graph.nodeFilters.newScansOnly'),
           t('graph.nodeFilters.newScansImpact'), false)}
-        {option('both', t('graph.nodeFilters.both'), blocker ?? t('graph.nodeFilters.bothImpact'), !!blocker || loading)}
+        {option('both', t('graph.nodeFilters.both'), blockerText ?? t('graph.nodeFilters.bothImpact'), !!blocker || loading)}
         {bigKinds.length > 0 && !blocker && (
           <p className={styles.warnNote} >{t('graph.nodeFilters.mostOfKindMuted').replace('{kinds}', bigKinds.join(', '))}</p>
         )}
