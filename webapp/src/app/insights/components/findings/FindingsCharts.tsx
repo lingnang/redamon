@@ -86,15 +86,15 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
         foot={t('insights.chartBarFilters')}>
         {d.blockers === null ? <Unreadable /> : blockers.length ? <HBars c={c} data={blockers} cat="blocker" val="count" color={dispColor(c, 'candidate')} catWidth={196} barSize={11} name="Candidates"
           onClick={r => filter({ disp: 'candidate', blocker: String(r.blocker) })} />
-          : <div className={cx('empty')}{t('insights.chartNoCandidateWaiting')}</div>}
+          : <div className={cx('empty')}>{t('insights.chartNoCandidateWaiting')}</div>}
       </ChartCard>
       <ChartCard span={4} source={t('insights.chartPriorityBoard')} q={t('insights.chartWhoRank')} id="chart-decided-by"
         sub={t('insights.chartLayerSetValues')}
         table={{ cols: [t('insights.chartLayerVerdict'), t('insights.chartFindings')], rows: [...decParts.map(p => [p.label, p.value]), ...aiParts.map(p => [t('insights.chartReviewPrefix').replace('{label}', p.label), p.value])], onRow: i => { if (i < 3) filter({ decided: decParts[i].key }) } }}
         foot={t('insights.chartPersonOutranks')}>
-        {d.decidedBy === null ? <Unreadable /> : !decParts.some(p => p.value) ? <div className={cx('empty')}{t('insights.chartNoFinalDecision')}</div> : (
+        {d.decidedBy === null ? <Unreadable /> : !decParts.some(p => p.value) ? <div className={cx('empty')}>{t('insights.chartNoFinalDecision')}</div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 2 }}>
-            <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}{t('insights.chartDecidedBy')}</div><SegBar parts={decParts} tall /><div style={{ marginTop: 8 }}><Legend items={decParts} /></div></div>
+            <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>{t('insights.chartDecidedBy')}</div><SegBar parts={decParts} tall /><div style={{ marginTop: 8 }}><Legend items={decParts} /></div></div>
             <div><div className={cx('muted')} style={{ fontSize: 11, marginBottom: 6 }}>{t('insights.chartReviewVerdicts').replace('{count}', String(reviewed))}</div><SegBar parts={aiParts} /><div style={{ marginTop: 8 }}><Legend items={aiParts} /></div></div>
             <p className={cx('para')} style={{ fontSize: 11, margin: 0 }}>
               {t('insights.chartAiFalsePositive')}
