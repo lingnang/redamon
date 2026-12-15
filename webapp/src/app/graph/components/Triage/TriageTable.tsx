@@ -39,7 +39,7 @@ import {
   DISPOSITIONS, readDisposition, type Disposition, type DispositionResult,
 } from '@/lib/triage/disposition'
 import {
-  FACTOR_KEYS, FACTOR_NAMES, TIER_LABELS, TIER_ORDER, baseLine, changedFactors,
+  FACTOR_KEYS, TIER_ORDER, baseLine, changedFactors,
   decisionChip, factorEvidence, fmtWhen, formatFactor, parseFactors, personDecided,
   resetConfirmText, reviewChip, tierOf, whyText, REVIEW_VERDICT_TONE,
   type Factors, type TriageFinding, type TriageTier, type VerdictResult, type VerdictStatus,
@@ -1032,7 +1032,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                   className={`${styles.tierChip} ${styles[`tier${tier}`] ?? ''}`}
                                   title={f.triage_tier_rule || ''}
                                 >
-                                  {TIER_LABELS[tier]}
+                                  {tierLabel(tier, t)}
                                 </span>
                                 {base && (
                                   <span className={styles.baseLine} title={base.title}>
