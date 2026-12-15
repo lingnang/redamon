@@ -106,6 +106,15 @@ export function ApplyModal({
   }, [isOpen, projectId, mode, rules])
 
   const blocker = currentGraphBlocker({ isViewingPastVersion, viewedVersionLabel, readiness, preview, previewFailed })
+  const blockerText = isViewingPastVersion
+    ? t('graph.nodeFilters.viewingPastVersion').replace('{version}', viewedVersionLabel ?? t('graph.nodeFilters.savedSnapshot'))
+    : readiness?.busy
+      ? t('graph.nodeFilters.graphBusy').replace('{state}', readiness.busy)
+      : previewFailed
+        ? t('graph.nodeFilters.cannotReachAgent')
+        : preview && (preview.totals?.scanned ?? 0) === 0
+          ? t('graph.nodeFilters.noCurrentFindings')
+          : null
 
   useEffect(() => {
     if (blocker && target !== 'scans') setTarget('scans')
@@ -169,7 +178,7 @@ export function ApplyModal({
           {dirty ? t('graph.nodeFilters.savesRules') : t('graph.nodeFilters.appliesSavedRules')} ({mode === 'denylist' ? t('graph.nodeFilters.denylistShort') : t('graph.nodeFilters.allowlistShort')}, {ruleCount} {t('graph.nodeFilters.rulesCount')}) {t('graph.nodeFilters.andThen')}
         </p>
         {option('current', `${t('graph.nodeFilters.currentGraph')}: ${versionLabel}`,
-          blocker ?? (loading
+          blockerText ?? (loading
             ? t('graph.nodeFilters.counting')
             : t('graph.nodeFilters.currentGraphImpact').replace('{mute}', `${ge}${toMute.toLocaleString()}`).replace('{unmute}', `${ge}${toUnmute.toLocaleString()}`)),
           !!blocker || loading)}
