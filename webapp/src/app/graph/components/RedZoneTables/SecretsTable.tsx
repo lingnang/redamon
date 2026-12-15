@@ -23,6 +23,8 @@ import {
 } from './formatters'
 import { normalizeSeverity } from './types'
 import { SecretValue } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import rowStyles from './RedZoneTableRow.module.css'
 import { type ValidationTone, validationLabel, validationTone } from '@/lib/secrets/validationStatus'
 
@@ -131,6 +133,7 @@ const EXPORT_COLUMNS: RedZoneFilterColumn[] = [
 /** The value cell: the full secret as its last four characters with a copy
  *  button; a scanner that stores only a partial value shows that, marked. */
 function SecretCell({ row }: { row: SecretRow }) {
+  const { t } = useI18n()
   if (row.secretValue) {
     return (
       <span className={rowStyles.secretStack}>
@@ -141,17 +144,17 @@ function SecretCell({ row }: { row: SecretRow }) {
   }
   if (row.valueSample) {
     return (
-      <span title="The scanner stores only a redacted form of this value">
+      <span title={t('graph.secretsTable.redactedHint')}>
         <Mono>{row.valueSample}</Mono>{' '}
-        <span className={rowStyles.listChip}>partial</span>
+        <span className={rowStyles.listChip}>{t('graph.secretsTable.partial')}</span>
       </span>
     )
   }
   if (row.maskedUrl) {
     return (
-      <span title="Written before RedAmon kept the value: run the scan again to see it">
-        <span className={rowStyles.listChip}>masked</span>{' '}
-        <Mono>{row.valueLength != null ? `${row.valueLength} chars` : 'value not stored'}</Mono>
+      <span title={t('graph.secretsTable.maskedHint')}>
+        <span className={rowStyles.listChip}>{t('graph.secretsTable.masked')}</span>{' '}
+        <Mono>{row.valueLength != null ? `${row.valueLength} chars` : t('graph.secretsTable.valueNotStored')}</Mono>
       </span>
     )
   }
@@ -161,14 +164,29 @@ function SecretCell({ row }: { row: SecretRow }) {
 interface Props { projectId: string | null }
 
 export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<SecretRow>('secrets', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
 
   const rows = useMemo(() => data?.rows ?? [], [data])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
+  const columnLabels: Partial<Record<string, MessageKey>> = {
+    origin: 'graph.secretsTable.columns.origin', trufflehogSource: 'graph.secretsTable.columns.source',
+    asset: 'graph.secretsTable.columns.asset', location: 'graph.secretsTable.columns.location',
+    secretType: 'graph.secretsTable.columns.type', keyType: 'graph.secretsTable.columns.category',
+    valueSample: 'graph.secretsTable.columns.storedSample', entropy: 'graph.secretsTable.columns.entropy',
+    confidence: 'graph.secretsTable.columns.confidence', severity: 'graph.secretsTable.columns.severity',
+    validationStatus: 'graph.secretsTable.columns.validation', detectionMethod: 'graph.secretsTable.columns.detection',
+    sourceModule: 'graph.secretsTable.columns.sourceModule', sourceUrl: 'graph.secretsTable.columns.sourceUrl',
+    jsFileUrl: 'graph.secretsTable.columns.parentJsFile', baseUrl: 'graph.secretsTable.columns.baseUrl',
+    subdomain: 'graph.secretsTable.columns.subdomain', updatedAt: 'graph.secretsTable.columns.updated',
+  }
+  const localizedColumns = useMemo(() => COLUMNS.map(column => ({
+    ...column, header: columnLabels[column.key] ? t(columnLabels[column.key]!) : column.header,
+  })), [t])
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
-    rows: searched, columns: COLUMNS, projectId, slug: 'secrets',
+    rows: searched, columns: localizedColumns, projectId, slug: 'secrets',
   })
   const { sortedRows, sortDir, toggleSort } = useUpdatedAtSort(filtered)
   const sliced = useMemo(() => sortedRows.slice(0, limit), [sortedRows, limit])
@@ -187,11 +205,11 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
 
   return (
     <RedZoneTableShell
-      title="Secrets & Credential Exposure"
-      meta={rows.length ? `${rows.length} credential finding${rows.length === 1 ? '' : 's'}` : undefined}
+      title={t('graph.secretsTable.title')}
+      meta={rows.length ? t('graph.secretsTable.credentialFindings').replace('{count}', String(rows.length)) : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search secret type, category, URL, subdomain..."
+      searchPlaceholder={t('graph.secretsTable.searchPlaceholder')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -199,25 +217,25 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No leaked secrets found. Run js_recon, resource_enum, the Secret Multiscanner or a GitHub Secret Hunt to discover credentials."
+      emptyLabel={t('graph.secretsTable.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Type</th>
-            <th>Category</th>
-            <th>Secret</th>
-            <th>Entropy</th>
-            <th>Conf.</th>
-            <th>Sev</th>
-            <th>Validation</th>
-            <th>Origin</th>
-            <th>Source</th>
-            <th>Asset</th>
-            <th>Location</th>
-            <th>Source URL</th>
-            <th>Subdomain</th>
+            <th>{t('graph.secretsTable.columns.type')}</th>
+            <th>{t('graph.secretsTable.columns.category')}</th>
+            <th>{t('graph.secretsTable.columns.secret')}</th>
+            <th>{t('graph.secretsTable.columns.entropy')}</th>
+            <th>{t('graph.secretsTable.columns.confidenceShort')}</th>
+            <th>{t('graph.secretsTable.columns.severityShort')}</th>
+            <th>{t('graph.secretsTable.columns.validation')}</th>
+            <th>{t('graph.secretsTable.columns.origin')}</th>
+            <th>{t('graph.secretsTable.columns.source')}</th>
+            <th>{t('graph.secretsTable.columns.asset')}</th>
+            <th>{t('graph.secretsTable.columns.location')}</th>
+            <th>{t('graph.secretsTable.columns.sourceUrl')}</th>
+            <th>{t('graph.secretsTable.columns.subdomain')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
@@ -230,7 +248,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
                 <Mono>{r.secretType}</Mono>
                 {r.publicClientKey && (
                   <span className={rowStyles.listChip}
-                    title="Public by design: it ships to every browser that loads the page. Check it is restricted to its intended use.">
+                    title={t('graph.secretsTable.publicKeyHint')}>
                     public key
                   </span>
                 )}
