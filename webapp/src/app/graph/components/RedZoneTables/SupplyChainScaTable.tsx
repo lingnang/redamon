@@ -139,28 +139,29 @@ const PAGE_SIZE = 100
  * This used to hardcode GuardDog for every `verdict !== 'malicious'` row, so a
  * finding from any other tool was mislabelled as a behavioural hit.
  */
-export function suspiciousVerdictTitle(sourceTool: string | null): string {
+export function suspiciousVerdictTitle(sourceTool: string | null, t: ReturnType<typeof useI18n>['t']): string {
   switch ((sourceTool || '').toLowerCase()) {
     case 'guarddog':
-      return 'GuardDog behavioural hit, not a terminal verdict'
+      return t('graph.supplyChainSca.verdictTitles.guarddog')
     case 'typosquat':
-      return 'Name is a near-miss of a popular package, not a terminal verdict'
+      return t('graph.supplyChainSca.verdictTitles.typosquat')
     case 'retirejs':
-      return 'retire.js matched a known-vulnerable library version'
+      return t('graph.supplyChainSca.verdictTitles.retirejs')
     default:
-      return 'Non-terminal verdict: flagged, but not confirmed malicious'
+      return t('graph.supplyChainSca.verdictTitles.default')
   }
 }
 
 function VerdictChip({ row }: { row: Pick<VerdictRow, 'verdict' | 'softError' | 'advisoryId' | 'sourceTool'> }) {
+  const { t } = useI18n()
   const notAnalysed = row.softError || row.advisoryId === 'guarddog-not-run'
   if (notAnalysed) {
-    return <span className={`${rowStyles.sevBadge} ${rowStyles.sevInfo}`} title="The behavioural pass did not produce a verdict for this package. It is UNCHECKED, not clean.">not analysed</span>
+    return <span className={`${rowStyles.sevBadge} ${rowStyles.sevInfo}`} title={t('graph.supplyChainSca.verdictTitles.notAnalysed')}>{t('graph.supplyChainSca.status.notAnalysed')}</span>
   }
   if (row.verdict === 'malicious') {
-    return <span className={`${rowStyles.sevBadge} ${rowStyles.sevCritical}`} title="OSV MAL- advisory: the package itself is malware">malicious</span>
+    return <span className={`${rowStyles.sevBadge} ${rowStyles.sevCritical}`} title={t('graph.supplyChainSca.verdictTitles.malicious')}>{t('graph.supplyChainSca.status.malicious')}</span>
   }
-  return <span className={`${rowStyles.sevBadge} ${rowStyles.sevMedium}`} title={suspiciousVerdictTitle(row.sourceTool)}>{row.verdict}</span>
+  return <span className={`${rowStyles.sevBadge} ${rowStyles.sevMedium}`} title={suspiciousVerdictTitle(row.sourceTool, t)}>{row.verdict}</span>
 }
 
 export function hasIncident(row: Pick<VerdictRow, 'incidentId' | 'incidentSummary'>): boolean {
@@ -177,6 +178,7 @@ function IncidentToggle({ row, open, onToggle }: {
   open: boolean
   onToggle: (findingId: string) => void
 }) {
+  const { t } = useI18n()
   if (!hasIncident(row)) return <span className={rowStyles.nullCell}>-</span>
   return (
     <button
@@ -189,29 +191,30 @@ function IncidentToggle({ row, open, onToggle }: {
         padding: '1px 6px', color: 'inherit',
       }}
     >
-      {open ? '▾' : '▸'} {row.incidentId || 'incident'}
+      {open ? '▾' : '▸'} {row.incidentId || t('graph.supplyChainSca.incident')}
     </button>
   )
 }
 
 function IncidentDetailRow({ row }: { row: VerdictRow }) {
+  const { t } = useI18n()
   return (
     <tr>
       <td colSpan={15} style={{ padding: '8px 14px', fontSize: 12, opacity: 0.92 }}>
         {row.incidentSummary && <p style={{ margin: '0 0 6px' }}>{row.incidentSummary}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginBottom: 6 }}>
-          {row.incidentStatus && <span><strong>Status:</strong> {row.incidentStatus}</span>}
-          {row.incidentBlastRadius && <span><strong>Blast radius:</strong> {row.incidentBlastRadius}</span>}
+          {row.incidentStatus && <span><strong>{t('graph.supplyChainSca.detail.status')}:</strong> {row.incidentStatus}</span>}
+          {row.incidentBlastRadius && <span><strong>{t('graph.supplyChainSca.detail.blastRadius')}:</strong> {row.incidentBlastRadius}</span>}
           {row.incidentFeedRevised && (
             // The feed revision is what makes a finding interpretable later: a
             // restored Scan Timeline snapshot carries the enrichment it had when
             // it was taken, not today's.
-            <span><strong>Feed revision:</strong> {row.incidentFeedRevised}</span>
+            <span><strong>{t('graph.supplyChainSca.detail.feedRevision')}:</strong> {row.incidentFeedRevised}</span>
           )}
         </div>
         {row.incidentRemediation.length > 0 && (
           <>
-            <strong>Remediation</strong>
+            <strong>{t('graph.supplyChainSca.detail.remediation')}</strong>
             <ol style={{ margin: '4px 0 6px 18px' }}>
               {row.incidentRemediation.map((step, i) => <li key={i}>{step}</li>)}
             </ol>
@@ -227,7 +230,7 @@ function IncidentDetailRow({ row }: { row: VerdictRow }) {
           </a>
         )}
         <div style={{ marginTop: 6, opacity: 0.6, fontSize: 11 }}>
-          Incident data: supplychainattack.org
+          {t('graph.supplyChainSca.detail.incidentData')}: supplychainattack.org
         </div>
       </td>
     </tr>
@@ -268,7 +271,9 @@ export function packageStatus(r: Pick<PackageRow, 'maliciousCount' | 'advisoryCo
 }
 
 function StatusChip({ status }: { status: PkgStatus }) {
-  return <span className={`${rowStyles.sevBadge} ${STATUS_CLASS[status]}`} title={STATUS_TITLE[status]}>{status}</span>
+  const { t } = useI18n()
+  const key = status === 'not analysed' ? 'notAnalysed' : status
+  return <span className={`${rowStyles.sevBadge} ${STATUS_CLASS[status]}`} title={t(`graph.supplyChainSca.statusTitles.${key}` as MessageKey)}>{t(`graph.supplyChainSca.status.${key}` as MessageKey)}</span>
 }
 
 /**
@@ -289,13 +294,15 @@ export function originOf(r: { repos: string[]; baseUrls: string[]; sboms: string
 }
 
 function AnchorCell({ row }: { row: { repos: string[]; baseUrls: string[]; sboms: string[] } }) {
+  const { t } = useI18n()
   if (row.repos.length > 0) return <ListCell items={row.repos} max={2} />
   if (row.baseUrls.length > 0) return <LinkedListCell items={row.baseUrls} max={2} />
   if (row.sboms.length > 0) return <ListCell items={row.sboms} max={2} />
-  return <span className={rowStyles.nullCell}>floating</span>
+  return <span className={rowStyles.nullCell}>{t('graph.supplyChainSca.floating')}</span>
 }
 
 function VersionCell({ version }: { version: string | null }) {
+  const { t } = useI18n()
   if (version) return <Mono>{version}</Mono>
   return (
     <span className={`${rowStyles.listChip}`} title="No version resolved, so this package could not be OSV-verdicted">
@@ -449,6 +456,16 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
       : undefined,
     [filtered.length, sortedRows, active, t])
 
+  const originLabel = (row: { repos: string[]; baseUrls: string[]; sboms: string[]; harvestSource: string | null }) => {
+    const key = originOf(row)
+    const keys: Record<string, MessageKey> = {
+      'L1 repo': 'graph.supplyChainSca.origin.l1Repo', 'L2 live': 'graph.supplyChainSca.origin.l2Live',
+      'L1 SBOM': 'graph.supplyChainSca.origin.l1Sbom', 'from finding': 'graph.supplyChainSca.origin.fromFinding',
+      unanchored: 'graph.supplyChainSca.origin.unanchored',
+    }
+    return t(keys[key] ?? 'graph.supplyChainSca.origin.unanchored')
+  }
+
   const m = data?.meta
   // The unversioned count is deliberately loud: those packages were inventoried
   // but never verdicted, so a short verdict list next to a big unversioned count
@@ -536,7 +553,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
                   <td><VersionCell version={r.version} /></td>
                   <td>{r.ecosystem || '-'}</td>
                   <td>{r.sourceTool || '-'}</td>
-                  <td><span className={rowStyles.listChip}>{originOf(r)}</span></td>
+                  <td><span className={rowStyles.listChip}>{originLabel(r)}</span></td>
                   <td><AnchorCell row={r} /></td>
                   <td><Truncated text={r.title} max={240} /></td>
                   <td><Truncated text={r.detail} max={240} /></td>
@@ -569,7 +586,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
                 <td>{r.name ? <Mono>{r.name}</Mono> : <Truncated text={r.purl} max={200} />}</td>
                 <td><VersionCell version={r.version} /></td>
                 <td>{r.ecosystem || '-'}</td>
-                <td><span className={rowStyles.listChip}>{r.harvestSource || 'unknown'}</span></td>
+                <td><span className={rowStyles.listChip}>{r.harvestSource || t('graph.supplyChainSca.unknown')}</span></td>
                 <td><span className={rowStyles.listChip}>{originOf(r)}</span></td>
                 <td><AnchorCell row={r} /></td>
                 <td><NumCell value={r.maliciousCount} /></td>
