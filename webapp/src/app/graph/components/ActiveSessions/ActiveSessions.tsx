@@ -89,7 +89,7 @@ export const ActiveSessions = memo(function ActiveSessions({
       })
     }
     setSelected(current => (current && sessionRowKey(current) === key ? null : current))
-  }, [onKillSession, toast])
+  }, [onKillSession, toast, t])
 
   const handleKillJob = useCallback(async (target: SessionRef) => {
     try {
@@ -97,7 +97,7 @@ export const ActiveSessions = memo(function ActiveSessions({
     } catch (err) {
       toast.error(errorMessage(err, t('graph.sessions.killJobFailed').replace('{id}', String(target.id))), noAnswerInTime(err) ? t('graph.sessions.stopNotConfirmed') : t('graph.sessions.jobNotStopped'))
     }
-  }, [onKillJob, toast])
+  }, [onKillJob, toast, t])
 
   // The terminal types into the selected row's own sandbox.
   const interactSelected = useCallback(
