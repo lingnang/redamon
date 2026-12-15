@@ -253,12 +253,12 @@ function ScopeSection({
 
   return (
     <section className={styles.scope} data-testid={`scope-${scope.scopeType}`}>
-      <h3 className={styles.scopeTitle}>{scope.scopeType === 'user' ? 'Your versions (all your projects)' : 'This project'}</h3>
+      <h3 className={styles.scopeTitle}>{scope.scopeType === 'user' ? t('pluginVersions.yourVersionsAllProjects') : t('pluginVersions.thisProject')}</h3>
 
       <div className={styles.row} data-testid="version-factory">
         <div className={styles.rowMain}>
           <span className={styles.vnum}>v{FACTORY_REVISION}</span>
-          <span>Factory text{scope.factoryInUse ? ' · in use' : ''}</span>
+          <span>{t('pluginVersions.factoryText')}{scope.factoryInUse ? ` · ${t('pluginVersions.inUse')}` : ''}</span>
         </div>
       </div>
 
@@ -268,7 +268,7 @@ function ScopeSection({
             {v.revision !== null && <span className={styles.vnum}>v{v.revision}</span>}
             <div className={styles.rowText}>
               <div className={styles.rowStatus}>
-                {statusLabel(v, scope)}
+                {statusLabel(v, scope, t)}
                 <PluginBadge label={v.pluginDisplayName} />
               </div>
               {v.note && <div className={styles.rowNote}>{v.note}</div>}
@@ -278,28 +278,28 @@ function ScopeSection({
           <div className={styles.rowActions}>
             {v.status === 'proposed' ? (
               <button type="button" className="secondaryButton" onClick={() => onOpenReview?.(v.changeSetId)}>
-                Open review
+                {t('pluginVersions.openReview')}
               </button>
             ) : (
               <>
                 {model.factoryText && (
                   <button type="button" className="secondaryButton" onClick={() => setViewing(viewing === v.changeSetId ? null : v.changeSetId)}>
-                    View
+                    {t('pluginVersions.view')}
                   </button>
                 )}
                 {v.status === 'stale' && v.staleReason === 'factory_changed' && (
                   <button type="button" className="secondaryButton" onClick={() => (onReviewAgain ?? onOpenReview)?.(v.changeSetId)}>
-                    Review again
+                    {t('pluginVersions.reviewAgain')}
                   </button>
                 )}
                 {v.status === 'active' && (
                   <button type="button" className="secondaryButton" onClick={onReset} disabled={busy}>
-                    Reset to factory
+                    {t('pluginVersions.resetToFactory')}
                   </button>
                 )}
                 {v.status !== 'active' && (
                   <button type="button" className={`secondaryButton ${styles.danger}`} onClick={onDeleteOne(v)} disabled={busy}>
-                    Delete
+                    {t('pluginVersions.delete')}
                   </button>
                 )}
               </>
@@ -318,15 +318,15 @@ function ScopeSection({
         </div>
       ))}
 
-      {scope.versions.length === 0 && <div className={styles.empty}>No versions yet. Factory text is in use.</div>}
+      {scope.versions.length === 0 && <div className={styles.empty}>{t('pluginVersions.noVersions')}</div>}
 
       {hasOldApproved && (
         <button type="button" className={`secondaryButton ${styles.danger}`} onClick={onDeleteAllOld} disabled={busy}>
-          Delete all old versions
+          {t('pluginVersions.deleteAllOldVersions')}
         </button>
       )}
       {numbersSkip && (
-        <p className={styles.note}>Version numbers are never reused, so the list can skip numbers after a deletion or reset.</p>
+        <p className={styles.note}>{t('pluginVersions.versionNumbersNeverReused')}</p>
       )}
     </section>
   )
