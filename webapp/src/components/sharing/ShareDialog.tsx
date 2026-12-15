@@ -14,9 +14,7 @@ import { CollaboratorList, displayName, type SharePatch } from './CollaboratorLi
 import { TransferSection } from '@/components/projects/OwnershipTransfer/TransferSection'
 import { NavigatorPolicyToggle } from './NavigatorPolicyToggle'
 import {
-  CONSENT_PROMPT,
   COPY_WARNING,
-  EXPLOIT_STEP_UP,
   NOTE_MAX_CHARS,
   RAW_DATA_WARNING,
   READ_SHOWS_FINDINGS_WARNING,
@@ -223,8 +221,8 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const withdrawConsent = async () => {
     const ok = await dangerConfirm(
       "Collaborators stop spending this project's credentials now: their agent runs and connections on it end, their queued scans are cancelled, and Run scans, Use AI agent and Exploitation & shells give nothing until you allow it again.",
-      'Withdraw your consent',
-      { confirmLabel: 'Withdraw' },
+      t('sharing.dialog.withdraw'),
+      { confirmLabel: t('sharing.dialog.withdrawButton') },
     )
     if (!ok) return
     setWithdrawing(true)
@@ -264,7 +262,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       <div className={styles.dialog}>
         {readOnly && (
           <p className={styles.callout} role="note">
-            {`You are acting as ${actingAs?.name || actingAs?.email || 'another account'}: the project's shares are listed but cannot be changed while you act as another account.`}
+            {t('sharing.dialog.actingAs').replace('{account}', actingAs?.name || actingAs?.email || t('sharing.collab.none))}
           </p>
         )}
         {list.kind === 'denied' ? (
@@ -296,9 +294,9 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                 </span>
               </div>
               <AccessPicker value={choice} onChange={setChoice} writeRefusal={writeRefusal} grantable={grantable} disabled={readOnly || pending} />
-              <p className={styles.notice}>{READ_SHOWS_FINDINGS_WARNING}</p>
-              {terms.rawData && <p className={styles.warning}>{RAW_DATA_WARNING}</p>}
-              {copyWarningApplies(terms) && <p className={styles.warning}>{COPY_WARNING}</p>}
+              <p className={styles.notice}>{t('sharing.warning.readFindings')}</p>
+              {terms.rawData && <p className={styles.warning}>{t('sharing.warning.rawData')}</p>}
+              {copyWarningApplies(terms) && <p className={styles.warning}>{t('sharing.warning.copy')}</p>}
               <div className={styles.row}>
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor={ids.ends}>{t('sharing.dialog.endsOptional')}</label>
