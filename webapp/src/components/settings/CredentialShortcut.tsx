@@ -142,7 +142,7 @@ export function CredentialShortcut({
     <div className={`${styles.wrap} ${blocking ? styles.missing : ''}`}>
       <div className={styles.head}>
         <label htmlFor={inputId}>{fieldLabel}</label>
-        <span className={`${styles.badge} ${styles.badgeGlobal}`}>{t('settings.credentialShortcut.ownerSetting')}</span>
+        <span className={`${styles.badge} ${styles.badgeGlobal}`}>{t('settings.credentialShortcut.globalSetting')}</span>
         {isSet ? (
           <span className={`${styles.badge} ${styles.badgeSet}`}>{t('settings.credentialShortcut.set')}</span>
         ) : optional ? (
