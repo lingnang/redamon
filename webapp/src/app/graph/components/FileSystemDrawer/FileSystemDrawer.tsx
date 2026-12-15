@@ -651,13 +651,9 @@ export function FileSystemDrawer({
 
   const handleResync = useCallback(async (entry: Entry) => {
     const ok = await dangerConfirm(
-      <>
-        Re-sync replaces the contents of <code>{entry.name}</code> with a fresh copy from its source. Changes made
-        inside it are lost, including files written by kali shell commands while it runs; the drawer and the
-        agent&apos;s file tools are blocked until it finishes.
-      </>,
-      'Re-sync imported folder?',
-      { confirmLabel: 'Re-sync' },
+      {t('graph.fs.resyncConfirmBody').replace('{name}', entry.name)},
+      t('graph.fs.resyncConfirmTitle'),
+      { confirmLabel: t('graph.fs.resync') },
     )
     if (!ok) return
     try {
@@ -665,12 +661,12 @@ export function FileSystemDrawer({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId, path: entry.path }),
-      }, 'Could not start the re-sync')
+      }, t('graph.fs.couldNotStartResync'))
       followImport(started)
     } catch (e) {
       alertError(busyAwareMessage(e, t('graph.fs.couldNotStartResync'), t), t('graph.fs.resyncFailedTitle'))
     }
-  }, [projectId, dangerConfirm, alertError, followImport])
+  }, [projectId, dangerConfirm, alertError, followImport, t])
 
   const handleOpenTransfer = useCallback((t: Transfer) => {
     if (!t.savedPath) return
