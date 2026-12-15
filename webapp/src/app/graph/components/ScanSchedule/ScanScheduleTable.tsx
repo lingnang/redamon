@@ -478,7 +478,7 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
                     aria-label={`${t('scans.selectRun')} ${j.version ? `v${j.version.seq}` : j.id}`}
                   />
                 </td>
-                <td>{kindLabel(j.kind)}</td>
+                <td>{kindLabel(j.kind, t)}</td>
                 <td>{j.trigger === 'manual' ? t('scans.manual') : t('scans.scheduled')}</td>
                 <td>{j.mode === 'new' ? t('scans.newVersion') : j.mode === 'overwrite' ? t('scans.overwrite') : '-'}</td>
                 <td>
