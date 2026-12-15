@@ -35,7 +35,7 @@ export function SiteTypeSection({ ctx, forcedType, detectedType, onForcedType }:
         <label className={css.fieldLabel} htmlFor="tc-site-type">{t('settings.type')}</label>
         <select id="tc-site-type" className="select" value={forcedType} onChange={e => onForcedType(e.target.value)}>
           <option value="">{detectedType ? t('settings.autoDetected').replace('{type}', t(`settings.tradecraft.typeLabel.${detectedType}` as Parameters<typeof t>[0]) || TYPE_LABELS[detectedType] || detectedType) : t('settings.autoDetect')}</option>
-          {SITE_TYPES.map(t => <option key={t} value={t}>{t(`settings.tradecraft.typeLabel.${t}` as Parameters<typeof t>[0]) || TYPE_LABELS[t]}</option>)}
+          {SITE_TYPES.map(typeId => <option key={typeId} value={typeId}>{t(`settings.tradecraft.typeLabel.${typeId}` as Parameters<typeof t>[0]) || TYPE_LABELS[typeId]}</option>)}
         </select>
         <span className="formHint">{t('settings.forcedTypeHint')}</span>
       </div>
