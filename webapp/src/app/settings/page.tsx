@@ -1210,7 +1210,7 @@ function GlobalSettings() {
                     {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>{t('settings.noDescription')}</span>}
                   </div>
                   <div className={styles.providerMeta}>
-                    {t('settings.upload')}ed {new Date(skill.createdAt).toLocaleDateString()}
+                    {t('settings.uploadedDate').replace('{date}', new Date(skill.createdAt).toLocaleDateString())}
                   </div>
                 </div>
                 <div className={styles.providerActions}>
