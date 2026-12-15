@@ -14,6 +14,7 @@
  * read, and the rest of the panel is useful without it.
  */
 
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, Check, Copy, Loader2, RotateCcw, X } from 'lucide-react'
@@ -365,7 +366,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function tierLabel(tier: NonNullable<ReturnType<typeof asTier>>, t: (key: any) => string): string {
+function tierLabel(tier: NonNullable<ReturnType<typeof asTier>>, t: (key: MessageKey) => string): string {
   switch (tier) {
     case 'T1': return t('triage.table.tier.t1')
     case 'T2': return t('triage.table.tier.t2')
@@ -374,7 +375,7 @@ function tierLabel(tier: NonNullable<ReturnType<typeof asTier>>, t: (key: any) =
   }
 }
 
-function factorLabel(key: string, t: (key: any) => string): string {
+function factorLabel(key: string, t: (key: MessageKey) => string): string {
   switch (key) {
     case 'C': return t('triage.table.factor.real')
     case 'L': return t('triage.table.factor.exploit')
@@ -498,7 +499,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
   )
 }
 
-function notReviewableLabel(code: string, t: (key: any) => string): string {
+function notReviewableLabel(code: string, t: (key: MessageKey) => string): string {
   switch (code) {
     case 'proven': return t('triage.detail.notReviewable.proven')
     case 'decided_by_person': return t('triage.detail.notReviewable.decidedByPerson')

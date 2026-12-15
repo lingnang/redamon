@@ -7,6 +7,7 @@
  * unreadable finding never shows up as "Reportable".
  */
 
+import type { MessageKey } from '@/i18n/messages'
 import { CircleCheck, CircleHelp, CircleMinus, Info, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
 import {
@@ -21,7 +22,7 @@ const ICONS: Record<Disposition, LucideIcon> = {
   excluded: CircleMinus,
 }
 
-function labelFor(value: Disposition, t: (key: any) => string): string {
+function labelFor(value: Disposition, t: (key: MessageKey) => string): string {
   switch (value) {
     case 'reportable': return t('triage.table.disposition.reportable')
     case 'candidate': return t('triage.table.disposition.candidate')
@@ -30,7 +31,7 @@ function labelFor(value: Disposition, t: (key: any) => string): string {
   }
 }
 
-function meaningFor(value: Disposition, t: (key: any) => string): string {
+function meaningFor(value: Disposition, t: (key: MessageKey) => string): string {
   switch (value) {
     case 'reportable': return t('triage.disposition.meaning.reportable')
     case 'candidate': return t('triage.disposition.meaning.candidate')
@@ -39,7 +40,7 @@ function meaningFor(value: Disposition, t: (key: any) => string): string {
   }
 }
 
-function tooltip(r: DispositionResult, t: (key: any) => string): string {
+function tooltip(r: DispositionResult, t: (key: MessageKey) => string): string {
   const label = labelFor(r.disposition, t)
   if (r.disposition !== 'candidate' || !r.blocker) return `${label}: ${meaningFor(r.disposition, t)}`
   return `${label}: ${r.blocker}`

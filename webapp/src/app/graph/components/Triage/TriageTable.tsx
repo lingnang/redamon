@@ -21,6 +21,7 @@
  * tables so every Mute button behaves the same.
  */
 
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { hashKey, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { Loader2, EyeOff, Check, X, RotateCcw } from 'lucide-react'
@@ -210,7 +211,7 @@ const FILTER_GROUPS: Array<{ label: string; options: Array<{ param: FilterParam;
   },
 ]
 
-function filterGroupLabel(label: string, t: (key: any) => string): string {
+function filterGroupLabel(label: string, t: (key: MessageKey) => string): string {
   switch (label) {
     case 'Decided by': return t('triage.table.filterGroup.decidedBy')
     case 'Reviewed by': return t('triage.table.filterGroup.reviewedBy')
@@ -220,7 +221,7 @@ function filterGroupLabel(label: string, t: (key: any) => string): string {
   }
 }
 
-function dispositionLabel(value: Disposition, t: (key: any) => string): string {
+function dispositionLabel(value: Disposition, t: (key: MessageKey) => string): string {
   switch (value) {
     case 'reportable': return t('triage.table.disposition.reportable')
     case 'candidate': return t('triage.table.disposition.candidate')
@@ -229,7 +230,7 @@ function dispositionLabel(value: Disposition, t: (key: any) => string): string {
   }
 }
 
-function filterOptionLabel(param: FilterParam, value: string, t: (key: any) => string): string {
+function filterOptionLabel(param: FilterParam, value: string, t: (key: MessageKey) => string): string {
   const key = `${param}:${value}`
   switch (key) {
     case 'decidedBy:person': return t('triage.table.filterOption.you')
@@ -282,7 +283,7 @@ const SECTION_COUNT_CLASS: Record<number, string> = {
  *  space on a board that is mostly table. Later sections keep theirs in place,
  *  because there is no toolbar to share.
  */
-function tierLabel(tier: TriageTier, t: (key: any) => string): string {
+function tierLabel(tier: TriageTier, t: (key: MessageKey) => string): string {
   switch (tier) {
     case 'T1': return t('triage.table.tier.t1')
     case 'T2': return t('triage.table.tier.t2')
@@ -291,7 +292,7 @@ function tierLabel(tier: TriageTier, t: (key: any) => string): string {
   }
 }
 
-function factorLabel(key: string, t: (key: any) => string): string {
+function factorLabel(key: string, t: (key: MessageKey) => string): string {
   switch (key) {
     case 'C': return t('triage.table.factor.real')
     case 'L': return t('triage.table.factor.exploit')

@@ -20,6 +20,7 @@
  * a failed fetch as "no records" would tell an operator their third-party
  * engagement is unauthorized when the truth is that nobody asked.
  */
+import type { MessageKey } from '@/i18n/messages'
 import { useEffect, useState } from 'react'
 import { FileCheck } from 'lucide-react'
 
@@ -41,7 +42,7 @@ export interface AuthorizationRecord {
   summary: string
 }
 
-function kindLabel(kind: string, t: (key: any) => string): string {
+function kindLabel(kind: string, t: (key: MessageKey) => string): string {
   switch (kind) {
     case 'hackerone_program': return t('graph.roe.authorization.kind.hackerone')
     case 'bugcrowd_program': return t('graph.roe.authorization.kind.bugcrowd')
@@ -52,7 +53,7 @@ function kindLabel(kind: string, t: (key: any) => string): string {
   }
 }
 
-function viaLabel(via: string, t: (key: any) => string): string {
+function viaLabel(via: string, t: (key: MessageKey) => string): string {
   switch (via) {
     case 'mcp': return t('graph.roe.authorization.via.mcp')
     case 'ui': return t('graph.roe.authorization.via.ui')

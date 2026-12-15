@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useState, useCallback } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, Pin, PinOff, Trash2, Pencil, Play, Save, Check, X } from 'lucide-react'
@@ -29,7 +30,7 @@ interface VersionManagerProps {
 }
 
 /** What a running/paused recon means for the row that is the live graph. */
-function liveScanBadge(status: ReconStatus | undefined, t: (key: any) => string): { text: string; busy: boolean } | null {
+function liveScanBadge(status: ReconStatus | undefined, t: (key: MessageKey) => string): { text: string; busy: boolean } | null {
   switch (status) {
     case 'starting':
       return { text: t('graph.versions.starting'), busy: true }

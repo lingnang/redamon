@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useState } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { useQueryClient } from '@tanstack/react-query'
@@ -103,7 +104,7 @@ function Section({ title, icon, children, fullWidth }: { title: string; icon: Re
   )
 }
 
-function hostnameModeLabel(mode: unknown, t: (key: any) => string): string {
+function hostnameModeLabel(mode: unknown, t: (key: MessageKey) => string): string {
   switch (mode) {
     case 'record_only': return t('graph.roe.hostnameMode.recordOnly')
     case 'record_filter': return t('graph.roe.hostnameMode.recordFilter')
@@ -113,7 +114,7 @@ function hostnameModeLabel(mode: unknown, t: (key: any) => string): string {
   }
 }
 
-function engagementTypeLabel(value: string, t: (key: any) => string): string {
+function engagementTypeLabel(value: string, t: (key: MessageKey) => string): string {
   const keys: Record<string, string> = {
     external: 'graph.roe.engagementType.external', internal: 'graph.roe.engagementType.internal',
     web_app: 'graph.roe.engagementType.webApp', api: 'graph.roe.engagementType.api',
@@ -135,7 +136,7 @@ function engagementTypeLabel(value: string, t: (key: any) => string): string {
   }
 }
 
-function categoryLabel(value: string, t: (key: any) => string): string {
+function categoryLabel(value: string, t: (key: MessageKey) => string): string {
   switch (value) {
     case 'brute_force': return t('graph.roe.category.credentialTesting')
     case 'dos': return t('graph.roe.category.availabilityTesting')
@@ -145,7 +146,7 @@ function categoryLabel(value: string, t: (key: any) => string): string {
   }
 }
 
-function weekdayLabel(value: string, t: (key: any) => string): string {
+function weekdayLabel(value: string, t: (key: MessageKey) => string): string {
   switch (value) {
     case 'monday': return t('graph.roe.weekday.monday')
     case 'tuesday': return t('graph.roe.weekday.tuesday')
