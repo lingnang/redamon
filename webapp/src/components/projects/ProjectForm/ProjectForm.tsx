@@ -1285,7 +1285,7 @@ export function ProjectForm({
       // Jump to the tab that owns the offending field, so the operator is not
       // told "required" about something the current view does not show.
       setActiveTab('target')
-      alertWarning('Project name is required')
+      alertWarning(tr('projects.projectNameRequired'))
       return false
     }
     const targetError = validateTargetForMode(formData)
@@ -1296,7 +1296,7 @@ export function ProjectForm({
     }
     const validationErrors = validateProjectForm(formData as unknown as Record<string, unknown>)
     if (validationErrors.length > 0) {
-      alertWarning('Validation errors:\n' + validationErrors.map(e => `- ${e.message}`).join('\n'))
+      alertWarning(tr('projects.validationErrors').replace('{errors}', validationErrors.map(e => `- ${e.message}`).join('\n')))
       return false
     }
     const blockedTarget = firstHardBlockedTarget(formData)
