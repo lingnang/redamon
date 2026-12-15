@@ -279,7 +279,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             </p>
           </section>
           {detail.isError && <p className={cx('para')}>{t('findingDrawer.detailUnreadable')}</p>}
-          <p className={cx('faint')} style={{ fontSize: 11 }}>{t('findingDrawer.boardSection').replace('{section}', t(SECTION_KEY[r.section] ?? 'findingDrawer.sectionRanked'))}</p>
+          <p className={cx('faint')} style={{ fontSize: 11 }}>{t('findingDrawer.boardSection').replace('{section}', t(SECTION_KEY[typeof r.section === 'number' ? r.section : 0]))}</p>
         </div>
         <div className={cx('drawer-f')}>
           <Link className={cx('btn', 'primary')} href={priorityBoardHref(projectId, { finding: f.id, label: f.label })}><Workflow size={13} />{t('findingDrawer.openPriorityBoard')}</Link>
