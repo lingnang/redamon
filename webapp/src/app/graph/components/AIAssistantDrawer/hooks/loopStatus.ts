@@ -104,8 +104,8 @@ function errorNotice(detail: LoopStatusPayload['detail'], t: Translator): LoopNo
 
 export function loopDisplay(
   status: LoopStatusView | null | undefined,
-  opts: { actingAs?: boolean } = {},
   t: Translator,
+  opts: { actingAs?: boolean } = {},
 ): LoopDisplay {
   if (!status) return NONE
   // Strictly false: an agent that predates the field sends nothing, and says nothing.
