@@ -1800,7 +1800,7 @@
     'settings.mcpTokens.sharedProjects': "Shared projects",
     'settings.mcpTokens.includeSharedProjects': "Include projects shared with me",
     'settings.mcpTokens.sharedProjectsHint': "Off, the token reaches only your own projects. On, it can also read the projects other people shared with you, at the access they gave you: read tools only, never a change, a scan or a question that spends their model key. Turning it on asks for your password. Sandbox commands (kali_exec) run in your own Kali sandbox, which holds every project you may use with the agent, shared ones included, whatever you choose here.",
-    'settings.mcpTokens.limitSharedProjects': "限制为这些共享项目",
+    'settings.mcpTokens.limitSharedProjects': "Limit to these shared projects",
     'settings.mcpTokens.loadingSharedProjects': "Loading the projects shared with you…",
     'settings.mcpTokens.noSharedProjects': "No project is shared with you yet. The token will reach the ones shared later.",
     'settings.mcpTokens.sharedProjectsLimitHint': "Tick projects to limit the token to them; with none ticked it reaches every project shared with you, now and later.",
