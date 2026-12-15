@@ -3,7 +3,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { ArrowUpRight } from 'lucide-react'
-import { SECTION_NAMES, sourceLabel } from '@/lib/insights/vocab'
+import { sourceLabel } from '@/lib/insights/vocab'
 import { DispChip, LabelTag, Signals, TierChip, activate } from '../../ui/primitives'
 import { cx } from '../../ui/cx'
 import { dispositionLine, type WorkRow } from './rows'
@@ -18,12 +18,12 @@ export function WorkRowView({ r, onOpen, proofKind, showDisp = true }: {
     <tr className={cx('click')} tabIndex={0} onClick={open} onKeyDown={activate(open)} aria-label={`${f.name || f.id}: ${t('insights.openEvidence')}`}
       data-finding={f.id}>
       <td style={{ maxWidth: 420 }}>
-        <div className={cx('t1')}>{f.name || f.id}{r.lead && <span className={cx('chip', 'infoc', 'sm', 'lead-chip')} >{t('insights.leadForAgentNotCounted')}</span>}</div>
+        <div className={cx('t1')}>{f.name || f.id}{r.lead && <span className={cx('chip', 'infoc', 'sm', 'lead-chip')}>{t('insights.leadForAgentNotCounted')}</span>}</div>
         <div className={cx('t2')}>{f.location || f.host || ''}</div>
       </td>
       <td style={{ whiteSpace: 'nowrap' }}>
-        {r.section === 1 ? <span className={cx('faint')} >{t('insights.notRanked')}</span>
-          : r.section >= 2 ? <span className={cx('faint')}>{r.section === 3 ? 'resolved'  : t('insights.falsePositive')}</span>
+        {r.section === 1 ? <span className={cx('faint')}>{t('insights.notRanked')}</span>
+          : r.section >= 2 ? <span className={cx('faint')}>{r.section === 3 ? t('insights.resolved') : t('insights.falsePositive')}</span>
             : <>{r.score !== null && <span className={cx('score')}>{r.score.toFixed(1)}</span>}{r.tier && <TierChip tier={r.tier} sm />}</>}
       </td>
       {showDisp && (
