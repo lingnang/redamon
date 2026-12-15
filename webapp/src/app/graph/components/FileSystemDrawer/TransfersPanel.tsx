@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   File as FileIcon,
   Folder as FolderIcon,
@@ -34,7 +35,7 @@ function KindIcon({ kind }: { kind: TransferKind }) {
 const TOKEN_FAILURES = new Set(['not_found', 'rate_limited', 'auth_failed'])
 
 function needsGithubToken(t: Transfer): boolean {
-  if (t.kind !== 'import' || !t.errorCode || !TOKEN_FAILURES.has(t.errorCode)) return false
+  if (t.kind !== 'import' || !transfer.errorCode || !TOKEN_FAILURES.has(t.errorCode)) return false
   return isGithubFamilyHost(t.sourceHost) || (t.sourceKind ?? '').startsWith('github-')
 }
 
@@ -51,16 +52,18 @@ function GithubTokenFix() {
   )
 }
 
-function stateLabel(t: Transfer): string {
-  if (t.waiting) return 'Waiting for the server…'
-  if (t.status === 'queued') return 'Queued'
-  if (t.status === 'uploading') return 'Uploading'
-  return phaseLabel(t.phase)
+function stateLabel(transfer: Transfer, t: (key: any) => string): string {
+  if (transfer.waiting) return t('graph.fs.transfer.waiting')
+  if (transfer.status === 'queued') return t('graph.fs.transfer.queued')
+  if (transfer.status === 'uploading') return t('graph.fs.transfer.uploading')
+  const phase = transfer.phase
+  const phaseKeys: Record<string, string> = { queued: 'starting', resolving: 'resolving', downloading: 'downloading', crawling: 'crawling', extracting: 'extracting', placing: 'placing', done: 'finishing' }
+  return phase && phaseKeys[phase] ? t(`graph.fs.transfer.phase.${phaseKeys[phase]}`) : t('graph.fs.transfer.processing')
 }
 
 /** Fraction done (null when unknown) and the numbers beside the bar. */
 function progressOf(t: Transfer): { fraction: number | null; detail: string } {
-  if (t.status !== 'processing') {
+  if (transfer.status !== 'processing') {
     const fraction = t.totalBytes > 0 ? t.sentBytes / t.totalBytes : null
     return { fraction, detail: `${formatBytes(t.sentBytes)} / ${formatBytes(t.totalBytes)}` }
   }
@@ -79,9 +82,10 @@ function progressOf(t: Transfer): { fraction: number | null; detail: string } {
   return { fraction, detail: parts.join(' · ') }
 }
 
-function TransferRow({ t, onCancel, onDismiss, onOpen }: { t: Transfer } & Omit<TransfersPanelProps, 'transfers'>) {
-  const active = isActive(t.status)
-  const { fraction, detail } = active ? progressOf(t) : { fraction: null, detail: '' }
+function TransferRow({ t: transfer, onCancel, onDismiss, onOpen }: { t: Transfer } & Omit<TransfersPanelProps, 'transfers'>) {
+  const { t } = useI18n()
+  const active = isActive(transfer.status)
+  const { fraction, detail } = active ? progressOf(transfer) : { fraction: null, detail: '' }
   const percent = fraction === null ? null : Math.round(Math.min(Math.max(fraction, 0), 1) * 100)
 
   return (
@@ -89,22 +93,22 @@ function TransferRow({ t, onCancel, onDismiss, onOpen }: { t: Transfer } & Omit<
       <div className={styles.transferHead}>
         <KindIcon kind={t.kind} />
         <span className={styles.transferName} title={t.name}>{t.name}</span>
-        {active && <span className={styles.transferState}>{stateLabel(t)}</span>}
+        {active && <span className={styles.transferState}>{stateLabel(transfer, t)}</span>}
         {active ? (
           <button
             className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-            onClick={() => onCancel(t)}
-            title="Cancel transfer"
-            aria-label={`Cancel ${t.name}`}
+            onClick={() => onCancel(transfer)}
+            title={t('graph.fs.transfer.cancel')}
+            aria-label={t('graph.fs.transfer.cancelNamed').replace('{name}', transfer.name)}
           >
             <XCircle size={12} />
           </button>
         ) : (
           <button
             className={styles.actionBtn}
-            onClick={() => onDismiss(t)}
-            title="Dismiss"
-            aria-label={`Dismiss ${t.name}`}
+            onClick={() => onDismiss(transfer)}
+            title={t('graph.fs.transfer.dismiss')}
+            aria-label={t('graph.fs.transfer.dismissNamed').replace('{name}', transfer.name)}
           >
             <X size={12} />
           </button>
@@ -130,23 +134,23 @@ function TransferRow({ t, onCancel, onDismiss, onOpen }: { t: Transfer } & Omit<
         </div>
       )}
 
-      {t.status === 'done' && t.savedPath && (
-        <button className={styles.transferLink} onClick={() => onOpen(t)} title={t.savedPath}>
+      {t.status === 'done' && transfer.savedPath && (
+        <button className={styles.transferLink} onClick={() => onOpen(transfer)} title={transfer.savedPath}>
           Saved as <code>{t.savedPath}</code>
         </button>
       )}
-      {t.status === 'done' && stopReasonLabel(t.stoppedBecause) && (
+      {t.status === 'done' && stopReasonLabel(transfer.stoppedBecause) && (
         <div className={styles.transferNote}>{stopReasonLabel(t.stoppedBecause)}</div>
       )}
       {t.status === 'failed' && (
         <div className={styles.transferError} role="alert">
           {t.error}
-          {needsGithubToken(t) && ' Save a GitHub Access Token that can read it below, then try again.'}
+          {needsGithubToken(transfer) && ` ${t('graph.fs.transfer.githubTokenHint')}`}
         </div>
       )}
       {t.status === 'failed' && needsGithubToken(t) && <GithubTokenFix />}
       {t.status === 'cancelled' && (
-        <div className={styles.transferNote}>{t.cancelReason ? `Cancelled: ${t.cancelReason}` : 'Cancelled'}</div>
+        <div className={styles.transferNote}>{t.cancelReason ? `${t('graph.fs.transfer.cancelled')}: ${transfer.cancelReason}` : t('graph.fs.transfer.cancelled')}</div>
       )}
     </li>
   )
@@ -155,9 +159,9 @@ function TransferRow({ t, onCancel, onDismiss, onOpen }: { t: Transfer } & Omit<
 export function TransfersPanel({ transfers, onCancel, onDismiss, onOpen }: TransfersPanelProps) {
   if (transfers.length === 0) return null
   return (
-    <ul className={styles.transferList} aria-label="Transfers">
+    <ul className={styles.transferList} aria-label={t('graph.fs.transfer.transfers')}>
       {transfers.map((t) => (
-        <TransferRow key={t.id} t={t} onCancel={onCancel} onDismiss={onDismiss} onOpen={onOpen} />
+        <TransferRow key={transfer.id} t={transfer} onCancel={onCancel} onDismiss={onDismiss} onOpen={onOpen} />
       ))}
     </ul>
   )
