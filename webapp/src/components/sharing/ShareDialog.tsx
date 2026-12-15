@@ -6,6 +6,7 @@ import { IdentityLabel } from '@/components/auth/IdentityLabel'
 import { ForbiddenNotice, forbiddenPermission } from '@/components/auth/ForbiddenNotice'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { useOptionalAuth } from '@/providers/AuthProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ApiError, errorMessage, fetchJson, toApiError } from '@/lib/apiError'
 import type { ShareGrantable, ShareView } from '@/lib/authz/projectShares'
 import { AccessPicker, choiceOf, termsOf, type AccessChoice } from './AccessPicker'
@@ -91,6 +92,7 @@ function passwordAskText(consent: boolean, exploit: boolean, verb: 'share' | 'sa
  */
 export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const auth = useOptionalAuth()
+  const { t, locale } = useI18n()
   const { alertError, dangerConfirm } = useAlertModal()
   const user = auth?.user ?? null
   const actingAs = user?.actingAs ?? null
@@ -115,7 +117,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const load = useCallback(async () => {
     try {
       const answer = await fetchJson<{ collaborators: ShareView[]; grantable?: ShareGrantable | null }>(
-        `${base}/collaborators`, undefined, "Could not list the project's shares",
+        `${base}/collaborators`, undefined, "t('sharing.dialog.listShares')",
       )
       setList({ kind: 'ready', shares: answer.collaborators, grantable: answer.grantable ?? null })
     } catch (err) {
@@ -140,7 +142,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const giveConsent = async (password: string) => {
     await fetchJson(`${base}/access-policy`, {
       method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ownerCredentialConsent: true, stepUpPassword: password }),
-    }, 'Could not record your consent')
+    }, 't('sharing.dialog.recordConsent')')
     setList(prev => (prev.kind === 'ready' && prev.grantable ? { ...prev, grantable: { ...prev.grantable, ownerConsent: true } } : prev))
   }
 
@@ -161,7 +163,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       }
     }
     let failure: unknown = null
-    const ok = await askPassword(passwordAskText(consent, exploit, verb), async (password) => {
+    const ok = await askPassword(passwordAskText(consent, exploit, verb, t), async (password) => {
       if (consent) await giveConsent(password)
       try {
         await send(exploit ? password : undefined)
@@ -194,14 +196,14 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       const outcome = await withPassword(terms, 'share', async (password) => {
         const { collaborator } = await fetchJson<{ collaborator: ShareView }>(`${base}/collaborators`, {
           method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(password ? { ...body, stepUpPassword: password } : body),
-        }, 'Could not share the project')
+        }, 't('sharing.dialog.shareFailed')')
         setConfirmed(collaborator)
         setEmail('')
         setNote('')
         setEndsOn('')
         void load()
       })
-      if (outcome === 'cancelled') setGrantError('Not shared: the password was not confirmed.')
+      if (outcome === 'cancelled') setGrantError('t('sharing.dialog.notShared')')
       else if (outcome) setGrantError(toApiError(outcome, 'Could not share the project'))
     } finally {
       setPending(false)
@@ -212,9 +214,9 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
     const outcome = await withPassword(patch, 'save', async (password) => {
       await fetchJson(`${base}/collaborators/${encodeURIComponent(share.user.id)}`, {
         method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(password ? { ...patch, stepUpPassword: password } : patch),
-      }, 'Could not change the share')
+      }, 't('sharing.dialog.changeFailed')')
     })
-    if (outcome === 'cancelled') throw new Error('Not changed: the password was not confirmed.')
+    if (outcome === 'cancelled') throw new Error('t('sharing.dialog.notChanged')')
     if (outcome) throw outcome
     setNotice(null)
     await load()
@@ -231,7 +233,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
     try {
       await fetchJson(`${base}/access-policy`, {
         method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ownerCredentialConsent: false }),
-      }, 'Could not withdraw your consent')
+      }, 't('sharing.dialog.withdrawFailed')')
     } catch (err) {
       await alertError(errorMessage(err, 'Could not withdraw your consent'))
     } finally {
@@ -245,7 +247,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       const { socketsClosed } = await fetchJson<{ socketsClosed?: boolean }>(
         `${base}/collaborators/${encodeURIComponent(share.user.id)}`,
         { method: 'DELETE' },
-        'Could not revoke the share',
+        't('sharing.dialog.revokeFailed')',
       )
       setNotice(socketsClosed === false
         ? `${displayName(share)}'s share is revoked. The agent could not confirm that their open connections closed; they cannot open new ones.`
@@ -343,7 +345,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                     email={confirmed.user.email ?? ''}
                     accountType={confirmed.user.accountType ?? undefined}
                   />
-                  <span>{`as ${shareTermsLabel(confirmed)}${confirmed.expiresAt ? `, until ${new Date(confirmed.expiresAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}` : ''}.`}</span>
+                  <span>{`as ${shareTermsLabel(confirmed)}${confirmed.expiresAt ? `, until ${new Date(confirmed.expiresAt).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })}` : ''}.`}</span>
                 </div>
               )}
               <div className={styles.actions}>
