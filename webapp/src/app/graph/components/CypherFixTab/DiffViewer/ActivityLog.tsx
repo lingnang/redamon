@@ -318,11 +318,19 @@ function ErrorEntry({ message }: { message: string }) {
 const FINISHED_STATUSES = new Set(['completed', 'pr_created', 'no_fix'])
 
 function CompleteEntry({ status }: { status: string }) {
+  const { t } = useI18n()
   const finished = FINISHED_STATUSES.has(status)
+  const statusLabel = status === 'completed'
+    ? t('cypherfix.activity.completed')
+    : status === 'pr_created'
+      ? t('cypherfix.activity.prCreated')
+      : status === 'no_fix'
+        ? t('cypherfix.activity.noFix')
+        : status
   return (
     <div className={finished ? styles.completeEntry : styles.unfinishedEntry}>
-      {finished ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} aria-label="not finished" />}
-      CodeFix {status === 'completed' ? 'completed successfully' : status}
+      {finished ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} aria-label={t('cypherfix.activity.notFinished')} />}
+      CodeFix · {statusLabel}
     </div>
   )
 }
