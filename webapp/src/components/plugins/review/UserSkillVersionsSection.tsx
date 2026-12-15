@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useAlertModal, useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import type { UserSkillVersionsModel } from '@/lib/plugins/userSkillVersionsModel'
 import { postUserSkillsChanged } from '@/lib/userSkillsChannel'
@@ -10,11 +12,11 @@ import { errorMessage } from '@/lib/apiError'
 import { deleteChangeSet, deleteUserSkill, fetchUserSkillVersions } from './overridesClient'
 import styles from './SkillVersionsModal.module.css'
 
-const STATUS: Record<string, string> = {
-  proposed: 'pending review',
-  adopted: 'saved as a new skill',
-  rejected: 'rejected',
-  withdrawn: 'withdrawn',
+const STATUS_KEY: Record<string, MessageKey> = {
+  proposed: 'pluginVersions.statusPendingReview',
+  adopted: 'userSkillVersions.statusAdopted',
+  rejected: 'userSkillVersions.statusRejected',
+  withdrawn: 'userSkillVersions.statusWithdrawn',
 }
 
 /**
@@ -34,6 +36,7 @@ export function UserSkillVersionsSection({
   onOpenReview?: (changeSetId: string) => void
 }) {
   const { dangerConfirm } = useAlertModal()
+  const { t } = useI18n()
   const toast = useToast()
   const [model, setModel] = useState<UserSkillVersionsModel | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -42,8 +45,8 @@ export function UserSkillVersionsSection({
   const load = useCallback(() => {
     setModel(null)
     setError(null)
-    fetchUserSkillVersions(skillId, projectId).then(setModel, (e) => setError(errorMessage(e, 'Could not load the versions.')))
-  }, [skillId, projectId])
+    fetchUserSkillVersions(skillId, projectId).then(setModel, (e) => setError(errorMessage(e, t('userSkillVersions.loadFailed'))))
+  }, [skillId, projectId, t])
   useEffect(() => load(), [load])
 
   const run = async (fn: () => Promise<unknown>, ok: string) => {
@@ -52,7 +55,7 @@ export function UserSkillVersionsSection({
       await fn()
       toast.success(ok)
     } catch (e) {
-      toast.error(errorMessage(e, 'The action failed.'))
+      toast.error(errorMessage(e, t('userSkillVersions.actionFailed')))
     } finally {
       // Also after a failure part way: what was deleted before it is gone for every window.
       postUserSkillsChanged({})
@@ -62,23 +65,22 @@ export function UserSkillVersionsSection({
   }
 
   const deleteProposal = async (changeSetId: string) => {
-    if (!(await dangerConfirm('Delete this proposal? This cannot be undone.', 'Delete this proposal?', { confirmLabel: 'Delete' }))) return
-    await run(() => deleteChangeSet(changeSetId), 'Proposal deleted.')
+    if (!(await dangerConfirm(t('userSkillVersions.deleteProposalBody'), t('userSkillVersions.deleteProposalTitle'), { confirmLabel: t('pluginVersions.delete') }))) return
+    await run(() => deleteChangeSet(changeSetId), t('userSkillVersions.proposalDeleted'))
   }
 
   const deleteOlder = async () => {
     if (!model || !scopeOwnerId || model.deletable.length === 0) return
     const names = model.family.filter((m) => model.deletable.includes(m.id)).map((m) => `"${m.name}"`).join(', ')
     const ok = await dangerConfirm(
-      `Delete ${model.deletable.length} older version${model.deletable.length === 1 ? '' : 's'} (${names})? ` +
-        'The newest one, this one, and any version on in a project stay. Their proposals waiting for review are deleted too. This cannot be undone.',
-      'Delete older versions?',
-      { confirmLabel: 'Delete' },
+      t('userSkillVersions.deleteOlderBody').replace('{count}', String(model.deletable.length)).replace('{names}', names),
+      t('userSkillVersions.deleteOlderTitle'),
+      { confirmLabel: t('pluginVersions.delete') },
     )
     if (!ok) return
     await run(async () => {
       for (const id of model.deletable) await deleteUserSkill(scopeOwnerId, id)
-    }, 'Older versions deleted.')
+    }, t('userSkillVersions.olderVersionsDeleted'))
   }
 
   if (error) return <div className={styles.error} role="alert">{error}</div>
@@ -92,7 +94,7 @@ export function UserSkillVersionsSection({
   return (
     <>
       <section className={styles.scope} data-testid="user-skill-family">
-        <h3 className={styles.scopeTitle}>Versions of this skill</h3>
+        <h3 className={styles.scopeTitle}>{t('userSkillVersions.versionsTitle')}</h3>
         {model.family.map((m) => (
           <div key={m.id} className={styles.row} data-testid={`family-${m.id}`}>
             <div className={styles.rowMain}>
@@ -100,11 +102,11 @@ export function UserSkillVersionsSection({
               <div className={styles.rowText}>
                 <div className={styles.rowStatus}>
                   {m.name}
-                  {m.id === model.skill.id ? ' · this skill' : ''}
-                  {m.quarantined ? ' · quarantined' : ''}
+                  {m.id === model.skill.id ? ` · ${t('userSkillVersions.thisSkill')}` : ''}
+                  {m.quarantined ? ` · ${t('userSkillVersions.quarantined')}` : ''}
                 </div>
                 <div className={styles.rowDate}>
-                  {m.enabledInProject === true ? 'On in this project' : m.enabledProjects ? `On in ${m.enabledProjects} project${m.enabledProjects === 1 ? '' : 's'}` : 'Off everywhere'}
+                  {m.enabledInProject === true ? t('userSkillVersions.onThisProject') : m.enabledProjects ? t('userSkillVersions.onInProjects').replace('{count}', String(m.enabledProjects)) : t('userSkillVersions.offEverywhere')}
                   {' · '}{new Date(m.createdAt).toLocaleDateString()}
                 </div>
               </div>
@@ -119,15 +121,15 @@ export function UserSkillVersionsSection({
       </section>
 
       <section className={styles.scope} data-testid="user-skill-proposals">
-        <h3 className={styles.scopeTitle}>Proposals</h3>
-        {model.proposals.length === 0 && <div className={styles.empty}>No proposal for this skill yet.</div>}
+        <h3 className={styles.scopeTitle}>{t('userSkillVersions.proposalsTitle')}</h3>
+        {model.proposals.length === 0 && <div className={styles.empty}>{t('userSkillVersions.noProposal')}</div>}
         {model.proposals.map((p) => (
           <div key={p.changeSetId} className={styles.row} data-testid={`proposal-${p.changeSetId}`}>
             <div className={styles.rowMain}>
               <div className={styles.rowText}>
                 <div className={styles.rowStatus}>
                   {p.status === 'adopted' && p.adopted ? `became "${p.adopted.name}"` : (STATUS[p.status] ?? p.status)}
-                  {' · from '}{p.sourceName}
+                  {' · '}{t('userSkillVersions.from').replace('{name}', p.sourceName)}
                   <PluginBadge label={p.pluginDisplayName} />
                 </div>
                 {p.note && <div className={styles.rowNote}>{p.note}</div>}
@@ -136,10 +138,10 @@ export function UserSkillVersionsSection({
             </div>
             <div className={styles.rowActions}>
               {p.status === 'proposed' && (
-                <button type="button" className="secondaryButton" onClick={() => onOpenReview?.(p.changeSetId)}>Open review</button>
+                <button type="button" className="secondaryButton" onClick={() => onOpenReview?.(p.changeSetId)}{t('pluginVersions.openReview')}</button>
               )}
               <button type="button" className={`secondaryButton ${styles.danger}`} onClick={() => void deleteProposal(p.changeSetId)} disabled={busy}>
-                Delete
+                {t('pluginVersions.delete')}
               </button>
             </div>
           </div>
