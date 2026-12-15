@@ -108,7 +108,7 @@ describe('permission model', () => {
       reasonInactive: 'the account is {status}',
       reasonNoSetHolds: 'no set in force holds it: {sets}',
       reasonNoSetHoldsSimple: 'no set in force holds it',
-      AGENT_IN_THE_LOOP_ENABLED: 'Agent in the Loop is switched off on this instance',
+      AGENT_IN_THE_LOOP_ENABLED: 'Agent in the Loop is switched off on this instance (AGENT_IN_THE_LOOP_ENABLED)',
     }
     const set = { id: 'builtin:no-access', name: 'No access', kind: 'member' as const, via: 'dangling' as const }
     expect([
