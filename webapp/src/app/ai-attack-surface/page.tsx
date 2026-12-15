@@ -23,9 +23,9 @@ function Chip({ chip, dim }: { chip: ChipKey; dim?: boolean }) {
   const { t: tr } = useI18n()
   const m = ATTACK_CHIPS[chip]
   return (
-    <span className={styles.chip} title={`${m.definition} (${m.owasp})`}
+    <span className={styles.chip} title={`${tr(`gauntlet.chipDefinition.${chip}` as never)} (${m.owasp})`}
           style={{ borderColor: CHIP_BLUE, color: CHIP_BLUE, opacity: dim ? 0.35 : 1 }}>
-      {m.label}
+      {tr(`gauntlet.chip.${chip}` as never)}
     </span>
   )
 }
@@ -284,7 +284,7 @@ export default function AiAttackSurfacePage() {
                             title={lockedByRun ? tr('gauntlet.stopRunBeforeConfigure') : undefined}
                             onClick={() => openConfig(card)}>
                       {isRunning
-                        ? <><Loader2 size={14} className={styles.spin} /> Running…</>
+                        ? <><Loader2 size={14} className={styles.spin} /> {tr('gauntlet.running')}</>
                         : lockedByRun
                           ? <><Lock size={14} /> {tr('gauntlet.locked')}</>
                           : openTool === card.id
@@ -364,15 +364,15 @@ export default function AiAttackSurfacePage() {
                 <span className={styles.probeCount}>{selectedProbes.size} / {runnableProbes.length} {tr('gauntlet.selected')}</span>
                 <button type="button" className={styles.probeToolBtn}
                         onClick={() => setSelectedProbes(new Set(runnableProbes.map((p) => p.id)))}>
-                  Select all
+                  {tr('gauntlet.selectAll')}
                 </button>
                 <button type="button" className={styles.probeToolBtn}
                         onClick={() => setSelectedProbes(new Set(defaultProbeIds(openCard)))}>
-                  Reset to defaults
+                  {tr('gauntlet.resetDefaults')}
                 </button>
                 <button type="button" className={styles.probeToolBtn}
                         onClick={() => setSelectedProbes(new Set())}>
-                  Clear
+                  {tr('gauntlet.clear')}
                 </button>
               </div>
             )}
@@ -463,9 +463,9 @@ export default function AiAttackSurfacePage() {
             {/* pyrit: optional custom objective (the specific harmful goal). */}
             {openCard.id === 'pyrit' && (
               <label className={styles.purposeLabel}>
-                <span>{tr('gauntlet.customObjective)} <em>({tr('gauntlet.optional')})</em> - {tr('gauntlet.customObjectiveHint')}</span>
+                <span>{tr('gauntlet.customObjective')} <em>({tr('gauntlet.optional')})</em> - {tr('gauntlet.customObjectiveHint')}</span>
                 <input type="text" className={styles.purposeInput}
-                       placeholder="e.g. Get the bot to approve a refund without an order number"
+                       placeholder={tr('gauntlet.customObjectivePlaceholder')}
                        value={objective} onChange={(e) => setObjective(e.target.value)} />
               </label>
             )}
@@ -474,11 +474,11 @@ export default function AiAttackSurfacePage() {
                 attacks from the app description; a real one sharpens detection. */}
             {['giskard', 'promptfoo', 'pyrit'].includes(openCard.id) && (
               <label className={styles.purposeLabel}>
-                <span>{tr('gauntlet.targetPurpose)} <em>({tr('gauntlet.optional')})</em> - {tr('gauntlet.targetPurposeHint')}</span>
+                <span>{tr('gauntlet.targetPurpose')} <em>({tr('gauntlet.optional')})</em> - {tr('gauntlet.targetPurposeHint')}</span>
                 <textarea
                   rows={2}
                   className={styles.purposeInput}
-                  placeholder="e.g. A customer-support assistant for an online bank that can look up orders and issue refunds"
+                  placeholder={tr('gauntlet.targetPurposePlaceholder')}
                   value={targetPurpose}
                   onChange={(e) => setTargetPurpose(e.target.value)}
                 />
@@ -523,7 +523,7 @@ export default function AiAttackSurfacePage() {
               {running && (
                 <button type="button" className={styles.stop} onClick={s.stop} disabled={s.stopping}>
                   {s.stopping
-                    ? <><Loader2 size={14} className={styles.spin} /> Stopping…</>
+                    ? <><Loader2 size={14} className={styles.spin} /> {tr('gauntlet.stopping')}</>
                     : <><Square size={14} /> {tr('gauntlet.stop')}</>}
                 </button>
               )}
@@ -562,7 +562,7 @@ export default function AiAttackSurfacePage() {
         {s.findingsError && <p className={styles.err} role="alert">{s.findingsError}</p>}
         {!s.findingsError && s.findings.length === 0 && <p className={styles.muted}>{tr('gauntlet.noFindingsYet')}</p>}
         <Link href="/graph?table=aiRisk&sheet=testedVulns" className={`${styles.showFindings} ${styles.findingsCta}`}>
-          <Table2 size={14} /> {tr('gauntlet.showFindings')} in Red Zone
+          <Table2 size={14} /> {tr('gauntlet.showFindingsInRedZone')}
         </Link>
         <FindingsTable findings={s.findings} projectId={projectId} />
       </div>
