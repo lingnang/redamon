@@ -26,8 +26,7 @@ interface PluginDetailsDrawerProps {
 // failure) is not the runner's fault and is not framed as one.
 const RUNNER_DOWN = new Set(['runner_unavailable', 'runner_misconfigured', 'runner_error'])
 
-async function readLogs(pluginId: string): Promise<{ lines: string[] } | { unavailable: ApiError }> {
-  const fallback = 'The log could not be read'
+async function readLogs(pluginId: string, fallback: string): Promise<{ lines: string[] } | { unavailable: ApiError }> {
   let res: Response
   try {
     res = await fetch(`/api/plugins/${pluginId}/logs?lines=${LOG_LINES}`, { cache: 'no-store' })
@@ -39,7 +38,7 @@ async function readLogs(pluginId: string): Promise<{ lines: string[] } | { unava
   return { lines: Array.isArray(body?.lines) ? (body.lines as string[]) : [] }
 }
 
-const n = (x: number) => x.toLocaleString('en-US')
+const n = (x: number) => x.toLocaleString(undefined)
 const mb = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`
 
 /**
@@ -57,7 +56,7 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
   })
   const logs = useQuery<{ lines: string[] } | { unavailable: ApiError }>({
     queryKey: ['plugins', 'logs', pluginId],
-    queryFn: () => readLogs(pluginId),
+    queryFn: () => readLogs(pluginId, t('plugins.logReadFailed')),
     enabled: isOpen,
   })
   const allowlists = useRbacFlags()?.governance === true
@@ -69,7 +68,7 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
     try {
       await downloadPluginExport(pluginId)
     } catch (e) {
-      setExportError(errorMessage(e, 'The export could not be downloaded'))
+      setExportError(errorMessage(e, t('plugins.exportDownloadFailed')))
     } finally {
       setExporting(false)
     }
@@ -128,7 +127,7 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
           <section data-testid="plugin-data">
             <h4>{t('plugins.data')}</h4>
             <p>
-              {n(admin.data.rows)} of {n(admin.data.maxRows)} rows · {mb(admin.data.bytes)} / {mb(admin.data.maxBytes)}
+              {t('plugins.dataRows').replace('{used}', n(admin.data.rows)).replace('{maximum}', n(admin.data.maxRows))} · {mb(admin.data.bytes)} / {mb(admin.data.maxBytes)}
             </p>
           </section>
           <section data-testid="plugin-overrides">
@@ -137,7 +136,7 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
               {admin.activeVersions === 0
                 ? t('plugins.none')
                 : admin.dormantVersions > 0
-                  ? `${admin.dormantVersions} approved skill version${admin.dormantVersions === 1 ? '' : 's'}, not applied while the plugin is ${d?.plugin.state.replace('_', ' ')}.`
+                  ? t('plugins.dormantVersions').replace('{count}', String(admin.dormantVersions)).replace('{state}', d?.plugin.state.replace('_', ' ') ?? '')
                   : `${admin.activeVersions} ${t('plugins.applied')}`}
             </p>
           </section>
@@ -168,9 +167,9 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
             ) : rollback && !rollback.possible ? (
               <p className={styles.notice}>
                 {rollback.reason === 'no_down_migration'
-                  ? `Version ${installed?.version} moved the data and ships no way back${rollback.missing?.length ? ` (${rollback.missing.join(', ')})` : ''}.`
+                  ? t('plugins.rollbackNoDownMigration').replace('{version}', installed?.version ?? '').replace('{missing}', rollback.missing?.length ? ` (${rollback.missing.join(', ')})` : '')
                   : rollback.reason === 'platform_incompatible'
-                    ? `Version ${installed?.previousVersion} needs a different RedAmon (platform ${rollback.platform ?? 'range'}).`
+                    ? t('plugins.rollbackPlatformIncompatible').replace('{version}', installed?.previousVersion ?? '').replace('{platform}', rollback.platform ?? t('plugins.platformRange'))
                     : 'No previous version on disk to roll back to.'}
               </p>
             ) : null}
