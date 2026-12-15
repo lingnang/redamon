@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, Pin, PinOff, Trash2, Pencil, Play, Save, Check, X } from 'lucide-react'
 import { Modal, useAlertModal, useToast, WikiInfoButton } from '@/components/ui'
 import type { ReconStatus } from '@/lib/recon-types'
@@ -28,18 +29,18 @@ interface VersionManagerProps {
 }
 
 /** What a running/paused recon means for the row that is the live graph. */
-function liveScanBadge(status: ReconStatus | undefined): { text: string; busy: boolean } | null {
+function liveScanBadge(status: ReconStatus | undefined, t: (key: any) => string): { text: string; busy: boolean } | null {
   switch (status) {
     case 'starting':
-      return { text: 'Starting', busy: true }
+      return { text: t('graph.versions.starting'), busy: true }
     case 'running':
-      return { text: 'Running', busy: true }
+      return { text: t('graph.versions.running'), busy: true }
     case 'pausing':
-      return { text: 'Pausing', busy: false }
+      return { text: t('graph.versions.pausing'), busy: false }
     case 'paused':
-      return { text: 'Paused', busy: false }
+      return { text: t('graph.versions.paused'), busy: false }
     case 'stopping':
-      return { text: 'Stopping', busy: false }
+      return { text: t('graph.versions.stopping'), busy: false }
     default:
       return null
   }
@@ -84,11 +85,12 @@ export function VersionManager({
   onSelectVersion,
   liveScanStatus,
 }: VersionManagerProps) {
+  const { t } = useI18n()
   // Save, activate, rename and pin ask scan:versions; delete scan:versions_delete (route manifest). A
   // read share views versions only (step 4.11): the rest says whose read access it is.
   const versionsRefusal = useRefusal('scan:versions', projectId)?.text ?? null
   const deleteRefusal = useRefusal('scan:versions_delete', projectId)?.text ?? null
-  const liveBadge = liveScanBadge(liveScanStatus)
+  const liveBadge = liveScanBadge(liveScanStatus, t)
   const { alertError, dangerConfirm } = useAlertModal()
   const toast = useToast()
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -137,7 +139,7 @@ export function VersionManager({
       const ok = await call(
         `/api/projects/${projectId}/versions/${v.id}`,
         { method: 'PATCH', body: JSON.stringify({ label }) },
-        'Could not rename the version'
+        t('graph.versions.renameFailed')
       )
       if (ok) onChanged()
     } finally {
@@ -151,7 +153,7 @@ export function VersionManager({
       const ok = await call(
         `/api/projects/${projectId}/versions/${v.id}`,
         { method: 'PATCH', body: JSON.stringify({ pinned: !v.pinned }) },
-        'Could not update the version'
+        t('graph.versions.updateFailed')
       )
       if (ok) onChanged()
     } finally {
@@ -161,8 +163,8 @@ export function VersionManager({
 
   const remove = async (v: ScanVersionSummary) => {
     const confirmed = await dangerConfirm(
-      `Delete “${v.label}”? Its saved snapshot (${formatBytes(v.snapshotBytes)}) is removed permanently and cannot be recovered.`,
-      'Delete version'
+      t('graph.versions.deleteConfirm').replace('{label}', v.label).replace('{size}', formatBytes(v.snapshotBytes)),
+      t('graph.versions.deleteVersion')
     )
     if (!confirmed) return
     setBusyId(v.id)
@@ -170,11 +172,11 @@ export function VersionManager({
       const ok = await call(
         `/api/projects/${projectId}/versions/${v.id}`,
         { method: 'DELETE' },
-        'Could not delete the version'
+        t('graph.versions.deleteFailed')
       )
       if (ok) {
         if (selectedVersionId === v.id) onSelectVersion(null)
-        toast.info('Version deleted')
+        toast.info(t('graph.versions.deleted'))
         onChanged()
       }
     } finally {
@@ -184,10 +186,8 @@ export function VersionManager({
 
   const activate = async (v: ScanVersionSummary) => {
     const confirmed = await dangerConfirm(
-      `This will save the current graph as a version and load “${v.label}” as the working graph the agent uses. ` +
-      'Only the recon graph is swapped - GVM/secret scan output, remediations, reports and captured traffic stay ' +
-      'project-level and still reflect the latest scan.',
-      'Activate version'
+      t('graph.versions.activateConfirm').replace('{label}', v.label),
+      t('graph.versions.activateVersion')
     )
     if (!confirmed) return
     setBusyId(v.id)
@@ -195,9 +195,8 @@ export function VersionManager({
       const ok = await call(
         `/api/projects/${projectId}/versions/${v.id}/activate`,
         { method: 'POST', body: '{}' },
-        'Could not activate the version',
-        'No answer came back, so the activation may still be running or may already have finished. ' +
-          'Check the list, refreshed now, before activating again.',
+        t('graph.versions.activateFailed'),
+        t('graph.versions.activateUnknown'),
       )
       if (ok) {
         // The activation's hold moved the project row's version: the page's summary is read again now,
@@ -219,10 +218,10 @@ export function VersionManager({
       const ok = await call(
         `/api/projects/${projectId}/versions`,
         { method: 'POST', body: '{}' },
-        'Could not save the current graph as a version'
+        t('graph.versions.saveFailed')
       )
       if (ok) {
-        toast.info('Current graph saved as a version')
+        toast.info(t('graph.versions.saved'))
         onChanged()
       }
     } finally {
@@ -234,25 +233,24 @@ export function VersionManager({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Scan versions"
+      title={t('graph.versions.scanVersions')}
       size="full"
       className={styles.modal}
-      headerActions={<WikiInfoButton target="VersionManager" title="Open the Version Manager wiki page" />}
+      headerActions={<WikiInfoButton target="VersionManager" title={t('graph.versions.openManagerWiki')} />}
     >
       <div className={styles.content}>
         <div className={styles.intro}>
           <p>
-            Each version is a point-in-time snapshot of this project&apos;s recon graph.
-            <strong> View</strong> renders a snapshot read-only; <strong>Activate</strong> makes it the live
-            graph the agent, RedZone analytics and partial recon work on.
+            {t('graph.versions.introSnapshot')}
+            {t('graph.versions.introViewActivate')}
             <span className={styles.agentNote} data-testid="agent-findings-kept">
-              {' '}Agent findings are kept across versions: a snapshot never holds them, and activating one re-attaches them to its graph.
+              {' '}{t('graph.versions.agentFindingsKept')}
             </span>
           </p>
           <button className={styles.saveCurrent} onClick={saveCurrent} disabled={savingCurrent || !!versionsRefusal}
             title={versionsRefusal ?? undefined}>
             {savingCurrent ? <Loader2 size={13} className={styles.spinner} /> : <Save size={13} />}
-            <span>Save current graph as a version</span>
+            <span>{t('graph.versions.saveCurrent')}</span>
           </button>
         </div>
 
@@ -261,12 +259,12 @@ export function VersionManager({
             <thead>
               <tr>
                 <th>#</th>
-                <th>Label</th>
-                <th className={styles.num}>Nodes</th>
-                <th className={styles.num}>Snapshot</th>
-                <th>Created</th>
-                <th>State</th>
-                <th className={styles.actionsCol}>Actions</th>
+                <th>{t('graph.versions.label')}</th>
+                <th className={styles.num}>{t('graph.versions.nodes')}</th>
+                <th className={styles.num}>{t('graph.versions.snapshot')}</th>
+                <th>{t('graph.versions.created')}</th>
+                <th>{t('graph.versions.state')}</th>
+                <th className={styles.actionsCol}>{t('graph.versions.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -290,10 +288,10 @@ export function VersionManager({
                               if (e.key === 'Escape') setEditingId(null)
                             }}
                           />
-                          <button className={styles.iconBtn} title="Save" onClick={() => commitRename(v)}>
+                          <button className={styles.iconBtn} title={t('graph.versions.save')} onClick={() => commitRename(v)}>
                             <Check size={13} />
                           </button>
-                          <button className={styles.iconBtn} title="Cancel" onClick={() => setEditingId(null)}>
+                          <button className={styles.iconBtn} title={t('graph.versions.cancel')} onClick={() => setEditingId(null)}>
                             <X size={13} />
                           </button>
                         </span>
@@ -306,7 +304,7 @@ export function VersionManager({
                     </td>
                     <td className={styles.num}>{v.nodeCount?.toLocaleString() ?? '-'}</td>
                     <td className={`${styles.num} ${styles.muted}`}>
-                      {v.isCurrent ? 'live' : formatBytes(v.snapshotBytes)}
+                      {v.isCurrent ? t('graph.versions.live') : formatBytes(v.snapshotBytes)}
                     </td>
                     <td><UpdatedAtCell value={v.createdAt} /></td>
                     <td>
@@ -319,17 +317,17 @@ export function VersionManager({
                           {liveBadge.text}
                         </span>
                       )}
-                      {v.isCurrent && <span className={styles.activeBadge}>Active</span>}
-                      {v.pinned && <span className={styles.pinBadge}>Pinned</span>}
+                      {v.isCurrent && <span className={styles.activeBadge}>{t('graph.versions.active')}</span>}
+                      {v.pinned && <span className={styles.pinBadge}>{t('graph.versions.pinned')}</span>}
                       {!v.isCurrent && !v.activatable && (
-                        <span className={styles.warnBadge} title="No stored snapshot - this version cannot be activated">
-                          No snapshot
+                        <span className={styles.warnBadge} title={t('graph.versions.noStoredSnapshot')}>
+                          {t('graph.versions.noSnapshot')}
                         </span>
                       )}
                       {typeof v.degradedSources === 'number' && v.degradedSources > 0 && (
                         <span className={styles.warnBadge}
-                          title="Some finding sources could not be fully re-checked when this version was scanned">
-                          partial — {v.degradedSources} source{v.degradedSources === 1 ? '' : 's'} skipped
+                          title={t('graph.versions.degradedHint')}>
+                          {t('graph.versions.partialSources').replace('{count}', String(v.degradedSources))}
                         </span>
                       )}
                     </td>
@@ -339,7 +337,7 @@ export function VersionManager({
                           className={styles.actionBtn}
                           onClick={() => onSelectVersion(v.isCurrent ? null : v.id)}
                           disabled={busy || (!v.isCurrent && !v.activatable)}
-                          title={!v.isCurrent && !v.activatable ? 'No stored snapshot to view' : 'View this version (read-only)'}
+                          title={!v.isCurrent && !v.activatable ? t('graph.versions.noSnapshotToView') : t('graph.versions.viewReadOnly')}
                         >
                           View
                         </button>
@@ -349,31 +347,31 @@ export function VersionManager({
                           disabled={busy || v.isCurrent || !v.activatable || !!versionsRefusal}
                           title={
                             versionsRefusal ? versionsRefusal
-                              : v.isCurrent ? 'Already the active version'
-                              : !v.activatable ? 'This version has no stored snapshot, so it cannot be activated'
-                              : 'Make this the live graph'
+                              : v.isCurrent ? t('graph.versions.alreadyActive')
+                              : !v.activatable ? t('graph.versions.cannotActivateNoSnapshot')
+                              : t('graph.versions.makeLive')
                           }
                         >
                           {busy ? <Loader2 size={12} className={styles.spinner} /> : <Play size={12} />}
-                          <span>Activate</span>
+                          <span>{t('graph.versions.activate')}</span>
                         </button>
                         <button
                           className={styles.actionBtn}
                           onClick={() => startRename(v)}
                           disabled={busy || !!versionsRefusal}
-                          title={versionsRefusal ?? 'Rename'}
+                          title={versionsRefusal ?? t('graph.versions.rename')}
                         >
                           <Pencil size={12} />
-                          <span>Rename</span>
+                          <span>{t('graph.versions.rename')}</span>
                         </button>
                         <button
                           className={styles.actionBtn}
                           onClick={() => togglePin(v)}
                           disabled={busy || !!versionsRefusal}
-                          title={versionsRefusal ? versionsRefusal : v.pinned ? 'Unpin (allow automatic cleanup)' : 'Pin (protect from automatic cleanup)'}
+                          title={versionsRefusal ? versionsRefusal : v.pinned ? t('graph.versions.unpinHint') : t('graph.versions.pinHint')}
                         >
                           {v.pinned ? <PinOff size={12} /> : <Pin size={12} />}
-                          <span>{v.pinned ? 'Unpin' : 'Pin'}</span>
+                          <span>{v.pinned ? t('graph.versions.unpin') : t('graph.versions.pin')}</span>
                         </button>
                         <button
                           className={`${styles.actionBtn} ${styles.dangerBtn}`}
@@ -381,13 +379,13 @@ export function VersionManager({
                           disabled={busy || v.isCurrent || v.pinned || !!deleteRefusal}
                           title={
                             deleteRefusal ? deleteRefusal
-                              : v.isCurrent ? 'The current version is the live graph and cannot be deleted'
-                              : v.pinned ? 'Unpin it first'
-                              : 'Delete this version and its snapshot'
+                              : v.isCurrent ? t('graph.versions.currentCannotDelete')
+                              : v.pinned ? t('graph.versions.unpinFirst')
+                              : t('graph.versions.deleteVersionHint')
                           }
                         >
                           <Trash2 size={12} />
-                          <span>Delete</span>
+                          <span>{t('graph.versions.delete')}</span>
                         </button>
                       </div>
                     </td>
