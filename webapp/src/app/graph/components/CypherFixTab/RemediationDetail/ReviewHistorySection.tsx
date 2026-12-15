@@ -81,8 +81,6 @@ export const ReviewHistorySection = memo(function ReviewHistorySection({ remedia
   const omitted = files.reduce((sum, file) => sum + (file.omittedBlocks ?? 0), 0)
   const proposed = blocks.length + omitted
   const count = (status: FileChangeBlockStatus) => blocks.filter((b) => b.status === status).length
-  const fileWord = files.length === 1 ? 'file' : 'files'
-  const blockWord = proposed === 1 ? 'block' : 'blocks'
 
   return (
     <div className={styles.section}>
@@ -93,9 +91,7 @@ export const ReviewHistorySection = memo(function ReviewHistorySection({ remedia
       <p className={styles.historySummary}>
         {t('cypherfix.reviewSummary')
           .replace('{proposed}', String(proposed))
-          .replace('{blocks}', blockWord)
           .replace('{files}', String(files.length))
-          .replace('{fileWord}', fileWord)
           .replace('{accepted}', String(count('accepted')))
           .replace('{rejected}', String(count('rejected')))
           .replace('{pending}', String(count('pending')))}
