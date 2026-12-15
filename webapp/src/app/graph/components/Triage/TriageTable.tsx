@@ -51,6 +51,7 @@ import { projectKeys, queryClass } from '@/lib/queryKeys'
 import { TABLE_READ } from '../RedZoneTables/tableCache'
 import { useRefreshInsights } from '@/app/insights/hooks/useInsights'
 import { useRefusal } from '@/hooks/useRefusal'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './TriageTable.module.css'
 
 const BOARD_LOAD_FAILED = 'The Priority Board could not be loaded'
@@ -158,7 +159,7 @@ const FACET_OF: Record<FilterParam, keyof Facets> = {
 type BoardRow = TriageFinding & { found_by?: string; agent_proven?: boolean | null }
 
 /**
- * The RedAmon agent's own finding, not a scanner's. "Found by the agent" on the
+ * The RedAmon agent's own finding, not a scanner's. "{t('triage.table.foundByAgent')}" on the
  * board, never just "agent": a recon lead waiting for the agent to confirm it
  * is a different thing ("Lead for the agent"). `source` covers an agent older
  * than the `found_by` column.
@@ -247,14 +248,15 @@ const SECTION_COUNT_CLASS: Record<number, string> = {
  *  because there is no toolbar to share.
  */
 function SectionHead({ sectionKey, count }: { sectionKey: number; count: number }) {
+  const { t } = useI18n()
   const tint = styles[SECTION_COUNT_CLASS[sectionKey] ?? ''] ?? ''
   return (
     <div className={styles.sectionHead}>
       <h3 className={styles.sectionHeading}>
-        {SECTION_TITLES[sectionKey]}
+        {t(`triage.table.section.${sectionKey}.title`)}
         <span className={`${styles.sectionCount} ${tint}`}>{count}</span>
       </h3>
-      <p className={styles.sectionBlurb}>{SECTION_BLURBS[sectionKey]}</p>
+      <p className={styles.sectionBlurb}>{t(`triage.table.section.${sectionKey}.description`)}</p>
     </div>
   )
 }
@@ -310,6 +312,7 @@ function matchesQuery(f: TriageFinding, q: string): boolean {
 }
 
 export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplied, openChat }: TriageTableProps) {
+  const { t } = useI18n()
   // A read share reads the board and changes nothing on it (step 4.11): each row action says why.
   const verdictRefusal = useRefusal('triage:verdict', projectId)?.text ?? null
   const muteRefusal = useRefusal('triage:mute', projectId)?.text ?? null
@@ -689,8 +692,8 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
   // the board does not list (see the effect above), so it would flash and go.
   const openFinding = useCallback((target: DetailTarget, hint?: OpenHint) => {
     if (findings.some(f => f.id === target.id && f.label === target.label)) setSelected(target)
-    else if (hint?.muted) toast.info('That finding is muted, so it is off the board. Unmute it in Muted nodes to open it.')
-    else toast.info('That finding is not in this view of the board. Clear the filter to open it.')
+    else if (hint?.muted) toast.info(t('triage.table.findingMutedHint'))
+    else toast.info(t('triage.table.findingFilteredHint'))
   }, [findings, toast])
 
   const dropSelected = useCallback(() => {
@@ -715,13 +718,13 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
   }
 
   if (!projectId) {
-    return <div className={styles.empty}>Select a project to rank its findings.</div>
+    return <div className={styles.empty}>{t('triage.table.selectProject')}</div>
   }
 
   if (board.isLoading) {
     return (
       <div className={styles.empty}>
-        <Loader2 className={styles.spin} size={18} /> Loading findings...
+        <Loader2 className={styles.spin} size={18} /> {t('triage.table.loadingFindings')}
       </div>
     )
   }
@@ -730,9 +733,9 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
     return (
       <div className={styles.error}>
         <p>{error}</p>
-        <button className={styles.button} onClick={() => void load()}>Retry</button>
+        <button className={styles.button} onClick={() => void load()}>{t('triage.table.retry')}</button>
         {boardFilter && (
-          <button className={styles.button} onClick={() => setBoardFilter(null)}>Clear the filter</button>
+          <button className={styles.button} onClick={() => setBoardFilter(null)}>{t('triage.table.clearFilter')}</button>
         )}
       </div>
     )
@@ -748,16 +751,16 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
           />
         )}
         <div className={styles.filters}>
-          {loading && <Loader2 className={styles.spin} size={14} aria-label="Loading" />}
+          {loading && <Loader2 className={styles.spin} size={14} aria-label={t('triage.table.loading')} />}
           <select
             className={`${styles.filterSelect} ${boardFilter ? styles.filterSelectActive : ''}`}
-            aria-label="Decided by"
+            aria-label={t('triage.table.decidedBy')}
             value={filterValue}
             onChange={e => onFilterChange(e.target.value)}
-            title="Filter the whole board by who decided, reviewed or found each finding"
+            title={t('triage.table.filterWholeBoard')}
           >
             <option value="">
-              Decided by: anyone{typeof facets?.total === 'number' ? ` (${facets.total})` : ''}
+              {t('triage.table.decidedByAnyone')}{typeof facets?.total === 'number' ? ` (${facets.total})` : ''}
             </option>
             {FILTER_GROUPS.map(group => (
               <optgroup key={group.label} label={group.label}>
@@ -771,13 +774,12 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
           </select>
           <select
             className={`${styles.filterSelect} ${dispositionFilter !== 'all' ? styles.filterSelectActive : ''}`}
-            aria-label="Disposition"
+            aria-label={t('triage.table.disposition')}
             value={dispositionFilter === 'all' ? '' : dispositionFilter}
             onChange={e => setDispositionFilter((e.target.value || 'all') as Disposition | 'all')}
-            title={'Filter by whether a finding can go in a report. Applies to the findings ' +
-              'loaded here, like the tier chips.'}
+            title={t('triage.table.filterDisposition')}
           >
-            <option value="">Disposition: any ({findings.length})</option>
+            <option value="">{t('triage.table.dispositionAny')} ({findings.length})</option>
             {DISPOSITIONS.map(d => (
               <option key={d} value={d}>{DISPOSITION_LABELS[d]} ({dispositionCounts[d] ?? 0})</option>
             ))}
@@ -786,9 +788,9 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
             <button
               className={`${styles.chip} ${styles.chipActive}`}
               onClick={() => setQueryFilter(null)}
-              title="Remove the search a link applied"
+              title={t('triage.table.removeSearchFilter')}
             >
-              Search: {queryFilter} <X size={11} />
+              {t('triage.table.searchLabel')}: {queryFilter} <X size={11} />
             </button>
           )}
           <button
@@ -803,7 +805,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
               className={`${styles.chip} ${styles[`tier${tier}`] ?? ''} ${
                 tierFilter === tier ? styles.chipActive : ''}`}
               onClick={() => setTierFilter(tier)}
-              title="Ranked findings in this tier"
+              title={t('triage.table.rankedInTier')}
             >
               {TIER_LABELS[tier]} ({counts[tier] ?? 0})
             </button>
@@ -821,7 +823,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
             disabled={!userId || showProgress}
           />
           {onViewMuted && (
-            <button className={styles.button} onClick={onViewMuted} title="Open Muted Nodes">
+            <button className={styles.button} onClick={onViewMuted} title={t('triage.table.openMutedNodes')}>
               <EyeOff size={14} /> Muted
             </button>
           )}
@@ -832,9 +834,9 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
         {backgroundRun && (
           <TriageRunBanner
             projectId={projectId}
-            label="Priority Board running"
+            label={t('triage.table.priorityBoardRunning')}
             phase={triage.currentPhase}
-            hint="The board updates when it publishes; you can leave this page"
+            hint={t('triage.table.boardUpdatesWhenPublished')}
             notice={triage.notice}
             onDetails={() => setShowProgress(true)}
             onStop={triage.stopTriage}
@@ -843,8 +845,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
 
         {truncated && (
           <div className={styles.truncationNotice} role="status">
-            Showing the {findings.length} highest-ranked findings of {total}. Mute or resolve
-            some, or narrow with Decided by, to see the rest.
+            {t('triage.table.truncatedNotice').replace('{shown}', String(findings.length)).replace('{total}', String(total))}
           </div>
         )}
 
@@ -853,17 +854,17 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
         {agentUntriaged > 0 && triage.status !== 'running' && (
           <div className={styles.agentNotice} role="status">
             {agentUntriaged === 1
-              ? '1 agent finding arrived since the last triage run.'
-              : `${agentUntriaged} agent findings arrived since the last triage run.`}{' '}
-            Run triage to rank {agentUntriaged === 1 ? 'it' : 'them'}.
+              ? t('triage.table.oneAgentFindingArrived')
+              : t('triage.table.agentFindingsArrived').replace('{count}', String(agentUntriaged))}{' '}
+            {t('triage.table.runTriageToRankThem')}
           </div>
         )}
 
         {visible.length === 0 ? (
           <div className={styles.empty}>
             {findings.length === 0 && !boardFilter
-              ? 'No findings in scope yet. Run a scan, then run triage to see what matters most.'
-              : 'No findings match this filter.'}
+              ? t('triage.table.noFindingsInScope')
+              : t('triage.table.noFindingsMatch')}
           </div>
         ) : (
           sections.map((section, sectionIndex) => (
@@ -877,14 +878,14 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                     <tr>
                       <NodeIdTh />
                       <th>#</th>
-                      <th>Finding</th>
-                      <th>Type</th>
-                      <th>Disposition</th>
-                      <th>Score</th>
-                      <th>Decided by</th>
-                      <th>Signals</th>
-                      <th>Where</th>
-                      <th>Why</th>
+                      <th>{t('triage.table.finding')}</th>
+                      <th>{t('triage.table.type')}</th>
+                      <th>{t('triage.table.disposition')}</th>
+                      <th>{t('triage.table.score')}</th>
+                      <th>{t('triage.table.decidedBy')}</th>
+                      <th>{t('triage.table.signals')}</th>
+                      <th>{t('triage.table.where')}</th>
+                      <th>{t('triage.table.why')}</th>
                       <th />
                     </tr>
                   </thead>
@@ -922,7 +923,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                               type="button"
                               className={styles.nameButton}
                               onClick={e => { e.stopPropagation(); openDetail(f) }}
-                              title="Why it ranks here"
+                              title={t('triage.table.whyRanksHere')}
                             >
                               {f.name || f.id}
                             </button>
@@ -941,7 +942,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                             {agentDemonstrated(f) && (
                               <span
                                 className={styles.demonstratedChip}
-                                title="The agent demonstrated it (an exploit or access it achieved), so it counts as proven."
+                                title={t('triage.table.agentDemonstratedTitle')}
                               >
                                 Demonstrated
                               </span>
@@ -987,7 +988,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                 {factors ? (
                                   <FactorLine factors={factors} base={baseFactors} />
                                 ) : (
-                                  <span className={styles.factorLine}>math only</span>
+                                  <span className={styles.factorLine}>{t('triage.table.mathOnly')}</span>
                                 )}
                               </>
                             )}
@@ -1013,12 +1014,12 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                 </span>
                               )}
                               {review?.stale && (
-                                <span className={styles.staleTag} title={review.title}>out of date</span>
+                                <span className={styles.staleTag} title={review.title}>{t('triage.table.outOfDate')}</span>
                               )}
                               {!decision && !review && (
                                 <span
                                   className={styles.verdictChip}
-                                  title="No review and no decision: the rules alone rank it."
+                                  title={t('triage.table.rulesOnlyTitle')}
                                 >
                                   Rules only
                                 </span>
@@ -1054,8 +1055,8 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                               disabled={busy || !!verdictRefusal || (decided && f.triage_status === 'confirmed')}
                               onClick={() => void rowVerdict(f, 'confirmed')}
                               title={verdictRefusal ? verdictRefusal : decided && f.triage_status === 'confirmed'
-                                ? 'Already marked real'
-                                : 'Mark this real. It counts as 100% real and no run changes it.'}
+                                ? t('triage.table.alreadyMarkedReal')
+                                : t('triage.table.markRealTitle')}
                             >
                               <Check size={13} /> Real
                             </button>
@@ -1064,8 +1065,8 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                               disabled={busy || !!verdictRefusal || (decided && f.triage_status === 'likely_noise')}
                               onClick={() => void rowVerdict(f, 'likely_noise')}
                               title={verdictRefusal ? verdictRefusal : decided && f.triage_status === 'likely_noise'
-                                ? 'Already marked a false positive'
-                                : 'Mark this a false positive. It is not muted.'}
+                                ? t('triage.table.alreadyFalsePositive')
+                                : t('triage.table.falsePositiveTitle')}
                             >
                               <X size={13} /> False
                             </button>
@@ -1074,9 +1075,9 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
                                 className={styles.verdictButton}
                                 disabled={busy || !!verdictRefusal}
                                 onClick={() => void rowVerdict(f, 'unreviewed')}
-                                title={verdictRefusal ?? 'Remove your decision; the rules and any review rank it again.'}
+                                title={verdictRefusal ?? t('triage.table.resetTitle')}
                               >
-                                <RotateCcw size={13} /> Reset
+                                <RotateCcw size={13} /> {t('triage.table.reset')}
                               </button>
                             )}
                             <MultiMuteButton
@@ -1133,7 +1134,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
 
       <TriageProgress
         isVisible={showProgress}
-        title="Priority Board"
+        title={t('triage.table.priorityBoard')}
         phase={triage.currentPhase}
         progress={triage.progress}
         findings={triage.findings}
