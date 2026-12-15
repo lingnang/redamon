@@ -31,7 +31,7 @@ export function DecisionBrief({ s, sourceUnreachable }: { s: InsightsSummary; so
   }
   if (!s.triaged) {
     return (
-      <div className={cx('brief', 'calm')} role="region" aria-label="Decision brief">
+      <div className={cx('brief', 'calm')} role="region" aria-label={t('insights.decisionBrief')}>
         <h2>{t('insights.notTriaged')}</h2>
         <p>
           {t('insights.notTriagedNote').replace('{count}', fmt(s.total))} <b>{t('insights.zeroNotClear')}</b>
@@ -67,7 +67,7 @@ export function DecisionBrief({ s, sourceUnreachable }: { s: InsightsSummary; so
           <li>{t('insights.reviewProof').replace('{count}', fmt(d.reportable))}</li>
           <li>{t('insights.closeTopGap').replace('{gap}', top?.blocker ?? 'none recorded')}</li>
           <li>{notRanked ? <>{t('insights.rerunTriage').replace('{count}', fmt(notRanked))}</> : t('insights.newScanMayAdd')}</li>
-          {sourceUnreachable && <li>Collection status could not be read: check the recon orchestrator before trusting the inventory.</li>}
+          {sourceUnreachable && <li>{t('insights.collectionUnreadable')}</li>}
           <li>{t('insights.severityCaveat')}</li>
         </ol>
       </details>
