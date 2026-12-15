@@ -11,7 +11,7 @@ import { useGuardedRouter, useNavigationGuard } from '@/context/NavigationGuardC
 import { useErrorToast } from '@/hooks/useErrorToast'
 import { isNoAnswer } from '@/lib/noAnswerRetry'
 import { StepUpModal } from '@/components/auth/StepUpModal'
-import { IdentityLabel, accountTypeFor, identityText, ACCOUNT_TYPE_LABEL } from '@/components/auth/IdentityLabel'
+import { IdentityLabel, accountTypeFor, identityText } from '@/components/auth/IdentityLabel'
 import { opensOwnPasswordDialog } from '@/components/auth/ownPasswordDialog'
 import styles from './UserSelector.module.css'
 
@@ -127,7 +127,7 @@ export function UserSelector() {
           ? t('layout.userSelector.serverError').replace('{error}', sessionError.message)
           : t('layout.userSelector.userMenu')}
         aria-label={displayType && displayUser
-          ? t('layout.userSelector.userMenuNamed').replace('{identity}', identityText({ name: displayUser.name, email: displayUser.email ?? '', accountType: displayType }))
+          ? t('layout.userSelector.userMenuNamed').replace('{identity}', identityText({ name: displayUser.name, email: displayUser.email ?? '', accountType: displayType }, t))
           : undefined}
       >
         <div className={styles.avatar}>
@@ -138,7 +138,7 @@ export function UserSelector() {
         </span>
         {displayType && (
           <span className={`${styles.roleBadge} ${displayType === 'member' ? styles.roleBadgeStandard : styles.roleBadgeAdmin}`}>
-            {ACCOUNT_TYPE_LABEL[displayType]}
+            {t(`auth.identity.${displayType}`)}
           </span>
         )}
         {!unreachable && <ChevronDown size={14} className={isOpen ? styles.iconOpen : ''} />}
