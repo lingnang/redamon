@@ -165,8 +165,8 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
                     disabled={writeDisabled || (offer.state !== 'offered' && !terms[toggle])}
                     aria-describedby={notices.length ? noticeId : undefined}
                   />
-                  <span className={styles.choiceName}>{toggleNames[t.id]}</span>
-                  <span className={styles.choiceHint}>{toggleDescriptions[t.id]}</span>
+                  <span className={styles.choiceName}>{toggleNames[toggleInfo.id]}</span>
+                  <span className={styles.choiceHint}>{toggleDescriptions[toggleInfo.id]}</span>
                 </label>
                 {notices.length > 0 && <span id={noticeId} className={styles.notice}>{notices.join(' ')}</span>}
               </li>
