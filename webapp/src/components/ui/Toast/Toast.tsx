@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom'
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react'
 import styles from './Toast.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type ToastType = 'success' | 'error' | 'warning' | 'info'
 
@@ -158,6 +159,7 @@ interface ToastItemProps {
 }
 
 function ToastItem({ toast, onRemove }: ToastItemProps) {
+  const { t } = useI18n()
   const [isExiting, setIsExiting] = useState(false)
 
   const handleClose = useCallback(() => {
@@ -209,7 +211,7 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
         type="button"
         className={styles.closeButton}
         onClick={handleClose}
-        aria-label="Dismiss"
+        aria-label={t('ui.dismiss')}
       >
         <X size={14} />
       </button>
