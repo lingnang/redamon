@@ -11,7 +11,7 @@ import { AuditDetails } from './AuditDetails'
 import { AuditRows } from './AuditRows'
 import { RetentionStatus } from './RetentionStatus'
 import {
-  GROUP_OPTIONS, TABS, TAB_FILTERS, downloadName, hasFilters, queryOf, viewFrom, type Filters, type ViewState,
+  GROUP_OPTIONS, TABS, TAB_FILTERS, downloadName, hasFilters, queryOf, viewFrom, type FilterKey, type Filters, type ViewState,
 } from './auditView'
 import { ConsoleHeader } from '../ConsoleHeader'
 import { replaceFilters, useAddressDraft, useAddressFilters } from '../consoleAddress'
@@ -116,11 +116,11 @@ export default function AdminAuditPage() {
   const filtered = hasFilters(view)
   const fields = TAB_FILTERS[view.table]
   const tabLabels = { audit: t('admin.auditTab'), act_as: t('admin.actAsTab'), fireteam: t('admin.fireteamTab') }
-  const fieldLabels = {
+  const fieldLabels: Record<FilterKey, string> = {
     actor: t('admin.actor'), onBehalfOf: t('admin.onBehalfOf'), target: t('admin.target'), targetType: t('admin.targetType'),
     project: t('admin.projectId'), action: t('admin.action'), group: t('admin.kind'), from: t('admin.from'), to: t('admin.to'),
   }
-  const fieldHints = {
+  const fieldHints: Partial<Record<FilterKey, string>> = {
     actor: t('admin.emailOrAccountId'), onBehalfOf: t('admin.accountAdminActedAs'), target: t('admin.emailOrId'),
     targetType: t('admin.targetTypeHint'), action: t('admin.actionHint'),
   }
