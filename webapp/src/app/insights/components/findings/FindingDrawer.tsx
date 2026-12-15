@@ -212,26 +212,26 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
           </section>
           {REVIEW_VERDICT_LABELS[verdict] && reviewVia !== 'none' && (
             <section className={cx('drawer-sec')}>
-              <h4>Review · {reviewVia === 'mcp' ? 'external agent over MCP' : 'built-in AI'}{f.triage_decided_by === 'review' ? ' · it set the final values' : ''}</h4>
+              <h4>{t('findingDrawer.reviewHeading').replace('{source}', reviewVia === 'mcp' ? t('findingDrawer.reviewExternalAgent') : t('findingDrawer.reviewBuiltInAI')).replace('{final}', f.triage_decided_by === 'review' ? t('findingDrawer.reviewFinalValues') : '')}</h4>
               <p className={cx('para')}>
                 <span className={cx('chip', verdict === 'real' ? 'T1' : verdict === 'doubtful' ? 'T3' : '')}>{REVIEW_VERDICT_LABELS[verdict]}</span>{' '}
                 {f.triage_ai_why}
-                {f.review_state === 'stale' && <span className={cx('faint')}> · out of date: the evidence changed since this review</span>}
+                {f.review_state === 'stale' && <span className={cx('faint')}>{t('findingDrawer.reviewStale')}</span>}
               </p>
               {f.triage_ai_quote && <div className={cx('quote')}>{f.triage_ai_quote}</div>}
               {verdict === 'false_positive' && r.section !== 2 && (
                 <p className={cx('para')} style={{ marginTop: 6, fontSize: 11 }}>
-                  {r.section === 3 ? 'The finding is resolved, so the verdict no longer applies.' : 'The verdict does not apply: proof or a person\'s decision outranks it.'}
+                  {r.section === 3 ? t('findingDrawer.resolvedVerdictNoLongerApplies') : t('findingDrawer.verdictOutranked')}
                 </p>
               )}
             </section>
           )}
           <section className={cx('drawer-sec')}>
-            <h4>Signals</h4>
+            <h4>{t('findingDrawer.signals')}</h4>
             <Signals list={f.triage_signals} max={8} />
             <p className={cx('para')} style={{ marginTop: 6, fontSize: 11 }}>
-              {f.triage_detector ? <>Detector <span className={cx('mono')}>{f.triage_detector}</span></> : t('findingDrawer.noDetector')}
-              {proof?.cves?.length ? <> · cites <span className={cx('mono')}>{proof.cves.join(', ')}</span></> : null}
+              {f.triage_detector ? <>{t('findingDrawer.detector')} <span className={cx('mono')}>{f.triage_detector}</span></> : t('findingDrawer.noDetector')}
+              {proof?.cves?.length ? <>{t('findingDrawer.cites')} <span className={cx('mono')}>{proof.cves.join(', ')}</span></> : null}
             </p>
             {f.triage_proof && (
               <p className={cx('para')} style={{ marginTop: 6, fontSize: 11 }}>
