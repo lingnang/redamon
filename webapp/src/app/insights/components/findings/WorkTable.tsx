@@ -22,7 +22,7 @@ export function WorkRowView({ r, onOpen, proofKind, showDisp = true }: {
         <div className={cx('t2')}>{f.location || f.host || ''}</div>
       </td>
       <td style={{ whiteSpace: 'nowrap' }}>
-        {r.section === 1 ? <span className={cx('faint')}>{t('insights.notRanked')}</span>
+        {r.section === 1 ? <span className={cx('faint')}>{t('insights.chartNotRanked')}</span>
           : r.section >= 2 ? <span className={cx('faint')}>{r.section === 3 ? t('insights.resolved') : t('insights.falsePositive')}</span>
             : <>{r.score !== null && <span className={cx('score')}>{r.score.toFixed(1)}</span>}{r.tier && <TierChip tier={r.tier} sm />}</>}
       </td>
