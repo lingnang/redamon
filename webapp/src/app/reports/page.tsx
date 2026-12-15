@@ -23,7 +23,7 @@ function formatBytes(bytes: number): string {
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleString('en-US', {
+    return new Date(iso).toLocaleString(undefined, {
       year: 'numeric', month: 'short', day: 'numeric',
       hour: '2-digit', minute: '2-digit',
     })
@@ -227,7 +227,7 @@ export default function ReportsPage() {
         </div>
       ) : (
         <div className={styles.list}>
-          {listError && <div className={styles.error} role="alert">{errorMessage(listError, 'Failed to fetch reports')}</div>}
+          {listError && <div className={styles.error} role="alert">{errorMessage(listError, t('reports.failedFetch'))}</div>}
           {reports.map(report => {
             const deleteRefusal = refusalCheck('reports:delete', accessOf(report.projectId))?.text ?? null
             return (
