@@ -35,7 +35,7 @@ function ChainDetail({ projectId, chainId, raw, onOpenFinding }: { projectId: st
                 {st.targets[0] && <span className={cx('tgt')}>{st.targets[0]}</span>}
                 {hidden(st.output)}
                 {st.produced.map((p, j) => (
-                  <span key={j} className={cx('chip', 'sm', isProof(p.type) && 'reportable')} style={{ marginLeft: 6 }}>PRODUCED {p.type}</span>
+                  <span key={j} className={cx('chip', 'sm', isProof(p.type) && 'reportable')} style={{ marginLeft: 6 }}>{t('insights.produced')} {p.type}</span>
                 ))}
               </span>
             </li>
@@ -97,7 +97,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
         <ChartCard span={8} source="Agent" q={t('insights.agentActivity')} id="chart-activity"
           sub={t('insights.stepsPerDay')}
           legend={outcome} table={{ cols: [t('insights.day'), t('insights.succeeded'), t('insights.failed'), t('insights.findings')], rows: v.activity.map(a => [a.date, a.succeeded, a.failed, a.findings]) }}
-          foot="ChainStep.created_at, grouped by day (UTC)">
+          foot=t('insights.chainCreatedByDay')>
           <VStack c={c} data={v.activity} cat="date" height={210} barSize={14} tickFmt={x => x.slice(5)}
             series={[{ key: 'succeeded', label: 'Succeeded', color: c['chart-ok'] }, { key: 'failed', label: 'Failed', color: c['chart-fail'] }]} />
         </ChartCard>
@@ -150,9 +150,9 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
           sub={t('insights.agentFindingTypes')}
           legend={[{ label: 'Proof type', color: c['chart-ev-proven'] }, { label: 'Observation', color: c['chart-ev-general'] }]}
           table={{ cols: [t('insights.findingType'), t('insights.kind'), t('insights.findings')], rows: v.findingTypes.map(t => [t.type.replace(/_/g, ' '), t.proof ? t('insights.proof') : t('insights.observation'), t.count]) }}
-          foot="Agent-reported: proof only where it confirms a finding">
+          foot=t('insights.agentProofOnlyOnConfirmation')>
           {v.findingTypes.length ? <HBars c={c} data={v.findingTypes.map(t => ({ ...t, label: t.type.replace(/_/g, ' ') }))} cat="label" val="count"
-            colorOf={t => kindColor(String(t.type))} catWidth={170} name="Findings" />
+            colorOf={t => kindColor(String(t.type))} catWidth={170} name=t('insights.findings') />
             : <div className={cx('empty')}>{t('insights.agentNoFinding')}</div>}
         </ChartCard>
         <Card className={cx('span-6')} icon={Lightbulb} title={t('insights.failureLessons')} flush
