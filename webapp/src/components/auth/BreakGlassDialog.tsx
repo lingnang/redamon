@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react'
 import { Modal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { durationLabel } from './ActAsDialog'
 import styles from './ActAsDialog.module.css'
 
@@ -38,6 +39,7 @@ interface BreakGlassDialogProps {
  * feed lists it.
  */
 export function BreakGlassDialog({ isOpen, target, onConfirm, onClose }: BreakGlassDialogProps) {
+  const { t } = useI18n()
   const ids = { reason: useId(), duration: useId(), password: useId() }
   const [reason, setReason] = useState('')
   const [duration, setDuration] = useState(DEFAULT_MINUTES)
@@ -62,11 +64,11 @@ export function BreakGlassDialog({ isOpen, target, onConfirm, onClose }: BreakGl
     e?.preventDefault()
     if (pending) return
     if (!reason.trim()) {
-      setError('Say why you need break-glass access')
+      setError(t('auth.breakGlass.reasonRequired'))
       return
     }
     if (!password) {
-      setError('Enter your password')
+      setError(t('auth.passwordRequired'))
       return
     }
     setError('')
@@ -77,29 +79,28 @@ export function BreakGlassDialog({ isOpen, target, onConfirm, onClose }: BreakGl
       onClose()
     } catch (err) {
       setPending(false)
-      setError(err instanceof Error ? err.message : 'Break-glass was refused')
+      setError(err instanceof Error ? err.message : t('auth.breakGlass.refused'))
     }
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={pending ? () => {} : onClose} title="Break-glass access" size="small">
+    <Modal isOpen={isOpen} onClose={pending ? () => {} : onClose} title={t('auth.breakGlass.title')} size="small">
       <form className={styles.form} onSubmit={submit} noValidate>
         {target && (
           <p className={styles.message}>
-            You will read everything in &quot;{target.name}&quot;, raw data and files included, until the time runs out or you
-            close it. {target.owner} will be told, with your reason, and the project&apos;s activity lists it.
+            {t('auth.breakGlass.intro').replace('{project}', target.name).replace('{owner}', target.owner)}
           </p>
         )}
         {error && <div className={styles.error} role="alert">{error}</div>}
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.reason}>Reason (required)</label>
+          <label className={styles.label} htmlFor={ids.reason}>{t('auth.breakGlass.reason')} ({t('auth.required')})</label>
           <input
             id={ids.reason}
             type="text"
             className={styles.input}
             value={reason}
             maxLength={REASON_MAX}
-            placeholder="e.g. incident 7: a leaked key must be traced"
+            placeholder={t('auth.breakGlass.reasonPlaceholder')}
             onChange={(e) => setReason(e.target.value)}
             required
             disabled={pending}
@@ -107,7 +108,7 @@ export function BreakGlassDialog({ isOpen, target, onConfirm, onClose }: BreakGl
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.duration}>For how long</label>
+          <label className={styles.label} htmlFor={ids.duration}>{t('auth.duration.label')}</label>
           <select
             id={ids.duration}
             className={styles.input}
@@ -115,11 +116,11 @@ export function BreakGlassDialog({ isOpen, target, onConfirm, onClose }: BreakGl
             onChange={(e) => setDuration(Number(e.target.value))}
             disabled={pending}
           >
-            {BREAK_GLASS_DURATIONS.map((m) => <option key={m} value={m}>{durationLabel(m)}</option>)}
+            {BREAK_GLASS_DURATIONS.map((m) => <option key={m} value={m}>{durationLabel(m, t)}</option>)}
           </select>
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.password}>Your password</label>
+          <label className={styles.label} htmlFor={ids.password}>{t('auth.yourPassword')}</label>
           <input
             id={ids.password}
             type="password"
@@ -131,9 +132,9 @@ export function BreakGlassDialog({ isOpen, target, onConfirm, onClose }: BreakGl
           />
         </div>
         <div className={styles.actions}>
-          <button type="button" className={styles.cancel} onClick={onClose} disabled={pending}>Cancel</button>
+          <button type="button" className={styles.cancel} onClick={onClose} disabled={pending}>{t('auth.cancel')}</button>
           <button type="submit" className="primaryButton" disabled={pending}>
-            {pending ? 'Checking...' : 'Open break-glass'}
+            {pending ? t('auth.checking') : t('auth.breakGlass.open')}
           </button>
         </div>
       </form>
