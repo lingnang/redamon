@@ -12,16 +12,16 @@ import { useChains } from '../../hooks/useInsights'
 import { ChartCard, HBars, HStack, VStack, type Series } from '../charts/ChartKit'
 
 const PHASES = ['informational', 'exploitation', 'post_exploitation']
-const HIDDEN = <span className={cx('hidden-raw')}>hidden below raw-data access</span>
 const isProof = (t: string | null) => !!t && (PROOF_TYPES as readonly string[]).includes(t)
 
 function ChainDetail({ projectId, chainId, raw, onOpenFinding }: { projectId: string; chainId: string; raw: boolean; onOpenFinding: (id: string) => void }) {
   const { t } = useI18n()
+  const hiddenRaw = <span className={cx('hidden-raw')}>{t('insights.hiddenBelowRaw')}</span>
   const q = useChains(projectId, chainId)
   if (q.isLoading) return <div className={cx('loading')}>{t('insights.readingSteps')}</div>
   if (q.isError || !q.data?.steps) return <div className={cx('err')}>{t('insights.stepsUnreadable')}</div>
   const d = q.data
-  const hidden = (v: string | null): ReactNode => (v ?? (raw ? <span className={cx('faint')}>—</span> : HIDDEN))
+  const hidden = (v: string | null): ReactNode => (v ?? (raw ? <span className={cx('faint')}>—</span> : hiddenRaw))
   return (
     <div className={cx('expander-inner')}>
       <div>
@@ -77,7 +77,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
   const v: ChainsAnswer | undefined = q.data
   if (!v) return <Card>{q.isError ? <div className={cx('err')}>{t('insights.agentChainsUnreadable')}</div> : <div className={cx('loading')}>{t('insights.readingAgentChains')}</div>}</Card>
   if (!v.chains.length && !v.kpis.chains) {
-    return <Card><div className={cx('empty')}><Route size={22} /><b<b>{t('insights.noAgentChains')}</b>{t('insights.attackChainSession')}</div></Card>
+    return <Card><div className={cx('empty')}><Route size={22} /><b>{t('insights.noAgentChains')}</b>{t('insights.attackChainSession')}</div></Card>
   }
   const k = v.kpis
   const outcome: Series[] = [{ key: 'ok', label: t('insights.succeeded'), color: c['chart-ok'] }, { key: 'failed', label: t('insights.failed'), color: c['chart-fail'] }]
