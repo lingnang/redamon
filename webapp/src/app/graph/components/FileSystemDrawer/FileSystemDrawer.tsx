@@ -1121,7 +1121,7 @@ export function FileSystemDrawer({
                 autoFocus
                 className={styles.renameInput}
                 value={mkdirInput}
-                placeholder="new folder name"
+                placeholder={t('graph.fs.newFolderName')}
                 onChange={(ev) => setMkdirInput(ev.target.value)}
                 onKeyDown={(ev) => {
                   if (ev.key === 'Enter') handleMkdirCommit()
@@ -1202,7 +1202,7 @@ export function FileSystemDrawer({
                 className={styles.bulkBtn}
                 onClick={handleBulkDownload}
                 disabled={bulkActionLoading}
-                title="Download selected as one tar.gz"
+                title={t('graph.fs.downloadSelectedArchive')}
               >
                 <DownloadIcon size={12} /> Download
               </button>
@@ -1217,7 +1217,7 @@ export function FileSystemDrawer({
               <button
                 className={styles.bulkBtn}
                 onClick={clearSelection}
-                title="Clear selection"
+                title={t('graph.fs.clearSelection')}
               >
                 Clear
               </button>
@@ -1285,7 +1285,7 @@ export function FileSystemDrawer({
                       </span>
                     )}
                     {e.imported && (
-                      <span className={styles.importBadge} title="Imported" role="img" aria-label="Imported">
+                      <span className={styles.importBadge} title={t('graph.fs.imported')} role="img" aria-label={t('graph.fs.imported')}>
                         {e.importKind && !isRepositoryKind(e.importKind) ? <Globe size={12} /> : <GitBranch size={12} />}
                       </span>
                     )}
@@ -1294,7 +1294,7 @@ export function FileSystemDrawer({
                         <button
                           className={styles.actionBtn}
                           onClick={(ev) => { ev.stopPropagation(); handleDownload(e) }}
-                          title="Download"
+                          title={t('graph.fs.download')}
                         >
                           <DownloadIcon size={12} />
                         </button>
@@ -1303,7 +1303,7 @@ export function FileSystemDrawer({
                         <button
                           className={styles.actionBtn}
                           onClick={(ev) => { ev.stopPropagation(); handleFolderDownload(e) }}
-                          title="Download folder as .tar.gz"
+                          title={t('graph.fs.downloadFolderArchive')}
                         >
                           <ArchiveIcon size={12} />
                         </button>
@@ -1311,7 +1311,7 @@ export function FileSystemDrawer({
                       <button
                         className={styles.actionBtn}
                         onClick={(ev) => { ev.stopPropagation(); openProperties(e) }}
-                        title="Properties (size, hash, modified)"
+                        title={t('graph.fs.propertiesTitle')}
                       >
                         <Info size={12} />
                       </button>
@@ -1329,7 +1329,7 @@ export function FileSystemDrawer({
                       {isProtectedPath(e.path) ? (
                         <span
                           className={styles.protectedBadge}
-                          title="Protected default folder - cannot be renamed or deleted"
+                          title={t('graph.fs.protectedFolder')}
                         >
                           <Lock size={12} />
                         </span>
@@ -1375,7 +1375,7 @@ export function FileSystemDrawer({
             <button
               className={styles.actionBtn}
               onClick={() => fetchJobs()}
-              title="Refresh"
+              title={t('graph.fs.refresh')}
             >
               <RefreshCw size={12} />
             </button>
@@ -1446,17 +1446,16 @@ export function FileSystemDrawer({
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <AlertTriangle size={18} />
-              <span>Delete {deletePending.isDir ? 'folder' : 'file'}?</span>
+              <span>{deletePending.isDir ? t('graph.fs.deleteFolder') : t('graph.fs.deleteFile')}</span>
             </div>
             <div className={styles.modalBody}>
               {deletePending.isDir ? (
                 <>
-                  <code>{deletePending.path}</code> and <strong>all its contents</strong>{' '}
-                  will be permanently deleted. This cannot be undone.
+                  {t('graph.fs.deleteFolderConfirm').replace('{path}', deletePending.path)}
                 </>
               ) : (
                 <>
-                  <code>{deletePending.path}</code> will be permanently deleted.
+                  {t('graph.fs.deleteFileConfirm').replace('{path}', deletePending.path)}
                 </>
               )}
             </div>
@@ -1465,13 +1464,13 @@ export function FileSystemDrawer({
                 className={styles.modalBtn}
                 onClick={() => setDeletePending(null)}
               >
-                Cancel
+                {t('graph.fs.cancel')}
               </button>
               <button
                 className={`${styles.modalBtn} ${styles.modalBtnDanger}`}
                 onClick={() => performDelete(deletePending)}
               >
-                Delete
+                {t('graph.fs.delete')}
               </button>
             </div>
           </div>
@@ -1485,24 +1484,24 @@ export function FileSystemDrawer({
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <AlertTriangle size={18} />
-              <span>Delete {bulkDeletePending.length} {bulkDeletePending.length === 1 ? 'entry' : 'entries'}?</span>
+              <span>{t('graph.fs.deleteEntries').replace('{count}', String(bulkDeletePending.length))}</span>
             </div>
             <div className={styles.modalBody}>
               {bulkDeletePending.some(e => e.isDir) && (
-                <p>One or more directories will be deleted <strong>recursively</strong>.</p>
+                <p>{t('graph.fs.recursiveDeleteWarning')}</p>
               )}
-              <p>This cannot be undone. Entries to delete:</p>
+              <p>{t('graph.fs.deleteListWarning')}</p>
               <ul className={styles.bulkList}>
                 {bulkDeletePending.slice(0, 10).map(e => (
                   <li key={e.path}><code>{e.path}</code>{e.isDir ? ' /' : ''}</li>
                 ))}
                 {bulkDeletePending.length > 10 && (
-                  <li>… and {bulkDeletePending.length - 10} more</li>
+                  <li>{t('graph.fs.andMore').replace('{count}', String(bulkDeletePending.length - 10))}</li>
                 )}
               </ul>
               {selectedPaths.size > bulkDeletePending.length && (
                 <p className={styles.bulkHint}>
-                  {selectedPaths.size - bulkDeletePending.length} protected default folder(s) will be skipped.
+                  {t('graph.fs.protectedSkipped').replace('{count}', String(selectedPaths.size - bulkDeletePending.length))}
                 </p>
               )}
             </div>
@@ -1519,7 +1518,7 @@ export function FileSystemDrawer({
                 onClick={() => performBulkDelete(bulkDeletePending)}
                 disabled={bulkActionLoading}
               >
-                {bulkActionLoading ? 'Deleting…' : `Delete ${bulkDeletePending.length}`}
+                {bulkActionLoading ? t('graph.fs.deleting') : t('graph.fs.deleteCount').replace('{count}', String(bulkDeletePending.length))}
               </button>
             </div>
           </div>
