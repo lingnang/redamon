@@ -191,7 +191,7 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
                     onChange={e => onChange({ ...filter, min: parseBound(e.target.value) })}
                     aria-label={`${t('redzone.minimum')} ${profile.label}`}
                   />
-                  <span className={styles.rangeDash}>to</span>
+                  <span className={styles.rangeDash}>{t('redzone.to')}</span>
                   <input
                     type="number"
                     className={styles.rangeInput}
@@ -212,7 +212,7 @@ function ColumnCard({ profile, filter, counts, expanded, onToggleExpand, onChang
                     onChange={e => onChange({ ...filter, from: e.target.value })}
                     aria-label={`${profile.label} ${t('redzone.from')}`}
                   />
-                  <span className={styles.rangeDash}>to</span>
+                  <span className={styles.rangeDash}>{t('redzone.to')}</span>
                   <input
                     type="date"
                     className={styles.rangeInput}
