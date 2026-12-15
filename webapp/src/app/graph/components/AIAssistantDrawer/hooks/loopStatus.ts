@@ -147,11 +147,18 @@ export function loopDisplay(
 }
 
 /** "answered via laptop (rdmn_mcp_ab12…)" for a thinking card, or null. */
-export function answeredViaLine(answeredBy: { token_prefix?: string; token_name?: string } | null | undefined): string | null {
+export function answeredViaLine(
+  answeredBy: { token_prefix?: string; token_name?: string } | null | undefined,
+  t: (key: import('@/i18n/messages').MessageKey) => string,
+): string | null {
   if (!answeredBy) return null
   const name = (answeredBy.token_name ?? '').trim()
   const prefix = (answeredBy.token_prefix ?? '').trim()
   if (!name && !prefix) return null
-  if (name && prefix) return `answered via ${name} (${prefix}…)`
-  return `answered via ${name || `${prefix}…`}`
+  if (name && prefix) {
+    return t('assistant.answeredViaNameAndPrefix').replace('{name}', name).replace('{prefix}', prefix)
+  }
+  return name
+    ? t('assistant.answeredViaName').replace('{name}', name)
+    : t('assistant.answeredViaPrefix').replace('{prefix}', prefix)
 }
