@@ -11,6 +11,7 @@ type Translator = (key: MessageKey) => string
 const DEFAULT_ENGLISH: Partial<Record<MessageKey, string>> = {
   'assistant.loop.endsAtClock': 'at {time}',
   'assistant.loop.endsInMinutes': 'in about {minutes} min',
+  'assistant.loop.soon': 'soon',
   'assistant.loop.purposeNextAction': 'next action',
   'assistant.loop.purposeDeepThink': 'deep think',
   'assistant.loop.purposeExploitPathSearch': 'exploit-path search',
@@ -168,7 +169,7 @@ export function loopDisplay(
         // no call while its person talks to it, and the run ends if that lasts.
         notices.push({
           tone: 'warning',
-          text: t('assistant.loop.agentStoppedResponding').replace('{endsAt}', endsAt ?? t('assistant.loop.endsInMinutes').replace('{minutes}', '1')),
+          text: t('assistant.loop.agentStoppedResponding').replace('{endsAt}', endsAt ?? t('assistant.loop.soon')),
         })
       }
     }
