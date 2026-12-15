@@ -6,7 +6,6 @@ import { Modal } from '@/components/ui/Modal/Modal'
 import { useAlertModal, useToast, WikiInfoButton } from '@/components/ui'
 import { OverrideReviewModal } from '@/components/plugins/review/OverrideReviewModal'
 import { FeatureModelLine, useFeatureModelGate } from '@/components/shared/FeatureModelGate'
-import { AI_FAILED_TEXT, CREDENTIALS_TEXT } from '@/components/userSkills/SkillUploadReviewModal'
 import { useSkillUpload } from '@/components/userSkills/useSkillUpload'
 import { featureModelMessage, readFeatureModelCode } from '@/lib/llmFeatures'
 import { formatApiError, readApiError, toApiError, type ApiError } from '@/lib/apiError'
@@ -207,7 +206,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
         body: JSON.stringify({ items: [{ key: skillId, fileName: '', content, name: contextName, fields }] }),
       }))
       if (!res.ok) {
-        const err = await readApiError(res, AI_FAILED_TEXT)
+        const err = await readApiError(res, t('settings.skillUpload.aiCouldNotWrite'))
         if (!stillOpen()) return
         const code = readFeatureModelCode(err.body)
         setEditAiError(code ? featureModelMessage(code, model) : err.message)
@@ -216,8 +215,8 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       const body = await res.json().catch(() => ({}))
       if (!stillOpen()) return
       const item = Array.isArray(body.items) ? body.items[0] : null
-      if (item?.error === CREDENTIALS_ERROR) setEditAiError(CREDENTIALS_TEXT)
-      else if (!item?.name && !item?.description) setEditAiError(AI_FAILED_TEXT)
+      if (item?.error === CREDENTIALS_ERROR) setEditAiError(t('settings.skillUpload.credentialsNotSent'))
+      else if (!item?.name && !item?.description) setEditAiError(t('settings.skillUpload.aiCouldNotWrite'))
       // Read at the moment of filling: a field typed while the model ran is kept.
       setEdit((x) => (x && x.id === skillId ? {
         ...x,
@@ -226,7 +225,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       } : x))
     } catch (err) {
       console.error('Failed to generate the skill metadata:', err)
-      if (stillOpen()) setEditAiError(toApiError(err, AI_FAILED_TEXT).message)
+      if (stillOpen()) setEditAiError(toApiError(err, t('settings.skillUpload.aiCouldNotWrite')).message)
     } finally {
       if (editGeneratingRef.current === skillId) editGeneratingRef.current = null
       setEditGenerating((g) => (g === skillId ? null : g))
