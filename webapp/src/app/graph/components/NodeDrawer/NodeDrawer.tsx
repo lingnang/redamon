@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, ArrowLeft, Bot, Check, Copy, Trash2 } from 'lucide-react'
 import { Drawer, ExternalLink, useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { trufflehogDisplayFields } from '@/lib/trufflehogDisplay'
 import { confirmedInGraph, endpointExposureFields, isRouteExposureFinding, routeExposureDisplayFields } from '@/lib/routeExposureDisplay'
 import { COVERAGE_STAMP_PROPERTIES, coverageLines, recordedCoverageModules } from '@/lib/coverageStamps'
@@ -110,7 +111,7 @@ function ipHostnameView(node: GraphNode, graph: GraphData | null | undefined): I
   return null
 }
 
-const yesNo = (v: boolean | null) => (v === null ? 'unknown' : v ? 'yes' : 'no')
+const yesNo = (v: boolean | null, t: (key: any) => string) => (v === null ? t('graph.nodeDrawer.unknown') : v ? t('graph.nodeDrawer.yes') : t('graph.nodeDrawer.no'))
 
 /**
  * The per-IP SEEN_ON evidence of a recorded name, which the graph payload does
@@ -119,6 +120,7 @@ const yesNo = (v: boolean | null) => (v === null ? 'unknown' : v ? 'yes' : 'no')
  * already knows are listed.
  */
 function SeenOnEvidence({ projectId, name, fallbackIps }: { projectId: string | null; name: string; fallbackIps: string[] }) {
+  const { t } = useI18n()
   const [seen, setSeen] = useState<SeenOn[] | null>(null)
   useEffect(() => {
     if (!projectId) return
@@ -138,7 +140,7 @@ function SeenOnEvidence({ projectId, name, fallbackIps }: { projectId: string | 
       <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
         {fallbackIps.map(ip => <li key={ip}>{ip}</li>)}
       </ul>
-    ) : <>none recorded</>
+    ) : <>{t('graph.nodeDrawer.noneRecorded')}</>
   }
   return (
     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }} data-testid="ip-hostname-seen-on-edges">
@@ -147,9 +149,9 @@ function SeenOnEvidence({ projectId, name, fallbackIps }: { projectId: string | 
           <strong>{e.ip}</strong>
           {e.sources.length > 0 && <> · {e.sources.join(', ')}</>}
           {(e.first_seen || e.last_seen) && (
-            <> · seen {e.first_seen ? e.first_seen.slice(0, 10) : '?'} to {e.last_seen ? e.last_seen.slice(0, 10) : '?'}</>
+            <> · {t('graph.nodeDrawer.seenRange', { first: e.first_seen ? e.first_seen.slice(0, 10) : '?', last: e.last_seen ? e.last_seen.slice(0, 10) : '?' })}</>
           )}
-          {' '}· resolves here now: {yesNo(e.resolves_here)} · certificate covers it: {yesNo(e.cert_covers)}
+          {' '}· {t('graph.nodeDrawer.resolvesHere')}: {yesNo(e.resolves_here, t)} · {t('graph.nodeDrawer.certificateCovers')}: {yesNo(e.cert_covers, t)}
         </li>
       ))}
     </ul>
@@ -202,6 +204,7 @@ export function NodeDrawer({
   openChat,
 }: NodeDrawerProps) {
   const toast = useToast()
+  const { t } = useI18n()
   const [isDeleting, setIsDeleting] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -304,9 +307,9 @@ export function NodeDrawer({
       await copyText(context)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-      toast.success('Node context copied for an external agent')
+      toast.success(t('graph.nodeDrawer.contextCopied'))
     } catch {
-      toast.error('Could not access the clipboard')
+      toast.error(t('graph.nodeDrawer.clipboardFailed'))
     }
   }
 
@@ -334,7 +337,7 @@ export function NodeDrawer({
               onClick={onCollapseChild}
             >
               <ArrowLeft size={14} />
-              Back
+              {t('graph.nodeDrawer.back')}
             </button>
           )}
           <ClusterNodeList
@@ -352,7 +355,7 @@ export function NodeDrawer({
               onClick={onCollapseChild}
             >
               <ArrowLeft size={14} />
-              Back to list
+              {t('graph.nodeDrawer.backToList')}
             </button>
           )}
 
@@ -362,8 +365,8 @@ export function NodeDrawer({
                 <button
                   className={styles.iconBtn}
                   onClick={handleCopyContext}
-                  title="Copy LLM-ready context (node + relationships) for an external agent"
-                  aria-label="Copy node context"
+                  title={t('graph.nodeDrawer.copyContextTitle')}
+                  aria-label={t('graph.nodeDrawer.copyContext')}
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                 </button>
@@ -371,8 +374,8 @@ export function NodeDrawer({
                   <button
                     className={`${styles.iconBtn} ${styles.iconBtnPrimary}`}
                     onClick={() => setShowAgentModal(true)}
-                    title="Start a new agent session from this node"
-                    aria-label="Ask agent about this node"
+                    title={t('graph.nodeDrawer.startAgentTitle')}
+                    aria-label={t('graph.nodeDrawer.askAgent')}
                   >
                     <Bot size={14} />
                   </button>
@@ -384,23 +387,23 @@ export function NodeDrawer({
                     className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
                     onClick={handleDeleteClick}
                     disabled={isDeleting}
-                    title="Delete node"
-                    aria-label="Delete node"
+                    title={t('graph.nodeDrawer.deleteNode')}
+                    aria-label={t('graph.nodeDrawer.deleteNode')}
                   >
                     <Trash2 size={14} />
                   </button>
                 )}
               </div>
-              <h3 className={styles.sectionTitleBasicInfo}>Basic Info</h3>
+              <h3 className={styles.sectionTitleBasicInfo}>{t('graph.nodeDrawer.basicInfo')}</h3>
             </div>
             <div className={styles.propertyRow}>
-              <span className={styles.propertyKey}>Type</span>
+              <span className={styles.propertyKey}>{t('graph.nodeDrawer.type')}</span>
               <span
                 className={styles.propertyBadge}
                 style={badgeColors(getNodeColor(displayNode))}
               >
                 {displayNode.type === 'Domain' && !displayNode.properties?.ip_mode
-                  ? ipHostname?.kind === 'org' ? 'Domain (organisation · on target IPs)' : 'Domain (organisation)'
+                  ? ipHostname?.kind === 'org' ? t('graph.nodeDrawer.domainOrgOnIps') : t('graph.nodeDrawer.domainOrg')
                   : displayNode.type}
               </span>
               {(() => {
@@ -411,11 +414,11 @@ export function NodeDrawer({
               })()}
             </div>
             <div className={styles.propertyRow}>
-              <span className={styles.propertyKey}>ID</span>
+              <span className={styles.propertyKey}>{t('graph.nodeDrawer.id')}</span>
               <span className={styles.propertyValue}>{displayNode.id}</span>
             </div>
             <div className={styles.propertyRow}>
-              <span className={styles.propertyKey}>Name</span>
+              <span className={styles.propertyKey}>{t('graph.nodeDrawer.name')}</span>
               <span className={styles.propertyValue}>
                 {(() => {
                   const url = getNodeUrl(displayNode)
@@ -427,7 +430,7 @@ export function NodeDrawer({
             </div>
             {isIp && (
               <div className={styles.propertyRow} data-testid="drawer-ownership">
-                <span className={styles.propertyKey}>Ownership</span>
+                <span className={styles.propertyKey}>{t('graph.nodeDrawer.ownership')}</span>
                 <span className={`${styles.propertyValue} ${styles.proseValue}`}>
                   {ownershipLine(displayNode.properties)}
                 </span>
@@ -435,9 +438,9 @@ export function NodeDrawer({
             )}
             {ipHostname?.kind === 'org' && ipHostname.scanned !== null && (
               <div className={styles.propertyRow} data-testid="ip-hostname-org">
-                <span className={styles.propertyKey}>Hostnames</span>
+                <span className={styles.propertyKey}>{t('graph.nodeDrawer.hostnames')}</span>
                 <span className={`${styles.propertyValue} ${styles.proseValue}`}>
-                  {ipHostname.scanned} hostname{ipHostname.scanned === 1 ? '' : 's'} scanned on target IPs
+                  {ipHostname.scanned} {t('graph.nodeDrawer.hostnamesScannedOnIps', { count: ipHostname.scanned })}
                 </span>
               </div>
             )}
@@ -445,24 +448,24 @@ export function NodeDrawer({
               <div data-testid="ip-hostname-subdomain">
                 {ipHostname.outOfPolicy && (
                   <div className={styles.propertyRow}>
-                    <span className={styles.propertyKey}>Hostname policy</span>
+                    <span className={styles.propertyKey}>{t('graph.nodeDrawer.hostnamePolicy')}</span>
                     <span className={`${styles.propertyValue} ${styles.proseValue}`}>
-                      No longer in the hostname policy
+                      {t('graph.nodeDrawer.noLongerInPolicy')}
                       {ipHostname.outOfPolicySince ? ` (since ${ipHostname.outOfPolicySince})` : ''}
                     </span>
                   </div>
                 )}
                 <div className={styles.propertyRow}>
-                  <span className={styles.propertyKey}>Found on target IPs by</span>
+                  <span className={styles.propertyKey}>{t('graph.nodeDrawer.foundOnTargetIpsBy')}</span>
                   <span className={`${styles.propertyValue} ${styles.proseValue}`}>
-                    {ipHostname.sources.length ? ipHostname.sources.join(', ') : 'sources not recorded'}
+                    {ipHostname.sources.length ? ipHostname.sources.join(', ') : t('graph.nodeDrawer.sourcesNotRecorded')}
                   </span>
                 </div>
               </div>
             )}
             {disposition && (
               <div className={styles.propertyRow} data-testid="drawer-disposition">
-                <span className={styles.propertyKey}>Disposition</span>
+                <span className={styles.propertyKey}>{t('graph.nodeDrawer.disposition')}</span>
                 <span className={styles.propertyValue}>{dispositionText(disposition)}</span>
               </div>
             )}
@@ -470,12 +473,12 @@ export function NodeDrawer({
               const roots = domainScopeRoots(displayNode, scopeGroups)
               return roots && (
                 <div className={styles.propertyRow} data-testid="domain-scan-roots">
-                  <span className={styles.propertyKey}>Scan roots under this domain</span>
+                  <span className={styles.propertyKey}>{t('graph.nodeDrawer.scanRootsUnderDomain')}</span>
                   <span className={styles.propertyValue}>
                     {roots.current.map(label => <div key={label}>{label}</div>)}
                     {roots.removed.length > 0 && (
                       <div style={{ color: 'var(--text-muted)' }}>
-                        {roots.removed.join(', ')}: removed from scope, cleared by the next full recon
+                        {roots.removed.join(', ')}: {t('graph.nodeDrawer.removedFromScope')}
                       </div>
                     )}
                   </span>
@@ -486,7 +489,7 @@ export function NodeDrawer({
 
           {agentEvidence && (
             <section className={styles.section} data-testid="agent-evidence-section" aria-labelledby="agent-evidence-title">
-              <h3 id="agent-evidence-title" className={styles.sectionTitleProperties}>Agent evidence</h3>
+              <h3 id="agent-evidence-title" className={styles.sectionTitleProperties}>{t('graph.nodeDrawer.agentEvidence')}</h3>
               <div className={styles.agentEvidence}>
                 <AgentEvidenceBody
                   evidence={agentEvidence}
@@ -499,13 +502,13 @@ export function NodeDrawer({
 
           {ipHostname?.kind === 'recorded' && (
             <section className={styles.section} data-testid="ip-hostname-seen-on" aria-labelledby="ip-hostname-seen-on-title">
-              <h3 id="ip-hostname-seen-on-title" className={styles.sectionTitleProperties}>Seen on target IPs</h3>
+              <h3 id="ip-hostname-seen-on-title" className={styles.sectionTitleProperties}>{t('graph.nodeDrawer.seenOnTargetIps')}</h3>
               <div className={styles.propertyRow}>
-                <span className={styles.propertyKey}>Why not scanned</span>
+                <span className={styles.propertyKey}>{t('graph.nodeDrawer.whyNotScanned')}</span>
                 <span className={`${styles.propertyValue} ${styles.proseValue}`}>{ipHostname.reason}</span>
               </div>
               <div className={styles.propertyRow}>
-                <span className={styles.propertyKey}>Target IPs</span>
+                <span className={styles.propertyKey}>{t('graph.nodeDrawer.targetIps')}</span>
                 <span className={styles.propertyValue}>
                   <SeenOnEvidence
                     key={displayNode.id}
@@ -516,9 +519,9 @@ export function NodeDrawer({
                 </span>
               </div>
               <div className={styles.propertyRow}>
-                <span className={styles.propertyKey}>Sources</span>
+                <span className={styles.propertyKey}>{t('graph.nodeDrawer.sources')}</span>
                 <span className={`${styles.propertyValue} ${styles.proseValue}`}>
-                  {ipHostname.sources.length ? ipHostname.sources.join(', ') : 'not recorded'}
+                  {ipHostname.sources.length ? ipHostname.sources.join(', ') : t('graph.nodeDrawer.notRecorded')}
                 </span>
               </div>
             </section>
@@ -531,7 +534,7 @@ export function NodeDrawer({
               unlabelled strings and a JSON blob. */}
           {trufflehogFields.length > 0 && (
             <div className={styles.section}>
-              <h3 className={styles.sectionTitleProperties}>Finding</h3>
+              <h3 className={styles.sectionTitleProperties}>{t('graph.nodeDrawer.finding')}</h3>
               {trufflehogFields.map(({ label, value }) => (
                 <div key={label} className={styles.propertyRow}>
                   <span className={styles.propertyKey}>{label}</span>
@@ -543,7 +546,7 @@ export function NodeDrawer({
 
           {routeExposure.length > 0 && (
             <div className={styles.section} data-testid="route-exposure-section">
-              <h3 className={styles.sectionTitleProperties}>Route exposure</h3>
+              <h3 className={styles.sectionTitleProperties}>{t('graph.nodeDrawer.routeExposure')}</h3>
               {routeExposure.map(({ label, value }) => (
                 <div key={label} className={styles.propertyRow}>
                   <span className={styles.propertyKey}>{label}</span>
@@ -555,13 +558,13 @@ export function NodeDrawer({
 
           {coverage.length > 0 && (
             <div className={styles.section} data-testid="coverage-section">
-              <h3 className={styles.sectionTitleProperties}>Coverage</h3>
+              <h3 className={styles.sectionTitleProperties}>{t('graph.nodeDrawer.coverage')}</h3>
               {coverage.map(line => (
                 <div key={line.module} className={styles.propertyRow} data-state={line.state}>
                   <span className={styles.propertyKey}>{line.label}</span>
                   <span className={`${styles.coverageValue} ${styles[`coverage_${line.state}`] ?? ''}`}>
                     {line.text}
-                    {line.at && <span className={styles.coverageAt}> · run started {line.at}</span>}
+                    {line.at && <span className={styles.coverageAt}> · {t('graph.nodeDrawer.runStarted', { at: line.at })}</span>}
                   </span>
                 </div>
               ))}
@@ -569,7 +572,7 @@ export function NodeDrawer({
           )}
 
           <div className={styles.section}>
-            <h3 className={styles.sectionTitleProperties}>Properties</h3>
+            <h3 className={styles.sectionTitleProperties}>{t('graph.nodeDrawer.properties')}</h3>
             {sortedProperties.map(([key, value]) => {
               const nodeUrl = key === 'name' ? getNodeUrl(displayNode) : null
               return (
@@ -584,7 +587,7 @@ export function NodeDrawer({
               )
             })}
             {sortedProperties.length === 0 && (
-              <p className={styles.emptyProperties}>No additional properties</p>
+              <p className={styles.emptyProperties}>{t('graph.nodeDrawer.noAdditionalProperties')}</p>
             )}
           </div>
 
@@ -595,28 +598,26 @@ export function NodeDrawer({
                 <div className={styles.confirmIcon}>
                   <AlertTriangle size={28} />
                 </div>
-                <h4 className={styles.confirmTitle}>Delete Node</h4>
+                <h4 className={styles.confirmTitle}>{t('graph.nodeDrawer.deleteNode')}</h4>
                 <p className={styles.confirmText}>
-                  Deleting <strong>{displayNode.type}: {displayNode.name}</strong> will permanently remove
-                  this node and all its relationships from the graph.
+                  {t('graph.nodeDrawer.deleteConfirm', { node: `${displayNode.type}: ${displayNode.name}` })}
                 </p>
                 <p className={styles.confirmWarning}>
-                  This may break the connectivity of the graph and affect
-                  the agent&apos;s ability to interpret the attack chain context.
+                  {t('graph.nodeDrawer.deleteWarning')}
                 </p>
                 <div className={styles.confirmActions}>
                   <button
                     className={styles.confirmCancelBtn}
                     onClick={handleDeleteCancel}
                   >
-                    Cancel
+                    {t('graph.nodeDrawer.cancel')}
                   </button>
                   <button
                     className={styles.confirmDeleteBtn}
                     onClick={handleDeleteConfirm}
                     disabled={isDeleting}
                   >
-                    {isDeleting ? 'Deleting...' : 'Delete'}
+                    {isDeleting ? t('graph.nodeDrawer.deleting') : t('graph.nodeDrawer.delete')}
                   </button>
                 </div>
               </div>
