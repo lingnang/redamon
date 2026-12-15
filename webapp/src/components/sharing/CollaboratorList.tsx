@@ -101,7 +101,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
     <ul className={styles.people} aria-label={t('sharing.collab.people')}>
       {shares.map((share) => {
         const name = displayName(share)
-        const toggles = toggleLabels(share)
+        const toggles = toggleLabels(share, t)
         const inactive = share.user.status && share.user.status !== 'active' ? share.user.status : null
         const ownersOnly = grantable?.grantor === 'co_owner' && share.manage === true
         const changeable = !readOnly && !ownersOnly
@@ -132,7 +132,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
               )}
             </div>
             <div className={styles.personMeta}>
-              <span className="tag">{shareTermsLabel(share)}</span>
+              <span className="tag">{shareTermsLabel(share, t)}</span>
               <span>{t('sharing.collab.toggles').replace('{items}', toggles.length ? toggles.join(', ') : t('sharing.collab.none'))}</span>
               <span className={share.expired ? styles.warnText : undefined}>{expiryText(share, t, locale)}</span>
               <span>{grantedByText(share, viewerId, t)}</span>
