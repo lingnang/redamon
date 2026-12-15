@@ -12,6 +12,7 @@ import { DeleteConfirm } from './DeleteConfirm'
 import { ResourceFormV2 } from './form/ResourceFormV2'
 import { useLibrarianGate } from './LibrarianModel'
 import css from './tradecraft.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const LOAD_FAILED = "Couldn't load your tradecraft resources"
 
@@ -32,6 +33,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
   /** Each list read: the tab's librarian banner needs to know whether there are resources (Q10). */
   onLoaded?: (resources: ResourceView[]) => void
 }) {
+  const { t } = useI18n()
   const { dangerConfirm } = useAlertModal()
   const toast = useToast()
   const librarianGate = useLibrarianGate()
@@ -130,12 +132,12 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
   })
 
   const remove = async (r: ResourceView) => {
-    const ok = await dangerConfirm(<DeleteConfirm resource={r} />, 'Delete tradecraft resource')
+    const ok = await dangerConfirm(<DeleteConfirm resource={r} />, t('settings.tradecraftDeleteTitle'))
     if (!ok) return
     await withBusy(r.id, async () => {
       try {
         await tradecraftClient.remove(userId, r.id)
-        toast.success('Deleted')
+        toast.success(t('settings.tradecraftDeleted'))
       } catch (e) {
         toast.error(actionFailedText('Delete', e))
       }
@@ -160,7 +162,7 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
         {status.kind === 'ready' && !form && (
           <div className={css.toolbarActions}>
             {headerActions}
-            <button type="button" className="primaryButton" onClick={() => setForm('new')}><Plus size={14} /> Add Resource</button>
+            <button type="button" className="primaryButton" onClick={() => setForm('new')}><Plus size={14} /> {t('settings.addResource')}</button>
           </div>
         )}
       </div>
@@ -179,15 +181,15 @@ export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarSt
           }}
         />
       )}
-      {status.kind === 'loading' && <div className={css.state}>Loading…</div>}
-      {status.kind === 'denied' && <div className={css.state} role="alert">You cannot use these resources: {status.text}.</div>}
+      {status.kind === 'loading' && <div className={css.state}}>{t('settings.loading')}</div>}
+      {status.kind === 'denied' && <div className={css.state} role="alert">{t('settings.noPermissionTitle')} {status.text}.</div>}
       {status.kind === 'error' && (
         <div className={css.state} role="alert">
-          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>Retry</button>
+          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
         </div>
       )}
       {status.kind === 'ready' && resources.length === 0 && (
-        <div className={css.state}>No resources yet. Add a site the agent can read during an engagement.</div>
+        <div className={css.state}>{t('settings.noTradecraftResources')}</div>
       )}
       {status.kind === 'ready' && resources.length > 0 && (
         <div className={css.list}>
