@@ -15,6 +15,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { ModelPicker } from '@/components/shared/ModelPicker'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { fetchJson, formatApiError, toApiError } from '@/lib/apiError'
 import { fetchModelOptions, type ModelsByProvider } from './modelOptions'
 import { useModelOptions } from '@/hooks/useModelOptions'
@@ -53,11 +55,31 @@ interface FeatureText {
  * The words the gate shows. getLlmFeature knows only core features and throws for any
  * other id, so a plugin feature's label comes from the caller (its manifest's name).
  */
-function featureText(featureId: GateFeatureId, plugin: PluginFeatureText = {}): FeatureText {
-  if (!isPluginFeatureId(featureId)) return getLlmFeature(featureId)
+const FEATURE_TEXT_KEYS: Record<FeatureId, { label: MessageKey; description: MessageKey; hint: MessageKey }> = {
+  triage: { label: 'featureModel.feature.triage.label', description: 'featureModel.feature.triage.description', hint: 'featureModel.feature.triage.hint' },
+  codefix: { label: 'featureModel.feature.codefix.label', description: 'featureModel.feature.codefix.description', hint: 'featureModel.feature.codefix.hint' },
+  multi_mute: { label: 'featureModel.feature.multiMute.label', description: 'featureModel.feature.multiMute.description', hint: 'featureModel.feature.multiMute.hint' },
+  report_narratives: { label: 'featureModel.feature.reportNarratives.label', description: 'featureModel.feature.reportNarratives.description', hint: 'featureModel.feature.reportNarratives.hint' },
+  roe_parse: { label: 'featureModel.feature.roeParse.label', description: 'featureModel.feature.roeParse.description', hint: 'featureModel.feature.roeParse.hint' },
+  preset_generator: { label: 'featureModel.feature.presetGenerator.label', description: 'featureModel.feature.presetGenerator.description', hint: 'featureModel.feature.presetGenerator.hint' },
+  command_whisperer: { label: 'featureModel.feature.commandWhisperer.label', description: 'featureModel.feature.commandWhisperer.description', hint: 'featureModel.feature.commandWhisperer.hint' },
+  navigator: { label: 'featureModel.feature.navigator.label', description: 'featureModel.feature.navigator.description', hint: 'featureModel.feature.navigator.hint' },
+  tradecraft_librarian: { label: 'featureModel.feature.tradecraftLibrarian.label', description: 'featureModel.feature.tradecraftLibrarian.description', hint: 'featureModel.feature.tradecraftLibrarian.hint' },
+  skill_metadata: { label: 'featureModel.feature.skillMetadata.label', description: 'featureModel.feature.skillMetadata.description', hint: 'featureModel.feature.skillMetadata.hint' },
+}
+
+function featureText(
+  featureId: GateFeatureId,
+  plugin: PluginFeatureText = {},
+  t: (key: MessageKey) => string,
+): FeatureText {
+  if (!isPluginFeatureId(featureId)) {
+    const keys = FEATURE_TEXT_KEYS[featureId]
+    return { label: t(keys.label), description: t(keys.description), hint: t(keys.hint) }
+  }
   return {
-    label: plugin.label || 'this plugin',
-    description: plugin.description || 'The model this plugin runs on, in all your projects.',
+    label: plugin.label || t('featureModel.pluginFallbackLabel'),
+    description: plugin.description || t('featureModel.pluginFallbackDescription'),
     hint: '',
   }
 }
@@ -181,13 +203,15 @@ export function FeatureModelGate({
   userId,
   message,
   inline = false,
-  confirmLabel = 'Save and continue',
+  confirmLabel,
   suggestedModel,
   suggestedFrom,
   onSaved,
   onCancel,
 }: FeatureModelGateProps) {
-  const feature = featureText(featureId, { label, description })
+  const { t } = useI18n()
+  const feature = featureText(featureId, { label, description }, t)
+  const resolvedConfirmLabel = confirmLabel ?? t('featureModel.saveContinue')
   const [picked, setPicked] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -196,7 +220,7 @@ export function FeatureModelGate({
 
   const listed = useModelOptions(userId, { enabled: !!userId })
   const models = listed.data ?? NO_MODELS
-  const loadError = listed.error ? toApiError(listed.error, 'Failed to load models').message : null
+  const loadError = listed.error ? toApiError(listed.error, t('featureModel.loadModelsFailed')).message : null
   // "Check again" reads the list anew: the person may just have added a provider in another tab.
   const load = () => { if (userId) void listed.refetch() }
 
@@ -238,10 +262,10 @@ export function FeatureModelGate({
         className="secondaryButton"
         onClick={() => window.open(SETTINGS_PROVIDERS_URL, '_blank', 'noopener')}
       >
-        <ExternalLink size={12} /> Add provider
+        <ExternalLink size={12} /> {t('featureModel.addProvider')}
       </button>
       <button type="button" className="secondaryButton" onClick={load}>
-        <RotateCw size={12} /> Check again
+        <RotateCw size={12} /> {t('featureModel.checkAgain')}
       </button>
     </div>
   )
@@ -256,12 +280,12 @@ export function FeatureModelGate({
       {message && <div className={styles.message} role="alert">{message}</div>}
 
       {loadState === 'loading' && (
-        <div className={styles.status}><Loader2 size={14} className={styles.spin} /> Loading your models...</div>
+        <div className={styles.status}><Loader2 size={14} className={styles.spin} /> {t('featureModel.loadingModels')}</div>
       )}
 
       {loadState === 'error' && (
         <div className={styles.emptyBox}>
-          <span>Couldn&apos;t load your models.</span>
+          <span>{t('featureModel.couldNotLoadModels')}</span>
           {loadError && <span role="alert">{loadError}</span>}
           <div className={styles.inlineActions}>
             <button type="button" className="secondaryButton" onClick={load}>
@@ -273,15 +297,15 @@ export function FeatureModelGate({
 
       {loadState === 'ready' && total === 0 && (
         <div className={styles.emptyBox}>
-          <span className={styles.emptyTitle}>You have no LLM provider yet</span>
-          <span>Add one in Global Settings, then check again.</span>
+          <span className={styles.emptyTitle}>{t('featureModel.noProviderYet')}</span>
+          <span>{t('featureModel.addProviderThenRetry')}</span>
           {providerActions}
         </div>
       )}
 
       {loadState === 'ready' && total > 0 && usable === 0 && (
         <div className={styles.emptyBox}>
-          <span className={styles.emptyTitle}>None of your models can run {feature.label}</span>
+          <span className={styles.emptyTitle}>{t('featureModel.noUsableModel').replace('{feature}', feature.label)}</span>
           {feature.hint && <span>{feature.hint}</span>}
           {providerActions}
         </div>
@@ -289,7 +313,7 @@ export function FeatureModelGate({
 
       {suggestion && (
         <div className={styles.message} data-testid="gate-suggestion">
-          Suggested: <strong>{suggestion}</strong>{suggestedFrom ? ` (${suggestedFrom})` : ''}. Nothing is saved until you confirm.
+          {t('featureModel.suggested')}: <strong>{suggestion}</strong>{suggestedFrom ? ` (${suggestedFrom})` : ''}. {t('featureModel.notSavedUntilConfirmed')}
         </div>
       )}
 
@@ -303,7 +327,7 @@ export function FeatureModelGate({
             hideManualFallback
             filter={allowed}
             disabled={saving}
-            emptyLabel="Choose a model"
+            emptyLabel={t('featureModel.chooseModel')}
           />
           {feature.hint && <span className={styles.hint}>{feature.hint}</span>}
         </div>
@@ -312,7 +336,7 @@ export function FeatureModelGate({
       {saveError && <div className={styles.error} role="alert">{saveError}</div>}
 
       <p className={styles.note}>
-        Saved for your account; also in Global Settings → LLM Providers → Models by feature
+        {t('featureModel.savedLocation')}
       </p>
     </div>
   )
@@ -320,7 +344,7 @@ export function FeatureModelGate({
   const buttons = (
     <>
       <button type="button" className="secondaryButton" onClick={onCancel} disabled={saving}>
-        Cancel
+        {t('featureModel.cancel')}
       </button>
       <button
         type="button"
@@ -329,7 +353,7 @@ export function FeatureModelGate({
         disabled={!picked || saving}
       >
         {saving && <Loader2 size={12} className={styles.spin} />}
-        {confirmLabel}
+        {resolvedConfirmLabel}
       </button>
     </>
   )
@@ -347,7 +371,7 @@ export function FeatureModelGate({
     <Modal
       isOpen
       onClose={saving ? () => {} : onCancel}
-      title={`Choose a model for ${feature.label}`}
+      title={t('featureModel.title').replace('{feature}', feature.label)}
       className={styles.dialog}
       footer={buttons}
     >
@@ -557,28 +581,30 @@ export function FeatureModelLine(props: FeatureModelLineProps) {
 function SavedFeatureModelLine({
   featureId,
   featureLabel,
-  label = 'Model',
+  label,
   className,
   userId,
 }: FeatureModelLineProps & { userId: string }) {
   const { ensureFeatureModel } = useFeatureModelGate()
+  const { t } = useI18n()
+  const resolvedLabel = label ?? t('featureModel.modelLabel')
   const read = useUserSettings(userId, { select: selectFeatureModels })
   const model = read.data?.[featureId] ?? ''
-  const shown = read.isPending ? '...' : read.isError ? 'unknown' : model || 'not set'
+  const shown = read.isPending ? '…' : read.isError ? t('featureModel.unknown') : model || t('featureModel.notSet')
   const errorText = read.isError ? toApiError(read.error, USER_SETTINGS_READ_FAILED).message : undefined
 
   return (
     <span className={`${styles.line} ${className ?? ''}`} data-feature-model={featureId}>
-      <span>{label}:</span>
+      <span>{resolvedLabel}:</span>
       <span className={styles.lineValue} title={errorText ?? (model || undefined)}>{shown}</span>
       <span aria-hidden="true">·</span>
       <button
         type="button"
         className={styles.lineChange}
         onClick={() => void ensureFeatureModel(featureId, { force: true, label: featureLabel })}
-        aria-label={`Change the ${featureText(featureId, { label: featureLabel }).label} model`}
+        aria-label={t('featureModel.changeModelAria').replace('{feature}', feature.label)}
       >
-        {model ? 'Change' : 'Choose'}
+        {model ? t('featureModel.change') : t('featureModel.choose')}
       </button>
     </span>
   )
