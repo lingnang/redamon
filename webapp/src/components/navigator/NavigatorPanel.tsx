@@ -18,7 +18,7 @@ import { ChatView } from './views/ChatView'
 import { HistoryView, type ThreadItem } from './views/HistoryView'
 import { useNavigatorChat } from './useNavigatorChat'
 import type { ResizeHandle } from './usePanelSize'
-import { ACTING_AS_NO_MODEL, navigatorMessage } from './messages'
+import { navigatorMessage } from './messages'
 import styles from './Navigator.module.css'
 
 export interface ProjectNavigatorStatus {
@@ -291,7 +291,7 @@ export function NavigatorPanel({
 
       {(errorText || actingAsNoModel) && (
         <div className={styles.errorBar} role="alert">
-          {actingAsNoModel ? ACTING_AS_NO_MODEL : errorText}
+          {actingAsNoModel ? t('navigator.actingAsNoModel') : errorText}
           {chat.error?.code === 'too_many_threads' && (
             <button type="button" className={styles.linkButton} onClick={() => setView('history')}>{t('navigator.openHistory')}</button>
           )}
