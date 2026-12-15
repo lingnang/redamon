@@ -1036,7 +1036,7 @@ function GlobalSettings() {
           </div>
         </div>
         <p className={styles.sectionHint}>
-          Models from all providers appear in every project&apos;s LLM selector. Key-based providers auto-discover available models.
+          {t('settings.providersDescription')}
         </p>
 
         {/* Provider form */}
@@ -1706,18 +1706,18 @@ function GlobalSettings() {
             <option value="general">{t('settings.categoryGeneral')}</option>
             <option value="vulnerabilities">{t('settings.categoryVulnerabilities')}</option>
             <option value="tooling">{t('settings.categoryTooling')}</option>
-            <option value="scan_modes">scan_modes</option>
+            <option value="scan_modes">{t('settings.categoryScanModes')}</option>
             <option value="frameworks">{t('settings.categoryFrameworks')}</option>
             <option value="technologies">{t('settings.categoryTechnologies')}</option>
             <option value="protocols">{t('settings.categoryProtocols')}</option>
             <option value="coordination">{t('settings.categoryCoordination')}</option>
             <option value="cloud">{t('settings.categoryCloud')}</option>
             <option value="mobile">{t('settings.categoryMobile')}</option>
-            <option value="api_security">api_security</option>
+            <option value="api_security">{t('settings.categoryApiSecurity')}</option>
             <option value="wireless">{t('settings.categoryWireless')}</option>
             <option value="network">{t('settings.categoryNetwork')}</option>
-            <option value="active_directory">active_directory</option>
-            <option value="social_engineering">social_engineering</option>
+            <option value="active_directory">{t('settings.categoryActiveDirectory')}</option>
+            <option value="social_engineering">{t('settings.categorySocialEngineering')}</option>
             <option value="reporting">{t('settings.categoryReporting')}</option>
           </select>
           <span className="formHint">
@@ -1817,7 +1817,7 @@ function GlobalSettings() {
                 color: 'var(--accent-secondary)',
                 marginBottom: '8px',
               }}>
-                {rotationConfigs[rotationModal || '']?.extraKeyCount} extra key(s) configured. Paste new keys below to replace them.
+                {t('settings.extraKeysConfigured').replace('{count}', String(rotationConfigs[rotationModal || '']?.extraKeyCount ?? 0))}
               </div>
               <textarea
                 className="textInput"
@@ -1846,7 +1846,7 @@ function GlobalSettings() {
             />
           )}
           <span className="formHint">
-            These keys plus the main key above form the rotation pool. All keys are treated equally.
+            {t('settings.rotationPoolHint')}
           </span>
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
@@ -1860,7 +1860,7 @@ function GlobalSettings() {
             style={{ width: '120px' }}
           />
           <span className="formHint">
-            After this many API calls, switch to the next key in the pool (default: 10).
+            {t('settings.rotationIntervalHint')}
           </span>
         </div>
       </Modal>
@@ -1875,7 +1875,7 @@ function GlobalSettings() {
           <>
             <button className="secondaryButton" onClick={() => setPendingImport(null)}>{t('settings.cancel')}</button>
             <button className="primaryButton" onClick={confirmImport}>
-              <Upload size={14} /> Import
+              <Upload size={14} /> {t('settings.importKeys')}
             </button>
           </>
         }
@@ -1884,9 +1884,9 @@ function GlobalSettings() {
           <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             <p style={{ marginBottom: '12px' }}>{t('settings.importPreviewHeading')}</p>
             <ul style={{ margin: 0, paddingLeft: '18px' }}>
-              {pendingImport.keyCount > 0 && <li><strong>{pendingImport.keyCount}</strong> API key{pendingImport.keyCount > 1 ? 's' : ''}</li>}
-              {pendingImport.rotationCount > 0 && <li><strong>{pendingImport.rotationCount}</strong> rotation config{pendingImport.rotationCount > 1 ? 's' : ''}</li>}
-              {pendingImport.tunnelingCount > 0 && <li><strong>{pendingImport.tunnelingCount}</strong> tunneling field{pendingImport.tunnelingCount > 1 ? 's' : ''}{!canManageTunnels && ' (not imported: turning on or changing a tunnel takes the Tunnels permission)'}</li>}
+              {pendingImport.keyCount > 0 && <li><strong>{pendingImport.keyCount}</strong> {t('settings.apiKeyCount')}</li>}
+              {pendingImport.rotationCount > 0 && <li><strong>{pendingImport.rotationCount}</strong> {t('settings.rotationConfigCount')}</li>}
+              {pendingImport.tunnelingCount > 0 && <li><strong>{pendingImport.tunnelingCount}</strong> {t('settings.tunnelingFieldCount')}{!canManageTunnels && ` ${t('settings.notImportedTunnelFields')}`}</li>}
             </ul>
             <p style={{ marginTop: '12px', fontSize: '12px', color: 'var(--text-tertiary)' }}>
               {t('settings.importPreviewNotice')}
@@ -1939,7 +1939,7 @@ function SystemSection() {
         {/* Version info */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            Current version: <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>v{currentVersion}</strong>
+            {t('settings.currentVersion')} <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>v{currentVersion}</strong>
           </span>
 
           {latestVersion && !updateAvailable && (
@@ -1948,7 +1948,7 @@ function SystemSection() {
               fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '4px',
               background: 'var(--status-success-bg)', color: 'var(--status-success-text)',
             }}>
-              Up to date
+              {t('settings.upToDate')}
             </span>
           )}
 
@@ -1958,7 +1958,7 @@ function SystemSection() {
               fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '4px',
               background: 'var(--status-warning-bg)', color: 'var(--status-warning-text)',
             }}>
-              v{latestVersion} available
+              {t('settings.versionAvailable').replace('{version}', `v${latestVersion}`)}
             </span>
           )}
 
@@ -1996,7 +1996,7 @@ function SystemSection() {
             {changelog && changelog.length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  Changes since v{currentVersion}:
+                  {t('settings.changesSince').replace('{version}', `v${currentVersion}`)}
                 </span>
                 <div style={{
                   maxHeight: '250px', overflowY: 'auto',
