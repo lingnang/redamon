@@ -144,11 +144,11 @@ export function CredentialShortcut({
         <label htmlFor={inputId}>{fieldLabel}</label>
         <span className={`${styles.badge} ${styles.badgeGlobal}`}>{t('settings.credentialShortcut.ownerSetting')}</span>
         {isSet ? (
-          <span className={`${styles.badge} ${styles.badgeSet}`}{t('settings.credentialShortcut.set')}</span>
+          <span className={`${styles.badge} ${styles.badgeSet}`}>{t('settings.credentialShortcut.set')}</span>
         ) : optional ? (
-          <span className={`${styles.badge} ${styles.badgeOptional}`}{t('settings.credentialShortcut.optional')}</span>
+          <span className={`${styles.badge} ${styles.badgeOptional}`}>{t('settings.credentialShortcut.optional')}</span>
         ) : (
-          <span className={`${styles.badge} ${styles.badgeMissing}`}{t('settings.credentialShortcut.required')}</span>
+          <span className={`${styles.badge} ${styles.badgeMissing}`}>{t('settings.credentialShortcut.required')}</span>
         )}
       </div>
 
@@ -202,7 +202,7 @@ export function CredentialShortcut({
       {stepUpAsk && (
         <StepUpModal
           isOpen
-          title={`Save the new ${fieldLabel}`}
+          title={t('settings.credentialShortcut.saveNewTitle').replace('{field}', fieldLabel)}
           message={t('settings.credentialShortcut.newAddressMessage')}
           confirmLabel={t('settings.credentialShortcut.confirmSave')}
           onConfirm={async password => { stepUpAsk.resolve(password) }}
