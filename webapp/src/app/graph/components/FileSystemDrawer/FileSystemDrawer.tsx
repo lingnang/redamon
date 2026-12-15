@@ -637,7 +637,7 @@ export function FileSystemDrawer({
     transfers.cancel(transfer.id).catch((e) => {
       alertError(errorMessage(e, t('graph.fs.couldNotCancelTransfer')), t('graph.fs.cancelFailedTitle'))
     })
-  }, [transfers, alertError])
+  }, [transfers, alertError, t])
 
   // The busy answer of an import names the identical import already running;
   // the panel may follow it already.
