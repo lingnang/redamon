@@ -14,8 +14,8 @@ import Link from 'next/link'
 import { useI18n } from '@/i18n/I18nProvider'
 import { FileCode2, MessageSquare, ShieldCheck } from 'lucide-react'
 import { priorityBoardHref } from '@/app/graph/deepLinks'
-import { codePlace, codeRoleText, evidenceBasisText, parseCodeLocation } from '@/lib/codeLocations'
-import { anchorText, proofTypeText, type AgentEvidence } from '@/lib/triage/agentEvidence'
+import { codePlace, parseCodeLocation } from '@/lib/codeLocations'
+import { proofTypeText, type AgentEvidence } from '@/lib/triage/agentEvidence'
 import styles from './AgentEvidenceSection.module.css'
 
 /** "2026-11-24 21:31": a stored ISO time, to the minute. */
@@ -63,10 +63,10 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
       <p className={styles.muted}>
         {t('graph.agentEvidence.seenSummary').replace('{observations}', String(e.observations)).replace('{sessions}', String(e.sessionCount))}
       </p>
-      <p className={styles.muted} data-testid="agent-anchor">{anchorText(e.anchorState, e.anchorLabel, e.triageState)}</p>
+      <p className={styles.muted} data-testid="agent-anchor">{localizedAnchorText(e.anchorState, e.anchorLabel, e.triageState, t)}</p>
       {e.evidenceBasis && (
         <p className={e.evidenceBasis === 'code' ? styles.basisCode : styles.muted} data-testid="agent-evidence-basis">
-          {evidenceBasisText(e.evidenceBasis)}
+          {localizedEvidenceBasis(e.evidenceBasis, t)}
         </p>
       )}
 
@@ -76,7 +76,7 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
           <ul className={styles.codeList}>
             {e.codeLocations.map(raw => {
               const loc = parseCodeLocation(raw)
-              const meta = [codeRoleText(loc.role), loc.symbol].filter(Boolean).join(' · ')
+              const meta = [localizedCodeRole(loc.role, t), loc.symbol].filter(Boolean).join(' · ')
               return (
                 <li key={raw} className={styles.codeItem}>
                   <code className={styles.codePlace} title={raw}>{codePlace(loc)}</code>
