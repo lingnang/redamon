@@ -74,7 +74,7 @@ export function PresetSaveModal({ isOpen, onClose, mode, rules, counts }: Preset
         <>
           <button type="button" className="secondaryButton" onClick={onClose} disabled={saving}>{t('graph.nodeFilters.cancel')}</button>
           <button type="button" className="primaryButton" onClick={() => void save()} disabled={saving || !name.trim()}>
-            {saving ? <><Loader2 size={14} className={styles.spin} /> {t('graph.nodeFilters.saving')}</> : t('graph.nodeFilters.savePreset')}}
+            {saving ? <><Loader2 size={14} className={styles.spin} /> {t('graph.nodeFilters.saving')}</> : t('graph.nodeFilters.savePreset')}
           </button>
         </>
       }
