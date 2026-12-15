@@ -55,6 +55,7 @@ export function SkillVersionsModal({
   onReviewAgain?: (changeSetId: string) => void
 }) {
   const { confirm, dangerConfirm } = useAlertModal()
+  const { t } = useI18n()
   const toast = useToast()
   const first = initialSkill && (BUILTIN_SKILLS.some((s) => s.id === initialSkill) || initialSkill.startsWith(USER_PREFIX))
     ? initialSkill
@@ -82,7 +83,7 @@ export function SkillVersionsModal({
       return
     }
     let cancelled = false
-    fetchJson<{ id: string; name: string }[]>(`/api/users/${encodeURIComponent(scopeOwnerId)}/attack-skills`, undefined, 'Your skills could not be loaded')
+    fetchJson<{ id: string; name: string }[]>(`/api/users/${encodeURIComponent(scopeOwnerId)}/attack-skills`, undefined, t('pluginVersions.yourSkillsLoadFailed'))
       .then((rows) => {
         if (cancelled) return
         setOwnError(null)
@@ -90,7 +91,7 @@ export function SkillVersionsModal({
       })
       .catch((e) => {
         if (cancelled) return
-        setOwnError(errorMessage(e, 'Your skills could not be loaded'))
+        setOwnError(errorMessage(e, t('pluginVersions.yourSkillsLoadFailed')))
         setOwnList([])
       })
     return () => { cancelled = true }
@@ -100,8 +101,8 @@ export function SkillVersionsModal({
     if (!skill || skill.startsWith(USER_PREFIX)) return
     setModel(null)
     setError(null)
-    fetchVersions(skill, projectId).then(setModel, (e) => setError(errorMessage(e, 'Could not load the versions.')))
-  }, [skill, projectId])
+    fetchVersions(skill, projectId).then(setModel, (e) => setError(errorMessage(e, t('pluginVersions.loading'))))
+  }, [skill, projectId, t])
   useEffect(() => load(), [load])
 
   const run = useCallback(
@@ -112,12 +113,12 @@ export function SkillVersionsModal({
         toast.success(ok)
         load()
       } catch (e) {
-        toast.error(errorMessage(e, 'The action failed.'))
+        toast.error(errorMessage(e, t('pluginVersions.loading')))
       } finally {
         setBusy(false)
       }
     },
-    [toast, load],
+    [toast, load, t],
   )
 
   const resetScope = (scope: ScopeVersions) => async () => {
@@ -148,15 +149,15 @@ export function SkillVersionsModal({
   }
 
   const ownName = userSkillId ? ownSkills.find((s) => s.id === userSkillId)?.name : undefined
-  const title = userSkillId ? `Versions · ${ownName ?? 'your skill'}` : model ? `Versions · ${model.skillDisplayName}` : 'Skill versions'
+  const title = userSkillId ? `版本 · ${ownName ?? '你的技能'}` : model ? `版本 · ${model.skillDisplayName}` : t('pluginVersions.skill')
 
   return (
     <Modal isOpen onClose={onClose} title={title} size="xlarge" closeOnOverlayClick={false}>
       <div className={styles.body}>
         <label className={styles.selector}>
-          Skill
+          {t('pluginVersions.skill')}
           <select className="textInput" value={skill} onChange={(e) => setSkill(e.target.value)} disabled={busy}>
-            <optgroup label="Built-in">
+            <optgroup label={t('pluginVersions.builtIn')}>
               {BUILTIN_SKILLS.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.displayName}
@@ -164,9 +165,9 @@ export function SkillVersionsModal({
               ))}
             </optgroup>
             {(ownSkills.length > 0 || userSkillId) && (
-              <optgroup label="Your skills">
+              <optgroup label={t('pluginVersions.yourSkills')}>
                 {userSkillId && !ownSkills.some((s) => s.id === userSkillId) && (
-                  <option value={skill}>{ownList === null ? 'Loading…' : ownError ? 'Your skills could not be loaded' : 'A deleted skill'}</option>
+                  <option value={skill}>{ownList === null ? t('pluginVersions.yourSkillsLoading') : ownError ? t('pluginVersions.yourSkillsLoadFailed') : t('pluginVersions.deletedSkill')}</option>
                 )}
                 {ownSkills.map((s) => (
                   <option key={s.id} value={`${USER_PREFIX}${s.id}`}>
@@ -197,7 +198,7 @@ export function SkillVersionsModal({
         {ownError && <div className={styles.error} role="alert" data-testid="own-skills-error">{ownError}</div>}
         {!userSkillId && model?.registryError && (
           <div className={styles.note}>
-            The agent could not be read{model.registryErrorText ? ` (${model.registryErrorText})` : ''}, so the factory text is not shown here.
+            {t('pluginVersions.agentCouldNotBeRead')}{model.registryErrorText ? ` (${model.registryErrorText})` : ''}, {t('pluginVersions.factoryTextNotShown')}
           </div>
         )}
 
@@ -244,6 +245,7 @@ function ScopeSection({
   onOpenReview?: (id: string) => void
   onReviewAgain?: (id: string) => void
 }) {
+  const { t } = useI18n()
   const revisions = useMemo(() => scope.versions.filter((v) => v.revision !== null).map((v) => v.revision as number), [scope.versions])
   const maxShown = revisions.length ? Math.max(...revisions) : FACTORY_REVISION
   const numbersSkip = scope.lastRevision > maxShown || revisions.length !== new Set(revisions).size || maxShown - FACTORY_REVISION > revisions.length
