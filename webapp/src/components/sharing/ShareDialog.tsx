@@ -66,7 +66,7 @@ interface PasswordAsk {
 }
 
 /** The prompt's words: the consent (step 5.6) and the Exploitation step-up (ID-25), one password for both. */
-function passwordAskText(consent: boolean, exploit: boolean, verb: 'share' | 'save'): Pick<PasswordAsk, 'title' | 'message' | 'confirmLabel'> {
+function passwordAskText(consent: boolean, exploit: boolean, verb: 'share' | 'save', t: (key: string) => string): Pick<PasswordAsk, 'title' | 'message' | 'confirmLabel'> {
   const message = [consent ? CONSENT_PROMPT : null, exploit ? EXPLOIT_STEP_UP : null, 'Confirm with your password.'].filter(Boolean).join(' ')
   const action = verb === 'share' ? 'share' : 'save'
   return consent
@@ -117,7 +117,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const load = useCallback(async () => {
     try {
       const answer = await fetchJson<{ collaborators: ShareView[]; grantable?: ShareGrantable | null }>(
-        `${base}/collaborators`, undefined, "t('sharing.dialog.listShares')",
+        `${base}/collaborators`, undefined, t('sharing.dialog.listShares'),
       )
       setList({ kind: 'ready', shares: answer.collaborators, grantable: answer.grantable ?? null })
     } catch (err) {
@@ -142,7 +142,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const giveConsent = async (password: string) => {
     await fetchJson(`${base}/access-policy`, {
       method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ownerCredentialConsent: true, stepUpPassword: password }),
-    }, 't('sharing.dialog.recordConsent')')
+    }, t('sharing.dialog.recordConsent'))
     setList(prev => (prev.kind === 'ready' && prev.grantable ? { ...prev, grantable: { ...prev.grantable, ownerConsent: true } } : prev))
   }
 
@@ -196,14 +196,14 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       const outcome = await withPassword(terms, 'share', async (password) => {
         const { collaborator } = await fetchJson<{ collaborator: ShareView }>(`${base}/collaborators`, {
           method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(password ? { ...body, stepUpPassword: password } : body),
-        }, 't('sharing.dialog.shareFailed')')
+        }, t('sharing.dialog.shareFailed'))
         setConfirmed(collaborator)
         setEmail('')
         setNote('')
         setEndsOn('')
         void load()
       })
-      if (outcome === 'cancelled') setGrantError('t('sharing.dialog.notShared')')
+      if (outcome === 'cancelled') setGrantError(t('sharing.dialog.notShared'))
       else if (outcome) setGrantError(toApiError(outcome, 'Could not share the project'))
     } finally {
       setPending(false)
@@ -214,9 +214,9 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
     const outcome = await withPassword(patch, 'save', async (password) => {
       await fetchJson(`${base}/collaborators/${encodeURIComponent(share.user.id)}`, {
         method: 'PATCH', headers: JSON_HEADERS, body: JSON.stringify(password ? { ...patch, stepUpPassword: password } : patch),
-      }, 't('sharing.dialog.changeFailed')')
+      }, t('sharing.dialog.changeFailed'))
     })
-    if (outcome === 'cancelled') throw new Error('t('sharing.dialog.notChanged')')
+    if (outcome === 'cancelled') throw new Error(t('sharing.dialog.notChanged'))
     if (outcome) throw outcome
     setNotice(null)
     await load()
@@ -233,7 +233,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
     try {
       await fetchJson(`${base}/access-policy`, {
         method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ ownerCredentialConsent: false }),
-      }, 't('sharing.dialog.withdrawFailed')')
+      }, t('sharing.dialog.withdrawFailed'))
     } catch (err) {
       await alertError(errorMessage(err, 'Could not withdraw your consent'))
     } finally {
@@ -247,7 +247,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
       const { socketsClosed } = await fetchJson<{ socketsClosed?: boolean }>(
         `${base}/collaborators/${encodeURIComponent(share.user.id)}`,
         { method: 'DELETE' },
-        't('sharing.dialog.revokeFailed')',
+        t('sharing.dialog.revokeFailed'),
       )
       setNotice(socketsClosed === false
         ? `${displayName(share)}'s share is revoked. The agent could not confirm that their open connections closed; they cannot open new ones.`
