@@ -62,35 +62,35 @@ interface Props {
  * rather than server-side because they are advice, not validation: an operator
  * may deliberately want any of these.
  */
-function shapeWarnings(scopes: McpScope[]): string[] {
+function shapeWarnings(scopes: McpScope[], t: (key: any) => string): string[] {
   const has = (s: McpScope) => scopes.includes(s)
   const out: string[] = []
   if (!has('recon:read')) {
-    out.push('Without `recon:read` the agent cannot list projects, so it can never discover a project id to use with anything else. The token is effectively inert.')
+    out.push(t('settings.mcpTokens.warningNoRead'))
   }
   if (has('recon:overwrite') && !has('recon:scan')) {
-    out.push('`recon:overwrite` does nothing without `recon:scan`: it only permits a mode of starting a scan.')
+    out.push(t('settings.mcpTokens.warningOverwriteWithoutScan'))
   }
   if (has('triage:write') && !has('triage:read')) {
-    out.push('`triage:write` without `triage:read` lets the agent record verdicts it cannot check against the suppressed findings first.')
+    out.push(t('settings.mcpTokens.warningWriteWithoutRead'))
   }
   if (has('triage:mute') && !has('triage:read')) {
-    out.push('`triage:mute` without `triage:read` lets the agent mute findings but never find a muted one again, so it cannot check or undo its own mutes, and cannot unmute anything by id.')
+    out.push(t('settings.mcpTokens.warningMuteWithoutRead'))
   }
   if (has('triage:review') && !has('triage:read')) {
-    out.push('`triage:review` without `triage:read`: the agent can submit reviews but cannot read the evidence it must quote, so every review it sends will be refused.')
+    out.push(t('settings.mcpTokens.warningReviewWithoutRead'))
   }
   if (has('triage:run') && !has('triage:read')) {
-    out.push('`triage:run` without `triage:read`: the agent can start runs but cannot see their progress or results.')
+    out.push(t('settings.mcpTokens.warningRunWithoutRead'))
   }
   if (has('triage:run') && has('recon:settings')) {
-    out.push(`\`triage:run\` with \`recon:settings\`: the agent can start triage runs and change the review budget and model they use. Runs it starts are capped at ${MAX_REVIEW_BUDGET} reviews and ${MCP_RUNS_PER_DAY} a day.`)
+    out.push(t('settings.mcpTokens.warningRunWithSettings').replace('{budget}', String(MAX_REVIEW_BUDGET)).replace('{daily}', String(MCP_RUNS_PER_DAY)))
   }
   if (has('recon:queue')) {
-    out.push('Queued work dispatches later and is NOT cancelled when you revoke the token. The pack tells the agent so.')
+    out.push(t('settings.mcpTokens.warningQueuedWork'))
   }
   if (has('kali:exec')) {
-    out.push('`kali:exec` is the only permission that reaches a live target outside a scan. The pack includes the command-execution reference.')
+    out.push(t('settings.mcpTokens.warningKaliExec'))
   }
   const loopWarning = loopTokenWarning(scopes)
   if (loopWarning) out.push(loopWarning)
@@ -131,7 +131,7 @@ export default function AgentOnboardingModal({
     setError(null)
   }, [isOpen, initialProfile, initialScopes])
 
-  const warnings = useMemo(() => shapeWarnings(scopes), [scopes])
+  const warnings = useMemo(() => shapeWarnings(scopes, t), [scopes, t])
 
   const generate = useCallback(async () => {
     setGenerating(true)
@@ -150,7 +150,7 @@ export default function AgentOnboardingModal({
       setFiles(data.files)
       setActive(0)
     } catch (e) {
-      setError(toApiError(e, 'Could not generate the pack').message)
+      setError(toApiError(e, t('settings.mcpTokens.generateFailed')).message)
     } finally {
       setGenerating(false)
     }
@@ -380,43 +380,18 @@ export default function AgentOnboardingModal({
 
             <div className={styles.onboardHint}>
               <p>
-                <strong>Where it goes.</strong> The archive already contains a{' '}
-                <code className={styles.scopeCode}>{skillDir}/</code> folder with{' '}
-                <code className={styles.scopeCode}>SKILL.md</code> at its root and the reference files
-                under <code className={styles.scopeCode}>references/</code>,{' '}
-                {client === 'codex' ? (
-                  <>so for Codex unzip it into{' '}
-                    <code className={styles.scopeCode}>.agents/skills/</code> in the folder you run
-                    Codex from.</>
-                ) : client === 'other' ? (
-                  <>so put it wherever your client keeps skills.</>
-                ) : profile === LOOP_PROFILE_ID ? (
-                  <>so for Claude Code unzip it into{' '}
-                    <code className={styles.scopeCode}>.claude/skills/</code> of an empty folder you
-                    use only for this, and follow the Connecting steps in{' '}
-                    <code className={styles.scopeCode}>SKILL.md</code>.</>
-                ) : (
-                  <>so for Claude Code and Claude Desktop just unzip it into{' '}
-                    <code className={styles.scopeCode}>~/.claude/skills/</code>. Other clients have
-                    their own skill directory.</>
-                )}
+                <strong>{t('settings.mcpTokens.whereItGoes')}</strong>{' '}
+                {t('settings.mcpTokens.archiveContains').replace('{dir}', skillDir)}{' '}
+                {t(client === 'codex' ? 'settings.mcpTokens.installCodex' : client === 'other' ? 'settings.mcpTokens.installOther' : profile === LOOP_PROFILE_ID ? 'settings.mcpTokens.installLoopClaude' : 'settings.mcpTokens.installClaude')}
               </p>
               <p>
-                <strong>This is a second install.</strong> The MCP server config (the token and the
-                URL) and this pack are two separate things: the config lets your agent connect, the
-                pack teaches it what to do once connected.
+                <strong>{t('settings.mcpTokens.secondInstallTitle')}</strong> {t('settings.mcpTokens.secondInstallBody')}
               </p>
               <p>
-                <strong>Not every client reads a pack.</strong> Claude Code, Claude Desktop and Codex
-                (from <code className={styles.scopeCode}>.agents/skills/</code>) load a{' '}
-                <code className={styles.scopeCode}>SKILL.md</code>. Cursor, Windsurf, Cline, Goose,
-                Gemini CLI and anything built on an agent SDK do not. Those clients get a
-                short version of the same guidance automatically when they connect, so nothing is
-                missing and the download is a document for you to paste or adapt.
+                <strong>{t('settings.mcpTokens.clientPackSupportTitle')}</strong> {t('settings.mcpTokens.clientPackSupportBody')}
               </p>
               <p>
-                <strong>Re-export after changes.</strong> A downloaded pack is a snapshot. Export
-                again after editing the token, changing its profile, or upgrading RedAmon.
+                <strong>{t('settings.mcpTokens.reExportTitle')}</strong> {t('settings.mcpTokens.reExportBody')}
               </p>
             </div>
           </div>
