@@ -231,7 +231,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => formatNodeId(row.node.id) ?? undefined, {
       id: NODE_ID_KEY,
       filterFn: advancedFilterFn,
-      header: NODE_ID_HEADER,
+      header: t('graph.dataTable.nodeId'),
       size: 90,
       sortUndefined: 'last',
       // Numeric, or "10" would sort before "9".
@@ -376,7 +376,7 @@ export const DataTable = memo(function DataTable({
       size: 80,
       cell: ({ row }) => <GraphNodeMuteButton node={row.original.node} />,
     }),
-  ], [])
+  ], [t])
 
   const table = useReactTable({
     data: rows,
