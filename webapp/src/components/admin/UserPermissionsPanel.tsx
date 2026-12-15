@@ -245,7 +245,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
     try {
       // The account changed may be the person's own: what they may give is read again.
       await invalidatePermissions(queryClient)
-      const loaded = await load(user.id, selfId, queryClient)
+      const loaded = await load(user.id, selfId, queryClient, errors)
       setDraft(draftOf(loaded.target))
       setState({ kind: 'ready', ...loaded })
     } catch (err) {
