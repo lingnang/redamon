@@ -31,6 +31,7 @@ import { triageBodyErrorText } from '@/lib/triage/errorText'
 import { priorityBoardHref } from '@/app/graph/deepLinks'
 import { toApiError } from '@/lib/apiError'
 import { useRefusal } from '@/hooks/useRefusal'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './TriageDetailPanel.module.css'
 
 interface GroupMember {
@@ -142,6 +143,7 @@ const NO_ANSWER = 'The findings service did not answer.'
 export function TriageDetailPanel({
   projectId, target, row, onClose, onVerdict, onGone, onReload, openChat, onOpenFinding,
 }: TriageDetailPanelProps) {
+  const { t } = useI18n()
   const [detail, setDetail] = useState<Load<FindingDetail>>({ kind: 'loading' })
   const [evidence, setEvidence] = useState<Load<EvidenceAnswer>>({ kind: 'loading' })
   // A person's decision is triage:verdict's; a read share reads the decision and makes none (4.11).
@@ -254,7 +256,7 @@ export function TriageDetailPanel({
   const agentEvidence = detail.kind === 'ready' ? readAgentEvidence(detail.data.agent, view) : null
 
   return (
-    <aside className={styles.panel} aria-label="Finding details">
+    <aside className={styles.panel} aria-label={t('triage.detail.findingDetails')}>
       <header className={styles.header}>
         <div className={styles.headerText}>
           <h3 className={styles.title}>{view?.name || target.name || target.id}</h3>
@@ -265,7 +267,7 @@ export function TriageDetailPanel({
         </div>
         <button
           type="button" className={styles.iconButton} onClick={onClose}
-          aria-label="Close details" title="Close (Esc)"
+          aria-label={t('triage.detail.closeDetails')} title={t('triage.detail.closeEsc')}
         >
           <X size={16} />
         </button>
@@ -273,7 +275,7 @@ export function TriageDetailPanel({
 
       <div className={styles.body}>
         {detail.kind === 'loading' && (
-          <div className={styles.skeleton} role="status" aria-label="Loading the finding">
+          <div className={styles.skeleton} role="status" aria-label={t('triage.detail.loadingFinding')}>
             <span className={styles.skeletonBar} />
             <span className={styles.skeletonBar} />
             <span className={styles.skeletonBarShort} />
@@ -294,8 +296,7 @@ export function TriageDetailPanel({
         {detail.kind === 'gone' && (
           <div className={styles.goneBox} role="alert">
             <p>
-              This finding is no longer on the board. A rescan, a mute or a version switch
-              replaced or removed it, so it has been taken off the list.
+              {t('triage.detail.findingGone')}
             </p>
             <button
               type="button" className={styles.button}
@@ -310,7 +311,7 @@ export function TriageDetailPanel({
           <>
             <ResultSection row={view} />
             {agentEvidence && (
-              <Section title="Agent evidence">
+              <Section title={t('triage.detail.agentEvidence')}>
                 <AgentEvidenceBody evidence={agentEvidence} projectId={projectId} openChat={openChat} />
               </Section>
             )}
@@ -371,14 +372,15 @@ function neverScored(row: TriageFinding): boolean {
 }
 
 function ResultSection({ row }: { row: TriageFinding }) {
+  const { t } = useI18n()
   const disposition = <DispositionLine result={readDisposition(row)} className={styles.disposition} />
   if (neverScored(row)) {
     return (
-      <Section title="Result">
-        <p className={styles.lead}>Not triaged yet.</p>
+      <Section title={t('triage.detail.result')}>
+        <p className={styles.lead}>{t('triage.detail.notTriagedYet')}</p>
         {disposition}
         <p className={styles.muted}>
-          No run has scored it. Run triage to rank it; a decision you make now is kept.
+          {t('triage.detail.notScoredHint')}
         </p>
       </Section>
     )
@@ -419,6 +421,7 @@ function ResultSection({ row }: { row: TriageFinding }) {
 }
 
 function RulesSection({ row, detector }: { row: TriageFinding; detector: FindingDetail['detector'] }) {
+  const { t } = useI18n()
   const baseF = parseFactors(row.triage_base_factors)
   const finalF = parseFactors(row.triage_factors)
   const moved = changedFactors(finalF, baseF)
@@ -429,11 +432,11 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
     (typeof row.triage_math_score === 'number' ? tierForScore(row.triage_math_score) : null)
 
   return (
-    <Section title="Rules">
+    <Section title={t('triage.detail.rules')}>
       {baseF ? (
         <table className={styles.factorTable}>
           <thead>
-            <tr><th>Factor</th><th>Rules</th><th>Final</th><th>Evidence</th></tr>
+            <tr><th>{t('triage.detail.factor')}</th><th>{t('triage.detail.rules')}</th><th>{t('triage.detail.final')}</th><th>{t('triage.detail.evidence')}</th></tr>
           </thead>
           <tbody>
             {FACTOR_KEYS.map(key => (
@@ -449,7 +452,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
           </tbody>
         </table>
       ) : (
-        <p className={styles.muted}>The factor breakdown comes with the next run.</p>
+        <p className={styles.muted}>{t('triage.detail.factorBreakdownNextRun')}</p>
       )}
       {baseTier && (
         <p className={styles.muted}>
@@ -482,6 +485,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
 }
 
 function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<EvidenceAnswer> }) {
+  const { t } = useI18n()
   const chip = reviewChip(row)
   const corrections = parseJson<Corrections>(row.triage_ai_corrections)
   const disputes = (corrections?.disputed_facts ?? []).filter(d => d.fact)
@@ -490,7 +494,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
     ? evidence.data.not_reviewable_because : null
 
   return (
-    <Section title="Review">
+    <Section title={t('triage.detail.review')}>
       {chip ? (
         <>
           <div className={styles.chips}>
@@ -498,7 +502,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
               {chip.text}
             </span>
             {chip.stale && (
-              <span className={styles.staleChip} title="The evidence changed since this review, so it no longer counts.">
+              <span className={styles.staleChip} title={t('triage.detail.staleReviewTitle')}>
                 out of date
               </span>
             )}
@@ -529,7 +533,7 @@ function ReviewSection({ row, evidence }: { row: TriageFinding; evidence: Load<E
           )}
         </>
       ) : (
-        <p className={styles.muted}>Not reviewed. The rules alone rank it.</p>
+        <p className={styles.muted}>{t('triage.detail.notReviewed')}</p>
       )}
       {notReviewable && (
         <p className={styles.note}>
@@ -890,7 +894,7 @@ function EvidenceSection({
         <div className={styles.errorBox} role="alert">
           <AlertTriangle size={14} />
           <span className={styles.errorText}>{evidence.message}</span>
-          <button type="button" className={styles.button} onClick={onRetry}>Retry</button>
+          <button type="button" className={styles.button} onClick={onRetry}>{t('triage.detail.retry')}</button>
         </div>
       )}
       {evidence.kind === 'gone' && <p className={styles.muted}>No evidence: the finding is gone.</p>}
@@ -915,11 +919,12 @@ function EvidenceSection({
 }
 
 function GroupSection({ members, selfId }: { members: GroupMember[]; selfId: string }) {
+  const { t } = useI18n()
   const others = members.filter(m => m.id !== selfId)
   return (
-    <Section title="Group">
+    <Section title={t('triage.detail.group')}>
       {others.length === 0 ? (
-        <p className={styles.muted}>No other finding shares this fix.</p>
+        <p className={styles.muted}>{t('triage.detail.noRelatedFindings')}</p>
       ) : (
         <ul className={styles.groupList}>
           {members.map(m => {
