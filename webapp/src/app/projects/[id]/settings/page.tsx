@@ -9,8 +9,10 @@ import { useOptionalAuth } from '@/providers/AuthProvider'
 import { toProjectSummary } from '@/lib/projectSummary'
 import { errorMessage } from '@/lib/apiError'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export default function ProjectSettingsPage() {
+  const { t } = useI18n()
   const params = useParams()
   const router = useRouter()
   const projectId = params.id as string
@@ -60,7 +62,7 @@ export default function ProjectSettingsPage() {
   if (!project && (isLoading || !error)) {
     return (
       <div className={styles.container}>
-        <div className={styles.loading}>Loading project settings...</div>
+        <div className={styles.loading}>{t('projects.loadingSettings')}</div>
       </div>
     )
   }
@@ -69,8 +71,8 @@ export default function ProjectSettingsPage() {
     return (
       <div className={styles.container}>
         <div className={styles.error}>
-          <p>Failed to load project settings.</p>
-          {error && <p>{errorMessage(error, 'Failed to fetch project')}</p>}
+          <p>{t('projects.failedLoadSettings')}</p>
+          {error && <p>{errorMessage(error, t('projects.failedFetchProject'))}</p>}
           <button className="primaryButton" onClick={() => router.push('/projects')}>
             Go to Projects
           </button>
