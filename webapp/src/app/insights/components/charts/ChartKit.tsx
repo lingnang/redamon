@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { Database, Workflow, Bot, Radar } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { loadChunk } from '@/components/ui/LazyChunk/LazyChunk'
 import { Segmented, Legend, activate } from '../../ui/primitives'
 import { cx } from '../../ui/cx'
@@ -48,6 +49,7 @@ export function ChartCard({ q, sub, source = 'Graph', span = 6, table, legend, c
   q: string; sub?: ReactNode; source?: ChartSource; span?: number; table?: TableTwinProps
   legend?: { label: string; color: string }[]; children: ReactNode; foot?: ReactNode; height?: number; id?: string
 }) {
+  const { t } = useI18n()
   const [mode, setMode] = useState<'chart' | 'table'>('chart')
   const Icon = SOURCE_ICON[source] ?? Database
   return (
@@ -59,8 +61,8 @@ export function ChartCard({ q, sub, source = 'Graph', span = 6, table, legend, c
         </div>
         {table && (
           <div className={cx('actions')}>
-            <Segmented label={`${q}: view as`} value={mode} onChange={setMode}
-              options={[{ value: 'chart', label: 'Chart' }, { value: 'table', label: 'Table' }]} />
+            <Segmented label={t('insights.chartViewAs').replace('{title}', q)} value={mode} onChange={setMode}
+              options={[{ value: 'chart', label: t('insights.chart') }, { value: 'table', label: t('insights.table') }]} />
           </div>
         )}
       </header>
@@ -70,7 +72,7 @@ export function ChartCard({ q, sub, source = 'Graph', span = 6, table, legend, c
           : <TableTwin {...table} caption={q} />}
       </div>
       <footer className={cx('chart-foot')}>
-        <span className={cx('src')}><Icon size={12} />{source}</span><span className={cx('grow')} />{foot}
+        <span className={cx('src')}><Icon size={12} />{t(source === 'Priority Board' ? 'insights.priorityBoard' : source === 'Graph' ? 'insights.graph' : source === 'Agent' ? 'insights.agent' : 'insights.recon')}</span><span className={cx('grow')} />{foot}
       </footer>
     </section>
   )
