@@ -30,7 +30,7 @@ function Time({ at }: { at: string }) {
 function DetailsButton({ entry, what, onOpen }: { entry: AuditEntryView; what: string; onOpen: (e: AuditEntryView) => void }) {
   const { t } = useI18n()
   return (
-    <button type="button" className={pageStyles.actionButton} onClick={() => onOpen(entry)} aria-label={`Details: ${what}, ${when(entry.at)}`}>
+    <button type="button" className={pageStyles.actionButton} onClick={() => onOpen(entry)} aria-label={`${t('admin.details')}: ${what}, ${when(entry.at)}`}>
       {t('admin.details')}
     </button>
   )
