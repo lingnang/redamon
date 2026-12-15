@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { FileJson, FileKey, Package, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { Modal } from '@/components/ui'
 import { PERMISSION_TEXT, isPluginPermission } from '@/lib/plugins/permissions'
 import shared from './plugins.module.css'
@@ -37,7 +38,7 @@ interface OfflineInstallDialogProps {
 class NoWebCryptoError extends Error {}
 
 /** One catch covers reading both files and hashing; each failure says which it was. */
-function inspectFailure(e: unknown, t: (key: string) => string): string {
+function inspectFailure(e: unknown, t: (key: MessageKey) => string): string {
   if (e instanceof NoWebCryptoError) {
     return t('plugins.archiveHashHttps')
   }
