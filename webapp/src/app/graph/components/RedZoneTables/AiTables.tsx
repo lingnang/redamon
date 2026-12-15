@@ -31,6 +31,58 @@ type CellKind = 'url' | 'mono' | 'text' | 'bool' | 'num' | 'list' | 'sev' | 'dat
  */
 const UPDATED_AT_CELL: ColumnDef = { key: UPDATED_AT_KEY, header: UPDATED_AT_HEADER, kind: 'date' }
 
+const AI_COLUMN_HEADER_KEYS: Record<string, MessageKey> = {
+  'Base URL': 'graph.aiTables.columns.baseUrl',
+  'Path': 'graph.aiTables.columns.path',
+  'Interface': 'graph.aiTables.columns.interface',
+  'Stream': 'graph.aiTables.columns.stream',
+  'Tools': 'graph.aiTables.columns.tools',
+  'Vision': 'graph.aiTables.columns.vision',
+  'Model Family': 'graph.aiTables.columns.modelFamily',
+  'Latency (ms)': 'graph.aiTables.columns.latencyMs',
+  'RAG': 'graph.aiTables.columns.rag',
+  'Framework': 'graph.aiTables.columns.framework',
+  'Source': 'graph.aiTables.columns.source',
+  'Declared': 'graph.aiTables.columns.declared',
+  'Server': 'graph.aiTables.columns.server',
+  'Version': 'graph.aiTables.columns.version',
+  'Protocol': 'graph.aiTables.columns.protocol',
+  'Res': 'graph.aiTables.columns.resources',
+  'Prompts': 'graph.aiTables.columns.prompts',
+  'Capabilities': 'graph.aiTables.columns.capabilities',
+  'Auth': 'graph.aiTables.columns.auth',
+  'Tools Hash': 'graph.aiTables.columns.toolsHash',
+  'Name': 'graph.aiTables.columns.name',
+  'Category': 'graph.aiTables.columns.category',
+  'Detected By': 'graph.aiTables.columns.detectedBy',
+  'Attached': 'graph.aiTables.columns.attached',
+  'Host': 'graph.aiTables.columns.host',
+  'Port': 'graph.aiTables.columns.port',
+  'Model ID': 'graph.aiTables.columns.modelId',
+  'Family': 'graph.aiTables.columns.family',
+  'Source Endpoint': 'graph.aiTables.columns.sourceEndpoint',
+  'Severity': 'graph.aiTables.columns.severity',
+  'Type': 'graph.aiTables.columns.type',
+  'Finding': 'graph.aiTables.columns.finding',
+  'OWASP-LLM': 'graph.aiTables.columns.owaspLlm',
+  'ATLAS': 'graph.aiTables.columns.atlas',
+  'Class': 'graph.aiTables.columns.class',
+  'MCP Server': 'graph.aiTables.columns.mcpServer',
+  'Tool Arg Path': 'graph.aiTables.columns.toolArgPath',
+  'Parameter': 'graph.aiTables.columns.parameter',
+  'Endpoint': 'graph.aiTables.columns.endpoint',
+  'Position': 'graph.aiTables.columns.position',
+  'Method': 'graph.aiTables.columns.method',
+  'Exposed On': 'graph.aiTables.columns.exposedOn',
+  'Attack': 'graph.aiTables.columns.attack',
+  'Target': 'graph.aiTables.columns.target',
+  'Found By': 'graph.aiTables.columns.foundBy',
+  'ASR': 'graph.aiTables.columns.asr',
+  'Trials': 'graph.aiTables.columns.trials',
+  'Evidence': 'graph.aiTables.columns.evidence',
+}
+
+
 /** Prepended the same way, so it is the leftmost column on every sheet. */
 const NODE_ID_CELL: ColumnDef = { key: NODE_ID_KEY, header: NODE_ID_HEADER, kind: 'nodeId' }
 
@@ -103,7 +155,10 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
     exposedRuntimes: 'graph.aiTables.empty.exposedRuntimes', unauthenticatedMcp: 'graph.aiTables.empty.unauthenticatedMcp',
     testedVulns: 'graph.aiTables.empty.testedVulns',
   }
-  const columns = useMemo(() => [NODE_ID_CELL, ...sheet.columns, UPDATED_AT_CELL], [sheet])
+  const localizedSheetColumns = useMemo(() => sheet.columns.map(c => ({
+    ...c, header: AI_COLUMN_HEADER_KEYS[c.header] ? t(AI_COLUMN_HEADER_KEYS[c.header]) : c.header,
+  })), [sheet, t])
+  const columns = useMemo(() => [NODE_ID_CELL, ...localizedSheetColumns, UPDATED_AT_CELL], [localizedSheetColumns])
   const allRows = useMemo(() => (data?.sheets?.[sheet.key] as Record<string, unknown>[]) ?? [], [data, sheet.key])
   const searched = useMemo(() => filterRowsByText(allRows, search), [allRows, search])
   // Each sheet has its own columns, so it filters - and remembers its filters -
