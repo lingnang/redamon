@@ -23,8 +23,8 @@ export function ActNowTable({ rows, total, onOpen, onAll, proofKinds, boardState
       sub={t('insights.actOnFirstSub')}
       actions={<button type="button" className={cx('link')} onClick={onAll}>{t('insights.allCountedFindings').replace('{count}', fmt(total))} <ArrowRight size={12} /></button>}>
       {boardState === 'forbidden' ? <BoardAccessNotice />
-        : boardState === 'loading' ? <div className={cx('loading')}>Reading the Priority Board…</div>
-          : boardState === 'error' ? <div className={cx('err')}>The Priority Board rows could not be read.</div>
+        : boardState === 'loading' ? <div className={cx('loading')}>{t('insights.readingPriorityBoard')}</div>
+          : boardState === 'error' ? <div className={cx('err')}>{t('insights.priorityRowsUnreadable')}</div>
             : rows.length ? <WorkTable rows={rows} onOpen={onOpen} proofKinds={proofKinds} />
               : <div className={cx('empty')}><ShieldCheck size={22} /><b>{t('insights.nothingRanked')}</b>{t('insights.runTriageRank')}</div>}
     </Card>
@@ -47,7 +47,7 @@ export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c
   return (
     <Card icon={Crosshair} title={t('insights.highSignalTargets')} flush
       sub={t('insights.highSignalTargetsSub')}
-      actions={<span className={cx('count-pill')}>{targets.length} hosts</span>}>
+      actions={<span className={cx('count-pill')}>{targets.length} {t('insights.hosts')}</span>}>
       {targets.length ? (
         <div className={cx('targets')}>
           {targets.map(t => (
@@ -56,7 +56,7 @@ export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c
               onClick={() => onHost(t.host)} onKeyDown={activate(() => onHost(t.host))} aria-label={`${t.host}: open its findings`}>
               <div className={cx('target-host')}><span>{t.host}</span><ArrowRight size={13} /></div>
               <div className={cx('target-meta')}>
-                {t.reportable > 0 && <span className={cx('chip', 'reportable', 'sm')}>{t.reportable} reportable</span>}
+                {t.reportable > 0 && <span className={cx('chip', 'reportable', 'sm')}>{t.reportable} {t('insights.reportable').toLowerCase()}</span>}
                 {t.T1 > 0 && <span className={cx('chip', 'T1', 'sm')}>{t.T1} T1</span>}
                 {t.T2 > 0 && <span className={cx('chip', 'T2', 'sm')}>{t.T2} T2</span>}
                 <span className={cx('chip', 'ghost', 'sm')}>{t.labels.map(l => LABEL_SHORT[l] ?? l).join(' · ')}</span>
