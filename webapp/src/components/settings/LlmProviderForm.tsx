@@ -16,7 +16,6 @@ import { fetchJson, readApiError, toApiError, type ApiError } from '@/lib/apiErr
 import type { ReasoningEffort } from '@/lib/llmReasoning'
 import styles from './Settings.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
-import { useI18n } from '@/i18n/I18nProvider'
 
 interface LlmProviderFormProps {
   userId: string
@@ -249,7 +248,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
     // Every list and picker reading this account's providers or models, on any screen.
     void invalidateProviderReads(queryClient, userId)
     onSave()
-  }, [isEditing, form, onSave, setBaseline, queryClient, userId])
+  }, [isEditing, form, onSave, setBaseline, queryClient, userId, t])
 
   const handleSave = useCallback(async () => {
     setSaving(true)
@@ -277,14 +276,14 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
     } finally {
       setSaving(false)
     }
-  }, [sendSave, saved, showReentry])
+  }, [sendSave, saved, showReentry, t])
 
   const confirmStepUp = useCallback(async (password: string) => {
     const resp = await sendSave(password)
     // Thrown, the dialog stays open and shows why (a wrong password, a lockout).
     if (!resp.ok) throw await readApiError(resp, t('settings.providerSaveFailed'))
     saved()
-  }, [sendSave, saved])
+  }, [sendSave, saved, t])
 
   // Step 1: Choose provider type
   if (step === 'type') {
