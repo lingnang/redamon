@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Modal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './NodeAgentModal.module.css'
 
 interface NodeAgentModalProps {
@@ -12,6 +13,7 @@ interface NodeAgentModalProps {
 }
 
 export function NodeAgentModal({ isOpen, nodeLabel, onClose, onSubmit }: NodeAgentModalProps) {
+  const { t } = useI18n()
   const [request, setRequest] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -48,12 +50,12 @@ export function NodeAgentModal({ isOpen, nodeLabel, onClose, onSubmit }: NodeAge
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Start an agent session from this node"
+      title={t('graph.nodeAgent.title')}
       size="default"
       closeOnOverlayClick={false}
       footer={
         <>
-          <button type="button" className="secondaryButton" onClick={onClose}>Cancel</button>
+          <button type="button" className="secondaryButton" onClick={onClose}>{t('graph.nodeAgent.cancel')}</button>
           <button type="button" className="primaryButton" onClick={submit} disabled={!trimmed}>
             Start session
           </button>
@@ -61,13 +63,11 @@ export function NodeAgentModal({ isOpen, nodeLabel, onClose, onSubmit }: NodeAge
       }
     >
       <p className={styles.intro}>
-        Opens a fresh agent session focused on{' '}
-        <span className={styles.nodeLabel}>{nodeLabel}</span>. Your request is sent as
-        the first message, together with the node&apos;s full context and its
-        relationships in the graph.
+        {t('graph.nodeAgent.introBefore')}{' '}
+        <span className={styles.nodeLabel}>{nodeLabel}</span>. {t('graph.nodeAgent.introAfter')}
       </p>
       <label className={styles.fieldLabel} htmlFor="node-agent-request">
-        What should the agent do?
+        {t('graph.nodeAgent.requestLabel')}
       </label>
       <textarea
         id="node-agent-request"
@@ -76,10 +76,10 @@ export function NodeAgentModal({ isOpen, nodeLabel, onClose, onSubmit }: NodeAge
         value={request}
         onChange={(e) => setRequest(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="e.g. Assess whether this endpoint is exploitable and suggest next steps"
+        placeholder={t('graph.nodeAgent.requestPlaceholder')}
         rows={5}
       />
-      <p className={styles.hint}>Ctrl/⌘ + Enter to start</p>
+      <p className={styles.hint}>{t('graph.nodeAgent.shortcut')}</p>
     </Modal>
   )
 }
