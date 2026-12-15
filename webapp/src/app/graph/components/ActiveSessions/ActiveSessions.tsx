@@ -6,13 +6,11 @@ import type { MsfSession, MsfJob, NonMsfSession, SessionInteractResult } from '@
 import { useToast } from '@/components/ui'
 import { useI18n } from '@/i18n/I18nProvider'
 import { errorMessage } from '@/lib/apiError'
-import { partialAnswerLine } from '@/lib/sandbox/contract'
-import { reversePortLine } from '@/lib/sandbox/reversePort'
 import { noAnswerInTime, sessionRowKey, useSessionsAccess, type SessionRef, type ShownRow } from '@/hooks/useActiveSessions'
 import { ForbiddenNotice } from '@/components/auth/ForbiddenNotice'
 import { SessionCard, NonMsfCard, JobCard } from './SessionCard'
 import { SessionTerminal } from './SessionTerminal'
-import { stopWarningText } from './useSandboxStopWarning'
+import { stopTimeLabel, WARN_AFTER_HOURS } from './useSandboxStopWarning'
 import { useSandboxStatus } from './useSandboxStatus'
 import styles from './ActiveSessions.module.css'
 
@@ -62,7 +60,12 @@ export const ActiveSessions = memo(function ActiveSessions({
   const toast = useToast()
   const refused = useSessionsAccess() === 'refused'
   const { stopAt, reversePort } = useSandboxStatus(!refused)
-  const portLine = reversePortLine(reversePort)
+  const portLine = !reversePort ? null
+    : reversePort.state === 'assigned' && reversePort.port !== null
+      ? t('graph.sessions.reversePortAssigned').replace('{port}', String(reversePort.port))
+      : reversePort.state === 'pool_full'
+        ? t('graph.sessions.reversePortPoolFull')
+        : t('graph.sessions.reversePortNone')
 
   const selectedKey = selected ? sessionRowKey(selected) : null
   const selectedSession = selectedKey === null ? undefined : sessions.find(s => sessionRowKey(s) === selectedKey)
@@ -134,13 +137,13 @@ export const ActiveSessions = memo(function ActiveSessions({
       {stopAt !== null && (
         <div className={styles.stopWarning} role="status">
           <Clock size={12} />
-          <span>{stopWarningText(stopAt)}</span>
+          <span>{t('graph.sessions.stopWarning').replace('{time}', stopTimeLabel(stopAt)).replace('{hours}', String(WARN_AFTER_HOURS))}</span>
         </div>
       )}
       {unavailable > 0 && (
         <div className={styles.partialAnswer} role="status">
           <AlertCircle size={12} />
-          <span>{partialAnswerLine(unavailable)}</span>
+          <span>{t(unavailable === 1 ? 'graph.sessions.partialOne' : 'graph.sessions.partialMany').replace('{count}', String(unavailable))}</span>
         </div>
       )}
     </>
