@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import styles from '@/components/settings/Settings.module.css'
 import { tunnelDisplay, type TunnelDisplay } from '@/lib/tunnelDisplay'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const PROVIDERS = ['ngrok', 'chisel'] as const
 type Provider = (typeof PROVIDERS)[number]
@@ -18,13 +19,13 @@ type TunnelView =
   | { kind: 'loaded'; running: boolean; shown: { provider: Provider; display: TunnelDisplay }[] }
 
 /** "On (ngrok)", "Connecting (chisel)", "Failed (chisel): reason", joined; "Off" when none shows. */
-export function tunnelStatusLine(shown: { provider: Provider; display: TunnelDisplay }[]): string {
+export function tunnelStatusLine(shown: { provider: Provider; display: TunnelDisplay }[], t?: ReturnType<typeof useI18n>['t']): string {
   const named = (state: TunnelDisplay['state']) => shown.filter(s => s.display.state === state).map(s => s.provider)
   const parts: string[] = []
-  if (named('on').length) parts.push(`On (${named('on').join(' and ')})`)
-  if (named('connecting').length) parts.push(`Connecting (${named('connecting').join(' and ')})`)
-  for (const s of shown) if (s.display.state === 'error') parts.push(`Failed (${s.provider}): ${s.display.reason}`)
-  return parts.length ? parts.join('; ') : 'Off'
+  if (named('on').length) parts.push(`${t ? t('settings.tunnelOn') : 'On'} (${named('on').join(t ? t('settings.and') : ' and ')})`)
+  if (named('connecting').length) parts.push(`${t ? t('settings.tunnelConnecting') : 'Connecting'} (${named('connecting').join(t ? t('settings.and') : ' and ')})`)
+  for (const s of shown) if (s.display.state === 'error') parts.push(`${t ? t('settings.tunnelFailed') : 'Failed'} (${s.provider}): ${s.display.reason}`)
+  return parts.length ? parts.join(t ? t('settings.listSeparator') : '; ') : (t ? t('settings.tunnelOff') : 'Off')
 }
 
 interface Props {
@@ -55,6 +56,7 @@ export const TUNNEL_ACTING_AS_HINT =
  * so a stop that never reached the sandbox can be sent again.
  */
 export function TunnelStatusReadOnly({ perPerson = false, canManage = false, flagOn = false, onTurnOff, turningOff = false, actingAs = false }: Props = {}) {
+  const { t } = useI18n()
   const [view, setView] = useState<TunnelView>({ kind: 'loading' })
   useEffect(() => {
     if (actingAs) return
@@ -76,9 +78,9 @@ export function TunnelStatusReadOnly({ perPerson = false, canManage = false, fla
     return (
       <div className={styles.settingsGrid}>
         <div className="formGroup">
-          <span className="formLabel">Their tunnel setting</span>
-          <span role="status">{flagOn ? 'On' : 'Off'}</span>
-          <span className="formHint">{TUNNEL_ACTING_AS_HINT}</span>
+          <span className="formLabel">{t('settings.theirTunnelSetting')}</span>
+          <span role="status">{flagOn ? t('settings.tunnelOn') : t('settings.tunnelOff')}</span>
+          <span className="formHint">{t('settings.tunnelActingAsHint')}</span>
         </div>
       </div>
     )
@@ -87,25 +89,25 @@ export function TunnelStatusReadOnly({ perPerson = false, canManage = false, fla
   const running = view.kind === 'loaded' && view.running
   const offerOff = perPerson && !!onTurnOff && (running || flagOn)
   const hint = !perPerson
-    ? 'The tunnel is managed by an administrator.'
+    ? t('settings.tunnelManagedByAdmin')
     : canManage
-      ? 'Your own tunnel, in your own Kali sandbox.'
-      : 'Your own tunnel, in your own Kali sandbox. Turning one on needs the Tunnels permission; turning yours off does not.'
+      ? t('settings.ownTunnelHint')
+      : t('settings.ownTunnelPermissionHint')
 
   return (
     <div className={styles.settingsGrid}>
       <div className="formGroup">
-        <span className="formLabel">Tunnel status</span>
+        <span className="formLabel">{t('settings.tunnelStatus')}</span>
         <span role="status">
-          {view.kind === 'loading' && <><Loader2 size={14} className={styles.spin} /> Checking...</>}
-          {view.kind === 'error' && 'Status unavailable'}
-          {view.kind === 'loaded' && tunnelStatusLine(view.shown)}
+          {view.kind === 'loading' && <><Loader2 size={14} className={styles.spin} /> {t('settings.checking')}...</>}
+          {view.kind === 'error' && t('settings.tunnelStatusUnavailable')}
+          {view.kind === 'loaded' && tunnelStatusLine(view.shown, t)}
         </span>
         <span className="formHint">{hint}</span>
         {offerOff && (
           <div>
             <button type="button" className="secondaryButton" onClick={onTurnOff} disabled={turningOff}>
-              {turningOff ? <><Loader2 size={14} className={styles.spin} /> Turning off...</> : 'Turn my tunnel off'}
+              {turningOff ? <><Loader2 size={14} className={styles.spin} /> {t('settings.turningOff')}...</> : t('settings.turnMyTunnelOff')}}
             </button>
           </div>
         )}
