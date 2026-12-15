@@ -133,6 +133,7 @@ export function LogsTable({
               </tr>
             ) : rows.map((entry) => {
               const label = runLabel(entry)
+              const groupLabel = logGroupLabel(entry.group, t)
               const deleteTitle = deleteRefusal ?? (entry.inUse ? t('graph.logsTable.stillRunning') : t('graph.logsTable.deleteThisLog'))
               return (
                 <tr
@@ -149,7 +150,7 @@ export function LogsTable({
                     />
                   </td>
                   <td className={styles.muted}>{formatStarted(entry.startedAt)}</td>
-                  <td>{GROUP_LABELS[entry.group]}</td>
+                  <td>{groupLabel}</td>
                   <td className={styles.runCell} title={entry.stem}>{label}</td>
                   <td>{entry.by ?? <span className={styles.muted}>—</span>}</td>
                   <td>
@@ -168,7 +169,7 @@ export function LogsTable({
                       <button
                         type="button"
                         className={styles.iconBtn}
-                        aria-label={t('graph.logsTable.viewEntry').replace('{group}', GROUP_LABELS[entry.group]).replace('{label}', label)}
+                        aria-label={t('graph.logsTable.viewEntry').replace('{group}', groupLabel).replace('{label}', label)}
                         aria-pressed={entry.id === viewingId}
                         title={t('graph.logsTable.view')}
                         onClick={() => onView(entry)}
