@@ -169,7 +169,7 @@ export function presetOf(terms: ShareTermsLike): SharePresetId {
 
 /** "Viewer (Read)", "Analyst (Read + Raw data & files)", "Custom (Read + Write + Exploitation & shells)". */
 export function shareTermsLabel(terms: ShareTermsLike, translate?: (key: MessageKey) => string): string {
-  const tr = (key: string, fallback: string) => translate ? translate(key) : fallback
+  const tr = (key: string, fallback: string) => translate ? translate(key as MessageKey) : fallback
   const names: Record<SharePresetId, string> = {
     viewer: tr('sharing.preset.viewer', 'Viewer'), analyst: tr('sharing.preset.analyst', 'Analyst'),
     editor: tr('sharing.preset.editor', 'Editor'), operator: tr('sharing.preset.operator', 'Operator'),
