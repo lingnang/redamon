@@ -293,23 +293,23 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
-                <Toggle checked={s.captureProxyStoreBodies} onChange={(v) => setField('captureProxyStoreBodies', v)} aria-label="Store bodies" />
+                <Toggle checked={s.captureProxyStoreBodies} onChange={(v) => setField('captureProxyStoreBodies', v)} aria-label={t('traffic.storeBodies')} />
               </div>
               <div style={row13}>
                 <span>{t('traffic.storeRequestBodies')}</span>
-                <Toggle checked={s.captureProxyStoreReqBodies} onChange={(v) => setField('captureProxyStoreReqBodies', v)} aria-label="Store request bodies" />
+                <Toggle checked={s.captureProxyStoreReqBodies} onChange={(v) => setField('captureProxyStoreReqBodies', v)} aria-label={t('traffic.storeRequestBodies')} />
               </div>
               <div style={row13}>
                 <span>{t('traffic.storeResponseBodies')}</span>
-                <Toggle checked={s.captureProxyStoreRespBodies} onChange={(v) => setField('captureProxyStoreRespBodies', v)} aria-label="Store response bodies" />
+                <Toggle checked={s.captureProxyStoreRespBodies} onChange={(v) => setField('captureProxyStoreRespBodies', v)} aria-label={t('traffic.storeResponseBodies')} />
               </div>
               <div style={row13}>
                 <span>{t('traffic.redactSecrets')}</span>
-                <Toggle checked={s.captureProxyRedactSecrets} onChange={(v) => setField('captureProxyRedactSecrets', v)} aria-label="Redact secrets" />
+                <Toggle checked={s.captureProxyRedactSecrets} onChange={(v) => setField('captureProxyRedactSecrets', v)} aria-label={t('traffic.redactSecrets')} />
               </div>
               <div style={row13}>
                 <span>{t('traffic.passiveDetections')}</span>
-                <Toggle checked={s.captureProxyPassiveDetect} onChange={(v) => setField('captureProxyPassiveDetect', v)} aria-label="Passive detections" />
+                <Toggle checked={s.captureProxyPassiveDetect} onChange={(v) => setField('captureProxyPassiveDetect', v)} aria-label={t('traffic.passiveDetections')} />
               </div>
             </div>
           )}
