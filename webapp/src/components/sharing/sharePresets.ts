@@ -167,22 +167,44 @@ export function presetOf(terms: ShareTermsLike): SharePresetId {
 }
 
 /** "Viewer (Read)", "Analyst (Read + Raw data & files)", "Custom (Read + Write + Exploitation & shells)". */
-export function shareTermsLabel(terms: ShareTermsLike): string {
+export function shareTermsLabel(terms: ShareTermsLike, translate?: (key: string) => string): string {
+  const tr = (key: string, fallback: string) => translate ? translate(key) : fallback
+  const names: Record<SharePresetId, string> = {
+    viewer: tr('sharing.preset.viewer', 'Viewer'), analyst: tr('sharing.preset.analyst', 'Analyst'),
+    editor: tr('sharing.preset.editor', 'Editor'), operator: tr('sharing.preset.operator', 'Operator'),
+    red_teamer: tr('sharing.preset.redTeamer', 'Red-teamer'), co_owner: tr('sharing.preset.coOwner', 'Co-owner'),
+    custom: tr('sharing.preset.custom', 'Custom'),
+  }
   const id = presetOf(terms)
   if (id !== 'custom') {
-    const preset = presetById(id)
-    return `${preset.label} (${preset.summary})`
+    const summaries: Record<SharePresetId, string> = {
+      viewer: tr('sharing.preset.read', 'Read'), analyst: tr('sharing.preset.analystSummary', 'Read + Raw data & files'),
+      editor: tr('sharing.preset.write', 'Read + Write'), operator: tr('sharing.preset.operatorSummary', 'Editor + Run scans + Use AI agent'),
+      red_teamer: tr('sharing.preset.redTeamerSummary', 'Operator + Exploitation & shells'),
+      co_owner: tr('sharing.preset.coOwnerSummary', 'Everything but delete and transfer'), custom: '',
+    }
+    return `${names[id]} (${summaries[id]})`
   }
-  if (terms.access !== 'write') return `Custom (${terms.rawData ? 'Read + Raw data & files' : 'Read'})`
+  const read = tr('sharing.preset.read', 'Read')
+  const write = tr('sharing.preset.write', 'Read + Write')
+  const raw = tr('sharing.toggle.rawData', 'Raw data & files')
+  if (terms.access !== 'write') return `${names.custom} (${terms.rawData ? `${read} + ${raw}` : read})`
   const full = fullTerms(terms)
-  const on = SHARE_TOGGLES.filter(t => t.level === 'write' && full[t.id]).map(t => t.label)
-  return `Custom (${['Read + Write', ...on].join(' + ')})`
+  const toggleNames: Record<WriteToggleId, string> = {
+    runScans: tr('sharing.toggle.runScans', 'Run scans'), useAgent: tr('sharing.toggle.useAgent', 'Use AI agent'),
+    exploit: tr('sharing.toggle.exploit', 'Exploitation & shells'), manage: tr('sharing.toggle.manage', 'Manage (co-owner)'),
+  }
+  const on = (['runScans', 'useAgent', 'exploit', 'manage'] as const).filter(key => full[key]).map(key => toggleNames[key])
+  return `${names.custom} (${[write, ...on].join(' + ')})`
 }
 
 /** The labels of the toggles a share holds, Raw data included once Read + Write includes it. */
-export function toggleLabels(terms: ShareTermsLike): string[] {
+export function toggleLabels(terms: ShareTermsLike, translate?: (key: string) => string): string[] {
   const full = fullTerms(terms)
-  return SHARE_TOGGLES.filter(t => full[t.id]).map(t => t.label)
+  const keys: Record<ShareToggleId, string> = { rawData: 'rawData', runScans: 'runScans', useAgent: 'useAgent', exploit: 'exploit', manage: 'manage' }
+  return SHARE_TOGGLES.filter(toggle => full[toggle.id]).map(toggle =>
+    translate ? translate(`sharing.toggle.${keys[toggle.id]}`) : toggle.label,
+  )
 }
 
 /** POST .../collaborators' level fields: the Read + Write toggles only with a write level. */
