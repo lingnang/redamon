@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, PackageSearch } from 'lucide-react'
 import { useToast } from '@/components/ui'
 import { useAlertModal } from '@/components/ui/AlertModal/AlertModal'
@@ -29,6 +30,7 @@ interface Props {
  * modal around it must stay usable without them.
  */
 export function SupplyChainOrgBatchButton({ projectId, org, disabled, blockedReason }: Props) {
+  const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   const toast = useToast()
   const { alertError } = useAlertModal()
@@ -45,14 +47,15 @@ export function SupplyChainOrgBatchButton({ projectId, org, disabled, blockedRea
         body: JSON.stringify({ org: target }),
       })
       if (!res.ok) {
-        await alertError((await readApiError(res, 'Could not start the org batch.')).message, 'Supply-chain org batch')
+        await alertError((await readApiError(res, t('graph.supplyChain.orgBatchStartFailed'))).message, t('graph.supplyChain.orgBatchTitle'))
         return
       }
       const data = await res.json().catch(() => ({}))
       toast.success(
-        `Queued ${data.totalItems} repo scan${data.totalItems === 1 ? '' : 's'} for ` +
-        `${data.org || target} on ${data.host || GITHUB_DOT_COM}. ` +
-        'They run as capacity frees up - follow them in Scans -> Scan queue.'
+        t('graph.supplyChain.orgBatchQueued')
+          .replace('{count}', String(data.totalItems ?? 0))
+          .replace('{org}', String(data.org || target))
+          .replace('{host}', String(data.host || GITHUB_DOT_COM))
       )
     } catch (err) {
       await alertError(toApiError(err, 'Could not start the org batch.').message, 'Supply-chain org batch')
@@ -67,11 +70,11 @@ export function SupplyChainOrgBatchButton({ projectId, org, disabled, blockedRea
       onClick={() => void launch()}
       disabled={!target || busy || disabled}
       title={blockedReason || (!target
-        ? 'Set the organization to enumerate in project settings first'
-        : 'Queue one scan per repository')}
+        ? t('graph.supplyChain.orgBatchSetOrg')
+        : t('graph.supplyChain.orgBatchQueueHint'))}
     >
       {busy ? <Loader2 size={12} className={styles.spinner} /> : <PackageSearch size={12} />}
-      <span>{busy ? 'Queuing...' : 'Queue org batch'}</span>
+      <span>{busy ? t('graph.supplyChain.orgBatchQueuing') : t('graph.supplyChain.orgBatchQueue')}</span>
     </button>
   )
 }
