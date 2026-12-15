@@ -210,7 +210,7 @@ export function GraphViews({
                             className={styles.examplesItem}
                             onClick={() => handleExampleClick(t(item))}
                           >
-                            {item}
+                            {t(item)}
                           </button>
                         ))}
                       </div>
