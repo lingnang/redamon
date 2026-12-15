@@ -151,12 +151,16 @@ const SKIP_WORDS: Readonly<Record<RefreshAllResult['skipped'][number]['reason'],
 }
 
 /** "Refreshing 3 resources one at a time. Skipped: KB (its site login ...)". */
-export function refreshAllText(r: RefreshAllResult): string {
+export function refreshAllText(r: RefreshAllResult, translate?: (key: any) => string): string {
   const head = r.started.length === 0
-    ? 'No resource is being refreshed.'
-    : `Refreshing ${r.started.length} ${r.started.length === 1 ? 'resource' : 'resources'} one at a time.`
-  const skipped = r.skipped.map(s => `${s.name || s.resourceId} (${SKIP_WORDS[s.reason] ?? s.reason})`)
-  return skipped.length ? `${head} Skipped: ${skipped.join(', ')}.` : head
+    ? (translate ? translate('settings.tradecraft.refreshNoResources') : 'No resource is being refreshed.')
+    : (translate
+      ? translate('settings.tradecraft.refreshingResources').replace('{count}', String(r.started.length))
+      : `Refreshing ${r.started.length} ${r.started.length === 1 ? 'resource' : 'resources'} one at a time.`)
+  const skipped = r.skipped.map(s => `${s.name || s.resourceId} (${translate ? translate(`settings.tradecraft.skip.${s.reason}`) : SKIP_WORDS[s.reason] ?? s.reason})`)
+  return skipped.length
+    ? (translate ? `${head} ${translate('settings.tradecraft.refreshSkipped').replace('{items}', skipped.join(', '))}` : `${head} Skipped: ${skipped.join(', ')}.`)
+    : head
 }
 
 export interface SavedResource {
