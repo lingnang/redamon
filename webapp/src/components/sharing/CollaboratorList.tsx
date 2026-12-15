@@ -123,7 +123,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
                   <button
                     type="button"
                     className={styles.dangerButton}
-                    aria-label={t('sharing.collab.revokeTitle') + ': ' + name}
+                    aria-label={t('sharing.collab.revokeFor').replace('{name}', name)}
                     onClick={() => void revoke(share)}
                     disabled={revoking === share.user.id}
                   >
