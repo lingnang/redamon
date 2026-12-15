@@ -13,6 +13,7 @@ import type { Project } from '@prisma/client'
 import { useQueryClient } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { useAlertModal, useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { RefusalNotice } from '@/components/auth/ForbiddenNotice'
 import { LoggingSection } from '@/components/projects/ProjectForm/sections/LoggingSection'
 import { ApiError, toApiError } from '@/lib/apiError'
@@ -43,6 +44,7 @@ function loadFailureText(err: unknown): string {
 }
 
 export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const queryClient = useQueryClient()
   // The shared project row, read now: every other reader of the project gets the answer too.
@@ -100,7 +102,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
     if (readOnly || !stored) return
     const refused = fieldChangeRefusal(stored, current, { [key]: value }, access)
     if (refused) {
-      toast.warning(refused.text, 'Not changed')
+      toast.warning(refused.text, t('graph.logsSettings.notChanged'))
       return
     }
     setSaveError(null)
@@ -129,7 +131,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
       adopt(saved.row ?? changed, saved.version ?? version)
       // The graph header saves with the summary's version: unannounced, its next save is refused as stale.
       announceProjectWrite(projectId, saved.version, saved.row)
-      toast.success('Logging settings saved.')
+      toast.success(t('graph.logsSettings.saved'))
     } catch (err) {
       const error = toApiError(err, SAVE_FAILED)
       setSaveError(error.message)
@@ -148,14 +150,14 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
   }
 
   const close = async () => {
-    if (dirty && !(await dangerConfirm('Your changes to the logging settings are not saved.', 'Discard changes?', { confirmLabel: 'Discard' }))) return
+    if (dirty && !(await dangerConfirm(t('graph.logsSettings.discardConfirm'), t('graph.logsSettings.discardTitle'), { confirmLabel: t('graph.logsSettings.discard') }))) return
     onClose()
   }
 
   return (
-    <section className={styles.panel} role="region" aria-label="Logging settings">
+    <section className={styles.panel} role="region" aria-label={t('graph.logsSettings.title')}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Logging settings</h2>
+        <h2 className={styles.title}>{t('graph.logsSettings.title')}</h2>
         <div className={styles.actions}>
           {!readOnly && stored && (
             <>
@@ -163,11 +165,11 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
                 Discard
               </button>
               <button type="button" className="primaryButton" disabled={(!dirty && !editingNumber) || saving} onClick={() => { void save() }}>
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? t('graph.logsSettings.saving') : t('graph.logsSettings.save')}
               </button>
             </>
           )}
-          <button type="button" className={styles.close} aria-label="Close the logging settings" title="Close" onClick={() => { void close() }}>
+          <button type="button" className={styles.close} aria-label={t('graph.logsSettings.close')} title={t('graph.logsSettings.close')} onClick={() => { void close() }}>
             <X size={14} />
           </button>
         </div>
@@ -184,10 +186,10 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
         {loadError ? (
           <div className={styles.error} role="alert">
             <span>{loadError}</span>
-            <button type="button" className="secondaryButton" onClick={() => setReloadToken(t => t + 1)}>Retry</button>
+            <button type="button" className="secondaryButton" onClick={() => setReloadToken(t => t + 1)}>{t('graph.logsSettings.retry')}</button>
           </div>
         ) : !stored ? (
-          <div className={styles.placeholder}>Loading the logging settings…</div>
+          <div className={styles.placeholder}>{t('graph.logsSettings.loading')}</div>
         ) : (
           <LoggingSection data={current as unknown as FormData} updateField={updateField} readOnly={readOnly} />
         )}
