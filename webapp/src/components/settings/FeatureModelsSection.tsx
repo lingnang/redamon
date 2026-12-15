@@ -68,12 +68,6 @@ interface TileFeature {
 const NO_MODELS: ModelsByProvider = {}
 const NOTHING_SAVED: Record<string, string> = {}
 
-const STATUS_LABEL: Record<TileStatus, string> = {
-  set: 'Set',
-  unset: 'Not set',
-  removed: 'Provider removed',
-}
-
 /**
  * Global Settings → LLM Providers → "Models by feature": one tile per AI
  * feature, each saving that feature's model for the user, then one per plugin
@@ -134,11 +128,12 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
     setSavingId(feature.id)
     try {
       await saveModel(userId, feature.id, model)
+      const label = feature.plugin ? feature.label : t(`settings.featureModel.${feature.id}.label` as Parameters<typeof t>[0])
       toast.success(model
-        ? `${feature.label} now uses ${getDisplayName(model, models)}`
-        : `${feature.label} has no model now`)
+        ? t('settings.featureModelSaved').replace('{feature}', label).replace('{model}', getDisplayName(model, models))
+        : t('settings.featureModelCleared').replace('{feature}', label))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Could not save the ${feature.label} model`)
+      toast.error(err instanceof Error ? err.message : t('settings.featureModelSaveFailed').replace('{feature}', feature.plugin ? feature.label : t(`settings.featureModel.${feature.id}.label` as Parameters<typeof t>[0])))
     } finally {
       setSavingId(null)
     }
@@ -200,7 +195,7 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
                     <span className={styles.tileName}>
                       <span className={styles.tileLabel}>{feature.plugin ? feature.label : t(`settings.featureModel.${feature.id}.label` as Parameters<typeof t>[0])}</span>
                       {feature.plugin && (
-                        <span className={styles.pluginBadge} title={t('settings.pluginFeatureTitle')}>plugin</span>
+                        <span className={styles.pluginBadge} title={t('settings.pluginFeatureTitle')}>{t('settings.pluginBadge')}</span>
                       )}
                     </span>
                     <span className={`${styles.chip} ${styles[`chip_${status}`]}`}>{t(`settings.featureModelStatus.${status}` as Parameters<typeof t>[0])}</span>
@@ -209,7 +204,7 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
 
                   {modelsState === 'error' ? (
                     <div className={styles.readOnly}>
-                      <span className={styles.readOnlyValue} title={model || undefined}>{model || 'Not set'}</span>
+                      <span className={styles.readOnlyValue} title={model || undefined}>{model || t('settings.featureModelStatus.unset')}</span>
                       <button type="button" className="textButton" onClick={loadModels}>
                         <RotateCw size={11} /> {t('settings.retry')}
                       </button>
@@ -255,7 +250,7 @@ export function FeatureModelsSection({ userId, providersCount, providersLoading 
             <div className={styles.notice} role="alert">
               {formatApiError({ ...pluginsError, reason: t('settings.pluginItemsLoadFailed') })} ·{' '}
               <button type="button" className="textButton" onClick={() => setPluginsGeneration(g => g + 1)}>
-                <RotateCw size={11} /> Retry
+                <RotateCw size={11} /> {t('settings.retry')}
               </button>
             </div>
           )}
