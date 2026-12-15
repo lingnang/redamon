@@ -24,3 +24,13 @@ describe('locale message catalogs', () => {
     }
   })
 })
+
+  it('does not contain unresolved translation placeholders', () => {
+    for (const [key, value] of Object.entries(messages['zh-CN'])) {
+      expect(
+        ['undefined', 'null', 'TODO', 'FIXME'].includes(value.trim()),
+        'Unresolved translation for ' + key,
+      ).toBe(false)
+    }
+  })
+})
