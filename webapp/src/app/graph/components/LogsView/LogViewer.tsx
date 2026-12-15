@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Archive, Download, Loader2, X } from 'lucide-react'
 import { CopyButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ApiError, errorMessage, readApiError } from '@/lib/apiError'
 import { LOG_NEXT_OFFSET_HEADER, MAX_TAIL_LINES, SCAN_LOG_GROUPS, type LogEntry } from '@/lib/logs/types'
 import { PagedLogLines, lineLevel, type LogLineData, type LogLineLevel } from './LogLines'
@@ -94,6 +95,7 @@ interface LogViewerProps {
 }
 
 export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VIEWER_MAX_LINES }: LogViewerProps) {
+  const { t } = useI18n()
   const headingId = useId()
   const url = entryUrl(projectId, entry)
   const scan = SCAN_LOG_GROUPS.includes(entry.group)
@@ -288,7 +290,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
 
   const diskPath = entryDiskPath(projectId, entry)
   const title = `${GROUP_LABELS[entry.group]} · ${runLabel(entry)}`
-  const state = live ? 'Following' : entry.status ? STATUS_LABELS[entry.status] : null
+  const state = live ? t('graph.logViewer.following') : entry.status ? STATUS_LABELS[entry.status] : null
 
   return (
     <section className={styles.viewer} aria-labelledby={headingId}>
@@ -297,24 +299,24 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
         {state && <span className={`${styles.state} ${live ? styles.stateLive : ''}`}>{state}</span>}
         <div className={styles.headActions}>
           <button type="button" className={styles.iconBtn} onClick={() => onDownload(entry, false)}
-            aria-label="Download this log" title="Download the log file">
+            aria-label={t('graph.logViewer.downloadThisLog')} title={t('graph.logViewer.downloadLogFile')}>
             <Download size={14} />
           </button>
           <button type="button" className={styles.iconBtn} onClick={() => onDownload(entry, true)}
-            aria-label="Download this log with its detail (.zip)"
-            title="Download a .zip of the entry: its files, its redacted detail and its artifacts">
+            aria-label={t('graph.logViewer.downloadBundle')}
+            title={t('graph.logViewer.downloadBundleHint')}>
             <Archive size={14} />
           </button>
-          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label="Close the log viewer" title="Close">
+          <button type="button" className={styles.iconBtn} onClick={onClose} aria-label={t('graph.logViewer.closeViewer')} title={t('graph.logViewer.close')}>
             <X size={14} />
           </button>
         </div>
       </header>
 
       <div className={styles.disk}>
-        <span className={styles.diskLabel}>On disk:</span>
+        <span className={styles.diskLabel}>{t('graph.logViewer.onDisk')}:</span>
         <code className={styles.diskPath}>{diskPath}</code>
-        <CopyButton text={diskPath} title="Copy the path" />
+        <CopyButton text={diskPath} title={t('graph.logViewer.copyPath')} />
       </div>
 
       <div className={styles.tools}>
@@ -322,43 +324,43 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
           <input
             type="search"
             className="searchInputField"
-            placeholder="Search this log"
-            aria-label="Search this log"
+            placeholder={t('graph.logViewer.search')}
+            aria-label={t('graph.logViewer.search')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <select className="select" aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as LogLineLevel | 'all')}>
-          {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+        <select className="select" aria-label={t('graph.logViewer.level')} value={level} onChange={(e) => setLevel(e.target.value as LogLineLevel | 'all')}>
+          {LEVELS.map((l) => <option key={l.value} value={l.value}>{t(({'all':'graph.logViewer.allLevels','error':'graph.logViewer.errors','warning':'graph.logViewer.warnings','success':'graph.logViewer.success','action':'graph.logViewer.actions','info':'graph.logViewer.info'} as const)[l.value])}</option>)}
         </select>
         {lines && (
           <span className={styles.count}>
             {visible.length === lines.length
-              ? `${lines.length.toLocaleString()} lines`
-              : `${visible.length.toLocaleString()} of ${lines.length.toLocaleString()} lines`}
+              ? t('graph.logViewer.lineCount').replace('{count}', lines.length.toLocaleString())
+              : t('graph.logViewer.filteredLineCount').replace('{shown}', visible.length.toLocaleString()).replace('{total}', lines.length.toLocaleString())}
           </span>
         )}
       </div>
 
       {load.status === 'ready' && load.cut && (
         <p className={styles.notice} role="status">
-          Showing at most {maxLines.toLocaleString()} lines: older ones are left out. Download the log for all of it.
+          {t('graph.logViewer.maxLinesNotice').replace('{count}', maxLines.toLocaleString())}
         </p>
       )}
       {load.status === 'ready' && load.restarted && (
-        <p className={styles.notice} role="status">The log file was rotated while it was followed: showing its newest part.</p>
+        <p className={styles.notice} role="status">{t('graph.logViewer.rotatedNotice')}</p>
       )}
       {entry.truncated && (
-        <p className={styles.notice}>The writer stopped at its size cap: the rest of the run is not in this log.</p>
+        <p className={styles.notice}>{t('graph.logViewer.cappedNotice')}</p>
       )}
       {DETAIL_LABELS[entry.detail] && <p className={styles.notice}>{DETAIL_LABELS[entry.detail]}</p>}
-      {followError && <p className={styles.error} role="alert">Following stopped working: {followError}</p>}
+      {followError && <p className={styles.error} role="alert">{t('graph.logViewer.followFailed')}: {followError}</p>}
       {earlier.error && <p className={styles.error} role="alert">{earlier.error}</p>}
 
       {load.status === 'ready' && !!load.start && load.lines.length < maxLines && (
         <button type="button" className={styles.earlier} onClick={() => { void loadEarlier() }} disabled={earlier.busy}>
           {earlier.busy ? <Loader2 size={12} className={styles.spinner} /> : null}
-          Load earlier lines
+          {t('graph.logViewer.loadEarlier')}
         </button>
       )}
 
@@ -368,21 +370,21 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
         onScroll={onScroll}
         role="log"
         aria-live="off"
-        aria-label="Log lines"
+        aria-label={t('graph.logViewer.logLines')}
         tabIndex={0}
       >
         {load.status === 'loading' && (
-          <div className={styles.placeholder}><Loader2 size={16} className={styles.spinner} /> Loading the log…</div>
+          <div className={styles.placeholder}><Loader2 size={16} className={styles.spinner} /> {t('graph.logViewer.loading')}</div>
         )}
         {load.status === 'error' && (
           <div className={styles.error} role="alert">
-            {load.message}{live ? ` Trying again every ${TAIL_POLL_MS / 1000} s while it runs.` : ''}
+            {load.message}{live ? ` ${t('graph.logViewer.retryEvery').replace('{seconds}', String(TAIL_POLL_MS / 1000))}` : ''}
           </div>
         )}
         {load.status === 'ready' && (load.lines.length === 0
-          ? <div className={styles.placeholder}>{live ? 'Nothing written yet.' : 'This log is empty.'}</div>
+          ? <div className={styles.placeholder}>{live ? t('graph.logViewer.nothingYet') : t('graph.logViewer.empty')}</div>
           : visible.length === 0
-            ? <div className={styles.placeholder}>No line matches.</div>
+            ? <div className={styles.placeholder}>{t('graph.logViewer.noLineMatches')}</div>
             : <PagedLogLines lines={visible} all={drawAll} />)}
       </div>
     </section>
