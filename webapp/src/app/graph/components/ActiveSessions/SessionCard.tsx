@@ -46,10 +46,6 @@ function OwnerRows({ row }: { row: { person_label?: string; project_label?: stri
   )
 }
 
-// A row names its Kali sandbox instance or the drive routes refuse it (400 `sandbox_required`):
-// such a row offers no Kill, Stop or terminal, only what it is.
-const NOT_DRIVABLE = 'This row names no Kali sandbox, so it cannot be driven or stopped from here'
-
 // ── Session card ──
 
 interface SessionCardProps {
