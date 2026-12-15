@@ -19,7 +19,7 @@ import { LogsSettingsPanel } from './LogsSettingsPanel'
 import { LogsTable } from './LogsTable'
 import { LogViewer } from './LogViewer'
 import {
-  GROUP_LABELS, STATUS_LABELS, TIME_WINDOWS, entryUrl, formatBytes, logsUrl, projectDiskPath, runLabel, withinWindow,
+  TIME_WINDOWS, entryUrl, formatBytes, logsUrl, projectDiskPath, runLabel, withinWindow,
   type TimeWindow,
 } from './logsDisplay'
 import { useProjectLogs } from './useProjectLogs'
