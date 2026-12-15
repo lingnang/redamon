@@ -221,6 +221,15 @@ function filterGroupLabel(label: string, t: (key: any) => string): string {
   }
 }
 
+function dispositionLabel(value: Disposition, t: (key: any) => string): string {
+  switch (value) {
+    case 'reportable': return t('triage.table.disposition.reportable')
+    case 'candidate': return t('triage.table.disposition.candidate')
+    case 'info': return t('triage.table.disposition.info')
+    case 'excluded': return t('triage.table.disposition.excluded')
+  }
+}
+
 function filterOptionLabel(param: FilterParam, value: string, t: (key: any) => string): string {
   const key = `${param}:${value}`
   switch (key) {
@@ -810,7 +819,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
           >
             <option value="">{t('triage.table.dispositionAny')} ({findings.length})</option>
             {DISPOSITIONS.map(d => (
-              <option key={d} value={d}>{DISPOSITION_LABELS[d]} ({dispositionCounts[d] ?? 0})</option>
+              <option key={d} value={d}>{dispositionLabel(d, t)} ({dispositionCounts[d] ?? 0})</option>
             ))}
           </select>
           {queryFilter && (
