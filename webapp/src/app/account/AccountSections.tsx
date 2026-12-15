@@ -243,15 +243,6 @@ interface EventItem {
 const text = (v: unknown) => (typeof v === 'string' && v ? v : null)
 
 // How an impersonation ended (the end row's `endedBy`); `stopped` and anything unknown read as a plain stop.
-const ACT_AS_ENDED: Readonly<Record<string, string>> = {
-  expired: 'its time limit ran out',
-  logout: 'the admin signed out',
-  target_disabled: 'your account was disabled',
-  target_promoted: 'your account became an admin',
-  invalidated: "the admin's session or permission to act as others ended",
-  refused: 'acting as you is no longer allowed',
-}
-
 function noticeText(n: NoticeItem, t: ReturnType<typeof useI18n>['t']): string {
   const reasonSuffix = n.reason ? t('account.notice.reasonSuffix').replace('{reason}', n.reason) : ''
   if (n.type === 'email_changed') return t('account.notice.emailChanged').replace('{from}', n.from ?? '').replace('{to}', n.to ?? '')
