@@ -262,7 +262,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     } catch (err) {
       if (!signal.aborted) setEarlier({ busy: false, error: errorMessage(err, failedMessage) })
     }
-  }, [url, scan, maxLines, t])
+  }, [url, scan, maxLines, t, failedMessage])
 
   const lines = load.status === 'ready' ? load.lines : null
   useLayoutEffect(() => {
