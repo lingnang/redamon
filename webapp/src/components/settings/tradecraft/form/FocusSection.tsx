@@ -13,6 +13,7 @@ import { KINDS, RECIPES, TOPICS } from '@/lib/tradecraft/vocab'
 import { FormSection } from './FormSection'
 import css from '../tradecraft.module.css'
 import fcss from './form.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** Tag only suits wikis and repositories (§6.14 "Focused or Tag only"): one ingestion serves every focus. */
 export const TAG_ONLY_NOTE = 'Tag only drops nothing: every page is tagged from the full lists, and content checks add a one-line description.'
@@ -67,15 +68,17 @@ interface FocusSectionProps {
  * entries and saves nothing. Hidden for a CVE archive, whose lookups go straight to a CVE id.
  */
 export function FocusSection(props: FocusSectionProps) {
+  const { t } = useI18n()
   if (props.siteType === 'cve-poc-db') return null
   return (
-    <FormSection title="Focus" status={focusStatus(props.focus)}>
+    <FormSection title={t('settings.focus')} status={focusStatus(props.focus)}>
       <FocusBody {...props} />
     </FormSection>
   )
 }
 
 function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entryCount, preview }: FocusSectionProps) {
+  const { t } = useI18n()
   const id = useId()
   const [recipes, setRecipes] = useState<UserRecipe[]>([])
   const [skills, setSkills] = useState<{ id: string; name: string }[] | null>(null)
@@ -139,29 +142,29 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
 
   return (
     <>
-      <fieldset className={fcss.choiceGroup} aria-label="Focus mode">
-        <legend className="formLabel">Mode</legend>
+      <fieldset className={fcss.choiceGroup} aria-label={t('settings.focusMode')}>
+        <legend className="formLabel">{t('settings.focusMode')}</legend>
         <div className={fcss.choices}>
           {(['everything', 'focused', 'tagOnly'] as const).map(mode => (
             <label key={mode} className={fcss.choice}>
               <input
                 type="radio" className="radio" name={`${id}-mode`} value={mode} checked={focus.mode === mode}
-                aria-label={MODE_LABELS[mode]} onChange={() => change({ ...focus, mode })}
+                aria-label={t(mode === 'everything' ? 'settings.focusModeEverything' : mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly')} onChange={() => change({ ...focus, mode })}
               />
               <span className={fcss.choiceBody}>
-                <span className={fcss.choiceTitle}>{MODE_LABELS[mode]}</span>
-                <span className={fcss.choiceDesc}>{MODE_HINTS[mode]}</span>
+                <span className={fcss.choiceTitle}>{t(mode === 'everything' ? 'settings.focusModeEverything' : mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly')}</span>
+                <span className={fcss.choiceDesc}>{t(mode === 'everything' ? 'settings.focusHintEverything' : mode === 'focused' ? 'settings.focusHintFocused' : 'settings.focusHintTagOnly')}</span>
               </span>
             </label>
           ))}
         </div>
-        {focus.mode === 'tagOnly' && <span className={`formHint ${fcss.groupNote}`}>{TAG_ONLY_NOTE}</span>}
+        {focus.mode === 'tagOnly' && <span className={`formHint ${fcss.groupNote}`}>{t('settings.focusTagOnlyNote')}</span>}
       </fieldset>
 
       {focus.mode !== 'everything' && (
         <>
           <div className="formGroup">
-            <span className="formLabel">Recipes</span>
+            <span className="formLabel">{t('settings.recipes')}</span>
             <div className={fcss.chips}>
               {RECIPES.map(r => (
                 <button key={r.id} type="button" className={fcss.chip} aria-pressed={focus.recipe === r.id}
@@ -174,8 +177,8 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
             </div>
           </div>
           <div className="formGroup">
-            <span className="formLabel">Topics</span>
-            <div className={fcss.chips} role="group" aria-label="Topics">
+            <span className="formLabel">{t('settings.topics')}</span>
+            <div className={fcss.chips} role="group" aria-label={t('settings.topics')}>
               {TOPICS.map(t => (
                 <button key={t.id} type="button" className={fcss.chip} aria-pressed={focus.topics.includes(t.id)} onClick={() => toggleTopic(t.id)}>{t.label}</button>
               ))}
@@ -184,47 +187,47 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
                   onClick={() => toggleTopic(userSkillTopic(s.id))}>{s.name}</button>
               ))}
               {staleSkills.map(s => (
-                <button key={s.topic} type="button" className={fcss.chip} aria-pressed={true} title="This skill was deleted: turn it off"
-                  onClick={() => toggleTopic(s.topic)}>{`Deleted skill (${s.id})`}</button>
+                <button key={s.topic} type="button" className={fcss.chip} aria-pressed={true} title={t('settings.deletedSkillTurnOff')}
+                  onClick={() => toggleTopic(s.topic)}>{t('settings.deletedSkill').replace('{id}', s.id)}</button>
               ))}
             </div>
           </div>
           <div className="formGroup">
-            <span className="formLabel">Content type</span>
-            <div className={fcss.chips} role="group" aria-label="Content type">
+            <span className="formLabel">{t('settings.contentType')}</span>
+            <div className={fcss.chips} role="group" aria-label={t('settings.contentType')}>
               {KINDS.map(k => (
                 <button key={k.id} type="button" className={fcss.chip} aria-pressed={focus.kinds.includes(k.id)} onClick={() => toggleKind(k.id)}>{k.label}</button>
               ))}
             </div>
           </div>
           <div className="formGroup">
-            <label className="formLabel" htmlFor={`${id}-keep`}>Keep</label>
+            <label className="formLabel" htmlFor={`${id}-keep`}>{t('settings.keep')}</label>
             <textarea id={`${id}-keep`} className="textarea" rows={2} value={focus.keep}
-              onChange={e => change({ ...focus, keep: clampFocusText(e.target.value) })} placeholder="written by the chips; edit it freely" />
+              onChange={e => change({ ...focus, keep: clampFocusText(e.target.value) })} placeholder={t('settings.keepPlaceholder')} />
             <span className="formHint">{`${focus.keep.length} / ${FOCUS_TEXT_MAX}`}</span>
           </div>
           <div className="formGroup">
-            <label className="formLabel" htmlFor={`${id}-skip`}>Skip</label>
+            <label className="formLabel" htmlFor={`${id}-skip`}>{t('settings.skip')}</label>
             <textarea id={`${id}-skip`} className="textarea" rows={2} value={focus.skip}
-              onChange={e => change({ ...focus, skip: clampFocusText(e.target.value) })} placeholder="for example: theory without payloads, news" />
+              onChange={e => change({ ...focus, skip: clampFocusText(e.target.value) })} placeholder={t('settings.skipPlaceholder')} />
             <span className="formHint">{`${focus.skip.length} / ${FOCUS_TEXT_MAX}`}</span>
-            <select aria-label="Skip mode" className="select" value={focus.skipMode}
+            <select aria-label={t('settings.skipMode')} className="select" value={focus.skipMode}
               onChange={e => change({ ...focus, skipMode: e.target.value === 'replace' ? 'replace' : 'add' })}>
-              <option value="add">Add to my Always skip</option>
-              <option value="replace">Replace my Always skip</option>
+              <option value="add">{t('settings.addToAlwaysSkip')}</option>
+              <option value="replace">{t('settings.replaceAlwaysSkip')}</option>
             </select>
-            {alwaysSkip && <span className="formHint">{`Your Always skip: ${alwaysSkip}`}</span>}
+            {alwaysSkip && <span className="formHint">{t('settings.yourAlwaysSkip').replace('{value}', alwaysSkip)}</span>}
           </div>
-          <fieldset className={fcss.choiceGroup} aria-label="Strictness">
-            <legend className="formLabel">Strictness</legend>
+          <fieldset className={fcss.choiceGroup} aria-label={t('settings.strictness')}>
+            <legend className="formLabel">{t('settings.strictness')}</legend>
             <div className={fcss.choices}>
               {STRICTNESS.map(([value, label, hint]) => (
                 <label key={value} className={fcss.choice}>
                   <input type="radio" className="radio" name={`${id}-strictness`} value={value} checked={focus.strictness === value} aria-label={label}
                     onChange={() => change({ ...focus, strictness: value })} />
                   <span className={fcss.choiceBody}>
-                    <span className={fcss.choiceTitle}>{label}</span>
-                    <span className={fcss.choiceDesc}>{hint}</span>
+                    <span className={fcss.choiceTitle}>{t(value === 'loose' ? 'settings.strictnessLoose' : value === 'balanced' ? 'settings.strictnessBalanced' : 'settings.strictnessStrict')}</span>
+                    <span className={fcss.choiceDesc}>{t(value === 'loose' ? 'settings.strictnessLooseHint' : value === 'balanced' ? 'settings.strictnessBalancedHint' : 'settings.strictnessStrictHint')}</span>
                   </span>
                 </label>
               ))}
@@ -233,16 +236,16 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
 
           <div className="formGroup">
             <div className={fcss.row}>
-              <button type="button" className="secondaryButton" onClick={runPreview} disabled={!preview || previewing}>
-                {previewing && <Loader2 size={14} className={css.spin} />} Preview on 100 pages
+               <button type="button" className="secondaryButton" onClick={runPreview} disabled={!preview || previewing}>
+                {previewing && <Loader2 size={14} className={css.spin} />} {t('settings.preview100Pages')}
               </button>
               <span className="formHint">{focusCostText(focusCost({ mode: focus.mode, entries: entryCount, maxContentChecks }))}</span>
             </div>
-            {!preview && <span className="formHint">Run Check URL first: the preview samples the page list it finds.</span>}
+            {!preview && <span className="formHint">{t('settings.runCheckUrlFirst')}</span>}
             {result && (
               <div role="status" className={fcss.previewBox}>
                 <span>{previewSummary(result)}</span>
-                <ul className={fcss.previewList} aria-label="Preview examples">
+                <ul className={fcss.previewList} aria-label={t('settings.previewExamples')}>
                   {result.examples.map(x => (
                     <li key={x.url}>{`${x.title || x.url} — ${x.decision}${x.reason ? `: ${x.reason}` : ''}`}</li>
                   ))}
@@ -252,10 +255,10 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
           </div>
 
           <div className={fcss.inputRow}>
-            <input aria-label="Recipe name" className="textInput" maxLength={RECIPE_NAME_MAX} value={recipeName}
-              onChange={e => setRecipeName(e.target.value)} placeholder="name these chips to reuse them" />
+            <input aria-label={t('settings.recipeName')} className="textInput" maxLength={RECIPE_NAME_MAX} value={recipeName}
+              onChange={e => setRecipeName(e.target.value)} placeholder={t('settings.recipeNamePlaceholder')} />
             <button type="button" className="secondaryButton" onClick={saveRecipe}
-              disabled={savingRecipe || !recipeName.trim() || (focus.topics.length === 0 && focus.kinds.length === 0)}>Save as recipe</button>
+              disabled={savingRecipe || !recipeName.trim() || (focus.topics.length === 0 && focus.kinds.length === 0)}>{t('settings.saveAsRecipe')}</button>
           </div>
           {error && <div className={fcss.checkFailed} role="alert">{error}</div>}
         </>
