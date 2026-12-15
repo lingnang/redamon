@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, type KeyboardEvent } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Bug, Layers, ListFilter, Network, Route } from 'lucide-react'
 import type { View } from '../insightsUrl'
 import { fmt } from '../ui/primitives'
@@ -16,6 +17,7 @@ export const TABS: { id: View; label: string; icon: typeof Layers }[] = [
 
 /** The ARIA tabs pattern: one tab stop, arrow keys move and select, Home/End jump. */
 export function InsightsTabs({ view, onSelect, total }: { view: View; onSelect: (v: View) => void; total: number | null }) {
+  const { t } = useI18n()
   const refs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({})
   const move = (e: KeyboardEvent, i: number) => {
     const n = TABS.length
@@ -27,12 +29,12 @@ export function InsightsTabs({ view, onSelect, total }: { view: View; onSelect: 
     refs.current[TABS[to].id]?.focus()
   }
   return (
-    <div className={cx('tabs')} role="tablist" aria-label="Insights views">
+    <div className={cx('tabs')} role="tablist" aria-label={t('insights.views')}>
       {TABS.map((t, i) => (
         <button key={t.id} id={`insights-tab-${t.id}`} ref={el => { refs.current[t.id] = el }} type="button" role="tab"
           aria-selected={view === t.id} aria-controls={`insights-panel-${t.id}`} tabIndex={view === t.id ? 0 : -1}
           className={cx('tab', view === t.id && 'on')} onClick={() => onSelect(t.id)} onKeyDown={e => move(e, i)}>
-          <t.icon size={14} />{t.label}
+          <t.icon size={14} />{t(t.id === 'overview' ? 'insights.overview' : t.id === 'findings' ? 'insights.findings' : t.id === 'cves' ? 'insights.cvesExploits' : t.id === 'surface' ? 'insights.attackSurface' : 'insights.agentChains')}
           {t.id === 'findings' && total != null && <span className={cx('badge')}>{fmt(total)}</span>}
         </button>
       ))}
