@@ -105,6 +105,8 @@
     'graph.nodeDrawer.yes': 'Yes',
     'graph.nodeDrawer.no': 'No',
     'graph.nodeDrawer.seenRange': 'Seen {first} to {last}',
+    'graph.fs.deleteSelectedProtectedSkipped': 'Delete selected (protected entries are skipped)',
+    'graph.fs.sha256': 'SHA-256',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4401,6 +4403,9 @@
   },
 
   'zh-CN': {
+    'graph.fs.deleteSelectedProtectedSkipped': '删除所选项（跳过受保护的条目）',
+    'graph.fs.sha256': 'SHA-256',
+
     'graph.logsTable.selectEveryLog': '选择当前显示的所有日志',
     'graph.logsSettings.notChanged': '未更改',
     'graph.logsSettings.saved': '日志设置已保存。',
