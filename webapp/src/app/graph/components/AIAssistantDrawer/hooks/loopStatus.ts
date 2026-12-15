@@ -8,6 +8,37 @@ import type { MessageKey } from '@/i18n/messages'
 
 type Translator = (key: MessageKey) => string
 
+const DEFAULT_ENGLISH: Partial<Record<MessageKey, string>> = {
+  'assistant.loop.endsAtClock': 'at {time}',
+  'assistant.loop.endsInMinutes': 'in about {minutes} min',
+  'assistant.loop.purposeNextAction': 'next action',
+  'assistant.loop.purposeDeepThink': 'deep think',
+  'assistant.loop.purposeExploitPathSearch': 'exploit-path search',
+  'assistant.loop.purposeFireteamMember': 'fireteam member',
+  'assistant.loop.purposeRequestClassification': 'request classification',
+  'assistant.loop.purposeScopeCheck': 'scope check',
+  'assistant.loop.purposeGraphQuery': 'graph query',
+  'assistant.loop.purposeFinalReport': 'final report',
+  'assistant.loop.agentDeclinedReason': 'Your agent declined this step: {reason}',
+  'assistant.loop.agentDeclined': 'Your agent declined this step.',
+  'assistant.loop.agentNoAnswer': 'Your agent did not answer in time, so the run ended. {hint}',
+  'assistant.loop.noAgentCalled': 'No agent called RedAmon in time, so the run ended. {hint}',
+  'assistant.loop.agentAnswering': 'Your agent is answering · {purpose}',
+  'assistant.loop.agentAnsweringIteration': 'Your agent is answering · {purpose} · iteration {iteration}',
+  'assistant.loop.waitingForAgent': 'Waiting for your agent…',
+  'assistant.loop.unlessAgentConnects': 'Unless an agent connects, this run ends {endsAt}.',
+  'assistant.loop.agentStoppedResponding': 'Your agent stopped responding. Unless it calls RedAmon again, this run ends {endsAt}.',
+  'assistant.loop.redamonRunningTool': 'RedAmon is running {tool}',
+  'assistant.loop.actingAs': 'This chat is answered by the external agent of the user you are acting as. Your own token cannot drive it.',
+  'assistant.loop.firstUse': 'No agent is connected. Start Claude Code or Codex with the Agent in the Loop skill and say "Drive my RedAmon session".',
+  'assistant.loop.resumeHint': 'Start your agent, then type "continue" here: the chat keeps its history.',
+  'assistant.answeredViaNameAndPrefix': 'answered via {name} ({prefix}…)',
+  'assistant.answeredViaName': 'answered via {name}',
+  'assistant.answeredViaPrefix': 'answered via {prefix}…',
+}
+
+const englishTranslator: Translator = key => DEFAULT_ENGLISH[key] ?? key
+
 export const LOOP_WIKI_URL = 'https://github.com/samugit83/redamon/wiki/Agent-in-the-Loop'
 export const LOOP_SETTINGS_URL = '/settings?tab=mcp-tokens'
 
@@ -43,7 +74,7 @@ export function stampLoopStatus(payload: LoopStatusPayload | null | undefined, n
 }
 
 /** "at 14:32" (or "in about 25 min" without an arrival time) for a run with no agent, or null. */
-export function loopEndsAt(status: LoopStatusView, t: Translator): string | null {
+export function loopEndsAt(status: LoopStatusView, t: Translator = englishTranslator): string | null {
   const seconds = status.noDriverEndsInSeconds
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return null
   if (typeof status.receivedAtMs === 'number') {
@@ -154,7 +185,7 @@ export function loopDisplay(
 /** "answered via laptop (rdmn_mcp_ab12…)" for a thinking card, or null. */
 export function answeredViaLine(
   answeredBy: { token_prefix?: string; token_name?: string } | null | undefined,
-  t: (key: import('@/i18n/messages').MessageKey) => string,
+  t: Translator = englishTranslator,
 ): string | null {
   if (!answeredBy) return null
   const name = (answeredBy.token_name ?? '').trim()
