@@ -65,7 +65,7 @@ export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c
             </div>
           ))}
         </div>
-      ) : <div className={cx('empty')}>No ranked high-signal target.</div>}
+      ) : <div className={cx('empty')}>{t('insights.noHighSignalTarget')}</div>}
     </Card>
   )
 }
@@ -114,14 +114,14 @@ export function BlockersCard({ blockers, onBlocker }: { blockers: InsightsSummar
   return (
     <Card icon={CircleDashed} title={t('insights.validationBlockers')} flush
       sub={t('insights.validationBlockersSub')}
-      foot={<span>An AI review alone never excludes a finding.</span>}>
-      {blockers === null ? <div className={cx('note')}><Info size={13} />Blockers could not be read.</div>
+      foot={<span>{t('insights.aiReviewDoesNotExclude')}</span>}>
+      {blockers === null ? <div className={cx('note')}><Info size={13} />{t('insights.blockersUnreadable')}</div>
         : blockers.length ? blockers.slice(0, 6).map(b => (
           <div className={cx('kv', 'click')} key={b.blocker} role="button" tabIndex={0}
             onClick={() => onBlocker(b.blocker)} onKeyDown={activate(() => onBlocker(b.blocker))}>
             <span className={cx('k')}>{b.blocker}</span><span className={cx('v')}>{fmt(b.count)}</span><ArrowRight size={12} className={cx('go')} />
           </div>
-        )) : <div className={cx('note')}><Info size={13} />No candidate is waiting on a gate.</div>}
+        )) : <div className={cx('note')}><Info size={13} />{t('insights.noCandidateWaiting')}</div>}
     </Card>
   )
 }
@@ -130,19 +130,19 @@ export function CveSignalsCard({ s, onOpen }: { s: InsightsSummary; onOpen: () =
   const { t } = useI18n()
   const v = s.cveSignals
   const rows: [string, number | null | undefined, boolean?][] = [
-    ['Proof recorded on the target', v?.evidence, true],
-    ['KEV CVEs on observed technology', v?.kev],
+    [t('insights.proofOnTarget'), v?.evidence, true],
+    [t('insights.kevOnObservedTech'), v?.kev],
     ['EPSS ≥ 0.5', v?.epss50],
-    ['Scanner hit or proven on the target', v?.corroborated],
-    ['Association only', v?.associationOnly],
+    [t('insights.scannerHitOrProven'), v?.corroborated],
+    [t('insights.associationOnly'), v?.associationOnly],
   ]
   return (
     <Card icon={Bug} title={t('insights.cvesExploitEvidence')} sub={t('insights.cveSignalsSub')} flush
-      foot={<span>A CVE on a detected version is a lead, not a vulnerability.</span>}>
+      foot={<span>{t('insights.cveLeadNotVulnerability')}</span>}>
       {rows.map(([k, n, proof]) => (
         <div className={cx('kv', 'click')} key={k} role="button" tabIndex={0} onClick={onOpen} onKeyDown={activate(onOpen)}>
           <span className={cx('k')}>{k}</span>
-          <span className={cx('v', proof && 'proof-ink')}>{v ? fmt(n) : 'unknown'}</span>
+          <span className={cx('v', proof && 'proof-ink')}>{v ? fmt(n) : t('cve.unknown')}</span>
           <ArrowRight size={12} className={cx('go')} />
         </div>
       ))}
