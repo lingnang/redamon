@@ -22,6 +22,7 @@ import { postUserSkillsChanged } from '@/lib/userSkillsChannel'
 import { markProjectsStale } from '@/lib/projectStale'
 import { useBatchNameCheck, type BatchNameCheckOutcome } from './useBatchNameCheck'
 import styles from './SkillUploadReviewModal.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface UploadedSkill { id: string; name: string }
 export interface UploadResult { created: UploadedSkill[]; enabled: string[]; leftOff: string[]; enableSkipped?: string }
@@ -50,37 +51,24 @@ export async function readPickedFiles(files: File[]): Promise<PickedFile[]> {
 
 const PREVIEW_LINES = 60
 
-const PROBLEM_TEXT: Record<NonNullable<DraftRow['problem']>, string> = {
-  not_markdown: 'Not a Markdown file.',
-  empty: 'The file is empty.',
-  not_text: 'Not a text file.',
-  too_large: `Larger than ${MAX_CONTENT_SIZE / 1024} KB: it can't be uploaded.`,
-  over_skill_limit: 'Over your 1,000-skill limit: delete some skills first.',
-}
-
 const SOURCE_TAG: Partial<Record<NonNullable<DraftRow['nameSource']>, string>> = {
   frontmatter: 'frontmatter', heading: 'heading', file: 'file name', ai: 'AI',
 }
 
 export const CREDENTIALS_TEXT = 'This file holds a key or token, so it was not sent to the model. Type the name and description.'
 export const AI_FAILED_TEXT = 'The AI could not write this one. Type it, or try again.'
-const CUT_TEXT = `Only the first 50 files were read; upload the rest in another batch.`
-const REFUSED_TEXT = 'Nothing was uploaded: fix the marked rows and try again.'
-const GONE_TEXT = 'This project no longer exists; nothing was uploaded.'
-const COMMITTED_TEXT = 'These skills appear to have been uploaded. Check your list.'
-
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const sizeMb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)
-const tooLargeText = (bytes: number) =>
-  `This batch is ${sizeMb(bytes)} MB, above the 8 MB limit. Remove some files, or upload them in smaller batches.`
+const tooLargeText = (bytes: number, t: ReturnType<typeof useI18n>['t']) =>
+  t('settings.skillUpload.batchTooLarge').replace('{size}', sizeMb(bytes))
 
-function blockingTitle(reasons: BlockingReason[]): string | null {
+function blockingTitle(reasons: BlockingReason[], t: ReturnType<typeof useI18n>['t']): string | null {
   const count = (r: BlockingReason) => reasons.filter((x) => x === r).length
-  if (count('name_missing')) return `${plural(count('name_missing'), 'skill needs', 'skills need')} a name`
-  if (count('name_taken')) return `${plural(count('name_taken'), 'name is', 'names are')} already used by your skills`
-  if (count('name_duplicate')) return `${plural(count('name_duplicate'), 'name is', 'names are')} used twice in this upload`
-  if (count('name_invalid')) return `${plural(count('name_invalid'), 'name is', 'names are')} not valid`
-  if (count('name_checking')) return 'Checking the names…'
+  if (count('name_missing')) return t('settings.skillUpload.nameMissing').replace('{count}', String(count('name_missing')))
+  if (count('name_taken')) return t('settings.skillUpload.nameTaken').replace('{count}', String(count('name_taken')))
+  if (count('name_duplicate')) return t('settings.skillUpload.nameDuplicate').replace('{count}', String(count('name_duplicate')))
+  if (count('name_invalid')) return t('settings.skillUpload.nameInvalid').replace('{count}', String(count('name_invalid')))
+  if (count('name_checking')) return t('settings.skillUpload.checkingNames')
   return null
 }
 
@@ -108,6 +96,7 @@ interface Props {
  * submit would bubble to it through the portal.
  */
 export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut, project, onUploaded, onClose }: Props) {
+  const { t } = useI18n()
   const { confirm, alertError } = useAlertModal()
   const toast = useToast()
   const { ensureFeatureModel, fetchWithFeatureModel } = useFeatureModelGate()
@@ -125,7 +114,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
 
   const [uploading, setUploading] = useState(false)
   const [generating, setGenerating] = useState<{ done: number; total: number } | null>(null)
-  const [banner, setBanner] = useState<string | null>(cut ? CUT_TEXT : null)
+  const [banner, setBanner] = useState<string | null>(cut ? t('settings.skillUpload.cutBatch') : null)
   const [committed, setCommitted] = useState(false)
   // Why the last name check failed; every row in the 'error' state shows it.
   const [nameCheckError, setNameCheckError] = useState<ApiError | null>(null)
@@ -175,17 +164,17 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
   const touched = rows.some((r) => r.touched)
 
   const uploadBlocked = !summary.included
-    ? 'No file is included'
-    : generating ? 'Wait for the AI to finish' : uploading ? 'Uploading…' : blockingTitle(reasons)
+    ? t('settings.skillUpload.noFileIncluded')
+    : generating ? t('settings.skillUpload.waitForAi') : uploading ? t('settings.skillUpload.uploading') : blockingTitle(reasons, t)
 
   const requestClose = useCallback(async () => {
     if (uploading) return
     if (!committed && touched) {
       const n = rowsRef.current.length
       const ok = await confirm(
-        `Discard ${n === 1 ? 'this file' : `these ${n} files`}? Nothing has been uploaded.`,
-        'Discard the upload?',
-        { confirmLabel: 'Discard' },
+        t('settings.skillUpload.discardConfirm').replace('{count}', String(n)),
+        t('settings.skillUpload.discardTitle'),
+        { confirmLabel: t('settings.skillUpload.discard') },
       )
       if (!ok) return
     }
@@ -250,7 +239,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
           signal: stop.signal,
         }))
         if (!res.ok) {
-          const err = await readApiError(res, 'The AI could not write the missing fields')
+          const err = await readApiError(res, t('settings.skillUpload.aiWriteFailed'))
           const code = readFeatureModelCode(err.body)
           setBanner(code ? featureModelMessage(code, model) : err.message)
           break
@@ -260,7 +249,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
         dispatch((all) => applyGenerated(all, answers, typeof body.modelUsed === 'string' ? body.modelUsed : null))
       }
     } catch (e) {
-      if (!stop.signal.aborted) setBanner(toApiError(e, 'The AI could not be reached. Try again in a moment.').message)
+      if (!stop.signal.aborted) setBanner(toApiError(e, t('settings.skillUpload.aiUnavailable')).message)
     } finally {
       stopRef.current = null
       generateBusy.current = false
@@ -271,20 +260,20 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
 
   const summaryToasts = useCallback((result: UploadResult) => {
     const n = result.created.length
-    const head = single && n === 1 ? 'Skill uploaded' : `Uploaded ${plural(n, 'skill', 'skills')}`
+    const head = single && n === 1 ? t('settings.skillUpload.skillUploaded') : t('settings.skillUpload.skillsUploaded').replace('{count}', String(n))
     if (project && enableInProject && project.id) {
-      toast.success(result.enabled.length ? `${head}; ${result.enabled.length} turned on for this project.` : `${head}.`)
+      toast.success(result.enabled.length ? t('settings.skillUpload.uploadedAndEnabled').replace('{head}', head).replace('{count}', String(result.enabled.length)) : `${head}.`)
       if (result.leftOff.length) {
-        toast.warning(`${plural(result.leftOff.length, 'was', 'were')} left off: a project can use at most ${MAX_ENABLED_USER_SKILLS_PER_PROJECT} of your skills.`)
+        toast.warning(t('settings.skillUpload.leftOffLimit').replace('{count}', String(result.leftOff.length)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)))
       }
       if (result.enableSkipped) {
-        toast.warning("The new skills were not turned on: this project's skill toggles need attention first. Open its Agent Skills settings.")
+        toast.warning(t('settings.skillUpload.enableSkipped'))
       }
       return
     }
     if (project && enableInProject && project.enableLocally) {
       const local = project.enableLocally(result.created.map((s) => s.id))
-      toast.success(local.enabled ? `${head}; ${local.enabled} will be turned on when you create the project.` : `${head}.`)
+      toast.success(local.enabled ? t('settings.skillUpload.uploadedWillEnableOnCreate').replace('{head}', head).replace('{count}', String(local.enabled)) : `${head}.`)
       if (local.leftOff) {
         toast.warning(`${plural(local.leftOff, 'was', 'were')} left off: a project can use at most ${MAX_ENABLED_USER_SKILLS_PER_PROJECT} of your skills.`)
       }
@@ -300,7 +289,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     const body = JSON.stringify({ items, ...(enableInProjectId ? { enableInProjectId } : {}) })
     const bytes = new TextEncoder().encode(body).length
     if (bytes > MAX_SKILL_BATCH_BYTES) {
-      setBanner(tooLargeText(bytes))
+      setBanner(tooLargeText(bytes, t))
       return
     }
     setUploading(true)
@@ -318,9 +307,9 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
       setUploading(false)
       if (results && results.length === keys.length && results.every((r) => r.reason === 'name_taken')) {
         setCommitted(true)
-        setBanner(COMMITTED_TEXT)
+        setBanner(t('settings.skillUpload.committedCheckList'))
       } else {
-        toast.warning('The upload may not have finished. Check your skills list.')
+        toast.warning(t('settings.skillUpload.uploadMayNotHaveFinished'))
       }
       return
     }
@@ -345,46 +334,46 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     }
     if (res.status === 409 && answer.code === 'batch_refused') {
       dispatch((all) => applyRefusal(all, keys, Array.isArray(answer.items) ? answer.items as BatchItemRefusal[] : []))
-      setBanner(REFUSED_TEXT)
+      setBanner(t('settings.skillUpload.refused'))
       void checkNow()
       return
     }
     if (res.status === 413) {
-      setBanner(tooLargeText(bytes))
+      setBanner(tooLargeText(bytes, t))
       return
     }
     if (res.status === 404 && answer.code === 'project_not_found') {
-      setBanner(GONE_TEXT)
+      setBanner(t('settings.skillUpload.projectGone'))
       return
     }
     void alertError(formatApiError({
-      reason: (typeof answer.error === 'string' && answer.error) || 'Failed to upload the skills',
+      reason: (typeof answer.error === 'string' && answer.error) || t('settings.skillUpload.uploadFailed'),
       code: typeof answer.code === 'string' ? answer.code : undefined,
       status: res.status,
     }))
-  }, [uploadBlocked, project, enableInProject, userId, checkNow, toast, summaryToasts, onUploaded, onClose, alertError])
+  }, [uploadBlocked, project, enableInProject, userId, checkNow, toast, summaryToasts, onUploaded, onClose, alertError, t])
 
-  const title = single ? 'Upload agent skill' : `Upload ${plural(rows.length, 'agent skill', 'agent skills')}`
+  const title = single ? t('settings.skillUpload.titleSingle') : t('settings.skillUpload.titleBatch').replace('{count}', String(rows.length))
 
   const footer = committed ? (
-    <button type="button" className="primaryButton" onClick={onClose}>Close</button>
+    <button type="button" className="primaryButton" onClick={onClose}>{t('settings.close')}</button>
   ) : (
     <div className={styles.footer}>
       {project && (
-        <label className={styles.enableCheck} title={project.freeSlots === 0 ? 'This project already uses 20 of your skills' : undefined}>
+        <label className={styles.enableCheck} title={project.freeSlots === 0 ? t('settings.skillUpload.projectSkillLimit') : undefined}>
           <input
             type="checkbox"
             checked={enableInProject}
             disabled={project.freeSlots === 0 || uploading}
             onChange={(e) => setEnableInProject(e.target.checked)}
           />
-          {single ? 'Turn it on in this project' : 'Turn them on in this project'}
-          <span className={styles.muted}>({project.freeSlots} of {MAX_ENABLED_USER_SKILLS_PER_PROJECT} free)</span>
-          {project.freeSlots === 0 && <span className={styles.muted}>This project already uses 20 of your skills</span>}
+          {single ? t('settings.skillUpload.turnOnSingle') : t('settings.skillUpload.turnOnBatch')}
+          <span className={styles.muted}>{t('settings.skillUpload.freeSlots').replace('{free}', String(project.freeSlots)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT))}</span>
+          {project.freeSlots === 0 && <span className={styles.muted}>{t('settings.skillUpload.projectSkillLimit')}</span>}
         </label>
       )}
       <div className={styles.footerButtons}>
-        <button type="button" className="secondaryButton" onClick={() => void requestClose()} disabled={uploading}>Cancel</button>
+        <button type="button" className="secondaryButton" onClick={() => void requestClose()} disabled={uploading}>{t('settings.cancel')}</button>
         <button
           type="button"
           className="primaryButton"
@@ -393,7 +382,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
           title={uploadBlocked ?? undefined}
         >
           {uploading ? <Loader2 size={14} className={styles.spin} /> : <Upload size={14} />}
-          {single ? 'Upload' : `Upload ${plural(summary.included, 'skill', 'skills')}`}
+          {single ? t('settings.upload') : t('settings.skillUpload.uploadCount').replace('{count}', String(summary.included))}
         </button>
       </div>
     </div>
@@ -415,10 +404,10 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
             <span className={styles.summary} data-testid="skill-upload-summary">
               {[
                 plural(summary.total, 'file', 'files'),
-                `${summary.ready} ready`,
-                summary.needName ? `${summary.needName} ${summary.needName === 1 ? 'needs' : 'need'} a name` : '',
-                summary.noDescription ? `${summary.noDescription} without a description` : '',
-                summary.problems ? `${summary.problems} can't be uploaded` : '',
+                t('settings.skillUpload.readyCount').replace('{count}', String(summary.ready)),
+                summary.needName ? t('settings.skillUpload.needNameCount').replace('{count}', String(summary.needName)) : '',
+                summary.noDescription ? t('settings.skillUpload.noDescriptionCount').replace('{count}', String(summary.noDescription)) : '',
+                summary.problems ? t('settings.skillUpload.problemCount').replace('{count}', String(summary.problems)) : '',
               ].filter(Boolean).join(' · ')}
             </span>
             <button
@@ -427,7 +416,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
               onClick={() => addInput.current?.click()}
               disabled={uploading || committed || rows.length >= 50}
             >
-              <FilePlus size={14} /> Add files
+              <FilePlus size={14} /> {t('settings.skillUpload.addFiles')}
             </button>
             <input
               ref={addInput}
@@ -453,26 +442,25 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
                 className="secondaryButton aiGenerateButton"
                 onClick={() => void generate()}
                 disabled={!targets.length || !!generating || uploading}
-                title={!targets.length ? 'Every name and description is filled' : undefined}
+                title={!targets.length ? t('settings.skillUpload.metadataFilled') : undefined}
               >
-                <Sparkles size={14} /> {single ? 'Generate with AI' : 'Generate missing with AI'}
+                <Sparkles size={14} /> {single ? t('settings.generateWithAi') : t('settings.skillUpload.generateMissingWithAi')}
               </button>
               <FeatureModelLine featureId="skill_metadata" />
               {generating && (
                 <button type="button" className="secondaryButton" onClick={() => stopRef.current?.abort()}>
-                  <Square size={12} /> Stop
+                  <Square size={12} /> {t('settings.skillUpload.stop')}
                 </button>
               )}
             </div>
             <p className={styles.muted}>
-              Fills only the empty names and descriptions. Check them before uploading.
-              {' '}Files that contain a key or token are not sent to the model.
+              {t('settings.skillUpload.aiFillHint')} {' '}{t('settings.skillUpload.secretFileHint')}
             </p>
           </div>
         )}
 
         <div className={styles.live} role="status" aria-live="polite">
-          {generating && <span><Loader2 size={12} className={styles.spin} /> Writing {generating.done} of {generating.total}…</span>}
+          {generating && <span><Loader2 size={12} className={styles.spin} /> {t('settings.skillUpload.writingProgress').replace('{done}', String(generating.done)).replace('{total}', String(generating.total))}…</span>}
           {banner && <span className={styles.banner}>{banner}</span>}
         </div>
 
@@ -516,6 +504,7 @@ function RowView({
   onFileName: () => void
   onDescription: (description: string) => void
 }) {
+  const { t } = useI18n()
   const ids = {
     name: `${row.key}-name-status`,
     description: `${row.key}-description-status`,
@@ -530,21 +519,21 @@ function RowView({
   const nameStatus: React.ReactNode[] = []
   if (row.serverError) nameStatus.push(<span key="server" className={styles.error}>{row.serverError.error}</span>)
   if (row.aiError) {
-    nameStatus.push(<span key="ai" className={styles.warn}>{row.aiError === CREDENTIALS_ERROR ? CREDENTIALS_TEXT : AI_FAILED_TEXT}</span>)
+    nameStatus.push(<span key="ai" className={styles.warn}>{row.aiError === CREDENTIALS_ERROR ? t('settings.skillUpload.credentialsNotSent') : t('settings.skillUpload.aiCouldNotWrite')}</span>)
   }
   if (!row.name.trim()) {
     nameStatus.push(
       <span key="missing" className={styles.warn}>
-        Needs a name ·{' '}
-        <button type="button" className={styles.link} onClick={onFileName} disabled={busy}>Use file name</button>
+        {t('settings.skillUpload.needsName')} ·{' '}
+        <button type="button" className={styles.link} onClick={onFileName} disabled={busy}>{t('settings.skillUpload.useFileName')}</button>
       </span>,
     )
   } else if (!row.serverError) {
     const check = row.nameCheck
     // The suggestion is its own button below, so the message is asked without it.
     const text = check.state === 'duplicate'
-      ? 'Another file in this upload has the same name.'
-      : nameCheckMessage({ state: check.state, suggestion: null, reason: check.reason, error: nameCheckError })
+      ? t('settings.skillUpload.duplicateNameInUpload')
+      : nameCheckMessage({ state: check.state, suggestion: null, reason: check.reason, error: nameCheckError }, t)
     if (text) nameStatus.push(<span key="check" className={check.state === 'error' ? styles.muted : styles.warn}>{text}</span>)
   }
   if (suggestion) {
@@ -554,7 +543,7 @@ function RowView({
       </button>,
     )
   }
-  if (row.nameShortened) nameStatus.push(<span key="short" className={styles.muted}>Shortened to {NAME_MAX_CHARS} characters</span>)
+  if (row.nameShortened) nameStatus.push(<span key="short" className={styles.muted}>{t('settings.skillUpload.shortenedTo').replace('{count}', String(NAME_MAX_CHARS))}</span>)
 
   return (
     <div className={`${styles.row} ${row.problem ? styles.rowProblem : ''}`} data-testid={`skill-upload-row-${row.fileName}`}>
@@ -565,12 +554,12 @@ function RowView({
             checked={row.include}
             disabled={!!row.problem || busy}
             onChange={(e) => onInclude(e.target.checked)}
-            aria-label={`Include ${row.fileName}`}
+            aria-label={t('settings.skillUpload.includeFile').replace('{name}', row.fileName)}
           />
         )}
         <span className={styles.fileName}>{row.fileName}</span>
         <span className={styles.muted}>· {kb} KB</span>
-        {row.problem && <span className={styles.error}>{PROBLEM_TEXT[row.problem]}</span>}
+        {row.problem && <span className={styles.error}>{t(`settings.skillUpload.problem.${row.problem}` as Parameters<typeof t>[0]).replace('{limit}', String(MAX_CONTENT_SIZE / 1024))}</span>}
         <span className={styles.fileActions}>
           {!row.problem && (
             <button type="button" className={styles.link} onClick={onTogglePreview} aria-expanded={previewOpen}>
@@ -578,7 +567,7 @@ function RowView({
             </button>
           )}
           {!single && (
-            <button type="button" className="iconButton" onClick={onRemove} disabled={busy} title={`Remove ${row.fileName}`} aria-label={`Remove ${row.fileName}`}>
+            <button type="button" className="iconButton" onClick={onRemove} disabled={busy} title={t('settings.skillUpload.removeFile').replace('{name}', row.fileName)} aria-label={t('settings.skillUpload.removeFile').replace('{name}', row.fileName)}>
               <Trash2 size={14} />
             </button>
           )}
@@ -594,7 +583,7 @@ function RowView({
 
       {!row.problem && (
         <div className={styles.fields}>
-          <label className={styles.fieldLabel} htmlFor={`${row.key}-name`}>Name</label>
+          <label className={styles.fieldLabel} htmlFor={`${row.key}-name`}{t('settings.skillUpload.name')}</label>
           <div className={styles.field}>
             <div className={styles.inputRow}>
               <input
@@ -605,7 +594,7 @@ function RowView({
                 maxLength={NAME_MAX_CHARS}
                 disabled={!row.include || busy}
                 onChange={(e) => onName(e.target.value)}
-                aria-label={`Name for ${row.fileName}`}
+                aria-label={t('settings.skillUpload.nameForFile').replace('{name}', row.fileName)}
                 aria-describedby={nameStatus.length ? ids.name : undefined}
               />
               {nameTag && <span className={styles.tag}>{nameTag}</span>}
@@ -613,7 +602,7 @@ function RowView({
             {nameStatus.length > 0 && <div id={ids.name} className={styles.status}>{nameStatus}</div>}
           </div>
 
-          <label className={styles.fieldLabel} htmlFor={`${row.key}-description`}>Description</label>
+          <label className={styles.fieldLabel} htmlFor={`${row.key}-description`}{t('settings.description')}</label>
           <div className={styles.field}>
             <div className={styles.inputRow}>
               <textarea
@@ -624,15 +613,15 @@ function RowView({
                 maxLength={DESCRIPTION_MAX_CHARS}
                 disabled={!row.include || busy}
                 onChange={(e) => onDescription(e.target.value)}
-                aria-label={`Description for ${row.fileName}`}
+                aria-label={t('settings.skillUpload.descriptionForFile').replace('{name}', row.fileName)}
                 aria-describedby={ids.description}
               />
               {descriptionTag && <span className={styles.tag}>{descriptionTag}</span>}
             </div>
             <div id={ids.description} className={styles.status}>
-              {row.descriptionShortened && <span className={styles.muted}>Shortened to {DESCRIPTION_MAX_CHARS} characters</span>}
+              {row.descriptionShortened && <span className={styles.muted}>{t('settings.skillUpload.shortenedTo').replace('{count}', String(DESCRIPTION_MAX_CHARS))}</span>}
               {!row.description.trim() && (
-                <span className={styles.muted}>Optional. Without one the agent reads the first 500 characters of the skill.</span>
+                <span className={styles.muted}>{t('settings.skillUpload.optionalDescriptionHint')}</span>
               )}
               <span className={styles.counter}>{counted} / {DESCRIPTION_MAX_CHARS}</span>
             </div>
