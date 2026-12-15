@@ -80,7 +80,7 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
         setConfirming(list.filter(r => r.enabled).map(r => ({ id: r.id, name: r.name })))
       }
     } catch (e) {
-      setOfferError(actionFailedText(accept ? 'Save & refresh all' : 'Not now', e))
+      setOfferError(actionFailedText(accept ? t('settings.saveRefreshAll') : t('settings.notNow'), e, t))
     }
   }
 
@@ -90,10 +90,10 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
     try {
       const started = await tradecraftClient.refreshAll(userId, ids)
       setConfirming(null)
-      toast.success(refreshAllText(started))
+      toast.success(refreshAllText(started, t))
       setListKey(k => k + 1)
     } catch (e) {
-      setRefreshError(actionFailedText('Save & refresh all', e))
+      setRefreshError(actionFailedText(t('settings.saveRefreshAll'), e, t))
     } finally {
       setRefreshing(false)
     }
@@ -164,7 +164,7 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
           onSaved={(_view, refresh) => {
             setConfiguring(false)
             toast.success(refresh
-              ? `Saved. ${refreshAllText(refresh)}`
+              ? `Saved. ${refreshAllText(refresh, t)}`
               : t('settings.savedIngestionNextRefresh'))
             setListKey(k => k + 1)
           }}
