@@ -361,12 +361,12 @@ export function NodeDetailsTable({ data, isLoading, error, projectId = null }: N
   const filterableColumns = useMemo(
     () => [
       { columnId: NODE_ID_COLUMN_ID, label: NODE_ID_HEADER },
-      { columnId: NAME_COLUMN_ID, label: 'Name' },
+      { columnId: NAME_COLUMN_ID, label: t('graph.nodeDetails.name') },
       ...dynamicColumnKeys.map(k => ({ columnId: propColumnId(k), label: k })),
-      { columnId: IN_COLUMN_ID, label: 'In' },
-      { columnId: OUT_COLUMN_ID, label: 'Out' },
+      { columnId: IN_COLUMN_ID, label: t('graph.nodeDetails.in') },
+      { columnId: OUT_COLUMN_ID, label: t('graph.nodeDetails.out') },
     ],
-    [dynamicColumnKeys]
+    [dynamicColumnKeys, t]
   )
 
   useEffect(() => {
