@@ -440,9 +440,12 @@ export async function exportJsReconMarkdown(data: JsReconData) {
   )
 }
 
-function sevBadge(severity: string) {
+function sevBadge(severity: string, t: (key: MessageKey) => string) {
   const cls = { critical: styles.badgeCritical, high: styles.badgeHigh, medium: styles.badgeMedium, low: styles.badgeLow, info: styles.badgeInfo }[severity] || styles.badgeInfo
-  return <span className={`${styles.badge} ${cls}`}>{severity}</span>
+  const labels: Record<string, MessageKey> = {
+    critical: 'cypherfix.criticalSeverity', high: 'cypherfix.high', medium: 'cypherfix.medium', low: 'cypherfix.low', info: 'cypherfix.info',
+  }
+  return <span className={`${styles.badge} ${cls}`}>{labels[severity] ? t(labels[severity]) : severity}</span>
 }
 
 const TONE_BADGE: Record<ValidationTone, string> = {
@@ -665,7 +668,7 @@ function SecretsTable({ rows, search, limit, sortDir, onToggleSort }: SubTablePr
         {filtered.map((s, i) => (
           <tr key={s.id || i}>
             <td><NodeIdCell value={s.nodeId} /></td>
-            <td>{sevBadge(s.severity)}</td>
+            <td>{sevBadge(s.severity, t)}</td>
             <td>
               {s.name}
               {Array.isArray(s.alternate_names) && s.alternate_names.length > 0 && (
@@ -703,7 +706,7 @@ function EndpointsTable({ rows, search, limit, sortDir, onToggleSort }: SubTable
         {filtered.map((ep, i) => (
           <tr key={ep.id || i}>
             <td><NodeIdCell value={ep.nodeId} /></td>
-            <td>{sevBadge(ep.severity || 'info')}</td>
+            <td>{sevBadge(ep.severity || 'info', t)}</td>
             <td><code className={styles.mono}>{ep.method}</code></td>
             <td className={styles.truncate} title={ep.full_url || ep.path}><code className={styles.mono}>{ep.path}</code></td>
             <td>{ep.type}</td>
@@ -729,7 +732,7 @@ function DepsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps
         {filtered.map((d, i) => (
           <tr key={d.id || i}>
             <td><NodeIdCell value={d.nodeId} /></td>
-            <td>{sevBadge(d.severity)}</td>
+            <td>{sevBadge(d.severity, t)}</td>
             <td><code className={styles.mono}>{d.package_name}</code></td>
             <td>{d.scope}</td>
             {/* Absent npm_exists is a lookup that never answered (or a node
@@ -829,7 +832,7 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
             <tbody>{comments.slice(0, cmtLimit).map((c, i) => (
               <tr key={c.id || i}>
                 <td><NodeIdCell value={c.nodeId} /></td>
-                <td>{sevBadge(c.severity)}</td>
+                <td>{sevBadge(c.severity, t)}</td>
                 <td>{c.type}</td>
                 <td className={styles.truncate} title={c.content}>{c.content}</td>
                 <td className={styles.truncate} title={c.source_url}><ExternalLink href={c.source_url}>{c.source_url}</ExternalLink></td>
