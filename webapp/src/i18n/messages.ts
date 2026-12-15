@@ -720,6 +720,7 @@
     'graph.versions.activeVersionAnalysisTitle': 'This analysis reflects the active version ({activeVersion})',
     'graph.versions.viewingSnapshotNote': 'You are viewing {viewedVersion}, a saved snapshot. The graph map and node tables show that snapshot, but analytics run against the live graph.',
     'graph.versions.activateThisVersion': 'Activate this version',
+    'graph.versions.toAnalyzeIt': 'to analyze it.',
     'graph.versions.active': 'Active',
     'graph.versions.nodes': 'nodes',
     'graph.versions.noSnapshot': 'no snapshot',
@@ -8558,7 +8559,8 @@
     'graph.versions.activeHint': '此版本是智能体正在使用的实时图谱',
     'graph.versions.activeVersionAnalysisTitle': '当前分析反映的是活动版本（{activeVersion}）',
     'graph.versions.viewingSnapshotNote': '你正在查看已保存的快照版本 {viewedVersion}。图谱和节点表显示的是该快照，但分析功能仍针对实时图谱运行。',
-    'graph.versions.activateThisVersion': '激活此版本'
+    'graph.versions.activateThisVersion': '激活此版本',
+    'graph.versions.toAnalyzeIt': '以分析该版本。'
     'graph.versions.active': '活动',
     'graph.versions.nodes': '个节点',
     'graph.versions.noSnapshot': '无快照',
