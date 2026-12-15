@@ -16,9 +16,13 @@ export function forbiddenPermission(error: unknown): string | null {
 }
 
 /** The notice as one line, for a control too small to hold it: a disabled button's title. */
-export function forbiddenNoticeText(permission: string): string {
-  const description = isPermissionId(permission) ? PERMISSIONS[permission].description : null
-  return `You do not have the permission this needs. ${permission}${description ? `: ${description}` : '.'} Ask an administrator to grant it to you.`
+export function forbiddenNoticeText(permission: string, translate?: (key: any) => string): string {
+  const description = isPermissionId(permission)
+    ? (translate ? translate(`admin.permissionDescription.${permission}`) : PERMISSIONS[permission].description)
+    : null
+  return translate
+    ? `${translate('admin.missingPermissionShort')} ${permission}${description ? `: ${description}` : '.'} ${translate('admin.askAdmin')}`
+    : `You do not have the permission this needs. ${permission}${description ? `: ${description}` : '.'} Ask an administrator to grant it to you.`
 }
 
 interface ForbiddenNoticeProps {
