@@ -85,7 +85,7 @@ export function InitialSetPicker({ idPrefix, selfId: given, value, onChange }: I
         givable: givableFrom(me.explain),
       })
     } catch (err) {
-      const error = toApiError(err, 'Could not list the permission sets')
+      const error = toApiError(err, t('admin.couldNotListPermissionSets'))
       setState({ kind: 'error', message: error.message, permission: forbiddenPermission(error) })
     }
   }, [selfId, queryClient, t])
