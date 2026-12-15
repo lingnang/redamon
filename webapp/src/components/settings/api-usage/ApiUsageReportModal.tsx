@@ -183,13 +183,14 @@ const SPEND_FEATURE_TEXT: Record<string, string> = {
  * record of each spend. Counts of uses, not tokens: the providers bill the usage above.
  */
 function CollaboratorSpendsSection({ spends }: { spends: CollaboratorSpends }) {
+  const { t } = useI18n()
   if (spends.people.length === 0) return null
   return (
-    <section className={styles.section} aria-label="Spent by collaborators">
-      <h3 className={styles.sectionTitle}>Spent by collaborators, last {spends.sinceDays} days ({spends.people.length})</h3>
+    <section className={styles.section} aria-label={t('settings.apiUsageSpentByCollaborators')}>
+      <h3 className={styles.sectionTitle}>{t('settings.apiUsageSpentByCollaboratorsDays').replace('{days}', String(spends.sinceDays)).replace('{count}', String(spends.people.length))}</h3>
       <p className={styles.muted}>
-        Collaborators you allowed to spend your credentials on a project, and how many times each used them.
-        {spends.truncated ? ' Only the most recent uses were counted.' : ''}
+        {t('settings.apiUsageCollaboratorDescription')}
+        {spends.truncated ? ` ${t('settings.apiUsageRecentUsesOnly')}` : ''}
       </p>
       <ul className={styles.rows}>
         {spends.people.map(p => (
@@ -197,14 +198,14 @@ function CollaboratorSpendsSection({ spends }: { spends: CollaboratorSpends }) {
             <div className={styles.rowHead}>
               <span className={styles.service}>{p.name || p.email || 'A deleted account'}</span>
               {p.email && p.name && <span className={styles.muted}>{p.email}</span>}
-              <span>{p.total} use{p.total === 1 ? '' : 's'}</span>
+              <span>{p.total} {p.total === 1 ? t('settings.apiUsageUse') : t('settings.apiUsageUses')}</span>
             </div>
             <div className={styles.rowFoot}>
               <span>
-                {Object.entries(p.byFeature).map(([f, n]) => `${SPEND_FEATURE_TEXT[f] ?? f} ${n}`).join(' · ') || 'other uses'}
+                {Object.entries(p.byFeature).map(([f, n]) => `${SPEND_FEATURE_TEXT[f] ?? f} ${n}`).join(' · ') || t('settings.apiUsageOtherUses')}
               </span>
               <span>
-                {p.projects.map(pr => `${pr.name} (${pr.count})`).join(', ')} · last {formatDateTime(p.lastAt)}
+                {p.projects.map(pr => `${pr.name} (${pr.count})`).join(', ')} · {t('settings.apiUsageLast')} {formatDateTime(p.lastAt)}
               </span>
             </div>
           </li>
@@ -223,6 +224,7 @@ function Chip({ count, label, tone, onClick, icon }: { count: number; label: str
 }
 
 function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: boolean; controller: ApiUsageController }) {
+  const { t } = useI18n()
   const { report } = shown
   const refs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({})
   const results = Array.isArray(report.results) ? report.results : []
@@ -236,42 +238,42 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
   return (
     <div className={styles.report}>
       <p className={styles.summary}>
-        Checked {formatDateTime(report.finishedAt, true)} ({formatRelative(report.finishedAt)}) · {counts?.keys ?? results.length} key{(counts?.keys ?? results.length) === 1 ? '' : 's'} · {formatDuration(report.durationMs ?? 0)}
+        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true)} ({formatRelative(report.finishedAt)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0)}
       </p>
-      {runBy && isSavedReport && <p className={styles.runBy}>Run by {runBy.name} while acting as you</p>}
+      {runBy && isSavedReport && <p className={styles.runBy}>{t('settings.apiUsageRunByActing').replace('{name}', runBy.name)}</p>}
 
       {!shown.saved && (
         <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
           <CircleAlert size={14} aria-hidden />
           <span>
-            Not saved: {shown.saveError ?? 'the save failed'}.{' '}
-            {shown.previousFinishedAt ? <>The saved report from {formatDateTime(shown.previousFinishedAt)} is unchanged.</> : 'No report was saved.'}
+            {t('settings.apiUsageNotSaved')}: {shown.saveError ?? t('settings.apiUsageSaveFailed')}.{' '}
+            {shown.previousFinishedAt ? <>{t('settings.apiUsagePreviousUnchanged').replace('{date}', formatDateTime(shown.previousFinishedAt))}</> : t('settings.apiUsageNoReportSaved')}
           </span>
         </div>
       )}
       {stale && (
         <div className={`${styles.banner} ${styles.bannerWarning}`} role="status">
           <AlertTriangle size={14} aria-hidden />
-          <span>Your keys changed since this report.</span>
+          <span>{t('settings.apiUsageKeysChanged')}</span>
           <button type="button" className={styles.linkButton} onClick={() => void controller.startCheck()} disabled={controller.running}>
-            Run new check
+            {t('settings.apiUsageRunCheck')}
           </button>
         </div>
       )}
 
       <div className={styles.chips}>
-        <Chip count={counts?.errors ?? 0} label={(counts?.errors ?? 0) === 1 ? 'error' : 'errors'} tone={styles.chipError} onClick={() => scrollTo('errors')} icon={<CircleAlert size={12} aria-hidden />} />
-        <Chip count={counts?.usage ?? 0} label="usage" tone={styles.chipOk} onClick={() => scrollTo('usage')} icon={<CircleCheck size={12} aria-hidden />} />
-        <Chip count={counts?.validNoUsage ?? 0} label="valid, no usage API" tone={styles.chipInfo} onClick={() => scrollTo('valid')} icon={<CircleCheck size={12} aria-hidden />} />
-        <Chip count={counts?.notChecked ?? 0} label="not checked" tone={styles.chipMuted} onClick={() => scrollTo('notChecked')} icon={<CircleDashed size={12} aria-hidden />} />
+        <Chip count={counts?.errors ?? 0} label={t('settings.apiUsageErrors')} tone={styles.chipError} onClick={() => scrollTo('errors')} icon={<CircleAlert size={12} aria-hidden />} />
+        <Chip count={counts?.usage ?? 0} label={t('settings.apiUsageUsageChip')} tone={styles.chipOk} onClick={() => scrollTo('usage')} icon={<CircleCheck size={12} aria-hidden />} />
+        <Chip count={counts?.validNoUsage ?? 0} label={t('settings.apiUsageValidNoUsageChip')} tone={styles.chipInfo} onClick={() => scrollTo('valid')} icon={<CircleCheck size={12} aria-hidden />} />
+        <Chip count={counts?.notChecked ?? 0} label={t('settings.apiUsageNotCheckedChip')} tone={styles.chipMuted} onClick={() => scrollTo('notChecked')} icon={<CircleDashed size={12} aria-hidden />} />
       </div>
 
       {SECTIONS.map(s => {
         const rows = bySection(s)
         if (rows.length === 0) return null
         return (
-          <section key={s.id} ref={el => { refs.current[s.id] = el }} className={styles.section} aria-label={s.title}>
-            <h3 className={styles.sectionTitle}>{s.title} ({rows.length})</h3>
+          <section key={s.id} ref={el => { refs.current[s.id] = el }} className={styles.section} aria-label={t(s.titleKey as import('@/i18n/messages').MessageKey)}>
+            <h3 className={styles.sectionTitle}>{t(s.titleKey as import('@/i18n/messages').MessageKey)} ({rows.length})</h3>
             <ul className={styles.rows}>
               {rows.map(r => <ResultRow key={`${r.field}:${r.keyIndex}:${r.serviceId}`} r={r} />)}
             </ul>
@@ -283,7 +285,7 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
 
       {report.skippedEmpty?.length > 0 && (
         <details className={styles.skipped}>
-          <summary>Empty, skipped: {report.skippedEmpty.length} field{report.skippedEmpty.length === 1 ? '' : 's'}</summary>
+          <summary>{t('settings.apiUsageEmptySkipped')}: {report.skippedEmpty.length} {t('settings.apiUsageField')}</summary>
           <p>{report.skippedEmpty.map(s => s.label).join(', ')}</p>
         </details>
       )}
