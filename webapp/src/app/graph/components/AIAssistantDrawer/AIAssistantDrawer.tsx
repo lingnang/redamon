@@ -119,7 +119,7 @@ export function AIAssistantDrawer({
   const effectiveUserId = useOptionalProject()?.userId ?? null
   const signedInId = useOptionalAuth()?.user?.id
   const actingAs = Boolean(effectiveUserId && signedInId && effectiveUserId !== signedInId)
-  const loop = useMemo(() => loopDisplay(loopStatus, { actingAs }), [loopStatus, actingAs])
+  const loop = useMemo(() => loopDisplay(loopStatus, t, { actingAs }), [loopStatus, actingAs, t])
   const toast = useToast()
   const queryClient = useQueryClient()
 
