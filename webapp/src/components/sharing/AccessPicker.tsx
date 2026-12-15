@@ -1,6 +1,7 @@
 'use client'
 
 import { useId } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { ShareGrantable } from '@/lib/authz/projectShares'
 import {
   SHARE_PRESETS,
@@ -64,6 +65,7 @@ interface AccessPickerProps {
  */
 export function AccessPicker({ value, onChange, writeRefusal, grantable = null, disabled = false }: AccessPickerProps) {
   const id = useId()
+  const { t } = useI18n()
   const radioName = `${id}-preset`
   const writeDisabled = disabled || writeRefusal !== null
   const raw = SHARE_TOGGLES.find(t => t.id === 'rawData')!
@@ -103,7 +105,7 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
   return (
     <div className={styles.picker}>
       <div role="radiogroup" aria-labelledby={`${id}-access`} className={styles.choices}>
-        <span id={`${id}-access`} className={styles.label}>Access</span>
+        <span id={`${id}-access`} className={styles.label}>{t('sharing.access')}</span>
         {SHARE_PRESETS.filter(p => p.level === 'read').map(p => presetRadio(p.id))}
       </div>
       {custom && (
@@ -116,8 +118,8 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
                 onChange={(e) => setCustom(withLevel(value.custom, e.target.checked ? 'write' : 'read'))}
                 disabled={disabled}
               />
-              <span className={styles.choiceName}>Read + Write</span>
-              <span className={styles.choiceHint}>Change the project: settings, findings, versions and reports.</span>
+              <span className={styles.choiceName}>{t('sharing.readWrite')}</span>
+              <span className={styles.choiceHint}>{t('sharing.changeProject')}</span>
             </label>
           )}
           <label className={styles.choice}>
@@ -128,7 +130,7 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
               disabled={disabled || value.custom.access === 'write'}
             />
             <span className={styles.choiceName}>{raw.label}</span>
-            <span className={styles.choiceHint}>{value.custom.access === 'write' ? 'Included with Read + Write.' : raw.description}</span>
+            <span className={styles.choiceHint}>{value.custom.access === 'write' ? t('sharing.includedReadWrite') : raw.description}</span>
           </label>
         </div>
       )}
