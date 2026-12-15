@@ -12,6 +12,8 @@
 
 import Link from 'next/link'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
+import type { EvidenceBasis } from '@/lib/codeLocations'
 import { FileCode2, MessageSquare, ShieldCheck } from 'lucide-react'
 import { priorityBoardHref } from '@/app/graph/deepLinks'
 import { codePlace, parseCodeLocation } from '@/lib/codeLocations'
@@ -34,6 +36,40 @@ export interface OpenChat {
   isOwn: (chainId: string) => boolean
   onOpen?: (chainId: string) => void
   href?: (chainId: string) => string
+}
+
+type Translate = (key: MessageKey) => string
+
+function localizedAnchorText(state: string | null, label: string | null, triageState: string | null, t: Translate): string {
+  const parent = label ?? t('graph.agentEvidence.reconNode')
+  switch (state) {
+    case 'exact': return t('graph.agentEvidence.anchorExact').replace('{parent}', parent)
+    case 'coarse': return t('graph.agentEvidence.anchorCoarse').replace('{parent}', parent)
+    case 'host_gone':
+      return t('graph.agentEvidence.anchorHostGone').replace('{parent}', label ?? t('graph.agentEvidence.domain'))
+        .replace('{status}', t(triageState === 'gone' ? 'graph.agentEvidence.anchorResolved' : 'graph.agentEvidence.anchorPending'))
+    case 'unanchored': return t('graph.agentEvidence.anchorUnanchored')
+    default: return label ? t('graph.agentEvidence.anchorAttached').replace('{parent}', label) : t('graph.agentEvidence.anchorUnknown')
+  }
+}
+
+function localizedEvidenceBasis(basis: EvidenceBasis, t: Translate): string {
+  switch (basis) {
+    case 'both': return t('graph.agentEvidence.basisBoth')
+    case 'live': return t('graph.agentEvidence.basisLive')
+    case 'code': return t('graph.agentEvidence.basisCode')
+  }
+}
+
+function localizedCodeRole(role: string | null, t: Translate): string {
+  const keys: Record<string, MessageKey> = {
+    root_cause: 'graph.agentEvidence.roleRootCause',
+    sink: 'graph.agentEvidence.roleSink',
+    source: 'graph.agentEvidence.roleSource',
+    missing_check: 'graph.agentEvidence.roleMissingCheck',
+    related: 'graph.agentEvidence.roleRelated',
+  }
+  return role ? (keys[role] ? t(keys[role]) : role.replace(/_/g, ' ')) : ''
 }
 
 interface AgentEvidenceBodyProps {
