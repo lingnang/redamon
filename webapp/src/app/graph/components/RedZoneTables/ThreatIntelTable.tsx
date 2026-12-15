@@ -228,10 +228,10 @@ export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Pr
               </td>
               <td>
                 <span className={rowStyles.listCell}>
-                  {r.criminalipIsProxy && <span className={rowStyles.listChip}>proxy</span>}
-                  {r.criminalipIsTor && <span className={rowStyles.listChip}>tor</span>}
-                  {r.criminalipIsVpn && <span className={rowStyles.listChip}>vpn</span>}
-                  {r.criminalipIsDarkweb && <span className={rowStyles.listChip}>dark</span>}
+                  {r.criminalipIsProxy && <span className={rowStyles.listChip}>{t('graph.redZone.threatIntel.proxy')}</span>}
+                  {r.criminalipIsTor && <span className={rowStyles.listChip}>{t('graph.redZone.threatIntel.tor')}</span>}
+                  {r.criminalipIsVpn && <span className={rowStyles.listChip}>{t('graph.redZone.threatIntel.vpn')}</span>}
+                  {r.criminalipIsDarkweb && <span className={rowStyles.listChip}>{t('graph.redZone.threatIntel.darkWeb')}</span>}
                   {!r.criminalipIsProxy && !r.criminalipIsTor && !r.criminalipIsVpn && !r.criminalipIsDarkweb && <span className={rowStyles.nullCell}>-</span>}
                 </span>
               </td>
