@@ -15,6 +15,7 @@ import { useUsers } from '@/hooks/useUsers'
 import { readApiError, toApiError } from '@/lib/apiError'
 import type { AuthUser } from '@/providers/AuthProvider'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * The My account sections that exist with the identity switch on (step 2.11, UI-09): who the
@@ -26,6 +27,7 @@ import styles from './page.module.css'
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
 export function ProfileSection({ account }: { account: AuthUser }) {
+  const { t } = useI18n()
   const { alert } = useAlertModal()
   const [name, setName] = useState(account.name)
   const [nameState, setNameState] = useState<{ saving: boolean; error: string; saved: boolean }>({ saving: false, error: '', saved: false })
@@ -36,30 +38,30 @@ export function ProfileSection({ account }: { account: AuthUser }) {
   async function saveName(e: FormEvent) {
     e.preventDefault()
     if (!name.trim()) {
-      setNameState({ saving: false, error: 'Enter a name.', saved: false })
+      setNameState({ saving: false, error: t('account.enterName'), saved: false })
       return
     }
     setNameState({ saving: true, error: '', saved: false })
     try {
       const res = await fetch(`/api/users/${account.id}`, { method: 'PUT', headers: JSON_HEADERS, body: JSON.stringify({ name: name.trim() }) })
       if (!res.ok) {
-        setNameState({ saving: false, error: (await readApiError(res, 'Could not save your name')).message, saved: false })
+        setNameState({ saving: false, error: (await readApiError(res, t('account.saveNameFailed'))).message, saved: false })
         return
       }
       setNameState({ saving: false, error: '', saved: true })
     } catch (err) {
-      setNameState({ saving: false, error: toApiError(err, 'Could not save your name').message, saved: false })
+      setNameState({ saving: false, error: toApiError(err, t('account.saveNameFailed')).message, saved: false })
     }
   }
 
   async function changeEmail(e: FormEvent) {
     e.preventDefault()
     if (!email.trim()) {
-      setEmailState({ saving: false, error: 'Enter the new email address.' })
+      setEmailState({ saving: false, error: t('account.enterNewEmail') })
       return
     }
     if (!password) {
-      setEmailState({ saving: false, error: 'Enter your current password to change your email.' })
+      setEmailState({ saving: false, error: t('account.enterPasswordForEmail') })
       return
     }
     setEmailState({ saving: true, error: '' })
@@ -70,38 +72,38 @@ export function ProfileSection({ account }: { account: AuthUser }) {
         body: JSON.stringify({ email: email.trim(), currentPassword: password }),
       })
       if (!res.ok) {
-        setEmailState({ saving: false, error: (await readApiError(res, 'Could not change your email')).message })
+        setEmailState({ saving: false, error: (await readApiError(res, t('account.changeEmailFailed'))).message })
         return
       }
       const saved = await res.json().catch(() => ({})) as { email?: string }
       setPassword('')
       setEmailState({ saving: false, error: '' })
-      await alert(`You now sign in with ${saved.email ?? email.trim().toLowerCase()}.`, 'Sign-in email changed')
+      await alert(t('account.signInEmailChanged').replace('{email}', saved.email ?? email.trim().toLowerCase()), t('account.signInEmailChangedTitle'))
       // The header and every screen read the address from the session: read it again.
       window.location.reload()
     } catch (err) {
-      setEmailState({ saving: false, error: toApiError(err, 'Could not change your email').message })
+      setEmailState({ saving: false, error: toApiError(err, t('account.changeEmailFailed')).message })
     }
   }
 
   return (
     <section className={styles.section} aria-labelledby="account-profile-title">
       <div className={styles.sectionHead}>
-        <h2 id="account-profile-title" className={styles.sectionTitle}><UserRound size={16} /> Profile</h2>
-        <p className={styles.sectionHint}>How you appear to others, and the address you sign in with.</p>
+        <h2 id="account-profile-title" className={styles.sectionTitle}><UserRound size={16} /> {t('account.profile')}</h2>
+        <p className={styles.sectionHint}>{t('account.profileHint')}</p>
       </div>
       <p className={styles.identity}>
         <IdentityLabel name={account.name} email={account.email} accountType={account.accountType as AccountType} />
       </p>
       <form className={styles.form} onSubmit={saveName} noValidate>
         {nameState.error && <div className={styles.error} role="alert">{nameState.error}</div>}
-        {nameState.saved && <div className={styles.success} role="status">Your name was saved.</div>}
+        {nameState.saved && <div className={styles.success} role="status">{t('account.nameSaved')}</div>}
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="account-name">Name</label>
+          <label className={styles.label} htmlFor="account-name">{t('account.name')}</label>
           <div className={styles.inline}>
             <input id="account-name" className={styles.input} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
             <button type="submit" className="primaryButton" disabled={nameState.saving}>
-              {nameState.saving ? 'Saving…' : 'Save name'}
+              {nameState.saving ? t('account.saving') : t('account.saveName')}
             </button>
           </div>
         </div>
@@ -110,7 +112,7 @@ export function ProfileSection({ account }: { account: AuthUser }) {
         {emailState.error && <div className={styles.error} role="alert">{emailState.error}</div>}
         <div className={styles.grid}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="account-new-email">New sign-in email</label>
+            <label className={styles.label} htmlFor="account-new-email">{t('account.newSignInEmail')}</label>
             <input
               id="account-new-email"
               type="email"
@@ -122,7 +124,7 @@ export function ProfileSection({ account }: { account: AuthUser }) {
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="account-email-password">Current password for the email change</label>
+            <label className={styles.label} htmlFor="account-email-password">{t('account.currentPasswordForEmail')}</label>
             <input
               id="account-email-password"
               type="password"
@@ -134,11 +136,11 @@ export function ProfileSection({ account }: { account: AuthUser }) {
           </div>
         </div>
         <span id="account-email-hint" className={styles.hint}>
-          You sign in with this address. Changing it needs your current password and is shown to you at your next sign-in.
+          {t('account.emailChangeHint')}
         </span>
         <div className={styles.actions}>
           <button type="submit" className="primaryButton" disabled={emailState.saving}>
-            {emailState.saving ? 'Saving…' : 'Change email'}
+            {emailState.saving ? t('account.saving') : t('account.changeEmail')}
           </button>
         </div>
       </form>
@@ -147,6 +149,7 @@ export function ProfileSection({ account }: { account: AuthUser }) {
 }
 
 export function SessionsSection({ account }: { account: AuthUser }) {
+  const { t } = useI18n()
   const { dangerConfirm } = useAlertModal()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -155,21 +158,21 @@ export function SessionsSection({ account }: { account: AuthUser }) {
   async function signOutEverywhere() {
     setError('')
     const ok = await dangerConfirm(
-      'This signs you out of every browser, this one included, closes your open agent and terminal sessions, and revokes your MCP tokens.',
-      'Sign out everywhere',
-      { confirmLabel: 'Sign out everywhere' },
+      t('account.signOutEverywhereConfirm'),
+      t('account.signOutEverywhere'),
+      { confirmLabel: t('account.signOutEverywhere') },
     )
     if (!ok) return
     setBusy(true)
     try {
       const res = await fetch('/api/auth/sessions/revoke-all', { method: 'POST', headers: JSON_HEADERS, body: '{}' })
       if (!res.ok) {
-        setError((await readApiError(res, 'Could not sign out everywhere')).message)
+        setError((await readApiError(res, t('account.signOutEverywhereFailed'))).message)
         return
       }
       window.location.assign('/login')
     } catch (err) {
-      setError(toApiError(err, 'Could not sign out everywhere').message)
+      setError(toApiError(err, t('account.signOutEverywhereFailed')).message)
     } finally {
       setBusy(false)
     }
@@ -177,14 +180,14 @@ export function SessionsSection({ account }: { account: AuthUser }) {
 
   return (
     <section className={styles.section} aria-labelledby="account-sessions-title">
-      <h2 id="account-sessions-title" className={styles.sectionTitle}><MonitorSmartphone size={16} /> Sessions and tokens</h2>
+      <h2 id="account-sessions-title" className={styles.sectionTitle}><MonitorSmartphone size={16} /> {t('account.sessionsAndTokens')}</h2>
       {error && <div className={styles.error} role="alert">{error}</div>}
       <div className={styles.split}>
         <p className={styles.sectionHint}>
-          Signed in somewhere you no longer use, or think someone else is? End every session of this account at once.
+          {t('account.signOutEverywhereHint')}
         </p>
         <button type="button" className={styles.dangerButton} onClick={signOutEverywhere} disabled={busy}>
-          <LogOut size={14} /> Sign out everywhere
+          <LogOut size={14} /> {t('account.signOutEverywhere')}
         </button>
       </div>
       {account.flags?.governance === true && (
@@ -196,7 +199,7 @@ export function SessionsSection({ account }: { account: AuthUser }) {
       )}
       <div className={styles.footerRow}>
         <Link href="/settings?tab=mcp-tokens" className={styles.link}>
-          Manage your MCP tokens <ArrowRight size={14} />
+          {t('account.manageMcpTokens')} <ArrowRight size={14} />
         </Link>
         {confirmedRoot && <RootTransferRow selfId={account.id} />}
       </div>
@@ -315,15 +318,15 @@ export function ActivitySection() {
     try {
       const res = await fetch('/api/account/activity')
       if (!res.ok) {
-        setState({ kind: 'error', message: (await readApiError(res, 'Could not read your activity')).message })
+        setState({ kind: 'error', message: (await readApiError(res, t('account.readActivityFailed'))).message })
         return
       }
       const body = await res.json() as { notices?: NoticeItem[]; events?: EventItem[] }
       setState({ kind: 'ready', notices: body.notices ?? [], events: body.events ?? [] })
     } catch (err) {
-      setState({ kind: 'error', message: toApiError(err, 'Could not read your activity').message })
+      setState({ kind: 'error', message: toApiError(err, t('account.readActivityFailed')).message })
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch in an effect: load() also serves Retry, so it starts from the loading state
@@ -332,18 +335,18 @@ export function ActivitySection() {
 
   return (
     <section className={styles.section} aria-labelledby="account-activity-title">
-      <h2 id="account-activity-title" className={styles.sectionTitle}><History size={16} /> My activity</h2>
-      {state.kind === 'loading' && <p className={styles.state} role="status">Loading your activity…</p>}
+      <h2 id="account-activity-title" className={styles.sectionTitle}><History size={16} /> {t('account.myActivity')}</h2>
+      {state.kind === 'loading' && <p className={styles.state} role="status"{t('account.loadingActivity')}</p>}
       {state.kind === 'error' && (
         <>
           <div className={styles.error} role="alert">{state.message}</div>
           <div className={styles.actions}>
-            <button type="button" className="secondaryButton" onClick={() => void load()}>Retry</button>
+            <button type="button" className="secondaryButton" onClick={() => void load()}>{t('account.retry')}</button>
           </div>
         </>
       )}
       {state.kind === 'ready' && state.notices.length === 0 && state.events.length === 0 && (
-        <p className={styles.state}>Nothing to show yet.</p>
+        <p className={styles.state}{t('account.nothingToShow')}</p>
       )}
       {state.kind === 'ready' && (state.notices.length > 0 || state.events.length > 0) && (
         <ul className={styles.activity}>
@@ -351,15 +354,15 @@ export function ActivitySection() {
             <li key={`n-${n.id}`} className={styles.activityItem}>
               <span className={styles.activityWhen}>{when(n.at)}</span>
               <span>
-                {noticeText(n)}{n.self ? '' : byText(n.by)}.{' '}
-                <span className={styles.activityTag}>{n.shownAt ? 'Notice, shown' : 'Notice, new'}</span>
+                {noticeText(n, t)}{n.self ? '' : byText(n.by, t)}.{' '}
+                <span className={styles.activityTag}>{n.shownAt ? t('account.noticeShown') : t('account.noticeNew')}</span>
               </span>
             </li>
           ))}
           {state.events.map((e) => (
             <li key={`e-${e.id}`} className={styles.activityItem}>
               <span className={styles.activityWhen}>{when(e.at)}</span>
-              <span>{eventText(e)}{byText(e.by)}.</span>
+              <span>{eventText(e, t)}{byText(e.by, t)}.</span>
             </li>
           ))}
         </ul>
@@ -375,6 +378,7 @@ export function ActivitySection() {
  * Retry, denied and "holds nothing" states.
  */
 export function MyPermissionsSection({ account }: { account: AuthUser }) {
+  const { t } = useI18n()
   const read = useOwnPermissions(account.id)
   const load = () => { void read.refetch() }
   // A retry after a failure shows as loading, as the first read does.
@@ -384,14 +388,14 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
     | { kind: 'ready'; view: AccountPermissionsView } = read.isPending || (read.isError && read.isFetching) ? { kind: 'loading' }
       : read.isSuccess ? { kind: 'ready', view: read.data }
         : (() => {
-          const error = toApiError(read.error, 'Could not read your permissions')
+          const error = toApiError(read.error, t('account.readPermissionsFailed'))
           return { kind: 'error' as const, message: error.message, permission: forbiddenPermission(error) }
         })()
 
   return (
     <section className={styles.section} aria-labelledby="account-permissions-title">
-      <h2 id="account-permissions-title" className={styles.sectionTitle}><ShieldCheck size={16} /> My permissions</h2>
-      {state.kind === 'loading' && <p className={styles.state} role="status">Loading your permissions…</p>}
+      <h2 id="account-permissions-title" className={styles.sectionTitle}><ShieldCheck size={16} /> {t('account.myPermissions')}</h2>
+      {state.kind === 'loading' && <p className={styles.state} role="status"{t('account.loadingPermissions')}</p>}
       {state.kind === 'error' && (state.permission ? <ForbiddenNotice permission={state.permission} /> : (
         <>
           <div className={styles.error} role="alert">{state.message}</div>
@@ -404,24 +408,24 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
         <>
           <p className={styles.sectionHint}>
             {state.view.accountType === 'root'
-              ? 'You are Root: you hold every permission.'
-              : `In force: ${state.view.sets.map(setInForceText).join('; ') || 'nothing'}.`}
-            {' '}An administrator changes them; ask one if you need something you do not hold.
+              ? '{t('account.rootEveryPermission')}'
+              : t('account.permissionsInForce').replace('{sets}', state.view.sets.map(setInForceText).join('；') || t('account.nothing'))}
+            {' '}{t('account.askAdminForPermission')}
           </p>
           {state.view.assignment.overrides.length > 0 && (
-            <ul className={styles.activity} aria-label="My overrides">
+            <ul className={styles.activity} aria-label={t('account.myOverrides')}>
               {state.view.assignment.overrides.map((o) => (
                 <li key={o.permission} className={styles.activityItem}>
                   <span>
-                    {o.effect === 'grant' ? 'Granted' : 'Denied'} <code>{o.permission}</code>
-                    {o.expiresAt ? ` until ${when(o.expiresAt)}` : ', no expiry'}
+                    {o.effect === 'grant' ? t('account.granted') : t('account.denied')} <code>{o.permission}</code>
+                    {o.expiresAt ? ` ${t('account.until')} ${when(o.expiresAt)}` : `，${t('account.noExpiry)}`}
                     {o.reason ? `: ${o.reason}` : ''}
                   </span>
                 </li>
               ))}
             </ul>
           )}
-          <EffectivePermissions explain={state.view.explain} emptyText="You hold no permission." />
+          <EffectivePermissions explain={state.view.explain} emptyText={t('account.noPermissionsHeld')} />
         </>
       )}
     </section>
