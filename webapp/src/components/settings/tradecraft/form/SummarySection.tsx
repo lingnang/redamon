@@ -33,7 +33,7 @@ export function SummarySection({ ctx, resource, onResource, onJob }: {
   onJob: () => void
 }) {
   const { t, locale } = useI18n()
-  const [text, setText = useState(resource?.summary ?? '')
+  const [text, setText] = useState(resource?.summary ?? '')
   const [locked, setLocked] = useState(resource?.summaryLocked ?? false)
   const [busy, setBusy] = useState<null | 'save' | 'regenerate'>(null)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
