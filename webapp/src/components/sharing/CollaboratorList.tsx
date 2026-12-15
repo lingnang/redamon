@@ -57,8 +57,8 @@ const fullName = (share: ShareView) => {
 
 function expiryText(share: ShareView, t: (key: string) => string, locale: string): string {
   if (!share.expiresAt) return t('sharing.collab.noEnd')
-  if (share.expired) return `Expired ${formatDay(share.expiresAt)}: it gives no access`
-  return `Ends ${formatDay(share.expiresAt)}`
+  if (share.expired) return t('sharing.collab.expiredNoAccess').replace('{date}', formatDay(share.expiresAt, locale))
+  return t('sharing.collab.endsDate').replace('{date}', formatDay(share.expiresAt, locale))
 }
 
 function grantedByText(share: ShareView, viewerId: string | null, t: (key: string) => string): string {
@@ -66,7 +66,7 @@ function grantedByText(share: ShareView, viewerId: string | null, t: (key: strin
   const by = share.grantedBy
   if (!by) return t('sharing.collab.grantedUnknown')
   const detail = [by.email, ACCOUNT_TYPE_LABEL[by.accountType]].filter(Boolean).join(', ')
-  return `Granted by ${by.name || by.email || 'an account'}${detail ? ` (${detail})` : ''}`
+  return t('sharing.collab.grantedBy').replace('{name}', by.name || by.email || t('sharing.collab.none')).replace('{detail}', detail ? ` (${detail})` : '')
 }
 
 /**
@@ -84,7 +84,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
 
   const revoke = async (share: ShareView) => {
     const ok = await dangerConfirm(
-      `${fullName(share)} loses access to "${projectName}" now: their open pages of it close within 30 seconds, and their open connections to it are closed.`,
+      t('sharing.collab.revokeConfirm').replace('{name}', fullName(share)).replace('{project}', projectName),
       t('sharing.collab.revokeTitle'),
       { confirmLabel: t('sharing.collab.revoke') },
     )
@@ -114,7 +114,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
                   <button
                     type="button"
                     className={styles.linkButton}
-                    aria-label={`Change access for ${name}`}
+                    aria-label={t('sharing.collab.changeFor').replace('{name}', name)}
                     onClick={() => setEditing(share.user.id)}
                   >
                     Change
@@ -122,7 +122,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
                   <button
                     type="button"
                     className={styles.dangerButton}
-                    aria-label={`Revoke access for ${name}`}
+                    aria-label={t('sharing.collab.revokeTitle') + ': ' + name}
                     onClick={() => void revoke(share)}
                     disabled={revoking === share.user.id}
                   >
@@ -133,12 +133,12 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
             </div>
             <div className={styles.personMeta}>
               <span className="tag">{shareTermsLabel(share)}</span>
-              <span>{`Toggles: ${toggles.length ? toggles.join(', ') : 'none'}`}</span>
+              <span>{t('sharing.collab.toggles').replace('{items}', toggles.length ? toggles.join(', ') : t('sharing.collab.none'))}</span>
               <span className={share.expired ? styles.warnText : undefined}>{expiryText(share, t, locale)}</span>
               <span>{grantedByText(share, viewerId, t)}</span>
             </div>
-            {inactive && <p className={styles.warnText}>{`This account is ${inactive}: the share gives no access while it is.`}</p>}
-            {ownersOnly && !readOnly && <p className={styles.hint}>Only the project&apos;s owner can change or revoke a co-owner&apos;s share.</p>}
+            {inactive && <p className={styles.warnText}>{t('sharing.collab.inactive').replace('{status}', inactive)}</p>}
+            {ownersOnly && !readOnly && <p className={styles.hint}>{t('sharing.collab.ownerOnly')}</p>}
             {share.note && <p className={styles.note}>{share.note}</p>}
             {editing === share.user.id && (
               <ShareEditor
@@ -203,7 +203,7 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
   }
 
   return (
-    <form className={styles.editor} aria-label={`Change access for ${name}`} onSubmit={save} noValidate>
+    <form className={styles.editor} aria-label={t('sharing.collab.changeFor').replace('{name}', name)} onSubmit={save} noValidate>
       <AccessPicker value={choice} onChange={setChoice} writeRefusal={writeRefusal} grantable={grantable} disabled={pending} />
       <div className={styles.row}>
         <div className={styles.field}>
