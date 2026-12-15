@@ -1435,6 +1435,9 @@
     'graph.nodeFilters.nodesChecked': "{count} nodes checked",
     'graph.nodeFilters.lockedKinds': "Locked kinds",
     'graph.nodeFilters.laterPhases': "Later phases",
+    'graph.nodeFilters.concurrentEdit': "Someone saved these rules since you opened them. Overwrite their version with yours, or keep editing: your changes stay on screen, and Discard replaces them with theirs.",
+    'graph.nodeFilters.presetConcurrentEdit': "Someone saved these rules since you opened them. Overwrite their version with the preset, or keep the preset on screen unsaved: Discard replaces it with theirs.",
+    'graph.nodeFilters.allowlistActiveOnScans': "These rules are active on new scans, so the next scan mutes in ALLOWLIST mode: every finding of an active kind that no rule keeps.",
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -5848,6 +5851,10 @@
   },
 
   'zh-CN': {
+    'graph.nodeFilters.concurrentEdit': "你打开页面后，其他人已保存了这些规则。你可以覆盖对方版本或继续编辑：你的更改会保留在当前页面，点击“放弃”则会以对方版本替换。",
+    'graph.nodeFilters.presetConcurrentEdit': "你打开页面后，其他人已保存了这些规则。你可以用预设覆盖对方版本，或将预设保留在页面但暂不保存；点击“放弃”则会以对方版本替换。",
+    'graph.nodeFilters.allowlistActiveOnScans': "这些规则已应用于新扫描，因此下次扫描将使用允许列表模式：活动类型中未被任何规则保留的发现都会被静默。",
+
     'graph.nodeFilters.rulesApplied': "规则已应用：静默 {muted} 项，取消静默 {unmuted} 项。",
     'graph.nodeFilters.applyStatus': "应用操作状态：{status}{error}",
     'graph.nodeFilters.rulesChangedElsewhere': "规则已在其他位置更改",
