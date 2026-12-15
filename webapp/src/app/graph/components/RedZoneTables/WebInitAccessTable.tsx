@@ -196,7 +196,7 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
                 ) : <span className={rowStyles.nullCell}>0</span>}
                 {(r.declaredAuthCount ?? 0) > 0 && (
                   <span className={rowStyles.declaredBadge}
-                    title="Auth endpoints known only from an API specification: documented, not observed">
+                    title={t('graph.aiTables.declaredHint')}>
                     +{r.declaredAuthCount} declared
                   </span>
                 )}
