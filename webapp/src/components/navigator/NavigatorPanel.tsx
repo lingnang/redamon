@@ -219,7 +219,7 @@ export function NavigatorPanel({
 
   const errorText = useMemo(() => {
     if (!chat.error) return null
-    return navigatorMessage(chat.error.code, { retryAfterSeconds: chat.error.retryAfterSeconds, status: chat.error.status })
+    return navigatorMessage(chat.error.code, { retryAfterSeconds: chat.error.retryAfterSeconds, status: chat.error.status }, t)
   }, [chat.error])
 
   const statusError = status.error ? (status.error as Error).message : null
