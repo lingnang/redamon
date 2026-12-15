@@ -3,10 +3,11 @@
 import { usePathname } from 'next/navigation'
 import { Network, ShieldCheck, Target, ClipboardList, FolderOpen, ShieldAlert } from 'lucide-react'
 import { GuardedLink } from '@/components/GuardedLink'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './NavigationBar.module.css'
 
 interface NavItem {
-  label: string
+  labelKey: string
   href: string
   icon: React.ReactNode
   enabled: boolean
@@ -14,37 +15,37 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    label: 'Projects',
+    labelKey: 'layout.nav.projects',
     href: '/projects',
     icon: <FolderOpen size={16} />,
     enabled: true,
   },
   {
-    label: 'Graph Map',
+    labelKey: 'layout.nav.graphMap',
     href: '/graph',
     icon: <Network size={16} />,
     enabled: true,
   },
   {
-    label: 'AI Gauntlet',
+    labelKey: 'layout.nav.aiGauntlet',
     href: '/ai-attack-surface',
     icon: <ShieldAlert size={16} />,
     enabled: true,
   },
   {
-    label: 'Vulnerabilities',
+    labelKey: 'layout.nav.vulnerabilities',
     href: '/vulnerabilities',
     icon: <ShieldCheck size={16} />,
     enabled: false,
   },
   {
-    label: 'MITRE ATT&CK',
+    labelKey: 'layout.nav.mitreAttack',
     href: '/mitre',
     icon: <Target size={16} />,
     enabled: false,
   },
   {
-    label: 'Actions Log',
+    labelKey: 'layout.nav.actionsLog',
     href: '/actions',
     icon: <ClipboardList size={16} />,
     enabled: false,
@@ -52,6 +53,7 @@ const navItems: NavItem[] = [
 ]
 
 export function NavigationBar() {
+  const { t } = useI18n()
   const pathname = usePathname()
 
   return (
@@ -65,8 +67,8 @@ export function NavigationBar() {
               <li key={item.href}>
                 <span className={`${styles.navItem} ${styles.navItemDisabled}`}>
                   <span className={styles.navIcon}>{item.icon}</span>
-                  <span className={styles.navLabel}>{item.label}</span>
-                  <span className={styles.comingSoon}>Soon</span>
+                  <span className={styles.navLabel}>{t(item.labelKey as any)}</span>
+                  <span className={styles.comingSoon}>{t('layout.nav.soon')}</span>
                 </span>
               </li>
             )
