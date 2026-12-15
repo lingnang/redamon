@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ArrowRight, Waypoints } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { FlowRow } from '@/lib/insights/types'
@@ -24,7 +25,7 @@ const MEANING: Record<FlowTarget, string> = {
 }
 const isDisp = (k: string): k is Disposition => (DISPOSITIONS as readonly string[]).includes(k)
 const nameOf = (k: FlowTarget) => (isDisp(k) ? DISPOSITION_TITLE[k] : NOT_COUNTED_LABEL[k])
-const plural = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'finding' : 'findings'}`
+const shortLabelKey: Record<string, string> = { Vulnerability: 'insights.labelVulnerability', Secret: 'insights.labelSecret', JsReconFinding: 'insights.labelJsRecon', MultiscannerFinding: 'insights.labelSecretScan', GithubSecret: 'insights.labelGithubSecret', GithubSensitiveFile: 'insights.labelGithubFile', MalPackageFinding: 'insights.labelMaliciousPackage', ExploitGvm: 'insights.labelGvmExploit' }
 
 export interface FlowDrill {
   /** The worklist filtered to a type and/or disposition; `leads` turns agent leads on. */
@@ -33,7 +34,11 @@ export interface FlowDrill {
 
 /** Every finding once, from its type to its disposition, with the ones the counts leave out. */
 export function FindingFlow({ flow, total, c, drill }: { flow: FlowRow[] | null; total: number | null; c: ChartColors; drill: FlowDrill }) {
+  const { t } = useI18n()
   const [mode, setMode] = useState<'chart' | 'table'>('chart')
+  const nameOf = (k: FlowTarget) => t(({ reportable: 'insights.dispositionReportable', candidate: 'insights.dispositionCandidate', info: 'insights.dispositionInfo', excluded: 'insights.dispositionExcluded', muted: 'insights.notCountedMuted', stale: 'insights.notCountedStale', leads: 'insights.notCountedLeads' } as const)[k])
+  const shortLabel = (k: string) => shortLabelKey[k] ? t(shortLabelKey[k]) : LABEL_SHORT[k] ?? k
+  const plural = (n: number) => t(n === 1 ? 'insights.findingSingular' : 'insights.findingPlural').replace('{count}', n.toLocaleString())
   const rows = flow ?? []
   const totals = Object.fromEntries(FLOW_TARGETS.map(k => [k, rows.reduce((n, r) => n + r[k], 0)])) as Record<FlowTarget, number>
   const all = rows.reduce((n, r) => n + r.total, 0)
@@ -48,66 +53,66 @@ export function FindingFlow({ flow, total, c, drill }: { flow: FlowRow[] | null;
     const typeTotal = rows.find(r => r.label === l.source)?.total || 1
     const go = linkDrill(l)
     return (<>
-      <div className={cx('tt-h')}>{LABEL_SHORT[l.source] ?? l.source} → {nameOf(l.target as FlowTarget)}</div>
+      <div className={cx('tt-h')}>{shortLabel(l.source)} → {nameOf(l.target as FlowTarget)}</div>
       <div className={cx('tt-row')}>
         <i style={{ '--c': color(l.target) } as React.CSSProperties} /><b>{l.value.toLocaleString()}</b>
         <span>{l.value === 1 ? 'finding' : 'findings'} · {Math.round((l.value / typeTotal) * 100)}% of this type</span>
       </div>
       <div className={cx('tt-note')}>
-        {MEANING[l.target as FlowTarget]}{!go ? '' : l.target === 'leads' ? ' Click to show them in the worklist.' : ' Click to open them.'}
+        {t(MEANING[l.target as FlowTarget])}{!go ? '' : l.target === 'leads' ? ` ${t('insights.flowClickShowWorklist')}` : ` ${t('insights.flowClickOpen')}`}
       </div>
     </>)
   }
   const describeNode = (n: FlowNode, side: 'source' | 'target') => {
     const parts = side === 'source'
       ? FLOW_TARGETS.map(k => ({ k, v: rows.find(r => r.label === n.key)?.[k] ?? 0, name: nameOf(k), col: color(k) }))
-      : rows.map(r => ({ k: r.label, v: r[n.key as FlowTarget], name: LABEL_SHORT[r.label] ?? r.label, col: color(n.key) }))
+      : rows.map(r => ({ k: r.label, v: r[n.key as FlowTarget], name: shortLabel(r.label), col: color(n.key) }))
           .sort((a, b) => b.v - a.v)
     return (<>
       <div className={cx('tt-h')}>{n.name} · {plural(n.value)}</div>
       {parts.filter(p => p.v > 0).map(p => (
         <div className={cx('tt-row')} key={p.k}><i style={{ '--c': p.col } as React.CSSProperties} /><b>{p.v.toLocaleString()}</b><span>{p.name}</span></div>
       ))}
-      {side === 'target' && <div className={cx('tt-note')}>{MEANING[n.key as FlowTarget]}</div>}
+      {side === 'target' && <div className={cx('tt-note')}>{t(MEANING[n.key as FlowTarget])}</div>}
     </>)
   }
   const table = {
-    cols: ['Finding type', ...FLOW_TARGETS.map(nameOf), 'Total'],
+    cols: [t('insights.findingType'), ...FLOW_TARGETS.map(nameOf), t('insights.total')],
     rows: [...rows.map(r => [LABEL_SHORT[r.label] ?? r.label, ...FLOW_TARGETS.map(k => r[k]), r.total]),
-      ['All types', ...FLOW_TARGETS.map(k => totals[k]), all]],
+      [t('insights.allTypes'), ...FLOW_TARGETS.map(k => totals[k]), all]],
     onRow: (i: number) => (i < rows.length ? drill.open({ label: rows[i].label }) : drill.open({})),
     maxHeight: 360,
   }
   const present = FLOW_TARGETS.filter(k => totals[k] > 0)
-  const leftOut = NOT_COUNTED.filter(k => totals[k] > 0).map(k => `${fmt(totals[k])} ${nameOf(k).toLowerCase()}`).join(' · ')
+  const leftOut = NOT_COUNTED.filter(k => totals[k] > 0).map(k => `${fmt(totals[k])} ${nameOf(k)}`).join(' · ')
   return (
-    <Card icon={Waypoints} title="Every finding, from where it was found to what was decided" flush
-      sub="Each finding once: its type on the left, its disposition on the right. The findings the counts leave out are on the right too, so every number on this page adds up."
-      actions={<Segmented label="Every finding: view as" value={mode} onChange={setMode}
-        options={[{ value: 'chart', label: 'Chart' }, { value: 'table', label: 'Table' }]} />}
+     <Card icon={Waypoints} title={t('insights.findingFlowTitle')} flush
+      sub={t('insights.findingFlowSub')}
+      actions={<Segmented label={t('insights.findingFlowViewAs')} value={mode} onChange={setMode}
+        options={[{ value: 'chart', label: t('insights.chart') }, { value: 'table', label: t('insights.table') }]} />}
       foot={<>
-        <span>{flow ? `${fmt(all)} findings = ${fmt(total)} counted + ${fmt(notCounted)} not counted${leftOut ? ` (${leftOut})` : ''}` : 'The flow could not be read.'}</span>
+        <span>{flow ? t('insights.findingFlowTotals').replace('{all}', fmt(all)).replace('{counted}', fmt(total)).replace('{notCounted}', fmt(notCounted)).replace('{details}', leftOut ? ` (${leftOut})` : '') : t('insights.flowUnreadable')}</span>
         <span className={cx('grow')} />
-        <button type="button" className={cx('link')} onClick={() => drill.open({})}>Findings <ArrowRight size={12} /></button>
+        <button type="button" className={cx('link')} onClick={() => drill.open({})}>{t('insights.findings')} <ArrowRight size={12} /></button>
       </>}>
       <div style={{ padding: '12px 16px 10px' }}>
-        {flow === null ? <div className={cx('empty')}>The flow could not be read.</div>
-          : !all ? <div className={cx('empty')}>No finding in this project yet.</div>
-            : mode === 'table' ? <TableTwin {...table} caption="Every finding by type and disposition" />
+        {flow === null ? <div className={cx('empty')}>{t('insights.flowUnreadable')}</div>
+          : !all ? <div className={cx('empty')}>{t('insights.noFindingsYet')}</div>
+            : mode === 'table' ? <TableTwin {...table} caption={t('insights.findingFlowCaption')} />
               : (<>
                 <div style={{ marginBottom: 10 }}>
                   <Legend items={[
                     ...DISPOSITIONS.filter(d => totals[d] > 0).map(d => ({ label: DISPOSITION_TITLE[d], color: color(d) })),
-                    ...(notCounted ? [{ label: 'Not counted', color: c['chart-rest'] }] : []),
+                    ...(notCounted ? [{ label: t('insights.notCounted'), color: c['chart-rest'] }] : []),
                   ]} />
                 </div>
                 <FlowChart
                   sources={rows.map(r => ({ key: r.label, value: r.total, name: LABEL_SHORT[r.label] ?? r.label }))}
                   targets={present.map(k => ({ key: k, value: totals[k], name: nameOf(k), group: isDisp(k) ? 'counted' : 'not counted' }))}
                   links={rows.flatMap(r => FLOW_TARGETS.map(k => ({ source: r.label, target: k, value: r[k] })))}
-                  colorOf={color} sourceColor={c['text-tertiary']} groupLabel={{ 'not counted': 'Not counted' }}
+                  colorOf={color} sourceColor={c['text-tertiary']} groupLabel={{ 'not counted': t('insights.notCounted') }}
                   drill={{ link: linkDrill, node: nodeDrill }} describeLink={describeLink} describeNode={describeNode}
-                  ariaLabel={`${all} findings by type and disposition: ${present.map(k => `${nameOf(k)} ${totals[k]}`).join(', ')}. The Table view lists every number.`} />
+                  ariaLabel={t('insights.findingFlowAria').replace('{all}', fmt(all)).replace('{summary}', present.map(k => `${nameOf(k)} ${totals[k]}`).join(', '))} />
               </>)}
       </div>
     </Card>
