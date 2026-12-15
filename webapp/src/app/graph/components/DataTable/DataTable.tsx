@@ -35,6 +35,7 @@ import { NODE_COLORS } from '../../config'
 import { badgeColors } from '../../utils'
 import type { TableRow } from '../../hooks/useTableData'
 import { ExpandedRowDetail } from './ExpandedRowDetail'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ColumnFilterButton, ActiveFilterChips } from '../ColumnFilterPanel'
 import { useColumnFilterState } from '../../hooks/useColumnFilterState'
 import { tableFilterScope } from '@/hooks/useUserPreferences'
@@ -221,7 +222,7 @@ export const DataTable = memo(function DataTable({
           className={styles.expandBtn}
           onClick={row.getToggleExpandedHandler()}
           aria-expanded={row.getIsExpanded()}
-          aria-label={row.getIsExpanded() ? 'Collapse row' : 'Expand row'}
+          aria-label={row.getIsExpanded() ? t('graph.dataTable.collapseRow') : t('graph.dataTable.expandRow')}
         >
           {row.getIsExpanded() ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
@@ -240,7 +241,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => row.node.type, {
       id: 'type',
       filterFn: advancedFilterFn,
-      header: 'Type',
+      header: t('graph.dataTable.type'),
       size: 160,
       cell: info => {
         const type = info.getValue()
@@ -255,7 +256,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => row.node.name, {
       id: 'name',
       filterFn: advancedFilterFn,
-      header: 'Name',
+      header: t('graph.dataTable.name'),
       size: 400,
       cell: info => {
         const name = info.getValue()
@@ -302,7 +303,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => Object.keys(row.node.properties).filter(k => k !== 'project_id' && k !== 'user_id').length, {
       id: 'properties',
       filterFn: advancedFilterFn,
-      header: 'Props',
+      header: t('graph.dataTable.props'),
       size: 70,
       cell: info => (
         <span className={styles.connBadge}>{info.getValue()}</span>
@@ -311,7 +312,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => row.connectionsIn.length, {
       id: 'connectionsIn',
       filterFn: advancedFilterFn,
-      header: 'In',
+      header: t('graph.dataTable.in'),
       size: 70,
       cell: info => {
         const count = info.getValue()
@@ -325,7 +326,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => row.connectionsOut.length, {
       id: 'connectionsOut',
       filterFn: advancedFilterFn,
-      header: 'Out',
+      header: t('graph.dataTable.out'),
       size: 70,
       cell: info => {
         const count = info.getValue()
@@ -339,7 +340,7 @@ export const DataTable = memo(function DataTable({
     columnHelper.accessor(row => row.connectionsIn.length + row.connectionsOut.length, {
       id: 'totalConns',
       filterFn: advancedFilterFn,
-      header: 'Conns',
+      header: t('graph.dataTable.connections'),
       size: 60,
       cell: info => {
         const count = info.getValue()
@@ -357,7 +358,7 @@ export const DataTable = memo(function DataTable({
       {
         id: UPDATED_AT_KEY,
         filterFn: advancedFilterFn,
-        header: 'Updated',
+        header: t('graph.dataTable.updated'),
         size: 150,
         // 'last' is direction-INDEPENDENT: a node with no timestamp is unknown,
         // not oldest, so reversing the sort must not float it to the top over
@@ -418,7 +419,7 @@ export const DataTable = memo(function DataTable({
     return (
       <div className={styles.stateContainer}>
         <Loader2 size={32} className={styles.spinner} />
-        <p className={styles.stateText}>Loading graph data...</p>
+        <p className={styles.stateText}>{t('graph.dataTable.loading')}</p>
       </div>
     )
   }
@@ -428,7 +429,7 @@ export const DataTable = memo(function DataTable({
     return (
       <div className={styles.stateContainer}>
         <AlertCircle size={32} className={styles.errorIcon} />
-        <p className={styles.stateText}>Failed to load graph data</p>
+        <p className={styles.stateText}>{t('graph.dataTable.loadFailed')}</p>
         <p className={styles.stateSubtext}>{error.message}</p>
       </div>
     )
@@ -439,8 +440,8 @@ export const DataTable = memo(function DataTable({
     return (
       <div className={styles.stateContainer}>
         <Database size={32} className={styles.emptyIcon} />
-        <p className={styles.stateText}>No data yet</p>
-        <p className={styles.stateSubtext}>Run a reconnaissance scan to populate the graph.</p>
+        <p className={styles.stateText}>{t('graph.dataTable.noData')}</p>
+        <p className={styles.stateSubtext}>{t('graph.dataTable.runRecon')}</p>
       </div>
     )
   }
@@ -551,7 +552,7 @@ export const DataTable = memo(function DataTable({
             className={styles.pageBtn}
             onClick={() => table.setPageIndex(0)}
             disabled={!table.getCanPreviousPage()}
-            aria-label="First page"
+            aria-label={t('graph.dataTable.firstPage')}
           >
             <ChevronsLeft size={14} />
           </button>
@@ -559,7 +560,7 @@ export const DataTable = memo(function DataTable({
             className={styles.pageBtn}
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            aria-label="Previous page"
+            aria-label={t('graph.dataTable.previousPage')}
           >
             <ChevronLeft size={14} />
           </button>
@@ -567,7 +568,7 @@ export const DataTable = memo(function DataTable({
             className={styles.pageBtn}
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            aria-label="Next page"
+            aria-label={t('graph.dataTable.nextPage')}
           >
             <ChevronRight size={14} />
           </button>
@@ -575,7 +576,7 @@ export const DataTable = memo(function DataTable({
             className={styles.pageBtn}
             onClick={() => table.setPageIndex(table.getPageCount() - 1)}
             disabled={!table.getCanNextPage()}
-            aria-label="Last page"
+            aria-label={t('graph.dataTable.lastPage')}
           >
             <ChevronsRight size={14} />
           </button>
@@ -586,7 +587,7 @@ export const DataTable = memo(function DataTable({
             value={table.getState().pagination.pageSize}
             onChange={e => table.setPageSize(Number(e.target.value))}
             className={styles.select}
-            aria-label="Rows per page"
+            aria-label={t('graph.dataTable.rowsPerPage')}
           >
             {[10, 25, 50, 100].map(size => (
               <option key={size} value={size}>
