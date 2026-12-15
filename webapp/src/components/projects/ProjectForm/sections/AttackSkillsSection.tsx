@@ -6,6 +6,7 @@ import { SETTINGS_SKILLS_HREF } from '@/lib/settingsLinks'
 import { ChevronDown, Bug, KeyRound, Mail, Swords, Loader2, Settings, Zap, Database, Code2, Globe, Terminal, FolderTree, Download, ShieldAlert, FileCode2, Binary, Split, Search, GitBranch, ShieldOff, AlertTriangle, Upload, Files } from 'lucide-react'
 import type { Project } from '@prisma/client'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { useAlertModal } from '@/components/ui/AlertModal'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
@@ -201,6 +202,7 @@ function getConfig(data: FormData): AttackSkillConfig {
 }
 
 export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, inDrawer = false }: AttackSkillsSectionProps) {
+  const { t } = useI18n()
   const { userId } = useProject()
   const { alertError, alert: showAlert, confirm: showConfirm } = useAlertModal()
   // A collaborator's form (step 5.7): the toggles pick among the project OWNER's skills, listed by
@@ -391,7 +393,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
       const update = await offerCommunityUpdates(userId, result, showConfirm)
       if (update) {
         if (!update.ok) alertError((await readApiError(update, 'Failed to update community skills')).message)
-        else updateLine = updatedSummary(await update.json().catch(() => null))
+        else updateLine = updatedSummary(await update.json().catch(() => null), t)
       }
 
       const refreshResp = await fetch(`/api/users/${userId}/attack-skills`)
@@ -419,7 +421,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
       }
 
       showAlert(
-        importSummary(result) + updateLine +
+        importSummary(result, t) + updateLine +
         (newlyImported.length - leftOff > 0 ? ` ${newlyImported.length - leftOff} new skill(s) are enabled for this project.` : '') +
         (leftOff ? ` ${leftOff} were left off: a project can use at most ${MAX_ENABLED_USER_SKILLS_PER_PROJECT} of your skills.` : '')
       )
