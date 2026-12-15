@@ -172,7 +172,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
               <h4>{r.section === 3 ? t('findingDrawer.resolved') : t('findingDrawer.outOfRanking')}</h4>
               <p className={cx('para')}>
                 {t('findingDrawer.storedRule')} <b>{f.triage_tier_rule || dispositionLine(r)}</b>. {t('findingDrawer.closedScoreExplanation')}
-                {r.section === 2 && r.disposition === 'candidate' ? t('findingDrawer.closedCandidateNote') : ''}.
+                {r.section === 2 && r.disposition === 'candidate' ? t('findingDrawer.closedCandidateNote') : ''}
               </p>
             </section>
           )}
