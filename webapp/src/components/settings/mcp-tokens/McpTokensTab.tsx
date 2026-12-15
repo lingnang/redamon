@@ -290,7 +290,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
     } finally {
       setLoading(false)
     }
-  }, [userId])
+  }, [userId, tr])
 
   useEffect(() => { void load() }, [load])
 
