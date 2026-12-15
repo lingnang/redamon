@@ -47,7 +47,7 @@ export function JevProviderSection({
   if (loading) {
     body = (
       <div className={settingsStyles.emptyState}>
-        <Loader2 size={16} className={settingsStyles.spin} /> Loading...
+        <Loader2 size={16} className={settingsStyles.spin} /> {t('settings.checking')}…
       </div>
     )
   } else if (error) {
@@ -129,7 +129,7 @@ export function JevProviderSection({
 
   return (
     <section className={styles.section} aria-labelledby="jev-provider-title">
-      <h3 id="jev-provider-title" className={styles.title}{t('settings.jevProvidersTitle')}</h3>
+      <h3 id="jev-provider-title" className={styles.title}>{t('settings.jevProvidersTitle')}</h3>
       <p className={styles.intro}>
         {t('settings.jevProvidersIntro')}
       </p>
