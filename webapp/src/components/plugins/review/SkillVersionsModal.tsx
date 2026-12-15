@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useAlertModal, useToast } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import { TextDiff } from '@/components/plugins/host/TextDiff'
 import { errorMessage, fetchJson } from '@/lib/apiError'
@@ -20,17 +22,19 @@ import styles from './SkillVersionsModal.module.css'
 const FACTORY_REVISION = 1
 
 /** Status words for a version row (the active one's "not applied" reason comes from the scope). */
-function statusLabel(v: VersionRow, scope: ScopeVersions): string {
+function statusLabel(v: VersionRow, scope: ScopeVersions, t: (key: MessageKey) => string): string {
   if (v.status === 'active') {
-    return scope.dormantReason ? `active · not applied (${dormantCopy(scope.dormantReason)}) · factory text in use` : 'active'
+    return scope.dormantReason
+      ? t('pluginVersions.statusActiveNotApplied').replace('{reason}', dormantCopy(scope.dormantReason))
+      : t('pluginVersions.statusActive')
   }
   if (v.status === 'stale') {
     return v.staleReason === 'part_removed'
-      ? 'a RedAmon update removed a part this version changed; factory text is in use'
-      : 'stale · RedAmon’s factory text changed; factory text is in use'
+      ? t('pluginVersions.statusStalePartRemoved')
+      : t('pluginVersions.statusStaleFactoryChanged')
   }
-  if (v.status === 'proposed') return 'pending review'
-  if (v.status === 'cleared') return 'reset to factory'
+  if (v.status === 'proposed') return t('pluginVersions.statusPendingReview')
+  if (v.status === 'cleared') return t('pluginVersions.statusReset')
   return v.status
 }
 
