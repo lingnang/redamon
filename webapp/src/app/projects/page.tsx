@@ -371,7 +371,7 @@ export default function ProjectsPage() {
             <Link
               href="/settings/users"
               className="secondaryButton"
-              title={t('users.createWithPasswordOrInviteHint')}
+              title={t('projects.createUserSharingHint')}
             >
               <Plus size={12} />
               {t('projects.newUser')}
