@@ -1049,6 +1049,13 @@
     'graph.reconDelta.after': "After",
     'graph.reconDelta.close': "Close",
     'graph.reconDelta.noFieldChanges': "No field-level changes.",
+    'graph.mutedNodes.loadFailed': 'Could not load muted findings',
+    'graph.mutedNodes.unmuteFailed': 'The findings could not be unmuted.',
+    'graph.mutedNodes.nothingUnmuted': 'Nothing was unmuted. The list was out of date and has been reloaded.',
+    'graph.mutedNodes.unmutedOne': 'Finding unmuted. It is visible again everywhere.',
+    'graph.mutedNodes.unmutedMany': '{count} findings unmuted.',
+    'graph.mutedNodes.exportFailed': 'The muted findings could not be exported.',
+    'graph.mutedNodes.exportPartial': 'Exported the first {shown} of {total} muted findings.',
     'graph.mutedNodes.selectProject': "Select a project to see its muted nodes.",
     'graph.mutedNodes.title': "Muted Nodes",
     'graph.mutedNodes.description': "Hidden from the graph, reports and the AI agent. This is the only place they are still visible.",
@@ -6184,6 +6191,14 @@
   },
 
   'zh-CN': {
+    'graph.mutedNodes.loadFailed': '无法加载已静默的发现项',
+    'graph.mutedNodes.unmuteFailed': '无法取消静默这些发现项。',
+    'graph.mutedNodes.nothingUnmuted': '没有取消任何静默。列表已过期，现已重新加载。',
+    'graph.mutedNodes.unmutedOne': '已取消静默该发现项。它现在会重新显示在所有位置。',
+    'graph.mutedNodes.unmutedMany': '已取消静默 {count} 条发现项。',
+    'graph.mutedNodes.exportFailed': '无法导出已静默的发现项。',
+    'graph.mutedNodes.exportPartial': '已导出 {total} 条已静默发现项中的前 {shown} 条。'
+
     'graph.supplyChainSca.verdictTitles.guarddog': "GuardDog 行为检测命中，但尚非最终判定",
     'graph.supplyChainSca.verdictTitles.typosquat': "名称与热门软件包近似，但尚非最终判定",
     'graph.supplyChainSca.verdictTitles.retirejs': "retire.js 匹配到已知存在漏洞的库版本",
