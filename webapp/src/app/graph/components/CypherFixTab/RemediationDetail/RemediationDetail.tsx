@@ -10,6 +10,7 @@ import { ReviewHistorySection } from './ReviewHistorySection'
 import { CodeFixButton } from './CodeFixButton'
 import { isAgentVerified, type Remediation } from '@/lib/cypherfix-types'
 import styles from './RemediationDetail.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface RemediationDetailProps {
   remediation: Remediation
@@ -34,13 +35,14 @@ export function RemediationDetail({
   onStartCodeFix,
   missingSettings = [],
 }: RemediationDetailProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.detail}>
       {/* Top bar */}
       <div className={styles.topBar}>
         <button className={styles.backBtn} onClick={onBack}>
           <ArrowLeft size={14} />
-          Back to Dashboard
+          {t('cypherfix.backToDashboard')}
         </button>
         <div className={styles.topActions}>
           {remediation.status === 'pending' && (
@@ -49,7 +51,7 @@ export function RemediationDetail({
               onClick={() => onDismiss(remediation.id)}
             >
               <XCircle size={14} />
-              Dismiss
+              {t('cypherfix.dismiss')}
             </button>
           )}
           <button
@@ -59,7 +61,7 @@ export function RemediationDetail({
             }}
           >
             <Trash2 size={14} />
-            Delete
+            {t('cypherfix.delete')}
           </button>
         </div>
       </div>
@@ -76,7 +78,7 @@ export function RemediationDetail({
               <span className={styles.cvss}>CVSS {remediation.cvssScore.toFixed(1)}</span>
             )}
             {isAgentVerified(remediation) && (
-              <span className={styles.agentBadge} title="Fixes findings the RedAmon agent recorded itself">Agent-verified</span>
+              <span className={styles.agentBadge} title={t('cypherfix.agentVerifiedHint')}>{t('cypherfix.agentVerified')}</span>
             )}
           </div>
           <h2 className={styles.detailTitle}>{remediation.title}</h2>
