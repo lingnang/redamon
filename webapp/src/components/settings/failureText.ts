@@ -4,6 +4,7 @@
  * cause), and a save that was stored but whose follow-up call failed (the
  * `warnings` a settings or MCP route answers with its 200).
  */
+import type { MessageKey } from '@/i18n/messages'
 import { formatApiError, toApiError } from '@/lib/apiError'
 
 /** The UI's own sentence plus the cause the error carries: "Couldn't load your providers (P1001 · HTTP 500)". */
@@ -44,7 +45,7 @@ export function saveWarningLines(body: unknown): string[] {
  * A toast line for an action that failed: "Delete failed: Resource not found (HTTP 404)"
  * when the server answered, "Delete failed (network_error)" when nothing did.
  */
-export function actionFailedText(action: string, err: unknown, translate?: (key: any) => string): string {
+export function actionFailedText(action: string, err: unknown, translate?: (key: MessageKey) => string): string {
   const fallback = translate ? translate('settings.actionFailed').replace('{action}', action) : `${action} failed`
   const e = toApiError(err, fallback)
   if (!e.status) return e.message

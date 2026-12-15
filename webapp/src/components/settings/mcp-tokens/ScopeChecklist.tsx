@@ -24,6 +24,7 @@
  * disabled with the permissions it lacks (`limits`); one the token already holds
  * stays enabled so it can be taken away, since the token cannot use it anyway.
  */
+import type { MessageKey } from '@/i18n/messages'
 import { ShieldAlert, Terminal } from 'lucide-react'
 import { ExternalLink } from '@/components/ui'
 import { useI18n } from '@/i18n/I18nProvider'
@@ -59,8 +60,8 @@ interface Props {
 /** An empty list: no permission maps the scope, so nobody can grant it. */
 export default function ScopeChecklist({ selected, onToggle, disabled = false, profile, loopOff = false, limits }: Props) {
   const { t } = useI18n()
-  const scopeText = (scope: McpScope, part: 'label' | 'blurb' | 'detail') => t(`settings.mcpTokens.scope.${scope.replace(':', '_')}.${part}` as any)
-  const profileLabel = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.label` as any)
+  const scopeText = (scope: McpScope, part: 'label' | 'blurb' | 'detail') => t(`settings.mcpTokens.scope.${scope.replace(':', '_')}.${part}` as MessageKey)
+  const profileLabel = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.label` as MessageKey)
   const needsText = (missing: readonly string[]) => missing.length > 0 ? missing.join(' and ') : t('settings.mcpTokens.noAccountPermission')
   const meta = profile ? PROFILES[profile] : null
   const recommended = new Set(meta?.recommendedScopes ?? [])
@@ -110,7 +111,7 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
                 copy.access === 'read' ? styles.scopeAccessRead : styles.scopeAccessWrite,
               ].join(' ')}
             >
-              {t(`settings.mcpTokens.access.${copy.access.replace('-', '')}` as any)}
+              {t(`settings.mcpTokens.access.${copy.access.replace('-', '')}` as MessageKey)}
             </span>
             <code className={styles.scopeCode}>{scope}</code>
             {tag && <span className={styles.scopeTag}>{tag}</span>}
@@ -156,8 +157,8 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
       {SCOPE_GROUPS.filter(g => g.tone !== 'exec' && g.scopes.some(offered)).map(group => (
         <div key={group.id} className={styles.scopeGroup}>
           <div className={styles.scopeGroupHeader}>
-            <span className={styles.scopeGroupLabel}>{t(`settings.mcpTokens.group.${group.id}.label` as any)}</span>
-            <span className={styles.scopeGroupHint}>{t(`settings.mcpTokens.group.${group.id}.hint` as any)}</span>
+            <span className={styles.scopeGroupLabel}>{t(`settings.mcpTokens.group.${group.id}.label` as MessageKey)}</span>
+            <span className={styles.scopeGroupHint}>{t(`settings.mcpTokens.group.${group.id}.hint` as MessageKey)}</span>
           </div>
           <div className={styles.scopeList}>
             {group.scopes.filter(offered).map(s => renderRow(s, group.tone))}
@@ -175,8 +176,8 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
         <div key={group.id} className={styles.scopeExecPanel}>
           <div className={styles.scopeExecHeader}>
             <Terminal size={14} />
-            <span className={styles.scopeGroupLabel}>{t(`settings.mcpTokens.group.${group.id}.label` as any)}</span>
-            <span className={styles.scopeGroupHint}>{t(`settings.mcpTokens.group.${group.id}.hint` as any)}</span>
+            <span className={styles.scopeGroupLabel}>{t(`settings.mcpTokens.group.${group.id}.label` as MessageKey)}</span>
+            <span className={styles.scopeGroupHint}>{t(`settings.mcpTokens.group.${group.id}.hint` as MessageKey)}</span>
           </div>
           <div className={styles.scopeList}>
             {group.scopes.map(s => renderRow(s, 'exec'))}

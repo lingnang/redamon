@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
@@ -42,7 +43,7 @@ const SECTION_KEYS: Readonly<Record<string, string[]>> = Object.fromEntries(SEAR
 const DIALOG_KEYS: readonly string[] = Object.values(SECTION_KEYS).flat()
 
 /** One pair per line, `PATT = PayloadsAllTheThings`; blank lines are skipped. */
-export function parseSynonymLines(text: string, translate?: (key: any) => string): { pairs: SynonymPair[]; error: string } {
+export function parseSynonymLines(text: string, translate?: (key: MessageKey) => string): { pairs: SynonymPair[]; error: string } {
   const pairs: SynonymPair[] = []
   const lines = text.split('\n')
   for (const [i, line] of lines.entries()) {

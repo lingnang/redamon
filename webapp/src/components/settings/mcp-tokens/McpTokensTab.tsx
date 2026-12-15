@@ -8,6 +8,7 @@
  * agents connect IN. Two tabs, opposite directions, so the subtitle says so
  * explicitly rather than relying on the reader to infer it from the name.
  */
+import type { MessageKey } from '@/i18n/messages'
 import { useState, useEffect, useCallback } from 'react'
 import {
   KeyRound, Plus, Loader2, Copy, Check, Trash2, Pencil,
@@ -64,7 +65,7 @@ interface TokenRow {
  * Ending a token does not undo what it muted, and after a delete its prefix is
  * the only thing left that says which token did it. Said where it is ended.
  */
-export function muteReviewLine(token: Pick<TokenRow, 'scopes' | 'tokenPrefix'>, translate?: (key: any) => string): string | null {
+export function muteReviewLine(token: Pick<TokenRow, 'scopes' | 'tokenPrefix'>, translate?: (key: MessageKey) => string): string | null {
   if (!token.scopes.includes('triage:mute')) return null
   return translate
     ? translate('settings.mcpTokens.muteReview').replace('{prefix}', token.tokenPrefix)
@@ -159,8 +160,8 @@ function clientSnippet(token: string): string {
 
 export default function McpTokensTab({ userId, onDirtyChange }: Props) {
   const { t: tr } = useI18n()
-  const profileLabel = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.label` as any)
-  const profileBlurb = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.blurb` as any)
+  const profileLabel = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.label` as MessageKey)
+  const profileBlurb = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.blurb` as MessageKey)
   const { dangerConfirm, confirm, alertError } = useAlertModal()
 
   const [tokens, setTokens] = useState<TokenRow[]>([])

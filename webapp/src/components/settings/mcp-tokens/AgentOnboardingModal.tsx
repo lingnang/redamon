@@ -13,6 +13,7 @@
  * shape would produce, and the panel says so explicitly, because otherwise
  * ticking a box here reads as having widened a credential.
  */
+import type { MessageKey } from '@/i18n/messages'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Copy, Check, Download, Loader2, GraduationCap, AlertTriangle, FileText,
@@ -61,7 +62,7 @@ interface Props {
  * rather than server-side because they are advice, not validation: an operator
  * may deliberately want any of these.
  */
-function shapeWarnings(scopes: McpScope[], t: (key: any) => string): string[] {
+function shapeWarnings(scopes: McpScope[], t: (key: MessageKey) => string): string[] {
   const has = (s: McpScope) => scopes.includes(s)
   const out: string[] = []
   if (!has('recon:read')) {
@@ -100,8 +101,8 @@ export default function AgentOnboardingModal({
   userId, isOpen, onClose, initialProfile, initialScopes, tokenName, loopOn = false, limits,
 }: Props) {
   const { t } = useI18n()
-  const profileLabel = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.label` as any)
-  const profileBlurb = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.blurb` as any)
+  const profileLabel = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.label` as MessageKey)
+  const profileBlurb = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.blurb` as MessageKey)
   const { alertError } = useAlertModal()
 
   const [profile, setProfile] = useState<ProfileId>(profileOrDefault(initialProfile))

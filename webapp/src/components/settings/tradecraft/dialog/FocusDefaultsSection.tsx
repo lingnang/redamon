@@ -1,5 +1,6 @@
 'use client'
 
+import type { MessageKey } from '@/i18n/messages'
 import { useId, useState } from 'react'
 import { toApiError } from '@/lib/apiError'
 import { tradecraftClient, type UserRecipe } from '@/lib/tradecraft/client'
@@ -16,7 +17,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 const KIND_LABEL: Readonly<Record<string, string>> = Object.fromEntries(KINDS.map(k => [k.id, k.label]))
 
 /** A recipe's chips in one line: its topics, then its content types. */
-export function recipeChips(r: UserRecipe, translate?: (key: any) => string): string {
+export function recipeChips(r: UserRecipe, translate?: (key: MessageKey) => string): string {
   return [r.topics.map(topic => translate ? translate(`settings.focus.topic.${topic}`) : topicLabel(topic)).join(', '), r.kinds.map(kind => translate ? translate(`settings.focus.kind.${kind}`) : KIND_LABEL[kind] ?? kind).join(', ')].filter(Boolean).join(' · ')
 }
 
