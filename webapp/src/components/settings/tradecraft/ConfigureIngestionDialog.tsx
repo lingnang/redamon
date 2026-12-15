@@ -63,7 +63,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
   onDirtyChange?: (dirty: boolean) => void
 }) {
   const { t } = useI18n()
-  const [status, setStatus = useState<Status>({ kind: 'loading' })
+  const [status, setStatus] = useState<Status>({ kind: 'loading' })
   const [view, setView] = useState<IngestionSettingsView | null>(null)
   const [recipes, setRecipes] = useState<UserRecipe[]>([])
   const [draft, setDraft] = useState<Draft>({})
