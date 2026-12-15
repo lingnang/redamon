@@ -1005,13 +1005,13 @@ export function FileSystemDrawer({
           className={`${styles.tab} ${tab === 'files' ? styles.tabActive : ''}`}
           onClick={() => setTab('files')}
         >
-          <FolderOpen size={14} /> Files
+          <FolderOpen size={14} /> {t('graph.fs.files')}
         </button>
         <button
           className={`${styles.tab} ${tab === 'jobs' ? styles.tabActive : ''}`}
           onClick={() => setTab('jobs')}
         >
-          <Briefcase size={14} /> Jobs
+          <Briefcase size={14} /> {t('graph.fs.jobs')}
         </button>
       </div>
 
@@ -1033,15 +1033,15 @@ export function FileSystemDrawer({
             <span>{formatSize(previewing.size)}</span>
             {previewing.mime && <span>· {previewing.mime}</span>}
             {previewing.truncated && (
-              <span className={styles.previewTruncated}>· truncated</span>
+              <span className={styles.previewTruncated}>· {t('graph.fs.truncated')}</span>
             )}
           </div>
           {previewLoading && <div className={styles.loading}>{t('graph.fs.loading')}</div>}
-          {previewError && <div className={styles.error}>Error: {previewError}</div>}
+          {previewError && <div className={styles.error}>{t('graph.fs.error')}: {previewError}</div>}
           {!previewLoading && !previewError && previewing.isBinary && (
             <div className={styles.previewBinary}>
               <AlertTriangle size={16} />
-              <div>Binary file ({formatSize(previewing.size)}).</div>
+              <div>{t('graph.fs.binaryFile')} ({formatSize(previewing.size)}).</div>
               <div>{t('graph.fs.downloadToInspect')}</div>
             </div>
           )}
@@ -1080,7 +1080,7 @@ export function FileSystemDrawer({
               className={styles.actionBtn}
               onClick={handleMkdirToggle}
               disabled={!!writeRefusal}
-              title={writeRefusal ?? 'New folder in current directory'}
+              title={writeRefusal ?? t('graph.fs.newFolder')}
             >
               <FolderPlus size={12} />
             </button>
@@ -1102,7 +1102,7 @@ export function FileSystemDrawer({
               className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
               onClick={handleCleanAll}
               disabled={!!writeRefusal}
-              title={writeRefusal ?? 'Clean all - reset workspace to 4 empty default folders'}
+              title={writeRefusal ?? t('graph.fs.cleanAll')}
             >
               <Eraser size={12} />
             </button>
@@ -1110,7 +1110,7 @@ export function FileSystemDrawer({
 
           {writeRefusal && (
             <div className={styles.truncatedNotice} role="note">
-              {writeRefusal}: you can open and download these files, not change them.
+              {writeRefusal}: {t('graph.fs.readOnlyHint')}
             </div>
           )}
 
@@ -1137,7 +1137,7 @@ export function FileSystemDrawer({
 
           {uploadingCount > 0 && (
             <div className={styles.uploadingHint}>
-              Uploading {uploadingCount} file{uploadingCount > 1 ? 's' : ''}…
+              {t('graph.fs.uploading').replace('{count}', String(uploadingCount))}
             </div>
           )}
 
@@ -1175,19 +1175,19 @@ export function FileSystemDrawer({
               className={`${styles.sortBtn} ${sortBy === 'name' ? styles.sortBtnActive : ''}`}
               onClick={() => handleSortClick('name')}
             >
-              Name {sortBy === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              {t('graph.fs.name')} {sortBy === 'name' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
             </button>
             <button
               className={`${styles.sortBtn} ${sortBy === 'size' ? styles.sortBtnActive : ''}`}
               onClick={() => handleSortClick('size')}
             >
-              Size {sortBy === 'size' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              {t('graph.fs.size')} {sortBy === 'size' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
             </button>
             <button
               className={`${styles.sortBtn} ${sortBy === 'mtime' ? styles.sortBtnActive : ''}`}
               onClick={() => handleSortClick('mtime')}
             >
-              Modified {sortBy === 'mtime' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              {t('graph.fs.modified')} {sortBy === 'mtime' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
             </button>
           </div>
 
@@ -1196,7 +1196,7 @@ export function FileSystemDrawer({
           {selectedPaths.size > 0 && (
             <div className={styles.bulkBar}>
               <span className={styles.bulkCount}>
-                {selectedPaths.size} selected
+                {t('graph.fs.selectedCount').replace('{count}', String(selectedPaths.size))}
               </span>
               <button
                 className={styles.bulkBtn}
@@ -1204,7 +1204,7 @@ export function FileSystemDrawer({
                 disabled={bulkActionLoading}
                 title={t('graph.fs.downloadSelectedArchive')}
               >
-                <DownloadIcon size={12} /> Download
+                <DownloadIcon size={12} /> {t('graph.fs.download')}
               </button>
               <button
                 className={`${styles.bulkBtn} ${styles.bulkBtnDanger}`}
@@ -1212,20 +1212,20 @@ export function FileSystemDrawer({
                 disabled={bulkActionLoading || !!writeRefusal}
                 title={writeRefusal ?? 'Delete selected (protected entries are skipped)'}
               >
-                <TrashIcon size={12} /> Delete
+                <TrashIcon size={12} /> {t('graph.fs.delete')}
               </button>
               <button
                 className={styles.bulkBtn}
                 onClick={clearSelection}
                 title={t('graph.fs.clearSelection')}
               >
-                Clear
+                {t('graph.fs.clear')}
               </button>
             </div>
           )}
 
-          {entriesLoading && <div className={styles.loading}>Loading…</div>}
-          {entriesError && <div className={styles.error}>Error: {entriesError}</div>}
+          {entriesLoading && <div className={styles.loading}>{t('graph.fs.loading')}</div>}
+          {entriesError && <div className={styles.error}>{t('graph.fs.error')}: {entriesError}</div>}
           {!entriesLoading && !entriesError && (
             <div className={styles.entryList}>
               {currentPath !== '.' && currentPath !== '' && (
@@ -1238,7 +1238,7 @@ export function FileSystemDrawer({
               )}
               {displayedEntries.length === 0 ? (
                 <div className={styles.empty}>
-                  {filterText ? `No matches for "${filterText}"` : '(empty)'}
+                  {filterText ? t('graph.fs.noMatches').replace('{filter}', filterText) : t('graph.fs.emptyFolder')}
                 </div>
               ) : (
                 displayedEntries.map((e) => (
@@ -1258,7 +1258,7 @@ export function FileSystemDrawer({
                       checked={selectedPaths.has(e.path)}
                       onChange={() => toggleSelect(e.path)}
                       onClick={(ev) => ev.stopPropagation()}
-                      aria-label={`Select ${e.name}`}
+                      aria-label={t('graph.fs.selectEntry').replace('{name}', e.name)}
                     />
                     {e.isSymlink ? <SymlinkIcon size={14} /> :
                       e.isDir ? <FolderIcon size={14} /> : <FileIcon size={14} />}
@@ -1320,8 +1320,8 @@ export function FileSystemDrawer({
                           className={styles.actionBtn}
                           onClick={(ev) => { ev.stopPropagation(); handleResync(e) }}
                           disabled={!!writeRefusal}
-                          title={writeRefusal ?? 'Re-sync from its source'}
-                          aria-label={`Re-sync ${e.name}`}
+                          title={writeRefusal ?? t('graph.fs.resyncFromSource')}
+                          aria-label={t('graph.fs.resyncEntry').replace('{name}', e.name)}
                         >
                           <RefreshCw size={12} />
                         </button>
@@ -1339,7 +1339,7 @@ export function FileSystemDrawer({
                             className={styles.actionBtn}
                             onClick={(ev) => { ev.stopPropagation(); startRename(e) }}
                             disabled={!!writeRefusal}
-                            title={writeRefusal ?? 'Rename'}
+                            title={writeRefusal ?? t('graph.fs.rename')}
                           >
                             <PencilIcon size={12} />
                           </button>
@@ -1347,7 +1347,7 @@ export function FileSystemDrawer({
                             className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                             onClick={(ev) => { ev.stopPropagation(); handleDeleteRequest(e) }}
                             disabled={!!writeRefusal}
-                            title={writeRefusal ?? 'Delete'}
+                            title={writeRefusal ?? t('graph.fs.delete')}
                           >
                             <TrashIcon size={12} />
                           </button>
@@ -1359,8 +1359,7 @@ export function FileSystemDrawer({
               )}
               {listingTotal !== null && (
                 <div className={styles.truncatedNotice} role="status">
-                  Showing the first {entries.length.toLocaleString()} of {listingTotal.toLocaleString()} entries.
-                  Narrow the folder or download it. The filter searches only the entries shown.
+                  {t('graph.fs.listingTruncated').replace('{shown}', entries.length.toLocaleString()).replace('{total}', listingTotal.toLocaleString())}
                 </div>
               )}
             </div>
@@ -1380,8 +1379,8 @@ export function FileSystemDrawer({
               <RefreshCw size={12} />
             </button>
           </div>
-          {jobsLoading && jobs.length === 0 && <div className={styles.loading}>Loading…</div>}
-          {jobsError && <div className={styles.error}>Error: {jobsError}</div>}
+          {jobsLoading && jobs.length === 0 && <div className={styles.loading}>{t('graph.fs.loading')}</div>}
+          {jobsError && <div className={styles.error}>{t('graph.fs.error')}: {jobsError}</div>}
           {!jobsError && (
             <div className={styles.jobList}>
               {jobs.length === 0 ? (
@@ -1433,7 +1432,7 @@ export function FileSystemDrawer({
         {isDragging && (
           <div className={styles.dropHint}>
             <UploadIcon size={32} />
-            <div>Drop to upload to {dropDestination === '.' ? 'workspace root' : dropDestination}</div>
+            <div>{t('graph.fs.dropToUpload')} {dropDestination === '.' ? t('graph.fs.workspaceRoot') : dropDestination}</div>
           </div>
         )}
       </div>
@@ -1511,7 +1510,7 @@ export function FileSystemDrawer({
                 onClick={() => setBulkDeletePending(null)}
                 disabled={bulkActionLoading}
               >
-                Cancel
+                {t('graph.fs.cancel')}
               </button>
               <button
                 className={`${styles.modalBtn} ${styles.modalBtnDanger}`}
@@ -1535,9 +1534,9 @@ export function FileSystemDrawer({
               <span>{t('graph.fs.properties')}</span>
             </div>
             <div className={styles.modalBody}>
-              {propertiesLoading && <div>Loading…</div>}
+              {propertiesLoading && <div>{t('graph.fs.loading')}</div>}
               {propertiesError && (
-                <div className={styles.error}>Error: {propertiesError}</div>
+                <div className={styles.error}>{t('graph.fs.error')}: {propertiesError}</div>
               )}
               {!propertiesLoading && !propertiesError && (
                 <table className={styles.propertiesTable}>
@@ -1602,7 +1601,7 @@ export function FileSystemDrawer({
             </div>
             <div className={styles.modalActions}>
               <button className={styles.modalBtn} onClick={closeProperties}>
-                Close
+                {t('graph.fs.close')}
               </button>
             </div>
           </div>
@@ -1627,22 +1626,20 @@ export function FileSystemDrawer({
               <span>{t('graph.fs.fileExists')}</span>
             </div>
             <div className={styles.modalBody}>
-              <code>{overwritePending.file.name}</code> already exists in{' '}
-              <code>{overwritePending.destDir === '.' ? 'workspace root' : overwritePending.destDir}</code>.
-              Replace it?
+              <code>{overwritePending.file.name}</code> {t('graph.fs.alreadyExistsIn')} <code>{overwritePending.destDir === '.' ? t('graph.fs.workspaceRoot') : overwritePending.destDir}</code>. {t('graph.fs.replaceIt')}
             </div>
             <div className={styles.modalActions}>
               <button
                 className={styles.modalBtn}
                 onClick={() => setOverwritePending(null)}
               >
-                Cancel
+                {t('graph.fs.cancel')}
               </button>
               <button
                 className={`${styles.modalBtn} ${styles.modalBtnDanger}`}
                 onClick={handleConfirmOverwrite}
               >
-                Overwrite
+                {t('graph.fs.overwrite')}
               </button>
             </div>
           </div>
