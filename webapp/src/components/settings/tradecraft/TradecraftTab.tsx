@@ -13,6 +13,7 @@ import { ConfigureSearchDialog } from './ConfigureSearchDialog'
 import { RefreshAllConfirm } from './dialog/RefreshAllConfirm'
 import tc from './tradecraft.module.css'
 import { LibrarianModelLine, NoLibrarianBanner, librarianMissing, useLibrarianModel } from './LibrarianModel'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const BULK_REFRESH_OFFER_TEXT = 'Your resources were converted to Tradecraft 2.0 from their saved maps, without '
   + 'reading their pages. Refresh them for headings, descriptions and search inside pages.'
@@ -28,13 +29,15 @@ export interface TradecraftTabProps {
  * is the 2.0 library for every account: the preview switch and the 1.x form and list are gone.
  */
 export function TradecraftTab({ userId, onDirtyChange }: TradecraftTabProps) {
+  const { t } = useI18n()
   if (!userId) {
-    return <div className={styles.section}><div className={styles.emptyState}>Loading…</div></div>
+    return <div className={styles.section}><div className={styles.emptyState}>{t('settings.loading')}</div></div>
   }
   return <TradecraftV2Section userId={userId} onDirtyChange={onDirtyChange} />
 }
 
 function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
+  const { t } = useI18n()
   const toast = useToast()
   // A project's "Edit in Global Settings" link (§3.4) names the resource to open.
   const editId = useSearchParams()?.get('edit') ?? null
@@ -100,20 +103,18 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
     <div className={styles.section}>
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>
-          Tradecraft Resources
-          <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Tradecraft-Lookup" title="Open Tradecraft Lookup wiki page" />
+          {t('settings.tradecraft')}
+          <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Tradecraft-Lookup" title={t('settings.openTradecraftWiki')} />
         </h2>
       </div>
       <p className={styles.sectionHint}>
-        Curated knowledge sites the agent consults during exploitation. Each resource is ingested in the
-        background: its card shows the stage, and Refresh becomes Cancel while it runs. Live resources are
-        read from their site at every read; Stored ones keep a copy in your database.
+        {t('settings.tradecraftDescription')}
       </p>
       {offer && (
         <div className={`${tc.banner} ${tc.bannerInfo}`} role="status" data-testid="bulk-refresh-offer">
-          <span className={tc.bannerText}>{BULK_REFRESH_OFFER_TEXT}</span>
-          <button type="button" className="primaryButton" onClick={() => void answerOffer(true)}>Save &amp; refresh all</button>
-          <button type="button" className="secondaryButton" onClick={() => void answerOffer(false)}>Not now</button>
+          <span className={tc.bannerText}>{t('settings.bulkRefreshOffer')}</span>
+          <button type="button" className="primaryButton" onClick={() => void answerOffer(true)}>{t('settings.saveRefreshAll')}</button>
+          <button type="button" className="secondaryButton" onClick={() => void answerOffer(false)}>{t('settings.notNow')}</button>
           {offerError && <span className={tc.failure} role="alert">{offerError}</span>}
         </div>
       )}
@@ -134,10 +135,10 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
         headerActions={
           <>
             <button type="button" className="secondaryButton" onClick={() => setConfiguringSearch(true)}>
-              <Search size={14} /> Configure search
+              <Search size={14} /> {t('settings.configureSearch')}
             </button>
             <button type="button" className="secondaryButton" onClick={() => setConfiguring(true)}>
-              <SlidersHorizontal size={14} /> Configure ingestion
+              <SlidersHorizontal size={14} /> {t('settings.configureIngestion')}
             </button>
           </>
         }
@@ -149,7 +150,7 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
           onClose={() => setConfiguringSearch(false)}
           onSaved={() => {
             setConfiguringSearch(false)
-            toast.success('Saved: the agent uses the new search settings from the next message')
+            toast.success(t('settings.savedSearchNextMessage'))
             setSearchKey(k => k + 1)
             setListKey(k => k + 1)
           }}
@@ -164,7 +165,7 @@ function TradecraftV2Section({ userId, onDirtyChange }: TradecraftTabProps) {
             setConfiguring(false)
             toast.success(refresh
               ? `Saved. ${refreshAllText(refresh)}`
-              : 'Saved: each resource uses the new settings the next time it is added or refreshed')
+              : t('settings.savedIngestionNextRefresh'))
             setListKey(k => k + 1)
           }}
         />
