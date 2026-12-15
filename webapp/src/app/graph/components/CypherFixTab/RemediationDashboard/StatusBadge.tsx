@@ -2,7 +2,8 @@
 
 import { memo } from 'react'
 import { Clock, Play, Eye, GitPullRequest, CheckCircle, XCircle, AlertTriangle } from 'lucide-react'
-import { STATUS_LABELS, type RemediationStatus } from '@/lib/cypherfix-types'
+import type { RemediationStatus } from '@/lib/cypherfix-types'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const STATUS_CONFIG: Record<RemediationStatus, { icon: typeof Clock; color: string }> = {
   pending: { icon: Clock, color: 'var(--text-tertiary)' },
@@ -19,7 +20,9 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge = memo(function StatusBadge({ status }: StatusBadgeProps) {
+  const { t } = useI18n()
   const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending
+  const label = t(({ pending: 'cypherfix.pending', in_progress: 'cypherfix.inProgress', no_fix: 'cypherfix.noFix', code_review: 'cypherfix.codeReview', pr_created: 'cypherfix.prCreated', resolved: 'cypherfix.resolved', dismissed: 'cypherfix.dismissed' } as const)[status])
   const Icon = config.icon
 
   return (
@@ -37,7 +40,7 @@ export const StatusBadge = memo(function StatusBadge({ status }: StatusBadgeProp
       }}
     >
       <Icon size={12} />
-      {STATUS_LABELS[status]}
+      {label}
     </span>
   )
 })
