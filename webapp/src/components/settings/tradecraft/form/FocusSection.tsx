@@ -38,13 +38,14 @@ export type FocusPreviewSource =
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
 /** The section header's one-line status (§6.2). */
-export function focusStatus(f: Focus): string {
-  if (f.mode === 'everything') return MODE_LABELS.everything
+export function focusStatus(f: Focus, translate?: (key: any) => string): string {
+  if (f.mode === 'everything') return translate ? translate('settings.focusModeEverything') : MODE_LABELS.everything
   const parts = [
-    ...(f.topics.length ? [plural(f.topics.length, 'topic')] : []),
-    ...(f.kinds.length ? [plural(f.kinds.length, 'content type')] : []),
+    ...(f.topics.length ? [translate ? translate('settings.focus.statusTopics').replace('{count}', String(f.topics.length)) : plural(f.topics.length, 'topic')] : []),
+    ...(f.kinds.length ? [translate ? translate('settings.focus.statusKinds').replace('{count}', String(f.kinds.length)) : plural(f.kinds.length, 'content type')] : []),
   ]
-  return parts.length ? `${MODE_LABELS[f.mode]}: ${parts.join(', ')}` : MODE_LABELS[f.mode]
+  if (!translate) return parts.length ? `${MODE_LABELS[f.mode]}: ${parts.join(', ')}` : MODE_LABELS[f.mode]
+  return parts.length ? translate('settings.focus.statusSummary').replace('{mode}', translate(f.mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly')).replace('{parts}', parts.join(translate('settings.listSeparator'))) : translate(f.mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly')
 }
 
 interface FocusSectionProps {
@@ -71,7 +72,7 @@ export function FocusSection(props: FocusSectionProps) {
   const { t } = useI18n()
   if (props.siteType === 'cve-poc-db') return null
   return (
-    <FormSection title={t('settings.focus')} status={focusStatus(props.focus)}>
+    <FormSection title={t('settings.focus')} status={focusStatus(props.focus, t)}>
       <FocusBody {...props} />
     </FormSection>
   )
@@ -120,7 +121,7 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
       setResult((await tradecraftClient.previewFocus(userId, input)).result)
     } catch (e) {
       setResult(null)
-      setError(toApiError(e, 'The focus preview failed').message)
+      setError(toApiError(e, t('settings.focus.previewFailed')).message)
     } finally {
       setPreviewing(false)
     }
@@ -134,7 +135,7 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
       setRecipes(res.recipes)
       setRecipeName('')
     } catch (e) {
-      setError(toApiError(e, "Couldn't save the recipe").message)
+      setError(toApiError(e, t('settings.focus.saveRecipeFailed')).message)
     } finally {
       setSavingRecipe(false)
     }
@@ -168,7 +169,7 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
             <div className={fcss.chips}>
               {RECIPES.map(r => (
                 <button key={r.id} type="button" className={fcss.chip} aria-pressed={focus.recipe === r.id}
-                  onClick={() => change(applyRecipe(focus, r, skillNames))}>{r.label}</button>
+                  onClick={() => change(applyRecipe(focus, r, skillNames))}>{t(`settings.focus.recipe.${r.id}` as Parameters<typeof t>[0]) || r.label}</button>
               ))}
               {recipes.map(r => (
                 <button key={r.id} type="button" className={fcss.chip} aria-pressed={focus.recipe === r.id}
@@ -179,8 +180,8 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
           <div className="formGroup">
             <span className="formLabel">{t('settings.topics')}</span>
             <div className={fcss.chips} role="group" aria-label={t('settings.topics')}>
-              {TOPICS.map(t => (
-                <button key={t.id} type="button" className={fcss.chip} aria-pressed={focus.topics.includes(t.id)} onClick={() => toggleTopic(t.id)}>{t.label}</button>
+              {TOPICS.map(topic => (
+                <button key={topic.id} type="button" className={fcss.chip} aria-pressed={focus.topics.includes(topic.id)} onClick={() => toggleTopic(topic.id)}>{t(`settings.focus.topic.${topic.id}` as Parameters<typeof t>[0]) || topic.label}</button>
               ))}
               {(skills ?? []).map(s => (
                 <button key={s.id} type="button" className={fcss.chip} aria-pressed={focus.topics.includes(userSkillTopic(s.id))}
@@ -196,7 +197,7 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
             <span className="formLabel">{t('settings.contentType')}</span>
             <div className={fcss.chips} role="group" aria-label={t('settings.contentType')}>
               {KINDS.map(k => (
-                <button key={k.id} type="button" className={fcss.chip} aria-pressed={focus.kinds.includes(k.id)} onClick={() => toggleKind(k.id)}>{k.label}</button>
+                <button key={k.id} type="button" className={fcss.chip} aria-pressed={focus.kinds.includes(k.id)} onClick={() => toggleKind(k.id)}>{t(`settings.focus.kind.${k.id}` as Parameters<typeof t>[0]) || k.label}</button>
               ))}
             </div>
           </div>
@@ -239,12 +240,12 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
                <button type="button" className="secondaryButton" onClick={runPreview} disabled={!preview || previewing}>
                 {previewing && <Loader2 size={14} className={css.spin} />} {t('settings.preview100Pages')}
               </button>
-              <span className="formHint">{focusCostText(focusCost({ mode: focus.mode, entries: entryCount, maxContentChecks }))}</span>
+              <span className="formHint">{focusCostText(focusCost({ mode: focus.mode, entries: entryCount, maxContentChecks }), t)}</span>
             </div>
             {!preview && <span className="formHint">{t('settings.runCheckUrlFirst')}</span>}
             {result && (
               <div role="status" className={fcss.previewBox}>
-                <span>{previewSummary(result)}</span>
+                <span>{previewSummary(result, t)}</span>
                 <ul className={fcss.previewList} aria-label={t('settings.previewExamples')}>
                   {result.examples.map(x => (
                     <li key={x.url}>{`${x.title || x.url} — ${x.decision}${x.reason ? `: ${x.reason}` : ''}`}</li>
