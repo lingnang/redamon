@@ -107,7 +107,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
     }
     setSaveError(null)
     setDraft(prev => ({ ...prev, [key]: value }))
-  }, [readOnly, stored, current, access, toast])
+  }, [readOnly, stored, current, access, toast, t])
 
   const adopt = (row: Row | null, fallbackVersion: string | null) => {
     if (row) setStored(prev => ({ ...(prev ?? {}), ...row }))
