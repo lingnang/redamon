@@ -450,7 +450,7 @@ function GlobalSettings() {
     } finally {
       setChatSkillsLoading(false)
     }
-  }, [userId, t]
+  }, [userId, t])
 
   // Upload chat skill from .md file
   const handleChatSkillUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1199,7 +1199,7 @@ function GlobalSettings() {
                         textTransform: 'uppercase',
                         letterSpacing: '0.03em',
                       }}>
-                        {(({ general: t('settings.categoryGeneral'), vulnerabilities: t('settings.categoryVulnerabilities'), tooling: t('settings.categoryTooling'), scan_modes: t('settings.categoryScanModes'), frameworks: t('settings.categoryFrameworks'), technologies: t('settings.categoryTechnologies'), protocols: t('settings.categoryProtocols'), coordination: t('settings.categoryCoordination'), cloud: t('settings.categoryCloud'), mobile: t('settings.categoryMobile'), api_security: t('settings.categoryApiSecurity'), wireless: t('settings.categoryWireless'), network: t('settings.categoryNetwork'), active_directory: t('settings.categoryActiveDirectory'), social_engineering: t('settings.categorySocialEngineering'), reporting: t('settings.categoryReporting') } as Record<string, string>)[skill.category] ?? skill.category}
+                        {({ general: t('settings.categoryGeneral'), vulnerabilities: t('settings.categoryVulnerabilities'), tooling: t('settings.categoryTooling'), scan_modes: t('settings.categoryScanModes'), frameworks: t('settings.categoryFrameworks'), technologies: t('settings.categoryTechnologies'), protocols: t('settings.categoryProtocols'), coordination: t('settings.categoryCoordination'), cloud: t('settings.categoryCloud'), mobile: t('settings.categoryMobile'), api_security: t('settings.categoryApiSecurity'), wireless: t('settings.categoryWireless'), network: t('settings.categoryNetwork'), active_directory: t('settings.categoryActiveDirectory'), social_engineering: t('settings.categorySocialEngineering'), reporting: t('settings.categoryReporting') } as Record<string, string>)[skill.category] ?? skill.category}
                       </span>
                     )}
                   </div>
