@@ -56,15 +56,16 @@ interface DrawerHeaderProps {
 export function connectionDetailLines(
   { status, connectionError, lastClose, socketUrl, agentHealthError }:
     Pick<DrawerHeaderProps, 'status' | 'connectionError' | 'lastClose' | 'socketUrl' | 'agentHealthError'>,
-  t: (key: MessageKey) => string,
+  t?: (key: MessageKey) => string,
 ): string[] {
   const where = socketUrl ? ` · ${socketUrl}` : ''
+  const tr = (key: MessageKey, fallback: string) => t ? t(key) : fallback
   const last = lastClose
-    ? t('assistant.lastConnectionClose').replace('{detail}', describeWsClose(lastClose.code, lastClose.reason, t)).replace('{where}', where)
+    ? tr('assistant.lastConnectionClose', 'Last connection: {detail}{where}').replace('{detail}', describeWsClose(lastClose.code, lastClose.reason, t)).replace('{where}', where)
     : null
   if (status === ConnectionStatus.FAILED) {
-    const lines = [connectionError || last || t('assistant.couldNotConnect').replace('{where}', where)]
-    if (agentHealthError) lines.push(t('assistant.agentServiceDetail').replace('{detail}', agentHealthError))
+    const lines = [connectionError || last || tr('assistant.couldNotConnect', 'Could not connect{where}').replace('{where}', where)]
+    if (agentHealthError) lines.push(tr('assistant.agentServiceDetail', 'Agent service: {detail}').replace('{detail}', agentHealthError))
     return lines
   }
   if (status === ConnectionStatus.RECONNECTING && lastClose) {
