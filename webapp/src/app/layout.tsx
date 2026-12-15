@@ -27,7 +27,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'RedAmon',
-  description: 'Security reconnaissance and vulnerability assessment dashboard',
+  description: '安全侦察与漏洞评估平台',
   icons: {
     icon: '/favicon.ico',
     apple: '/favicon.png',
