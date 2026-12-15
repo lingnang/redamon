@@ -160,7 +160,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
           {v.failures.map((f, i) => (
             <div key={i} className={cx('kv')} style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 2 }}>
               <span style={{ fontSize: 12 }}><span className={cx('mono')} style={{ fontSize: 11 }}>{f.type ?? 'failure'}</span> <span className={cx('faint')}>· {f.tool ?? '—'} · {f.chain}</span></span>
-              <span className={cx('muted')} style={{ fontSize: 11.5, lineHeight: 1.5 }}>{f.lesson ?? (v.raw ? '—' : HIDDEN)}</span>
+              <span className={cx('muted')} style={{ fontSize: 11.5, lineHeight: 1.5 }}>{f.lesson ?? (v.raw ? '—' : t('insights.hiddenBelowRaw'))}</span>
             </div>
           ))}
           {!v.failures.length && <div className={cx('note')}><Info size={13} />{t('insights.noFailureRecorded')}</div>}
