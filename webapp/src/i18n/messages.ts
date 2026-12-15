@@ -211,6 +211,9 @@
     'graph.confirm.createVersion': 'Create a new version (recommended)',
     'graph.confirm.overwriteVersion': 'Overwrite current version',
     'graph.confirm.noExistingData': 'No existing data found. Ready to start reconnaissance.',
+    'graph.confirm.more': '{count} more',
+    'graph.confirm.scopeGroups': '{count} scope groups: ',
+    'graph.confirm.enumeratedGroups': '{count} enumerated groups (may take hours)',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -4228,6 +4231,10 @@
   },
 
   'zh-CN': {
+    'graph.confirm.more': '另外 {count} 项',
+    'graph.confirm.scopeGroups': '{count} 个范围组：',
+    'graph.confirm.enumeratedGroups': '{count} 个枚举组（可能需要数小时）',
+
     'graph.confirm.startReconTitle': '启动侦察',
     'graph.confirm.scanEveryHostname': '将扫描在这些 IP 上发现的每个主机名',
     'graph.confirm.existingDataFound': '发现已有数据',
