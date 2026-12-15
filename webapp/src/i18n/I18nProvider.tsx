@@ -11,7 +11,13 @@ interface I18nContextValue {
   t: (key: MessageKey) => string
 }
 
-const I18nContext = createContext<I18nContextValue | null>(null)
+// Components rendered in isolation (tests, embedded previews) use English unless an app provider supplies a locale.
+const DEFAULT_I18N_CONTEXT: I18nContextValue = {
+  locale: 'en',
+  setLocale: () => {},
+  t: (key) => messages.en[key],
+}
+const I18nContext = createContext<I18nContextValue>(DEFAULT_I18N_CONTEXT)
 
 function isLocale(value: string | null): value is Locale {
   return value === 'en' || value === 'zh-CN'
@@ -49,7 +55,5 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 }
 
 export function useI18n() {
-  const context = useContext(I18nContext)
-  if (!context) throw new Error('useI18n must be used inside I18nProvider')
-  return context
+  return useContext(I18nContext)
 }
