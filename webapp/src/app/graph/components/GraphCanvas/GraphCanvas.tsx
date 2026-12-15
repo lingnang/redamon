@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useRef, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { GraphData, GraphNode } from '../../types'
 import { GraphCanvas2D } from './GraphCanvas2D'
 import { GraphCanvas3D } from './GraphCanvas3D'
@@ -51,6 +52,7 @@ export const GraphCanvas = memo(function GraphCanvas({
   active = true,
   layoutCacheKey,
 }: GraphCanvasProps) {
+  const { t } = useI18n()
   // Track theme changes as a version counter (for 3D node cache invalidation)
   const [themeVersion, setThemeVersion] = useState(0)
   const [prevIsDark, setPrevIsDark] = useState(isDark)
@@ -80,13 +82,13 @@ export const GraphCanvas = memo(function GraphCanvas({
   // camera and the layout, and rebuild all of them for the next answer.
   const hasGraph = !!data && data.nodes.length > 0
   if (isLoading && !hasGraph) {
-    return <div className={styles.loading}>Loading graph data...</div>
+    return <div className={styles.loading}>{t('graph.canvas.loading')}</div>
   }
 
   if (error) {
     return (
       <div className={styles.error}>
-        Error: {error instanceof Error ? error.message : 'Unknown error'}
+        {t('graph.canvas.error')}: {error instanceof Error ? error.message : t('graph.canvas.unknownError')}
       </div>
     )
   }
