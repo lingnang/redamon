@@ -129,7 +129,7 @@ export function AlertProvider({ children }: AlertProviderProps) {
 
   const dangerConfirm = useCallback(
     (message: ReactNode, title?: string, options?: ConfirmOptions) =>
-      enqueue('danger-confirm', message, title ?? 'Confirm', options),
+      enqueue('danger-confirm', message, title ?? t('ui.confirm'), options),
     [enqueue, t]
   )
 
