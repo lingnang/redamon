@@ -267,7 +267,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
     } finally {
       setLoading(false)
     }
-  }, [userId, queryClient])
+  }, [userId, queryClient, tr])
 
   useEffect(() => {
     if (userId) load()
