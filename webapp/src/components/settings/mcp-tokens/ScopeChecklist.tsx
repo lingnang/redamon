@@ -129,9 +129,9 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
           <span className={styles.scopeBlurb}>{tone === 'exec' ? scopeText(scope, 'detail') : scopeText(scope, 'blurb')}</span>
           {tone === 'exec' && copy.learnMore && (
             <span className={styles.scopeLinks}>
-              {copy.learnMore.map(link => (
+              {copy.learnMore.map((link, i) => (
                 <ExternalLink key={link.href} href={link.href} className={styles.scopeLink}>
-                  {t(scope === 'triage:mute' ? 'settings.mcpTokens.learnMoreMute' : 'settings.mcpTokens.learnMoreKali')}
+                  {t(scope === 'triage:mute' ? 'settings.mcpTokens.learnMoreMute' : i === 0 ? 'settings.mcpTokens.learnMoreKali' : 'settings.mcpTokens.learnMoreKaliShell')}
                 </ExternalLink>
               ))}
             </span>
