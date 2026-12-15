@@ -97,7 +97,7 @@ function StatusBadge({ r }: { r: KeyResult }) {
 }
 
 function ResultRow({ r }: { r: KeyResult }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [showAll, setShowAll] = useState(false)
   const primary = r.meters.filter(m => m.primary)
   const secondary = r.meters.filter(m => !m.primary)
@@ -183,7 +183,7 @@ const SPEND_FEATURE_TEXT: Record<string, string> = {
  * record of each spend. Counts of uses, not tokens: the providers bill the usage above.
  */
 function CollaboratorSpendsSection({ spends }: { spends: CollaboratorSpends }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   if (spends.people.length === 0) return null
   return (
     <section className={styles.section} aria-label={t('settings.apiUsageSpentByCollaborators')}>
@@ -224,7 +224,7 @@ function Chip({ count, label, tone, onClick, icon }: { count: number; label: str
 }
 
 function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: boolean; controller: ApiUsageController }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { report } = shown
   const refs = useRef<Partial<Record<SectionId, HTMLElement | null>>>({})
   const results = Array.isArray(report.results) ? report.results : []
