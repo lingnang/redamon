@@ -121,6 +121,51 @@ const CATEGORY_LABELS: Record<string, string> = {
   physical: 'Physical Access',
 }
 
+function engagementTypeLabel(value: string, t: (key: any) => string): string {
+  const keys: Record<string, string> = {
+    external: 'graph.roe.engagementType.external', internal: 'graph.roe.engagementType.internal',
+    web_app: 'graph.roe.engagementType.webApp', api: 'graph.roe.engagementType.api',
+    mobile: 'graph.roe.engagementType.mobile', physical: 'graph.roe.engagementType.physical',
+    social_engineering: 'graph.roe.engagementType.socialEngineering', red_team: 'graph.roe.engagementType.redTeam',
+  }
+  const key = keys[value]
+  if (!key) return value
+  switch (value) {
+    case 'external': return t('graph.roe.engagementType.external')
+    case 'internal': return t('graph.roe.engagementType.internal')
+    case 'web_app': return t('graph.roe.engagementType.webApp')
+    case 'api': return t('graph.roe.engagementType.api')
+    case 'mobile': return t('graph.roe.engagementType.mobile')
+    case 'physical': return t('graph.roe.engagementType.physical')
+    case 'social_engineering': return t('graph.roe.engagementType.socialEngineering')
+    case 'red_team': return t('graph.roe.engagementType.redTeam')
+    default: return value
+  }
+}
+
+function categoryLabel(value: string, t: (key: any) => string): string {
+  switch (value) {
+    case 'brute_force': return t('graph.roe.category.credentialTesting')
+    case 'dos': return t('graph.roe.category.availabilityTesting')
+    case 'social_engineering': return t('graph.roe.category.socialEngineering')
+    case 'physical': return t('graph.roe.category.physicalAccess')
+    default: return value
+  }
+}
+
+function weekdayLabel(value: string, t: (key: any) => string): string {
+  switch (value) {
+    case 'monday': return t('graph.roe.weekday.monday')
+    case 'tuesday': return t('graph.roe.weekday.tuesday')
+    case 'wednesday': return t('graph.roe.weekday.wednesday')
+    case 'thursday': return t('graph.roe.weekday.thursday')
+    case 'friday': return t('graph.roe.weekday.friday')
+    case 'saturday': return t('graph.roe.weekday.saturday')
+    case 'sunday': return t('graph.roe.weekday.sunday')
+    default: return value
+  }
+}
+
 export function RoeViewer({ projectId, project }: RoeViewerProps) {
   const { t } = useI18n()
   const queryClient = useQueryClient()
@@ -307,8 +352,8 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
             <span>{t('graph.roe.kind')}</span>
             <strong>
               {project.engagementKind === 'third_party'
-                ? 'Third party - somebody else\u2019s estate'
-                : 'Internal - our own estate'}
+                ? t('graph.roe.thirdPartyEngagement')
+                : t('graph.roe.internalEngagement')}
             </strong>
           </div>
           <div className={styles.row}>
@@ -318,16 +363,16 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
                   worth spelling out wherever the number is shown. */}
               {project.roeGlobalMaxRps && project.roeGlobalMaxRps > 0
                 ? `${project.roeGlobalMaxRps} rps`
-                : 'none - every tool runs at its own rate'}
+                 : t('graph.roe.noRateCeiling')}
             </strong>
           </div>
           <div className={styles.row}>
             <span>{t('graph.roe.identityHeader')}</span>
-            <strong>{project.engagementIdentityHeader || 'none sent'}</strong>
+            <strong>{project.engagementIdentityHeader || t('graph.roe.noneSent')}</strong>
           </div>
           {project.roeClientName && <div className={styles.row}><span>{t('graph.roe.client')}</span><strong>{project.roeClientName}</strong></div>}
           {project.roeEngagementType && (
-            <div className={styles.row}><span>{t('graph.roe.type')}</span><strong>{ENGAGEMENT_TYPE_LABELS[project.roeEngagementType] || project.roeEngagementType}</strong></div>
+            <div className={styles.row}><span>{t('graph.roe.type')}</span><strong>{engagementTypeLabel(project.roeEngagementType, t)}</strong></div>
           )}
           {(project.roeEngagementStartDate || project.roeEngagementEndDate) && (
             <div className={styles.row}>
@@ -357,8 +402,8 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
           {Array.isArray(project.scopeGroups) && project.scopeGroups.length > 0 ? (
             project.scopeGroups.map(g => (
               <div key={g.scanRoot} className={styles.row}>
-                <span>{g.mode === 'enumerate' ? 'Enumerated' : 'Listed'}</span>
-                <strong>{groupLabel(g)}{g.orgDomain !== g.scanRoot ? ` · domain ${g.orgDomain}` : ''}</strong>
+                <span>{g.mode === 'enumerate' ? t('graph.roe.enumerated') : t('graph.roe.listed')}</span>
+                <strong>{groupLabel(g)}{g.orgDomain !== g.scanRoot ? ` · ${t('graph.roe.domain')} ${g.orgDomain}` : ''}</strong>
               </div>
             ))
           ) : project.targetDomain && (
@@ -403,7 +448,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
           <Section title={t('graph.roe.timeWindowTitle')} icon={<Clock size={15} />}>
             <div className={styles.row}>
               <span>{t('graph.roe.days')}</span>
-              <strong>{(project.roeTimeWindowDays || []).map(d => d.charAt(0).toUpperCase() + d.slice(1, 3)).join(', ')}</strong>
+              <strong>{(project.roeTimeWindowDays || []).map(d => weekdayLabel(d, t)).join(', ')}</strong>
             </div>
             <div className={styles.row}>
               <span>{t('graph.roe.hours')}</span>
@@ -450,7 +495,7 @@ export function RoeViewer({ projectId, project }: RoeViewerProps) {
               <div className={styles.row}><span>{t('graph.roe.forbiddenCategories')}</span><span /></div>
               <div className={styles.tagList}>
                 {forbiddenCategories.map(cat => (
-                  <span key={cat} className={styles.tagDanger}>{CATEGORY_LABELS[cat] || cat}</span>
+                  <span key={cat} className={styles.tagDanger}>{categoryLabel(cat, t)}</span>
                 ))}
               </div>
             </>
