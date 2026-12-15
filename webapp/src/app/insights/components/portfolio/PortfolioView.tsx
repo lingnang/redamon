@@ -141,8 +141,8 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
         <div className={cx('tbl-wrap')}>
           <table className={cx('tbl')}>
             <thead><tr>
-              <th scope="col">{t('insights.projectScope')}</th><th scope="col" className={cx('r')}{t('insights.reportable')}</th><th scope="col" className={cx('r')}{t('insights.actNow')}</th>
-              <th scope="col" className={cx('r')}{t('insights.candidates')}</th><th scope="col" className={cx('r')}>{t('insights.notTriagedLabel')}</th><th scope="col">{t('insights.lastTriage')}</th>
+              <th scope="col">{t('insights.projectScope')}</th><th scope="col" className={cx('r')}>{t('insights.reportable')}</th><th scope="col" className={cx('r')}>{t('insights.actNow')}</th>
+              <th scope="col" className={cx('r')}>{t('insights.candidates')}</th><th scope="col" className={cx('r')}>{t('insights.notTriagedLabel')}</th><th scope="col">{t('insights.lastTriage')}</th>
               <th scope="col">{t('insights.nucleiCoverage')}</th><th scope="col" className={cx('r')}>{t('insights.chains')}</th><th scope="col">{t('insights.dataAvailability')}</th><th aria-label={t('common.open')} />
             </tr></thead>
             <tbody>
