@@ -378,7 +378,7 @@ export default function UsersPage() {
           // Step 2.9 (ID-36): a link is the default, so the admin never knows a working password.
           <div className={styles.headerActions}>
             <button className="primaryButton" onClick={() => openModal({ type: 'invite' })}>
-              <UserPlus size={14} /> Invite user
+              <UserPlus size={14} /> {t('users.inviteUser')}
             </button>
             <button className="secondaryButton" onClick={() => openModal({ type: 'create' })}>
               <KeyRound size={14} /> Create with a temporary password
