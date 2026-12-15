@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { AlertTriangle, ShieldAlert, Play, Loader2, History, Trash2 } from 'lucide-react'
 import { Modal } from '@/components/ui'
 import type { ScanMode } from '@/hooks/useReconStatus'
@@ -55,6 +56,7 @@ export function ReconConfirmModal({
   currentVersionLabel,
   hostnamePolicy,
 }: ReconConfirmModalProps) {
+  const { t } = useI18n()
   // The graph page opens this dialog for its current project, whose summary
   // carries the saved policy; absent (an older read) says nothing rather than
   // guessing "IP only".
@@ -102,16 +104,16 @@ export function ReconConfirmModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Start Reconnaissance"
+      title={t('graph.confirm.startReconTitle')}
       size="default"
     >
       <div className={styles.content}>
         <div className={styles.info}>
           <p className={styles.projectInfo}>
-            <strong>Project:</strong> {projectName}
+            <strong>{t('graph.confirm.project')}:</strong> {projectName}
           </p>
           <p className={styles.projectInfo}>
-            <strong>Target:</strong> {targetDisplay}
+            <strong>{t('graph.confirm.target')}:</strong> {targetDisplay}
           </p>
           {hostnameMode && (
             <p className={styles.projectInfo} data-testid="recon-confirm-hostname-mode">
@@ -127,7 +129,7 @@ export function ReconConfirmModal({
           <div className={styles.disclaimer} role="note" data-testid="recon-confirm-scan-all">
             <ShieldAlert size={18} className={styles.disclaimerIcon} />
             <div className={styles.disclaimerContent}>
-              <p className={styles.disclaimerTitle}>Every hostname found on these IPs will be scanned</p>
+              <p className={styles.disclaimerTitle}>{t('graph.confirm.scanEveryHostname')}</p>
               <p className={styles.disclaimerText}>
                 Including sites you may not own (shared hosting). CDN edge addresses are always
                 skipped. Use this only for servers that are entirely yours.
@@ -139,7 +141,7 @@ export function ReconConfirmModal({
         <div className={styles.disclaimer}>
           <ShieldAlert size={18} className={styles.disclaimerIcon} />
           <div className={styles.disclaimerContent}>
-            <p className={styles.disclaimerTitle}>Authorization Required</p>
+            <p className={styles.disclaimerTitle}>{t('graph.confirm.authorizationRequired')}</p>
             <p className={styles.disclaimerText}>
               Reconnaissance actively scans and probes the target system. This operation
               may trigger security alerts and can be considered intrusive.
@@ -155,7 +157,7 @@ export function ReconConfirmModal({
             <div className={styles.warning}>
               <AlertTriangle size={20} className={styles.warningIcon} />
               <div className={styles.warningContent}>
-                <p className={styles.warningTitle}>Existing Data Found</p>
+                <p className={styles.warningTitle}>{t('graph.confirm.existingDataFound')}</p>
                 <p className={styles.warningText}>
                   This project has <strong>{stats.totalNodes}</strong> nodes in the graph database.
                   The scan rebuilds the live graph from scratch - choose whether to keep the
@@ -171,7 +173,7 @@ export function ReconConfirmModal({
               </div>
             </div>
 
-            <div className={styles.modeChoice} role="radiogroup" aria-label="What to do with the current graph">
+            <div className={styles.modeChoice} role="radiogroup" aria-label={t('graph.confirm.graphModeLabel')}>
               <label
                 className={`${styles.modeOption} ${scanMode === 'new' ? styles.modeOptionActive : ''}`}
               >
@@ -185,7 +187,7 @@ export function ReconConfirmModal({
                 />
                 <History size={16} className={styles.modeIcon} />
                 <span className={styles.modeText}>
-                  <span className={styles.modeTitle}>Create a new version (recommended)</span>
+                  <span className={styles.modeTitle}>{t('graph.confirm.createVersion')}</span>
                   <span className={styles.modeDesc}>
                     Save the current graph
                     {currentVersionLabel ? ` as “${currentVersionLabel}”` : ' as a previous version'},
@@ -208,7 +210,7 @@ export function ReconConfirmModal({
                 />
                 <Trash2 size={16} className={styles.modeIconDanger} />
                 <span className={styles.modeText}>
-                  <span className={styles.modeTitle}>Overwrite current version</span>
+                  <span className={styles.modeTitle}>{t('graph.confirm.overwriteVersion')}</span>
                   <span className={styles.modeDesc}>
                     Discard the current graph without saving it. This cannot be undone.
                   </span>
@@ -219,7 +221,7 @@ export function ReconConfirmModal({
           </>
         ) : (
           <div className={styles.ready}>
-            <p>No existing data found. Ready to start reconnaissance.</p>
+            <p>{t('graph.confirm.noExistingData')}</p>
             <p className={styles.readyNote}>
               This will scan <strong>{targetDisplay}</strong> and populate the graph database
               with discovered subdomains, ports, services, and vulnerabilities.
@@ -233,7 +235,7 @@ export function ReconConfirmModal({
             onClick={onClose}
             disabled={isLoading}
           >
-            Cancel
+            {t('graph.confirm.cancel')}
           </button>
           <button
             className={styles.confirmButton}
@@ -243,7 +245,7 @@ export function ReconConfirmModal({
             {isLoading ? (
               <>
                 <Loader2 size={14} className={styles.spinner} />
-                <span>Starting...</span>
+                <span>{t('graph.confirm.starting')}</span>
               </>
             ) : (
               <>
