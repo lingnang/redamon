@@ -22,6 +22,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface WebInitAccessRow {
   nodeId: string | null
@@ -105,6 +106,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<WebInitAccessRow>('webInitAccess', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -151,11 +153,11 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
 
   return (
     <RedZoneTableShell
-      title="Web Initial-Access Panel"
+      title={t('graph.redZone.webInitAccess.title')}
       meta={rows.length ? `${rows.length} BaseURLs with auth endpoints or header/auth findings` : undefined}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search BaseURL, subdomain, vuln, auth path..."
+      searchPlaceholder={t('graph.redZone.webInitAccess.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -163,19 +165,19 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No auth endpoints or web-layer security findings yet. Run resource_enum + vuln_scan to populate."
+      emptyLabel={t('graph.redZone.webInitAccess.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>BaseURL</th>
-            <th>Subdomain</th>
-            <th>Auth EPs</th>
-            <th>Grade</th>
+            <th>{t('graph.redZone.webInitAccess.header1')}</th>
+            <th>{t('graph.redZone.webInitAccess.header2')}</th>
+            <th>{t('graph.redZone.webInitAccess.header3')}</th>
+            <th>{t('graph.redZone.webInitAccess.header4')}</th>
             {HEADER_CHECKS.map(h => <th key={h} title={h}>{HEADER_SHORT[h]}</th>)}
-            <th>Vuln Tags</th>
-            <th>Server</th>
+            <th>{t('graph.redZone.webInitAccess.header5')}</th>
+            <th>{t('graph.redZone.webInitAccess.header6')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
