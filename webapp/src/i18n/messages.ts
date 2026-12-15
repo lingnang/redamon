@@ -3378,6 +3378,10 @@ export const messages = {
     'settings.chatSkillDeleted': "Chat skill deleted",
     'settings.openChatSkillFailed': "Failed to open the chat skill",
     'settings.chatSkillDescriptionUpdated': "Chat skill description updated",
+    'settings.tradecraft.mustBeRange': "Must be between {min} and {max}{unit}",
+    'settings.tradecraft.invalidValue': "This value is not valid",
+    'settings.tradecraft.upToCharacters': "up to {count} characters",
+    'settings.tradecraft.upToItems': "up to {count} items"
     'settings.credentialField.trufflehogGithubToken.hint': "Mandatory for the GitHub and GitHub-deleted-commits sources — even for public repos, because unauthenticated GitHub allows only 60 requests/hour, which this scan exhausts immediately. Use repo scope for private repositories.",
     'settings.credentialField.trufflehogGitlabToken.hint': "Mandatory for the GitLab source. With no repository or group set, it scans every project the token can reach.",
     'settings.credentialField.trufflehogPostmanToken.hint': "Mandatory for the Postman source.",
@@ -11547,6 +11551,10 @@ export const messages = {
     'settings.chatSkillDeleted': "聊天技能已删除",
     'settings.openChatSkillFailed': "无法打开聊天技能",
     'settings.chatSkillDescriptionUpdated': "聊天技能描述已更新",
+    'settings.tradecraft.mustBeRange': "必须介于 {min} 和 {max}{unit} 之间",
+    'settings.tradecraft.invalidValue': "此值无效",
+    'settings.tradecraft.upToCharacters': "最多 {count} 个字符",
+    'settings.tradecraft.upToItems': "最多 {count} 个项目"
     'settings.credentialField.trufflehogGithubToken.label': "令牌",
     'settings.credentialField.trufflehogGithubToken.hint': "GitHub 与已删除提交扫描必填。即使扫描公开仓库也建议设置，否则匿名请求每小时仅 60 次，扫描很快会耗尽。私有仓库需要 repo 权限。",
     'settings.credentialField.trufflehogGitlabToken.label': "令牌",
