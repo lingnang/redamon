@@ -339,7 +339,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                     email={confirmed.user.email ?? ''}
                     accountType={confirmed.user.accountType ?? undefined}
                   />
-                  <span>{`as ${shareTermsLabel(confirmed, t)}${confirmed.expiresAt ? `, until ${new Date(confirmed.expiresAt).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })}` : ''}.`}</span>
+                  <span>{t('sharing.dialog.asUntil').replace('{terms}', shareTermsLabel(confirmed, t)).replace('{until}', confirmed.expiresAt ? t('sharing.dialog.until').replace('{date}', new Date(confirmed.expiresAt).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })) : '')}</span>
                 </div>
               )}
               <div className={styles.actions}>
