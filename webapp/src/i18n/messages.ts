@@ -9900,7 +9900,7 @@
     'settings.mcpDescriptionPlaceholder': '显示在项目工具矩阵中的简短说明',
     'settings.mcpTagsPlaceholder': 'osint, recon, threat-intel',
     'settings.mcpUrlPlaceholder': 'http://my-mcp:8080/mcp 或 https://api.example.com/mcp/sse',
-    'settings.mcpHeaderExample': 'X-Organization-ID: abc-123\nX-Custom-Tenant: my-team',
+    'settings.mcpHeaderExample': 'X-Organization-ID: abc-123\\nX-Custom-Tenant: my-team',
     'settings.mcpCommandPlaceholder': 'uvx、npx、python 等',
     'settings.mcpArgsPlaceholder': 'duckduckgo-mcp-server',
     'settings.mcpCwdPlaceholder': '/tmp（选填）',
