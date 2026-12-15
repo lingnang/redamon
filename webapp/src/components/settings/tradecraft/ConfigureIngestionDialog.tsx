@@ -24,8 +24,6 @@ export const DIALOG_SECTIONS = ['fetching', 'detection', 'knownTypes', 'crawl', 
 /** Settings whose feature is not built yet: none since real page titles (T6.1, T6.10). */
 export const HIDDEN_KEYS: ReadonlySet<string> = new Set()
 export const APPLIES_TEXT = 'Applies to all your resources the next time each one is added or refreshed.'
-const LOAD_FAILED = "Couldn't load your ingestion settings"
-const SAVE_FAILED = "Couldn't save your ingestion settings"
 
 /** A setting used only when another one has a given value: [the other key, that value, the words]. */
 const USED_WHEN: Readonly<Record<string, [string, string, string]>> = {
@@ -93,13 +91,13 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
     try {
       const res = await tradecraftClient.getSettings(userId)
       // An answer without the section (an older webapp mid-deploy) is a failure, with Retry.
-      if (!res.ingestion) return setStatus({ kind: 'error', text: LOAD_FAILED })
+      if (!res.ingestion) return setStatus({ kind: 'error', text: t('settings.ingestionLoadFailed') })
       adopt(res.ingestion)
       setRecipes(res.recipes ?? [])
       setStatus({ kind: 'ready' })
     } catch (e) {
       const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
-      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(LOAD_FAILED, e) })
+      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(t('settings.ingestionLoadFailed'), e) })
     }
   }, [userId, adopt])
 
@@ -149,7 +147,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
       adopt(res.ingestion)
       return res.ingestion
     } catch (e) {
-      const err = toApiError(e, SAVE_FAILED)
+      const err = toApiError(e, t('settings.ingestionSaveFailed'))
       const list = Array.isArray(err.body?.errors) ? err.body!.errors as { key: string; message: string }[] : []
       const onFields = Object.fromEntries(list.filter(x => x.key in draft).map(x => [x.key, x.message]))
       setServerErrors(onFields)
@@ -179,7 +177,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
       setRefreshError('')
       setConfirming(list.filter(r => r.enabled).map(r => ({ id: r.id, name: r.name })))
     } catch (e) {
-      setSaveError(toApiError(e, "Couldn't read your resources").message)
+      setSaveError(toApiError(e, t('settings.tradecraftResourcesLoadFailed')).message)
     } finally {
       setSaving(false)
     }
@@ -198,7 +196,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
         onSaved(saved, started)
       } catch (e) {
         // The settings are saved; only the batch did not start, and the confirmation says why.
-        setRefreshError(`Saved, but the refresh did not start: ${toApiError(e, "Couldn't start Save & refresh all").message}`)
+        setRefreshError(t('settings.ingestionRefreshStartFailed').replace('{error}', toApiError(e, t('settings.refreshAllStartFailed')).message))
       }
     } finally {
       setSaving(false)
@@ -207,9 +205,9 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
 
   const inactive = (key: string) => {
     const rule = USED_WHEN[key]
-    return rule && draft[rule[0]] !== rule[1] ? rule[2] : undefined
+    return rule && draft[rule[0]] !== rule[1] ? t(`settings.ingestion.usedWhen.${key}` as Parameters<typeof t>[0]) : undefined
   }
-  const sectionLabel = (id: string) => SECTIONS.find(s => s.id === id)!.label
+  const sectionLabel = (id: string) => t(`settings.ingestionSection.${id}` as Parameters<typeof t>[0])
   const sectionChanged = (id: string) => SECTION_KEYS[id].some(k => k in draft && !sameValue(parseDraft(settingDef(k)!, draft[k]), view!.defaults[k]))
   const sectionInvalid = (id: string) => SECTION_KEYS[id].some(k => errors[k])
   const hasErrors = Object.keys(errors).length > 0
@@ -232,7 +230,7 @@ export function ConfigureIngestionDialog({ userId, onClose, onSaved, onDirtyChan
             {saving && <Loader2 size={14} className={tc.spin} />} {t('settings.save')}
           </button>
           <button type="button" className="primaryButton" onClick={openRefreshAll} disabled={saving || hasErrors}>
-            Save &amp; refresh all
+            {t('settings.saveRefreshAll')}
           </button>
         </div>
       ) : (
