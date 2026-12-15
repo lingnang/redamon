@@ -46,7 +46,7 @@ function healthClass(m: Meter): string {
 }
 
 function MeterRow({ m }: { m: Meter }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const share = meterShare(m)
   const figure = meterFigure(m, t)
   return (
@@ -71,7 +71,7 @@ function MeterRow({ m }: { m: Meter }) {
         <div className={styles.meterFoot}>
           {m.resetsAt && (
             <span title={m.resetsAtSource === 'computed' ? t('settings.apiUsageResetComputed') : t('settings.apiUsageReportedByProvider')}>
-              {t('settings.apiUsageResets')} {formatDateTime(m.resetsAt)} ({formatRelative(m.resetsAt)}){m.resetsAtSource === 'computed' ? `, ${t('settings.apiUsageEstimated')}` : ''}
+              {t('settings.apiUsageResets')} {formatDateTime(m.resetsAt, false, locale)} ({formatRelative(m.resetsAt, Date.now(), locale)}){m.resetsAtSource === 'computed' ? `, ${t('settings.apiUsageEstimated')}` : ''}
             </span>
           )}
           {m.note && <span>{m.note}</span>}
@@ -116,7 +116,7 @@ function ResultRow({ r }: { r: KeyResult }) {
         <div className={styles.account}>
           {r.account.plan && <span>{t('settings.apiUsagePlan')}: <b>{r.account.plan}</b></span>}
           {r.account.label && <span>{r.account.label}</span>}
-          {r.account.expiresAt && <span>{t('settings.apiUsageExpires')} {formatDateTime(r.account.expiresAt)} ({formatRelative(r.account.expiresAt)})</span>}
+          {r.account.expiresAt && <span>{t('settings.apiUsageExpires')} {formatDateTime(r.account.expiresAt, false, locale)} ({formatRelative(r.account.expiresAt, Date.now(), locale)})</span>}
         </div>
       )}
 
@@ -205,7 +205,7 @@ function CollaboratorSpendsSection({ spends }: { spends: CollaboratorSpends }) {
                 {Object.entries(p.byFeature).map(([f, n]) => `${SPEND_FEATURE_TEXT[f] ?? f} ${n}`).join(' · ') || t('settings.apiUsageOtherUses')}
               </span>
               <span>
-                {p.projects.map(pr => `${pr.name} (${pr.count})`).join(', ')} · {t('settings.apiUsageLast')} {formatDateTime(p.lastAt)}
+                {p.projects.map(pr => `${pr.name} (${pr.count})`).join(', ')} · {t('settings.apiUsageLast')} {formatDateTime(p.lastAt, false, locale)}
               </span>
             </div>
           </li>
@@ -238,7 +238,7 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
   return (
     <div className={styles.report}>
       <p className={styles.summary}>
-        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true)} ({formatRelative(report.finishedAt)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0)}
+        {t('settings.apiUsageChecked')} {formatDateTime(report.finishedAt, true, locale)} ({formatRelative(report.finishedAt, Date.now(), locale)}) · {counts?.keys ?? results.length} {t((counts?.keys ?? results.length) === 1 ? 'settings.apiUsageKey' : 'settings.apiUsageKeys')} · {formatDuration(report.durationMs ?? 0)}
       </p>
       {runBy && isSavedReport && <p className={styles.runBy}>{t('settings.apiUsageRunByActing').replace('{name}', runBy.name)}</p>}
 
@@ -247,7 +247,7 @@ function ReportView({ shown, stale, controller }: { shown: ShownReport; stale: b
           <CircleAlert size={14} aria-hidden />
           <span>
             {t('settings.apiUsageNotSaved')}: {shown.saveError ?? t('settings.apiUsageSaveFailed')}.{' '}
-            {shown.previousFinishedAt ? <>{t('settings.apiUsagePreviousUnchanged').replace('{date}', formatDateTime(shown.previousFinishedAt))}</> : t('settings.apiUsageNoReportSaved')}
+            {shown.previousFinishedAt ? <>{t('settings.apiUsagePreviousUnchanged').replace('{date}', formatDateTime(shown.previousFinishedAt, false, locale))}</> : t('settings.apiUsageNoReportSaved')}
           </span>
         </div>
       )}
