@@ -122,7 +122,7 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
           aria-label={label(t('admin.delete'))}
           onClick={() => (admin ? setDeletingAdmin(true) : void removeMember())}
         >
-          Delete
+          {t('admin.delete')}
         </button>
       )}
 
