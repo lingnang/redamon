@@ -525,7 +525,7 @@ function GlobalSettings() {
       console.error('Failed to download chat skill:', err)
       toast.error(failureText(t('settings.chatSkillDownloadFailed'), err))
     }
-  }, [userId])
+  }, [userId, t])
 
   // Delete chat skill
   const deleteChatSkill = useCallback(async (skillId: string) => {
@@ -561,7 +561,7 @@ function GlobalSettings() {
       console.error('Failed to fetch chat skill:', err)
       toast.error(failureText(t('settings.openChatSkillFailed'), err))
     }
-  }, [userId])
+  }, [userId, t])
 
   // Save edited chat skill description
   const saveEditChatDescription = useCallback(async () => {
@@ -906,7 +906,7 @@ function GlobalSettings() {
     }
     reader.onerror = () => toast.error(t('settings.readFileFailed'))
     reader.readAsText(file)
-  }, [])
+  }, [t])
 
   const confirmImport = useCallback(() => {
     if (!pendingImport) return
