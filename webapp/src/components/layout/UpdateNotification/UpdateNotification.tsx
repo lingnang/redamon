@@ -5,10 +5,12 @@ import { Download, Copy, Check, ExternalLink, ChevronDown, ChevronRight } from '
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useVersionCheck } from '@/hooks/useVersionCheck'
 import { copyText } from '@/lib/copyText'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { ChangelogEntry } from '@/lib/parseChangelog'
 import styles from './UpdateNotification.module.css'
 
 function ChangelogDisplay({ changelog }: { changelog: ChangelogEntry[] }) {
+  const { t } = useI18n()
   const [expandedVersions, setExpandedVersions] = useState<Set<string>>(
     new Set(changelog.length > 0 ? [changelog[0].version] : [])
   )
@@ -26,7 +28,7 @@ function ChangelogDisplay({ changelog }: { changelog: ChangelogEntry[] }) {
 
   return (
     <div className={styles.changelog}>
-      <h3 className={styles.changelogTitle}>What&apos;s New</h3>
+      <h3 className={styles.changelogTitle}>{t('layout.update.whatsNew')}</h3>
       <div className={styles.changelogList}>
         {changelog.map(entry => {
           const isExpanded = expandedVersions.has(entry.version)
@@ -64,6 +66,7 @@ function ChangelogDisplay({ changelog }: { changelog: ChangelogEntry[] }) {
 }
 
 function CopyCommand({ command }: { command: string }) {
+  const { t } = useI18n()
   const [copied, setCopied] = useState(false)
 
   const handleCopy = useCallback(() => {
@@ -80,7 +83,7 @@ function CopyCommand({ command }: { command: string }) {
         type="button"
         className={styles.copyButton}
         onClick={handleCopy}
-        title="Copy command"
+        title={t('layout.update.copyCommand')}
       >
         {copied ? <Check size={14} /> : <Copy size={14} />}
       </button>
@@ -89,6 +92,7 @@ function CopyCommand({ command }: { command: string }) {
 }
 
 export function UpdateNotification() {
+  const { t } = useI18n()
   const {
     currentVersion,
     latestVersion,
@@ -106,7 +110,7 @@ export function UpdateNotification() {
     <Modal
       isOpen
       onClose={dismissUpdate}
-      title="Update Available"
+      title={t('layout.update.available')}
       size="large"
       footer={
         <div className={styles.footer}>
@@ -117,10 +121,10 @@ export function UpdateNotification() {
             className={styles.releasesLink}
           >
             <ExternalLink size={14} />
-            Changelog
+            {t('layout.update.changelog')}
           </a>
           <button type="button" className={styles.laterButton} onClick={dismissUpdate}>
-            Later
+            {t('layout.update.later')}
           </button>
         </div>
       }
@@ -130,8 +134,7 @@ export function UpdateNotification() {
           <Download size={20} className={styles.downloadIcon} />
           <div>
             <p className={styles.versionText}>
-              RedAmon <strong>v{latestVersion}</strong> is available.
-              You are running <strong>v{currentVersion}</strong>.
+              {t('layout.update.versionAvailable').replace('{latest}', latestVersion).replace('{current}', currentVersion)}
             </p>
           </div>
         </div>
@@ -139,7 +142,7 @@ export function UpdateNotification() {
         <ChangelogDisplay changelog={changelog} />
 
         <div className={styles.updateSection}>
-          <p className={styles.updateLabel}>Run this command in your terminal to update:</p>
+          <p className={styles.updateLabel}>{t('layout.update.runUpdateCommand')}</p>
           <CopyCommand command="./redamon.sh update" />
         </div>
       </div>
