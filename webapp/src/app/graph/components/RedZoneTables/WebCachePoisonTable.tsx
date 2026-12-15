@@ -23,6 +23,7 @@ import {
   filterRowsByText,
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface WcpRow {
   nodeId: string | null
@@ -75,6 +76,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const WebCachePoisonTable = memo(function WebCachePoisonTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<WcpRow>('webCachePoison', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -107,11 +109,11 @@ export const WebCachePoisonTable = memo(function WebCachePoisonTable({ projectId
 
   return (
     <RedZoneTableShell
-      title="Web Cache Poisoning"
+      title={t('graph.redZone.webCachePoison.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search endpoint, header, impact, tier..."
+      searchPlaceholder={t('graph.redZone.webCachePoison.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -119,21 +121,21 @@ export const WebCachePoisonTable = memo(function WebCachePoisonTable({ projectId
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No web cache poisoning findings yet. Enable Web Cache Poisoning in project settings and run a scan."
+      emptyLabel={t('graph.redZone.webCachePoison.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Endpoint</th>
-            <th>Unkeyed input</th>
-            <th>Impact</th>
-            <th>Sev</th>
-            <th>CVSS</th>
-            <th>Tier</th>
-            <th>Mode</th>
-            <th>Conf</th>
-            <th>PoC</th>
+            <th>{t('graph.redZone.webCachePoison.header1')}</th>
+            <th>{t('graph.redZone.webCachePoison.header2')}</th>
+            <th>{t('graph.redZone.webCachePoison.header3')}</th>
+            <th>{t('graph.redZone.webCachePoison.header4')}</th>
+            <th>{t('graph.redZone.webCachePoison.header5')}</th>
+            <th>{t('graph.redZone.webCachePoison.header6')}</th>
+            <th>{t('graph.redZone.webCachePoison.header7')}</th>
+            <th>{t('graph.redZone.webCachePoison.header8')}</th>
+            <th>{t('graph.redZone.webCachePoison.header9')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
