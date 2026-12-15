@@ -14,7 +14,7 @@ export default function ProjectActivityPage() {
   return (
     <main className={styles.page}>
       <Link className={styles.back} href={`/projects/${encodeURIComponent(projectId)}/settings`}>
-        <ArrowLeft size={14} aria-hidden="true" />Project settings
+        <ArrowLeft size={14} aria-hidden="true" />{t('projects.projectSettings')}
       </Link>
       <ActivityFeed projectId={projectId} />
     </main>
