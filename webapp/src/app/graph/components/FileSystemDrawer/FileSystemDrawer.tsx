@@ -114,10 +114,10 @@ const MIN_WIDTH_PX = 320
 const MAX_WIDTH_PX = 1200
 
 /** The API's message, plus the running job when a busy answer names it. */
-function busyAwareMessage(err: unknown, fallback: string): string {
+function busyAwareMessage(err: unknown, fallback: string, t: (key: any) => string): string {
   const message = errorMessage(err, fallback)
   const jobId = err instanceof ApiError && err.code === 'busy' && typeof err.body?.jobId === 'string' ? err.body.jobId : ''
-  return jobId ? `${message} Running job ${jobId.slice(0, 8)}, listed in the Jobs tab.` : message
+  return jobId ? t('graph.fs.runningJob').replace('{message}', message).replace('{job}', jobId.slice(0, 8)) : message
 }
 
 function isProtectedPath(path: string): boolean {
@@ -355,7 +355,7 @@ export function FileSystemDrawer({
     } catch (e) {
       if (!lands()) return
       if (!silent) {
-        setEntriesError(errorMessage(e, 'Failed to load'))
+        setEntriesError(errorMessage(e, t('graph.fs.failedToLoad')))
         setEntries([])
         setListingTotal(null)
       }
@@ -478,7 +478,7 @@ export function FileSystemDrawer({
       setRenamingPath(null)
       fetchEntries(currentPath)
     } catch (e) {
-      alertError(busyAwareMessage(e, 'rename failed'), 'Rename failed')
+      alertError(busyAwareMessage(e, t('graph.fs.renameFailed'), t), t('graph.fs.renameFailedTitle'))
     }
   }, [projectId, renameValue, currentPath, fetchEntries, alertError])
 
@@ -495,7 +495,7 @@ export function FileSystemDrawer({
       await fetchJson(url, { method: 'DELETE' }, 'delete failed')
       fetchEntries(currentPath)
     } catch (e) {
-      alertError(busyAwareMessage(e, 'delete failed'), 'Delete failed')
+      alertError(busyAwareMessage(e, t('graph.fs.deleteFailed'), t), t('graph.fs.deleteFailedTitle'))
     } finally {
       setDeletePending(null)
     }
@@ -514,7 +514,7 @@ export function FileSystemDrawer({
       return
     }
     if (name.includes('/') || name.includes('\\') || name === '.' || name === '..') {
-      alertWarning('Folder name cannot contain / \\ or be . / ..', 'Invalid folder name')
+      alertWarning(t('graph.fs.invalidFolderName'), t('graph.fs.invalidFolderNameTitle'))
       return
     }
     const fullPath = currentPath === '.' || currentPath === '' ? name : `${currentPath}/${name}`
@@ -527,7 +527,7 @@ export function FileSystemDrawer({
       setMkdirInput(null)
       fetchEntries(currentPath)
     } catch (e) {
-      alertError(busyAwareMessage(e, 'mkdir failed'), 'Create folder failed')
+      alertError(busyAwareMessage(e, t('graph.fs.createFolderFailed'), t), t('graph.fs.createFolderFailedTitle'))
     }
   }, [mkdirInput, projectId, currentPath, fetchEntries, alertWarning, alertError])
 
@@ -555,7 +555,7 @@ export function FileSystemDrawer({
       if (!resp.ok) throw await readApiError(resp, 'upload failed')
       fetchEntries(currentPath)
     } catch (e) {
-      alertError(busyAwareMessage(e, 'upload failed'), 'Upload failed')
+      alertError(busyAwareMessage(e, t('graph.fs.uploadFailed'), t), t('graph.fs.uploadFailedTitle'))
     } finally {
       setUploadingCount((n) => Math.max(0, n - 1))
     }
@@ -580,7 +580,7 @@ export function FileSystemDrawer({
         const { blob } = buildTarBlob(folder.entries)
         addUpload({ projectId, kind: 'folder', name: folder.name, destDir, blob, entries: folder.entries.length })
       } catch (e) {
-        alertError(errorMessage(e, 'Could not pack the folder'), 'Upload failed')
+        alertError(errorMessage(e, t('graph.fs.couldNotPackFolder')), 'Upload failed')
       }
     }
     for (const file of picked.files) {
@@ -635,7 +635,7 @@ export function FileSystemDrawer({
 
   const handleCancelTransfer = useCallback((t: Transfer) => {
     transfers.cancel(t.id).catch((e) => {
-      alertError(errorMessage(e, 'Could not cancel the transfer'), 'Cancel failed')
+      alertError(errorMessage(e, t('graph.fs.couldNotCancelTransfer')), t('graph.fs.cancelFailedTitle'))
     })
   }, [transfers, alertError])
 
@@ -668,7 +668,7 @@ export function FileSystemDrawer({
       }, 'Could not start the re-sync')
       followImport(started)
     } catch (e) {
-      alertError(busyAwareMessage(e, 'Could not start the re-sync'), 'Re-sync failed')
+      alertError(busyAwareMessage(e, t('graph.fs.couldNotStartResync'), t), t('graph.fs.resyncFailedTitle'))
     }
   }, [projectId, dangerConfirm, alertError, followImport])
 
@@ -720,7 +720,7 @@ export function FileSystemDrawer({
     const snapshot = snapshotDrop(ev.dataTransfer)
     walkEntries(snapshot).then(
       (picked) => startUploads(picked, destDir),
-      (e) => alertError(errorMessage(e, 'Could not read the dropped items'), 'Upload failed'),
+      (e) => alertError(errorMessage(e, t('graph.fs.couldNotReadDroppedItems')), 'Upload failed'),
     )
   }, [startUploads, alertError, writeRefusal])
 
@@ -769,7 +769,7 @@ export function FileSystemDrawer({
         size: data.size,
       })
     } catch (e) {
-      if (lands()) setPreviewError(errorMessage(e, 'preview failed'))
+      if (lands()) setPreviewError(errorMessage(e, t('graph.fs.previewFailed')))
     } finally {
       if (previewRequest.current === request) {
         previewRequest.current = null
@@ -801,7 +801,7 @@ export function FileSystemDrawer({
       const props = await fetchJson<NonNullable<typeof propertiesFor>>(url, { cache: 'no-store', signal: request.signal }, 'fetch failed')
       if (lands()) setPropertiesFor(props)
     } catch (e) {
-      if (lands()) setPropertiesError(errorMessage(e, 'fetch failed'))
+      if (lands()) setPropertiesError(errorMessage(e, t('graph.fs.fetchFailed')))
     } finally {
       if (propertiesRequest.current === request) {
         propertiesRequest.current = null
@@ -853,7 +853,7 @@ export function FileSystemDrawer({
     const allSelected = entries.filter(e => selectedPaths.has(e.path))
     const deletable = allSelected.filter(e => !isProtectedPath(e.path))
     if (deletable.length === 0) {
-      alertWarning('All selected entries are protected default folders; nothing to delete.', 'Nothing to delete')
+      alertWarning(t('graph.fs.allSelectedProtected'), t('graph.fs.nothingToDelete'))
       return
     }
     setBulkDeletePending(deletable)
@@ -867,7 +867,7 @@ export function FileSystemDrawer({
         const url = `/api/agent/workspace/delete?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(e.path)}&recursive=${e.isDir}`
         await fetchJson(url, { method: 'DELETE' }, 'delete failed')
       } catch (err) {
-        failures.push(`${e.path}: ${busyAwareMessage(err, 'delete failed')}`)
+        failures.push(`${e.path}: ${busyAwareMessage(err, t('graph.fs.deleteFailed'), t)}`)
       }
     }
     setBulkActionLoading(false)
@@ -878,8 +878,8 @@ export function FileSystemDrawer({
       const shown = failures.slice(0, BULK_FAILURES_SHOWN)
       const more = failures.length - shown.length
       alertError(
-        `${failures.length} entries failed to delete:\n${shown.join('\n')}${more > 0 ? `\n…and ${more} more` : ''}`,
-        'Bulk delete',
+        t('graph.fs.bulkDeleteFailures').replace('{count}', String(failures.length)).replace('{details}', shown.join('\n')).replace('{more}', more > 0 ? t('graph.fs.andMore').replace('{count}', String(more)) : ''),
+        t('graph.fs.bulkDeleteTitle'),
       )
     }
   }, [projectId, currentPath, fetchEntries, alertError])
@@ -914,7 +914,7 @@ export function FileSystemDrawer({
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
     } catch (e) {
-      alertError(toApiError(e, 'Could not build the archive').message, 'Bulk download failed')
+      alertError(toApiError(e, t('graph.fs.couldNotBuildArchive')).message, t('graph.fs.bulkDownloadFailed'))
     } finally {
       setBulkActionLoading(false)
     }
@@ -966,7 +966,7 @@ export function FileSystemDrawer({
       setCurrentPath('.')
       fetchEntries('.')
     } catch (e) {
-      alertError(errorMessage(e, 'reset failed'), 'Clean all failed')
+      alertError(errorMessage(e, t('graph.fs.resetFailed')), t('graph.fs.cleanAllFailedTitle'))
     }
   }, [projectId, fetchEntries, dangerConfirm, alertError])
 
@@ -981,7 +981,7 @@ export function FileSystemDrawer({
       await fetchJson(url, { method: 'POST' }, 'cancel failed')
       fetchJobs()
     } catch (e) {
-      alertError(errorMessage(e, 'cancel failed'), 'Cancel failed')
+      alertError(errorMessage(e, t('graph.fs.cancelFailed')), 'Cancel failed')
     }
   }, [projectId, fetchJobs, dangerConfirm, alertError])
 
