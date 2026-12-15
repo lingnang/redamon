@@ -410,7 +410,7 @@ function ResultSection({ row }: { row: TriageFinding }) {
     <Section title={t('triage.detail.result')}>
       <div className={styles.resultLine}>
         <span className={styles.score}>{typeof score === 'number' ? score.toFixed(1) : '-'}</span>
-        <span className={`${styles.tierChip} ${styles[`tier${tier}`] ?? ''}`}>{TIER_LABELS[tier]}</span>
+        <span className={`${styles.tierChip} ${styles[`tier${tier}`] ?? ''}`}>{tierLabel(tier, t)}</span>
         <span className={styles.muted}>{row.triage_state || 'open'}</span>
       </div>
       {disposition}
@@ -957,7 +957,7 @@ function GroupSection({ members, selfId }: { members: GroupMember[]; selfId: str
                 <span className={styles.muted}>
                   {[m.host, m.state !== 'open' ? m.state : '',
                     typeof m.score === 'number' ? m.score.toFixed(1) : '',
-                    tier ? TIER_LABELS[tier] : ''].filter(Boolean).join(' · ')}
+                    tier ? tierLabel(tier, t) : ''].filter(Boolean).join(' · ')}
                   {m.id === selfId ? ' · this finding' : ''}
                 </span>
               </li>
