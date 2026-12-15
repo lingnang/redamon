@@ -1,21 +1,16 @@
 'use client'
 
-import React from 'react'
+import { use } from 'react'
 import { ExternalLink } from 'lucide-react'
-import { safeExternalUrl } from '@/lib/plugins/externalLink'
 import { useI18n } from '@/i18n/I18nProvider'
+import { safeExternalUrl } from '@/lib/plugins/externalLink'
 import styles from './page.module.css'
 
 export default function ExternalLinkPage({ searchParams }: { searchParams: Promise<{ url?: string | string[] }> }) {
   const { t } = useI18n()
-  const [url, setUrl] = React.useState<string | null>(null)
-  React.useEffect(() => {
-    let active = true
-    searchParams.then(({ url: raw }) => {
-      if (active) setUrl(typeof raw === 'string' ? safeExternalUrl(raw) : null)
-    })
-    return () => { active = false }
-  }, [searchParams])
+  const { url: raw } = use(searchParams)
+  const url = typeof raw === 'string' ? safeExternalUrl(raw) : null
+
   return (
     <main className={styles.page}>
       <div className={styles.card}>
