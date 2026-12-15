@@ -183,6 +183,7 @@ export function OverrideReviewModal({
 }
 
 function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; setTab: (n: number) => void }) {
+  const { t } = useI18n()
   const flagged = model.parts.flatMap((p) => p.riskFlags.map((r) => ({ partId: p.partId, ...r })))
   const part: ReviewPart | undefined = model.parts[tab]
   return (
