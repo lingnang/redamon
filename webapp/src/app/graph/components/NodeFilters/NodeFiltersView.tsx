@@ -347,7 +347,7 @@ export function NodeFiltersView({
             disabled={!nf.dirty || nf.saving || run.running || nf.errors.length > 0}
             title={nf.errors.length ? t('graph.nodeFilters.fixMarkedRulesFirst') : undefined}
           >
-            {nf.saving && <Loader2 size={12} className={styles.spin} />} Save
+            {nf.saving && <Loader2 size={12} className={styles.spin} />} {t('graph.nodeFilters.save')}
           </button>
           <button
             type="button"
@@ -355,7 +355,7 @@ export function NodeFiltersView({
             onClick={() => setApplyOpen(true)}
             disabled={run.running || nf.saving || nf.errors.length > 0}
           >
-            Apply…
+            {t('graph.nodeFilters.applyEllipsis')}
           </button>
           <WikiInfoButton target="NodeFilters" />
         </div>
