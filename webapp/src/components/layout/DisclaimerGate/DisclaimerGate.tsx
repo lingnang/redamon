@@ -26,38 +26,7 @@ interface StoredAcceptance {
   acceptedAt: string
 }
 
-const CHECKBOXES = [
-  {
-    id: 'authorization',
-    label:
-      'I confirm I have explicit written authorization to test target systems and understand unauthorized access is illegal under CFAA, Computer Misuse Act, and equivalent laws.',
-  },
-  {
-    id: 'liability',
-    label:
-      'I acknowledge this software is provided "AS IS" with no warranty. Authors and contributors bear no liability for any damages, data loss, or legal consequences.',
-  },
-  {
-    id: 'data-privacy',
-    label:
-      'I understand that reconnaissance data, credentials, and vulnerability details are transmitted to external LLM providers (OpenAI, Anthropic, etc.) and third-party services with no privacy guarantee.',
-  },
-  {
-    id: 'data-persistence',
-    label:
-      'I understand all data is stored indefinitely in Neo4j/PostgreSQL with no automatic deletion. I am responsible for cleanup after engagements.',
-  },
-  {
-    id: 'ai-agent',
-    label:
-      'I understand the AI agent operates autonomously and may take unexpected actions including scope drift, service degradation, or unintended exploitation. Approval gates are best-effort safeguards.',
-  },
-  {
-    id: 'third-party',
-    label:
-      'I understand I must comply with licenses of all bundled tools (AGPL-3.0, GPL, MIT, etc.) and applicable regulations including export controls.',
-  },
-] as const
+const CHECKBOXES = ['authorization', 'liability', 'data-privacy', 'data-persistence', 'ai-agent', 'third-party'] as const
 
 export function DisclaimerGate({ children }: DisclaimerGateProps) {
   const { t } = useI18n()
@@ -296,14 +265,14 @@ export function DisclaimerGate({ children }: DisclaimerGateProps) {
 
           <div className={styles.checkboxList}>
             {CHECKBOXES.map((item, index) => (
-              <label key={item.id} className={styles.checkboxRow}>
+              <label key={item} className={styles.checkboxRow}>
                 <input
                   type="checkbox"
                   checked={checked[index]}
                   onChange={() => handleToggle(index)}
                   className={styles.checkbox}
                 />
-                <span className={styles.checkboxLabel}>{t(`disclaimer.checkbox.${item.id}` as any)}</span>
+                <span className={styles.checkboxLabel}>{t(`disclaimer.checkbox.${item}` as any)}</span>
               </label>
             ))}
           </div>
