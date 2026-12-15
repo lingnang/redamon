@@ -108,7 +108,7 @@ export function InviteUserModal({ isOpen, onClose, onInvited, selfId }: ModalPro
       setResult({ link: answer.link, expiresAt: answer.expiresAt, localhostWarning: answer.localhostWarning })
       onInvited()
     } catch (err) {
-      setError(toApiError(err, 'Could not invite the user').message)
+      setError(toApiError(err, t('admin.couldNotInviteUser')).message)
     } finally {
       setBusy(false)
     }
@@ -195,7 +195,7 @@ export function InviteRowActions({ user, buttonClassName, dangerClassName, onCha
     try {
       setResent(await post<InviteLink>('resend', t('admin.couldNotResendInvite')))
     } catch (err) {
-      void alerts?.alertError(toApiError(err, 'Could not resend the invite').message, user.name)
+      void alerts?.alertError(toApiError(err, t('admin.couldNotResendInvite')).message, user.name)
     } finally {
       setBusy(false)
     }
@@ -212,7 +212,7 @@ export function InviteRowActions({ user, buttonClassName, dangerClassName, onCha
     try {
       await post('cancel', t('admin.couldNotCancelInvite'))
     } catch (err) {
-      void alerts?.alertError(toApiError(err, 'Could not cancel the invite').message, user.name)
+      void alerts?.alertError(toApiError(err, t('admin.couldNotCancelInvite')).message, user.name)
     } finally {
       setBusy(false)
       onChanged()
