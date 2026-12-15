@@ -27,18 +27,18 @@ const DETAILS_SHOWN = 5
  * proxy's page instead of ours, the operation may still finish (reconcile reclaims its
  * lease), and one that says `committed` took effect.
  */
-export function operationFailure(err: PluginApiError): { title: string; message: string } {
+export function operationFailure(err: PluginApiError, t: (key: any) => string): { title: string; message: string } {
   const details = err.details?.length ? `\n${err.details.slice(0, DETAILS_SHOWN).map((d) => `• ${d}`).join('\n')}` : ''
-  if (err.body?.committed === true) return { title: 'The plugin operation took effect, with an error', message: err.message }
+  if (err.body?.committed === true) return { title: t('plugins.operationTookEffect'), message: err.message }
   const unread = err.status === 0 || err.code === 'non_json_response' || err.code === 'empty_response'
   if (unread && err.status !== 413) {
     return {
-      title: 'The outcome of the plugin operation is unknown',
-      message: `${err.message}\nIt may still be running; the page refreshes to show its state.`,
+      title: t('plugins.operationOutcomeUnknown'),
+      message: `${err.message}\n${t('plugins.operationMayStillRun')}`,
     }
   }
-  if (err.status >= 500) return { title: 'The plugin operation failed', message: `${err.message}${details}` }
-  return { title: 'The plugin operation was refused', message: `${err.message}${details}` }
+  if (err.status >= 500) return { title: t('plugins.operationFailed'), message: `${err.message}${details}` }
+  return { title: t('plugins.operationRefused'), message: `${err.message}${details}` }
 }
 
 type Dialog =
@@ -66,7 +66,7 @@ export function PluginsPageClient() {
         setDialog({ ...dialog, restoreCount: Number(err.details?.[0] ?? 1) })
         return null
       }
-      const { title, message } = operationFailure(err)
+      const { title, message } = operationFailure(err, t)
       await alertError(message, title)
       return null
     }
@@ -83,8 +83,8 @@ export function PluginsPageClient() {
     else if (a === 'disable') {
       const ok = await confirm(
         `${entry.displayName} stops for every user: its actions and screens disappear and its approved skill versions stop applying from the next message. Its code and data stay, so enabling it again restores everything. Skills that people saved from its proposals as their own stay and keep working, unless the catalog revokes the version that made them.`,
-        `Disable ${entry.displayName}?`,
-        { confirmLabel: 'Disable' },
+        t('plugins.disableConfirmTitle').replace('{name}', entry.displayName),
+        { confirmLabel: t('plugins.disable') },
       )
       if (ok) await run(`${base}/disable`)
     }
@@ -93,8 +93,8 @@ export function PluginsPageClient() {
   const onRollback = async (pluginId: string, toVersion: string) => {
     const ok = await confirm(
       `Version ${toVersion} becomes active again for every user. If the newer version moved the data, its down migration takes it back first; nothing changes if any of it fails.`,
-      `Roll back to ${toVersion}?`,
-      { confirmLabel: 'Roll back' },
+      t('plugins.rollbackConfirmTitle').replace('{version}', toVersion),
+      { confirmLabel: t('plugins.rollback') },
     )
     if (ok) await run(`/api/plugins/${pluginId}/rollback`, { toVersion })
   }
