@@ -171,10 +171,15 @@ export function formatRelative(iso: string | null | undefined, now = Date.now(),
   return fmt(abs / 86_400_000, 'day', 'd')
 }
 
-export function formatDuration(ms: number): string {
+export function formatDuration(ms: number, locale = 'en'): string {
+  if (locale !== 'en') {
+    if (ms < 1000) return `${ms} 毫秒`
+    const seconds = ms / 1000
+    return seconds < 60 ? `${DEC.format(seconds)} 秒` : `${Math.floor(seconds / 60)} 分 ${Math.round(seconds % 60)} 秒`
+  }
   if (ms < 1000) return `${ms} ms`
-  const s = ms / 1000
-  return s < 60 ? `${DEC.format(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`
+  const seconds = ms / 1000
+  return seconds < 60 ? `${DEC.format(seconds)} s` : `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`
 }
 
 export function keyRoleText(r: Pick<KeyResult, 'keyRole' | 'keyIndex'>, t?: Translate): string {
