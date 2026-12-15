@@ -221,15 +221,15 @@ function TrafficBody() {
           <TrafficCaptureStatus key={statusRead} projectId={projectId} projectName={currentProject?.name} />
         )}
         <span className={styles.count}>{total.toLocaleString()} {t('traffic.transactions')}</span>
-        <a className={styles.pageBtn} href={exportUrl('csv')}>Export CSV</a>
-        <a className={styles.pageBtn} href={exportUrl('json')}>Export JSON</a>
+        <a className={styles.pageBtn} href={exportUrl('csv')}>{t('traffic.exportCsv')}</a>
+        <a className={styles.pageBtn} href={exportUrl('json')}>{t('traffic.exportJson')}</a>
         {selected.size > 0 && (
           <button className={styles.clearBtn} onClick={handleDeleteSelected} disabled={!!deleteRefusal}
             title={deleteRefusal ?? undefined}>Delete selected ({selected.size})</button>
         )}
         {total > 0 && (
           <button className={styles.clearBtn} onClick={handleDeleteAllMatching} disabled={!!deleteRefusal}
-            title={deleteRefusal ?? undefined}>Delete all matching</button>
+            title={deleteRefusal ?? undefined}>{t('traffic.deleteAllMatching')}</button>
         )}
         {canManageCapture && (
           <button className={styles.settingsBtn} onClick={() => setSettingsOpen(true)} title={t('traffic.globalSettings')}>
@@ -342,7 +342,7 @@ function TrafficBody() {
         )}
         {facets.isError && (
           <span className={styles.facetsError} role="status">
-            {t('traffic.filterOptionsUnavailable)} {errorMessage(facets.error, t('traffic.loadFacetsFailed'))}
+            {t('traffic.filterOptionsUnavailable')} {errorMessage(facets.error, t('traffic.loadFacetsFailed'))}
           </span>
         )}
       </div>
@@ -384,7 +384,7 @@ function TrafficBody() {
                 <td>{fmtTime(r.startedAt)}</td>
                 <td>
                   <span className={`${styles.badge} ${r.source === 'recon' ? styles.badgeRecon : r.source === 'operator' ? styles.badgeOperator : styles.badgeAgent}`}>
-                    {r.source}
+                    {r.source === 'recon' ? t('traffic.recon') : r.source === 'operator' ? t('traffic.operator') : t('traffic.agent')}
                   </span>
                 </td>
                 <td>{r.tool || '-'}</td>
@@ -414,7 +414,7 @@ function TrafficBody() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className={`${styles.flag} ${styles.flagWarn}`}
-                          title={`Supply-chain incident ${r.iocIncidentId} (supplychainattack.org)`}
+                          title={`${t('traffic.supplyChainIncident')} ${r.iocIncidentId} (supplychainattack.org)`}
                           onClick={e => e.stopPropagation()}
                         >
                           ioc
@@ -422,7 +422,7 @@ function TrafficBody() {
                       ) : (
                         <span
                           className={`${styles.flag} ${styles.flagWarn}`}
-                          title={`Supply-chain incident ${r.iocIncidentId}`}
+                          title={`${t('traffic.supplyChainIncident')} ${r.iocIncidentId}`}
                         >
                           ioc
                         </span>
