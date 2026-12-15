@@ -853,7 +853,7 @@ export function ProjectForm({
       if (loaded) setBaseline(loaded)
       setIsLoadingDefaults(false)
     })
-  }, [mode, initialData, userId, setBaseline])
+  }, [mode, initialData, userId, setBaseline, tr])
 
   // Provider gate: block creating a project when no LLM provider is configured.
   // A list that failed to load is not an empty one: it never shows the gate.
@@ -881,7 +881,7 @@ export function ProjectForm({
         setProviderChecked(true)
         toastRef.current.warning(errorMessage(err, tr('projects.llmProvidersCheckFailed')))
       })
-  }, [mode, userId, queryClient])
+  }, [mode, userId, queryClient, tr])
 
   // Log drawers pin to the body wrapper, which moves as the form scrolls.
   useDrawerOffsets(bodyRef, { trackScroll: true })
@@ -1087,7 +1087,7 @@ export function ProjectForm({
           .catch(() => ({})),
       ])
     } catch (err) {
-      toast.error(`Failed to load preset "${presetName}": ${errorMessage(err, 'Failed to fetch preset')}`)
+      toast.error(tr('projects.presetLoadFailed').replace('{name}', presetName).replace('{error}', errorMessage(err, tr('projects.presetFetchFailed'))))
       return
     }
 
@@ -1438,7 +1438,7 @@ export function ProjectForm({
       }
       const data: PartialReconState = await response.json()
       setPartialReconToolId(null)
-      toast.success('Partial recon started')
+      toast.success(tr('projects.partialReconStarted'))
       showStartedPartialRun(data)
       // List the run now, which also polls at the running pace, not the idle one.
       void refetchPartialReconStatuses()
@@ -1447,7 +1447,7 @@ export function ProjectForm({
     } finally {
       setIsPartialReconStarting(false)
     }
-  }, [projectId, toast, handlePartialStartFailure, showStartedPartialRun, refetchPartialReconStatuses])
+  }, [projectId, toast, handlePartialStartFailure, showStartedPartialRun, refetchPartialReconStatuses, tr])
 
   // A refused or unanswered stop leaves the run going, so it is said, and the
   // logs drawer stays open on it.
@@ -1460,7 +1460,7 @@ export function ProjectForm({
       toast.error(errorMessage(err, tr('projects.partialReconStopFailed')))
       return false
     }
-  }, [projectId, toast])
+  }, [projectId, toast, tr])
 
   // Starts from Other Scans: a refused start gets the same modal as on the
   // graph page (queue offer for a temporary refusal), never a silent no-op.
@@ -1502,7 +1502,7 @@ export function ProjectForm({
     } finally {
       setIsExporting(false)
     }
-  }, [projectId, alertError])
+  }, [projectId, alertError, tr])
 
   // Determine if form can be submitted
   // Record + scan all is saved only once confirmed (04_ui_spec.md §8). The
