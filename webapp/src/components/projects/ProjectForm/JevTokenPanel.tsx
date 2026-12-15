@@ -7,6 +7,7 @@ import { SiTypeSafe } from '@/components/icons/ProviderBrandIcons'
 import { JEV_MODEL, JEV_OPENROUTER_MODEL } from '@/lib/llmProviderKinds'
 import { notifyJevProviderChanged, useJevProvider, type JevProviderRow } from '@/hooks/useHasJevProvider'
 import styles from './AiPipelinePanel.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const SETTINGS_URL = '/settings?tab=providers'
 
@@ -16,10 +17,10 @@ function label(provider: JevProviderRow): string {
   return `${provider.name || backend} · ${backend} · ${model}`
 }
 
-function problemText(missing: boolean, selectedProviderId: string | null): string {
-  if (missing) return 'The selected Jev configuration was deleted or is unavailable.'
-  if (selectedProviderId) return 'The selected Jev configuration has no saved credential.'
-  return 'No Jev provider is selected for this project.'
+function problemText(missing: boolean, selectedProviderId: string | null, t: ReturnType<typeof useI18n>['t']): string {
+  if (missing) return t('projects.jev.configurationUnavailable')
+  if (selectedProviderId) return t('projects.jev.configurationNoCredential')
+  return t('projects.jev.noProviderSelected')
 }
 
 /**
@@ -34,6 +35,7 @@ export function JevTokenPanel({ userId, onSelect }: {
   userId: string | null
   onSelect: (providerId: string | null) => void
 }) {
+  const { t } = useI18n()
   const {
     status, lookupStatus, provider, providers, selectedProviderId, ownerUserId, error, refresh, selectionRefusal,
   } = useJevProvider()
@@ -46,25 +48,24 @@ export function JevTokenPanel({ userId, onSelect }: {
     <div className={styles.tokenPanel} data-testid="jev-token-panel">
       <div className={styles.tokenHead}>
         <span className={styles.tokenIcon} aria-hidden="true"><SiTypeSafe size={16} /></span>
-        <label className={styles.tokenTitle} htmlFor={selectId}>Jev provider</label>
-        {status === 'yes' && <span className={`${styles.chip} ${styles.chipOk}`}>Selected</span>}
-        {status === 'no' && <span className={styles.chip}>{missing ? 'Unavailable' : 'Not selected'}</span>}
+        <label className={styles.tokenTitle} htmlFor={selectId}>{t('projects.jev.provider')}</label>
+        {status === 'yes' && <span className={`${styles.chip} ${styles.chipOk}`}>{t('projects.jev.selected')}</span>}
+        {status === 'no' && <span className={styles.chip}>{missing ? t('projects.jev.unavailable') : t('projects.jev.notSelected')}</span>}
       </div>
 
       {lookupStatus === 'loading' && (
         <div className={styles.tokenNote}>
-          <Loader2 size={12} className={styles.spin} /> Loading the project owner&apos;s Jev configurations…
+          <Loader2 size={12} className={styles.spin} /> {t('projects.jev.loadingOwnerConfigurations')}
         </div>
       )}
       {lookupStatus === 'limited' && (
         <div className={styles.tokenNote} role="alert">
-          <AlertTriangle size={12} /> The project owner&apos;s Jev configurations are unavailable in this view.
-          No account configuration will be selected automatically.
+          <AlertTriangle size={12} /> {t('projects.jev.ownerConfigurationsUnavailable')}
         </div>
       )}
       {lookupStatus === 'error' && (
         <div className={styles.tokenNote} role="alert">
-          <AlertTriangle size={12} /> Couldn&apos;t load the project owner&apos;s Jev configurations. {error}
+          <AlertTriangle size={12} /> {t('projects.jev.ownerConfigurationsLoadFailed')} {error}
           <button type="button" className={styles.linkButton} onClick={refresh}>
             <RefreshCw size={11} /> Retry
           </button>
@@ -81,9 +82,9 @@ export function JevTokenPanel({ userId, onSelect }: {
             disabled={selectionRefusal !== null}
             title={selectionRefusal ?? undefined}
           >
-            <option value="">Not configured — deterministic fallback</option>
+            <option value="">{t('projects.jev.notConfiguredFallback')}</option>
             {missing && (
-              <option value={selectedProviderId!} disabled>Selected configuration unavailable</option>
+              <option value={selectedProviderId!} disabled>{t('projects.jev.selectedConfigurationUnavailable')}</option>
             )}
             {providers.map(row => (
               <option key={row.id} value={row.id} disabled={!row.apiKey?.trim()}>{label(row)}</option>
@@ -91,19 +92,17 @@ export function JevTokenPanel({ userId, onSelect }: {
           </select>
           {status === 'no' && (
             <p className={styles.tokenIntro} role="alert">
-              {problemText(missing, selectedProviderId)}
-              {' '}Jev hooks use deterministic fallbacks; scan start is not blocked. Select a configuration
-              explicitly, including for existing projects.
+              {problemText(missing, selectedProviderId, t)}
+              {' '}{t('projects.jev.fallbackHint')}
             </p>
           )}
           {provider && (
             <p className={styles.tokenIntro} data-testid="jev-provider-selected">
-              {label(provider)}. Shared by every Jev hook in this project. Saved credentials do not confirm
-              live model access; failed calls use deterministic fallbacks.
+              {label(provider)}{`. ${t('projects.jev.sharedProviderHint')}`}
             </p>
           )}
           {providers.length === 0 && (
-            <p className={styles.tokenIntro}>The project owner has no Jev configurations.</p>
+            <p className={styles.tokenIntro}>{t('projects.jev.ownerHasNoConfigurations')}</p>
           )}
         </>
       )}
@@ -118,10 +117,10 @@ export function JevTokenPanel({ userId, onSelect }: {
         <>
           <div className={styles.tokenNote}>
             <button type="button" className={styles.linkButton} onClick={() => setAdding(value => !value)}>
-              {adding ? 'Close add form' : 'Add Jev configuration'}
+              {adding ? t('projects.jev.closeAddForm') : t('projects.jev.addConfiguration')}
             </button>
             <a className={styles.manageLink} href={SETTINGS_URL} target="_blank" rel="noopener noreferrer">
-              Manage <ExternalLink size={11} />
+              {t('projects.manage')} <ExternalLink size={11} />
             </a>
           </div>
           {adding && (
