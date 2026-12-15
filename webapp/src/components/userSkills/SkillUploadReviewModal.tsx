@@ -176,7 +176,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     }
     stopRef.current?.abort()
     onClose()
-  }, [uploading, committed, touched, confirm, onClose])
+  }, [uploading, committed, touched, confirm, onClose, t])
 
   const addFiles = useCallback(async (list: File[]) => {
     if (!list.length) return
@@ -184,7 +184,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     // Read from the rows as they are now: the reducer itself runs later, during render.
     if (appendFiles(rowsRef.current, picked, { existingCount, nextKey: () => '' }).cut) setBanner(t('settings.skillUpload.cutBatch'))
     dispatch((all) => appendFiles(all, picked, { existingCount, nextKey }).rows)
-  }, [existingCount, nextKey])
+  }, [existingCount, nextKey, t])
 
   const onDragOver = useCallback((e: DragEvent) => {
     if (!e.dataTransfer.types.includes('Files')) return
@@ -252,7 +252,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
       setGenerating(null)
       void checkNow()
     }
-  }, [targets.length, generating, uploading, ensureFeatureModel, fetchWithFeatureModel, userId, checkNow])
+  }, [targets.length, generating, uploading, ensureFeatureModel, fetchWithFeatureModel, userId, checkNow, t])
 
   const summaryToasts = useCallback((result: UploadResult) => {
     const n = result.created.length
@@ -271,12 +271,12 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
       const local = project.enableLocally(result.created.map((s) => s.id))
       toast.success(local.enabled ? t('settings.skillUpload.uploadedWillEnableOnCreate').replace('{head}', head).replace('{count}', String(local.enabled)) : `${head}.`)
       if (local.leftOff) {
-        toast.warning(`${plural(local.leftOff, 'was', 'were')} left off: a project can use at most ${MAX_ENABLED_USER_SKILLS_PER_PROJECT} of your skills.`)
+        toast.warning(t('settings.skillUpload.leftOffLimit').replace('{count}', String(local.leftOff)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)))
       }
       return
     }
     toast.success(head)
-  }, [single, project, enableInProject, toast])
+  }, [single, project, enableInProject, toast, t])
 
   const upload = useCallback(async () => {
     if (uploadBlocked) return
@@ -399,7 +399,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
           <div className={styles.summaryRow}>
             <span className={styles.summary} data-testid="skill-upload-summary">
               {[
-                plural(summary.total, 'file', 'files'),
+                t('settings.skillUpload.fileCount').replace('{count}', String(summary.total)),
                 t('settings.skillUpload.readyCount').replace('{count}', String(summary.ready)),
                 summary.needName ? t('settings.skillUpload.needNameCount').replace('{count}', String(summary.needName)) : '',
                 summary.noDescription ? t('settings.skillUpload.noDescriptionCount').replace('{count}', String(summary.noDescription)) : '',
