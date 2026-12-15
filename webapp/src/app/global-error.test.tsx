@@ -17,8 +17,8 @@ describe('GlobalError (root error boundary)', () => {
 
   it('renders a friendly message and a retry button instead of a white screen', () => {
     render(<GlobalError error={new Error('boom')} reset={vi.fn()} />)
-    expect(screen.getByText('Something went wrong')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
+    expect(screen.getByText('出现错误')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '重试' })).toBeInTheDocument()
   })
 
   it('does not leak the raw error message into the UI', () => {
