@@ -25,7 +25,7 @@ export function TrafficMindProjectMatrix() {
         if (cancelled) return
         setRows(list.map((p) => ({ id: p.id, name: p.name, captureProxyEnabled: !!p.captureProxyEnabled, updatedAt: p.updatedAt ?? null })))
       })
-      .catch((err) => { if (!cancelled) setLoadError(errorMessage(err, 'Could not load projects')) })
+      .catch((err) => { if (!cancelled) setLoadError(errorMessage(err, t('traffic.couldNotLoadProjects'))) })
     return () => { cancelled = true }
   }, [t])
 
