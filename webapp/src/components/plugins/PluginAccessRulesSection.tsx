@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { errorMessage, fetchJson } from '@/lib/apiError'
 import type { AccessRulesView } from '@/lib/plugins/accessRuleAdmin'
 import styles from './plugins.module.css'
@@ -20,12 +21,13 @@ const sameSets = (a: readonly string[], b: readonly string[]) => [...a].sort().j
  * ticked = everyone holding plugins:use; ticked sets = only their holders, and plugin admins.
  */
 export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccessRulesSectionProps) {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const { confirm } = useAlertModal()
   const url = `/api/plugins/${pluginId}/access-rules`
   const rules = useQuery<AccessRulesView>({
     queryKey: ['plugins', 'access-rules', pluginId],
-    queryFn: () => fetchJson<AccessRulesView>(url, { cache: 'no-store' }, 'The access rules could not be loaded'),
+    queryFn: () => fetchJson<AccessRulesView>(url, { cache: 'no-store' }, t('plugins.accessRulesLoadFailed')),
   })
   const [chosen, setChosen] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
@@ -48,9 +50,9 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
 
   const save = async () => {
     const message = chosen.length === 0
-      ? `Everyone who can use plugins will be able to use ${displayName}.`
-      : `Only holders of the ${chosen.length} chosen set${chosen.length === 1 ? '' : 's'}, and plugin admins, will be able to use ${displayName}. Anyone else loses it at once: an action already running stops at its next call.`
-    if (!(await confirm(message, 'Change who may use this plugin?', { confirmLabel: 'Save' }))) return
+      ? t('plugins.accessRulesOpenConfirm').replace('{name}', displayName)
+      : t('plugins.accessRulesLimitedConfirm').replace('{count}', String(chosen.length)).replace('{name}', displayName)
+    if (!(await confirm(message, t('plugins.accessRulesConfirmTitle'), { confirmLabel: t('plugins.save') }))) return
     setSaving(true)
     setSaveError(null)
     try {
@@ -58,11 +60,11 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ setIds: chosen }),
-      }, 'The access rules could not be saved')
+      }, t('plugins.accessRulesSaveFailed'))
       queryClient.setQueryData<AccessRulesView>(['plugins', 'access-rules', pluginId], (old) => (old ? { ...old, setIds: out.setIds } : old))
       setSaved(true)
     } catch (e) {
-      setSaveError(errorMessage(e, 'The access rules could not be saved'))
+      setSaveError(errorMessage(e, t('plugins.accessRulesSaveFailed')))
     } finally {
       setSaving(false)
     }
@@ -70,11 +72,11 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
 
   return (
     <section data-testid="plugin-access-rules">
-      <h4>Who may use it</h4>
-      {rules.isLoading && <div className="skeleton skeletonCard" aria-label="Loading the access rules" />}
+      <h4>{t('plugins.whoMayUse')}</h4>
+      {rules.isLoading && <div className="skeleton skeletonCard" aria-label={t('plugins.loadingAccessRules')} />}
       {rules.isError && (
         <div className={styles.error} role="alert">
-          {errorMessage(rules.error, 'The access rules could not be loaded')}{' '}
+          {errorMessage(rules.error, t('plugins.accessRulesLoadFailed'))}{' '}
           <button type="button" className="secondaryButton" onClick={() => void rules.refetch()}>
             Retry
           </button>
@@ -84,11 +86,11 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
         <fieldset disabled={saving}>
           <legend className={styles.notice}>
             {stored.length === 0
-              ? 'Everyone who can use plugins can use it. Tick permission sets to limit it to their holders.'
-              : 'Only holders of the ticked sets can use it; plugin admins always can. Untick every set to open it to everyone.'}
+              ? t('plugins.accessRulesOpenHint')
+              : t('plugins.accessRulesLimitedHint')}
           </legend>
-          {[...rules.data.sets.map((s) => ({ id: s.id, label: s.builtin ? `${s.name} (built-in)` : s.name })),
-            ...gone.map((id) => ({ id, label: `${id} (this set no longer exists)` }))].map((s) => (
+          {[...rules.data.sets.map((s) => ({ id: s.id, label: s.builtin ? `${s.name} (${t('plugins.builtIn')})` : s.name })),
+            ...gone.map((id) => ({ id, label: `${id} (${t('plugins.setNoLongerExists')})` }))].map((s) => (
             <label key={s.id} style={{ display: 'block' }}>
               <input type="checkbox" checked={chosen.includes(s.id)} onChange={() => toggle(s.id)} /> {s.label}
             </label>
@@ -105,7 +107,7 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
       )}
       {saved && !changed && (
         <p className={styles.notice} role="status">
-          Saved.
+          {t('plugins.saved')}
         </p>
       )}
     </section>
