@@ -143,6 +143,7 @@ export function useSaveFeatureModel(failedMessage = 'Could not save the model') 
     if (featureId === 'tradecraft_librarian') postTradecraftCountsChanged({ projectId: null })
     return merged
   }, [client, failedMessage])
+}
 
 export function countModels(models: ModelsByProvider, keep?: (id: string) => boolean): number {
   let n = 0
