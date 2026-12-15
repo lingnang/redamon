@@ -2722,11 +2722,11 @@ export const messages = {
     'settings.githubSupplyChainTitle': 'GitHub & Supply Chain',
     'settings.githubSupplyChainIntro': 'One token per consumer. Secret Hunt and Supply Chain scan different repository sets, so they use separate github.com tokens: scope them differently or revoke one without stopping the other. GitHub Enterprise repositories use the Enterprise token instead; it is never sent to github.com.',
     'settings.secretMultiscannerTitle': 'Secret Multiscanner',
-    'settings.secretMultiscannerIntro': 'One key per source. A source with a required key cannot start until the key is set; the scan card identifies what is missing. Keys are stored per user and are never included in a project export.'
+    'settings.secretMultiscannerIntro': 'One key per source. A source with a required key cannot start until the key is set; the scan card identifies what is missing. Keys are stored per user and are never included in a project export.',
     'settings.mcpTokens.deleteConfirm': "Delete '{name}' ({prefix}…)? The token is removed from the database, not just switched off, so this row disappears and any agent using it stops working immediately. The audit log keeps a record that it existed. This cannot be undone.{mutes}",
     'settings.mcpTokens.outboundSummary': '(The MCP Tool Plugins tab is the opposite direction: RedAmon connecting out to other servers.)',
     'settings.mcpTokens.dismiss': 'Dismiss',
-    'settings.mcpTokens.savedDismiss': 'I have saved it - dismiss'
+    'settings.mcpTokens.savedDismiss': 'I have saved it - dismiss',
     'settings.mcpTokens.onboardingOutOfDate': "You changed what {name} can do, so any onboarding pack you already gave that agent is out of date.",
     'settings.mcpTokens.reExportOnboarding': "Re-export onboarding",
     'settings.mcpTokens.teachAgent': "Now teach your agent how to use RedAmon. This is a second, separate install from the config above.",
@@ -2759,7 +2759,7 @@ export const messages = {
     'settings.mcpTokens.changeProfileTitle': 'Change Agent Profile',
     'settings.mcpTokens.useProfilePermissions': "Use the profile's permissions",
     'settings.mcpTokens.keepMine': 'Keep mine',
-    'settings.mcpTokens.keepCurrent': 'Keep the current ones'
+    'settings.mcpTokens.keepCurrent': 'Keep the current ones',
     'settings.mcpTokens.profile.bug_bounty.label': "Bug bounty",
     'settings.mcpTokens.profile.bug_bounty.blurb': "Breadth, dedup, exploitability ranking, program-submittable reports.",
     'settings.mcpTokens.profile.pentest.label': "Penetration testing",
@@ -2920,7 +2920,7 @@ export const messages = {
     'settings.mcpTokens.loopTokenWarning': 'A token that drives Agent in the Loop must not also hold {scopes}: the loop tools will refuse it. Mint a separate token.',
     'settings.mcpTokens.and': 'and',
     'settings.mcpTokens.learnMoreMute': 'Hiding and revealing findings over MCP',
-    'settings.mcpTokens.learnMoreKali': 'What the sandbox carries'
+    'settings.mcpTokens.learnMoreKali': 'What the sandbox carries',
     'settings.mcpTokens.learnMoreKaliShell': 'What a shell here means',
     'settings.mcpTokens.loadFailed': "Could not load tokens",
     'settings.mcpTokens.saveFailed': "Could not save the token",
@@ -3006,12 +3006,12 @@ export const messages = {
     'assistant.connectionCloseCode': "Close code {code}",
     'assistant.lastConnectionClose': "Last connection: {detail}{where}",
     'assistant.couldNotConnect': "Could not connect{where}",
-    'assistant.agentServiceDetail': "Agent service: {detail}"
+    'assistant.agentServiceDetail': "Agent service: {detail}",
     'assistant.phaseExploitation': "Exploitation",
     'assistant.phasePostExploitation': "Post-Exploitation",
     'assistant.turnedOffInProjectCount': "{count} turned off in this project",
     'assistant.disabledInGlobalSettingsCount': "{count} disabled in Global Settings",
-    'assistant.builtInAgentSkillsCount': "{active} of {total} built-in agent skills"
+    'assistant.builtInAgentSkillsCount': "{active} of {total} built-in agent skills",
     'assistant.loop.purposeNextAction': "next action",
     'assistant.loop.purposeDeepThink': "deep think",
     'assistant.loop.purposeExploitPathSearch': "exploit-path search",
@@ -3392,7 +3392,7 @@ export const messages = {
     'settings.tradecraft.mustBeRange': "Must be between {min} and {max}{unit}",
     'settings.tradecraft.invalidValue': "This value is not valid",
     'settings.tradecraft.upToCharacters': "up to {count} characters",
-    'settings.tradecraft.upToItems': "up to {count} items"
+    'settings.tradecraft.upToItems': "up to {count} items",
     'settings.credentialField.trufflehogGithubToken.hint': "Mandatory for the GitHub and GitHub-deleted-commits sources — even for public repos, because unauthenticated GitHub allows only 60 requests/hour, which this scan exhausts immediately. Use repo scope for private repositories.",
     'settings.credentialField.trufflehogGitlabToken.hint': "Mandatory for the GitLab source. With no repository or group set, it scans every project the token can reach.",
     'settings.credentialField.trufflehogPostmanToken.hint': "Mandatory for the Postman source.",
@@ -3529,7 +3529,7 @@ export const messages = {
     'settings.tradecraft.accessStatusHeaderOne': "1 header",
     'settings.tradecraft.accessStatusHeaderMany': "{count} headers",
     'settings.tradecraft.accessStatusBasic': "basic authentication",
-    'settings.tradecraft.accessStatusNoCookies': "no cookies or headers"
+    'settings.tradecraft.accessStatusNoCookies': "no cookies or headers",
     'settings.locked': "locked",
     'settings.summarySaveFailed': "Couldn't save the summary",
     'settings.summaryRegenerateFailed': "Couldn't start the summary job",
@@ -3545,7 +3545,7 @@ export const messages = {
     'settings.focus.costEstimated': "Estimated cost: {triage}{checks}",
     'settings.focus.previewModelError': "The model could not judge the titles ({code}): every page would be kept",
     'settings.focus.previewUncertain': ", {count} uncertain,",
-    'settings.focus.previewSummary': "Would keep {kept}, drop {dropped}{maybe} of {total} pages"
+    'settings.focus.previewSummary': "Would keep {kept}, drop {dropped}{maybe} of {total} pages",
     'settings.focus.recipe.web_payload_library': "Web payload library",
     'settings.focus.recipe.sql_injection_deep_dive': "SQL injection deep dive",
     'settings.focus.recipe.exploit_code_only': "Exploit code only",
@@ -3591,7 +3591,7 @@ export const messages = {
     'settings.tradecraft.typeLabel.github-repo': "GitHub repository",
     'settings.tradecraft.typeLabel.cve-poc-db': "CVE archive",
     'settings.tradecraft.typeLabel.pdf': "PDF",
-    'settings.tradecraft.typeLabel.agentic-crawl': "Website"
+    'settings.tradecraft.typeLabel.agentic-crawl': "Website",
     'settings.inherit': "Inherit",
     'settings.overrideCountOne': "1 override",
     'settings.overrideCountMany': "{count} overrides",
@@ -3606,7 +3606,7 @@ export const messages = {
     'settings.tradecraft.resourceSection.fetching': "Fetching",
     'settings.tradecraft.resourceSection.content': "Content",
     'settings.tradecraft.resourceSection.summary': "Summary",
-    'settings.tradecraft.resourceSection.refreshing': "Refreshing"
+    'settings.tradecraft.resourceSection.refreshing': "Refreshing",
     'settings.tradecraft.field.fetching.requestTimeoutSec.label': "Request timeout",
     'settings.tradecraft.field.fetching.userAgent.label': "User-Agent",
     'settings.tradecraft.field.fetching.acceptLanguage.label': "Accept-Language",
@@ -3748,7 +3748,7 @@ export const messages = {
     'settings.tradecraft.defaultLabel': "Default",
     'settings.tradecraft.allowedLabel': "Allowed",
     'settings.addToField': "Add to {field}",
-    'settings.removeItem': "Remove {item}"
+    'settings.removeItem': "Remove {item}",
     'settings.librarianLoadFailed': "Couldn't read your librarian model",
     'settings.tradecraft.notASetting': "Not a setting",
     'settings.tradecraft.maxItems': "Must be at most {count} items",
@@ -3758,7 +3758,7 @@ export const messages = {
     'settings.tradecraft.settingsOutOfRange': "Some settings are out of range: see the marked fields",
     'settings.tradecraft.accessError': "Access: {error}",
     'settings.tradecraft.saveResourceFailed': "Couldn't save the resource",
-    'settings.tradecraft.addResourceFailed': "Couldn't add the resource"
+    'settings.tradecraft.addResourceFailed': "Couldn't add the resource",
     'settings.search.synonymPairFormat': "Line {line}: write a pair as \"PATT = PayloadsAllTheThings\"",
     'settings.search.synonymPairLimit': "At most {max} pairs ({count} now)",
     'settings.ingestionLoadFailed': "Couldn't load your ingestion settings",
@@ -3802,7 +3802,7 @@ export const messages = {
     'settings.tradecraft.skip.disabled': "disabled",
     'settings.tradecraft.skip.job_running': "already refreshing",
     'settings.tradecraft.skip.use_site_logins': "its site login is not used while acting as the account",
-    'settings.tradecraft.skip.use_github_token': "the GitHub token is not used while acting as the account"
+    'settings.tradecraft.skip.use_github_token': "the GitHub token is not used while acting as the account",
     'settings.skillUpload.fileCount': "{count} files",
     'settings.skillUpload.source.frontmatter': "frontmatter",
     'settings.skillUpload.source.heading': "heading",
@@ -3876,7 +3876,7 @@ export const messages = {
     'settings.skillNameTooLong': "A skill name is at most 100 characters.",
     'settings.skillNameInvalid': "A skill needs a name without control or invisible characters.",
     'settings.skillNameCheckFailed': "The name could not be checked",
-    'settings.skillNameCheckedAgainOnSave': "It is checked again when you save."
+    'settings.skillNameCheckedAgainOnSave': "It is checked again when you save.",
     'settings.tunnelEnableHint': "When off, saved credentials are stored but no tunnel is started. Enabling starts your Kali sandbox if needed and exposes port 4444 inside it (its reverse-shell handler) to the internet via ngrok or chisel.",
     'settings.ngrokTokenHint': "Enables an ngrok TCP tunnel to port 4444 inside your Kali sandbox (the reverse-shell handler). Stageless payloads only.",
     'settings.chiselServerHint': "Your VPS chisel server URL. Run this command on the VPS:",
@@ -3892,7 +3892,7 @@ export const messages = {
     'settings.updateMcpPluginFailed': "Failed to update the MCP Tool Plugin",
     'settings.deleteMcpPluginConfirm': "Delete MCP Tool Plugin '{name}'? This cannot be undone.",
     'settings.deleteMcpPluginFailed': "Delete failed",
-    'settings.mcpPluginUpdateFailed': "The server gave no reason"
+    'settings.mcpPluginUpdateFailed': "The server gave no reason",
     'settings.agentSkillsLoadFailed': "Your skills could not be loaded",
     'settings.downloadSkillFailed': "Failed to download the skill",
     'settings.deleteSkillConfirm': "Delete this skill? It will be removed from all projects.",
@@ -4724,7 +4724,7 @@ export const messages = {
     'plugins.dormantVersions': '{count} approved skill version(s), not applied while the plugin is {state}.',
     'plugins.rollbackNoDownMigration': 'Version {version} moved the data and ships no way back{missing}.',
     'plugins.rollbackPlatformIncompatible': 'Version {version} needs a different RedAmon (platform {platform}).',
-    'plugins.platformRange': 'range'
+    'plugins.platformRange': 'range',
     'plugins.logLastLines': 'Log (last {count} lines)',
     'plugins.refreshLog': 'Refresh the log',
     'plugins.runnerLogUnavailable': 'The plugin runner is unavailable, so its log cannot be read: {message}',
@@ -4757,7 +4757,7 @@ export const messages = {
     'plugins.operationRefused': 'The plugin operation was refused.',
     'plugins.disableConfirmTitle': 'Disable {name}?',
     'plugins.disable': 'Disable',
-    'plugins.rollbackConfirmTitle': 'Roll back to {version}?'
+    'plugins.rollbackConfirmTitle': 'Roll back to {version}?',
     'plugins.accessRulesLoadFailed': 'The access rules could not be loaded',
     'plugins.accessRulesSaveFailed': 'The access rules could not be saved',
     'plugins.accessRulesOpenConfirm': 'Everyone who can use plugins will be able to use {name}.',
@@ -4771,7 +4771,7 @@ export const messages = {
     'plugins.setNoLongerExists': 'this set no longer exists',
     'plugins.saveAccessRules': 'Save who may use it',
     'plugins.saved': 'Saved.',
-    'plugins.save': 'Save'
+    'plugins.save': 'Save',
     'plugins.pageLoadFailed': 'The Plugins page could not be loaded.',
     'plugins.catalogNotReady': 'The catalog’s plugins appear here once it can be read; until then an admin can use Install from file.',
     'plugins.platform': 'RedAmon plugin platform',
@@ -6294,7 +6294,7 @@ export const messages = {
     'projects.replaceSettings': 'Replace settings',
     'projects.partialReconStartFailed': 'Failed to start partial recon',
     'projects.partialReconStopFailed': 'Failed to stop partial recon',
-    'projects.exportFailed': 'Export failed'
+    'projects.exportFailed': 'Export failed',
     'projects.projectChangedElsewhere': 'This project was changed in another window; reload it before saving',
     'projects.skillTogglesChangedElsewhere': 'Your skill toggles were changed by a save elsewhere; reload before saving',
     'projects.staleFieldNotice': 'This setting changed elsewhere. Reload the project before trying again.',
@@ -6314,9 +6314,9 @@ export const messages = {
     'projects.partialReconStarted': 'Partial recon started',
     'projects.presetAppliedTitle': 'The project still holds the settings produced by loading the "{name}" preset. Changing a setting and saving removes this.',
     'projects.partialReconTitle': 'Partial Recon: {phase}',
-    'projects.partialReconRunning': 'Running'
+    'projects.partialReconRunning': 'Running',
     'projects.projectNameRequired': 'Project name is required',
-    'projects.validationErrors': 'Validation errors:\n{errors}'
+    'projects.validationErrors': 'Validation errors:\n{errors}',
     'projects.reconMayBeRunning': '{error} — a recon may be running; the graph page shows its status.',
     'projects.loadingWorkflow': "Loading workflow…",
     'projects.checkingLlmProvider': "Checking LLM provider…",
@@ -6724,7 +6724,7 @@ export const messages = {
     'admin.access.toggle.W+S': "Run scans",
     'admin.access.toggle.W+A': "Use AI agent",
     'admin.access.toggle.W+X': "Exploitation & shells",
-    'admin.access.toggle.M': "Manage"
+    'admin.access.toggle.M': "Manage",
     'admin.checkingPolicy': 'Checking the sharing policy…',
     'admin.sharesHiddenTitle': 'Shares are not listed here now.',
     'admin.sharesHiddenBody': 'This section lists every share only while sharing is in force and the Root sharing policy lets administrators see every share.',
@@ -7002,7 +7002,7 @@ export const messages = {
     'pluginReview.loadFailed': 'Could not load the proposal.',
     'pluginReview.approveFailed': 'Could not approve the proposal.',
     'pluginReview.rejectFailed': 'Could not reject the proposal.',
-    'pluginReview.rejected': 'Proposal rejected.'
+    'pluginReview.rejected': 'Proposal rejected.',
     'pluginReview.sessionPredates': 'This session ran before v{revision} became active; the proposal is built on v{revision}.',
     'pluginReview.proposalOutdated': 'This proposal was built on v{from}, but v{active} is active now: approving it discards the changes made in v{active}.',
     'pluginReview.replaces': 'Approving replaces v{revision} made by {name}.',
@@ -7014,7 +7014,7 @@ export const messages = {
     'pluginReview.approveConfirmTitle': 'Approve {label} of {skill}?',
     'pluginReview.rejectConfirmBody': 'Reject {label}? The plugin can propose again later.',
     'pluginReview.rejectConfirmTitle': 'Reject this proposal?',
-    'pluginReview.approved': 'Approved v{revision} of {skill}.'
+    'pluginReview.approved': 'Approved v{revision} of {skill}.',
     'pluginVersions.noVersions': 'No versions yet. Factory text is in use.',
     'pluginVersions.versionNumbersNeverReused': 'Version numbers are never reused, so the list can skip numbers after a deletion or reset.',
     'pluginVersions.deleteAllOldVersions': 'Delete all old versions',
@@ -7045,7 +7045,7 @@ export const messages = {
     'pluginVersions.title': 'Versions · {name}',
     'pluginVersions.defaultTitle': 'Skill versions',
     'pluginVersions.actionFailed': 'The action failed.',
-    'pluginVersions.loadFailed': 'Could not load the versions.'
+    'pluginVersions.loadFailed': 'Could not load the versions.',
     'pluginVersions.account': 'your account',
     'pluginVersions.resetProjectBody': 'This project will use your default version of this skill, or the factory text if you have none. It applies from the next message or resume; a run in progress keeps the text it started with.',
     'pluginVersions.resetUserBody': 'The factory text runs again in every project you own, from the next message or resume. A run in progress keeps the text it started with.',
@@ -7056,7 +7056,7 @@ export const messages = {
     'pluginVersions.deleteSuccess': 'Version deleted.',
     'pluginVersions.deleteAllOldBody': 'Delete all {count} old versions of {skill}? The active version stays. This cannot be undone.',
     'pluginVersions.deleteAllOldTitle': 'Delete all old versions?',
-    'pluginVersions.deleteAllOldSuccess': 'Old versions deleted.'
+    'pluginVersions.deleteAllOldSuccess': 'Old versions deleted.',
     'userSkillVersions.versionsTitle': 'Versions of this skill',
     'userSkillVersions.proposalsTitle': 'Proposals',
     'userSkillVersions.noProposal': 'No proposal for this skill yet.',
@@ -7071,19 +7071,19 @@ export const messages = {
     'userSkillVersions.from': 'from {name}',
     'userSkillVersions.deleteOlderVersions': 'Delete older versions',
     'userSkillVersions.proposalDeleted': 'Proposal deleted.',
-    'userSkillVersions.olderVersionsDeleted': 'Older versions deleted.'
+    'userSkillVersions.olderVersionsDeleted': 'Older versions deleted.',
     'userSkillVersions.became': 'became “{name}”',
     'userSkillVersions.deleteProposalBody': 'Delete this proposal? This cannot be undone.',
     'userSkillVersions.deleteProposalTitle': 'Delete this proposal?',
     'userSkillVersions.deleteOlderBody': 'Delete {count} older versions ({names})? The newest one, this one, and any version on in a project stay. Their proposals waiting for review are deleted too. This cannot be undone.',
     'userSkillVersions.deleteOlderTitle': 'Delete older versions?',
     'userSkillVersions.loadFailed': 'Could not load the versions.',
-    'userSkillVersions.actionFailed': 'The action failed.'
+    'userSkillVersions.actionFailed': 'The action failed.',
     'userSkillReview.reject': 'Reject',
     'userSkillReview.sourceDeleted': '“{name}” was deleted since this proposal. Saving still creates the new skill.',
     'userSkillReview.sourceRenamed': '“{old}” is now called “{new}”.',
     'userSkillReview.sourceEdited': '“{name}” was edited since this proposal. The difference below is against the text the proposal was built on.',
-    'userSkillReview.sessionOlder': 'The session that produced this proposal ran an older text of the skill than the one it was built on.'
+    'userSkillReview.sessionOlder': 'The session that produced this proposal ran an older text of the skill than the one it was built on.',
     'userSkillReview.close': 'Close',
     'userSkillReview.saveAsNewSkill': 'Save as new skill',
     'userSkillReview.title': 'New version of “{name}”',
@@ -7110,7 +7110,7 @@ export const messages = {
     'userSkillReview.rejectConfirmBody': 'Reject this proposal for “{source}”? The plugin can propose again later.',
     'userSkillReview.rejectConfirmTitle': 'Reject this proposal?',
     'userSkillReview.rejected': 'Proposal rejected.',
-    'userSkillReview.rejectFailed': 'Could not reject the proposal.'
+    'userSkillReview.rejectFailed': 'Could not reject the proposal.',
 
     'findingDrawer.real': "Real",
     'findingDrawer.mcpToken': "an MCP token",
@@ -7582,7 +7582,7 @@ export const messages = {
     'graph.mutedNodes.unmutedOne': '已取消静默该发现项。它现在会重新显示在所有位置。',
     'graph.mutedNodes.unmutedMany': '已取消静默 {count} 条发现项。',
     'graph.mutedNodes.exportFailed': '无法导出已静默的发现项。',
-    'graph.mutedNodes.exportPartial': '已导出 {total} 条已静默发现项中的前 {shown} 条。'
+    'graph.mutedNodes.exportPartial': '已导出 {total} 条已静默发现项中的前 {shown} 条。',
 
     'graph.supplyChainSca.verdictTitles.guarddog': "GuardDog 行为检测命中，但尚非最终判定",
     'graph.supplyChainSca.verdictTitles.typosquat': "名称与热门软件包近似，但尚非最终判定",
@@ -8487,7 +8487,7 @@ export const messages = {
     'auth.breakGlass.reasonPlaceholder': "例如：事件 7，需要追踪泄露的密钥",
     'auth.breakGlass.open': "开启紧急访问",
     'auth.identity.roleAdmin': '管理员',
-    'auth.identity.roleStandard': '普通用户'
+    'auth.identity.roleStandard': '普通用户',
 
     'graph.viewTabs.viewMode': "视图模式",
     'graph.viewTabs.surfaceShaper': "攻击面筛选器",
@@ -8588,7 +8588,7 @@ export const messages = {
 
     'settings.mcpTokens.and': '和',
     'settings.mcpTokens.learnMoreMute': '通过 MCP 隐藏和恢复发现',
-    'settings.mcpTokens.learnMoreKali': '沙盒中包含的工具'
+    'settings.mcpTokens.learnMoreKali': '沙盒中包含的工具',
 
     'settings.mcpTokens.loopTokenWarning': '驱动“人在回路中的 Agent”的令牌不能同时持有以下权限：{scopes}，否则循环工具会拒绝该令牌。请单独创建一个令牌。',
 
@@ -8757,7 +8757,7 @@ export const messages = {
     'settings.mcpTokens.changeProfileTitle': '更改 Agent 配置',
     'settings.mcpTokens.useProfilePermissions': '使用此配置的权限',
     'settings.mcpTokens.keepMine': '保留我的选择',
-    'settings.mcpTokens.keepCurrent': '保留当前选择'
+    'settings.mcpTokens.keepCurrent': '保留当前选择',
 
     'settings.mcpTokens.muteReview': "此令牌隐藏的发现会继续保持隐藏。请在“已静音节点”中使用令牌筛选器 {prefix} 查看；删除令牌后，前缀是唯一能识别该令牌的记录。",
     'settings.mcpTokens.profileChangeConfirm': "切换到 {profile} 会将权限重置为该配置的推荐值，并丢弃你手动选择的权限。",
@@ -8793,7 +8793,7 @@ export const messages = {
     'settings.mcpTokens.deleteConfirm': '确定删除“{name}”（{prefix}…）吗？该令牌将从数据库中删除，而不仅仅是停用，因此此行会消失，正在使用它的 Agent 会立即停止工作。审计日志仍会保留其存在记录。此操作无法撤销。{mutes}',
     'settings.mcpTokens.outboundSummary': '（MCP 工具插件标签页的方向相反：由 RedAmon 主动连接其他服务器。）',
     'settings.mcpTokens.dismiss': '关闭',
-    'settings.mcpTokens.savedDismiss': '我已保存，关闭'
+    'settings.mcpTokens.savedDismiss': '我已保存，关闭',
 
     'settings.mcpTokens.loadFailed': "无法加载令牌",
     'settings.mcpTokens.saveFailed': "无法保存令牌",
@@ -8845,10 +8845,10 @@ export const messages = {
     'settings.githubSupplyChainTitle': 'GitHub 与供应链',
     'settings.githubSupplyChainIntro': '每个使用方配置一个令牌。Secret Hunt 和供应链扫描使用不同的仓库集合，因此需要分别配置 github.com 令牌：可以设置不同权限范围，也可以单独撤销其中一个而不影响另一个。GitHub Enterprise 仓库使用 Enterprise 令牌，该令牌绝不会发送到 github.com。',
     'settings.secretMultiscannerTitle': 'Secret Multiscanner（多源密钥扫描）',
-    'settings.secretMultiscannerIntro': '每个数据源配置一个密钥。必需密钥未设置时，该数据源无法启动；扫描卡片会指出缺少哪个密钥。密钥按用户分别存储，绝不会包含在项目导出文件中。'
+    'settings.secretMultiscannerIntro': '每个数据源配置一个密钥。必需密钥未设置时，该数据源无法启动；扫描卡片会指出缺少哪个密钥。密钥按用户分别存储，绝不会包含在项目导出文件中。',
 
     'projects.projectNameRequired': '项目名称为必填项',
-    'projects.validationErrors': '存在以下验证错误：\n{errors}'
+    'projects.validationErrors': '存在以下验证错误：\n{errors}',
 
     'projects.projectChangedElsewhere': '此项目已在另一个窗口中修改；请重新加载后再保存。',
     'projects.skillTogglesChangedElsewhere': '技能开关已被其他位置的保存操作修改；请重新加载后再保存。',
@@ -8869,7 +8869,7 @@ export const messages = {
     'projects.partialReconStarted': '部分侦察已启动',
     'projects.presetAppliedTitle': '项目仍保留加载预设「{name}」时应用的设置。修改设置并保存后，此标记将消失。',
     'projects.partialReconTitle': '部分侦察：{phase}',
-    'projects.partialReconRunning': '运行中'
+    'projects.partialReconRunning': '运行中',
 
     'projects.presetDocumentChanges': '此预设还会修改《测试授权书》文档中定义的 {count} 项设置：',
     'projects.presetDocumentChangesNote': '之后替换或移除该文档时，这些值仍会保持为预设设置的内容。',
@@ -8886,7 +8886,7 @@ export const messages = {
     'projects.replaceSettings': '替换设置',
     'projects.partialReconStartFailed': '启动部分侦察失败',
     'projects.partialReconStopFailed': '停止部分侦察失败',
-    'projects.exportFailed': '导出失败'
+    'projects.exportFailed': '导出失败',
 
     'plugins.accessRulesLoadFailed': '无法加载访问规则',
     'plugins.accessRulesSaveFailed': '无法保存访问规则',
@@ -8901,20 +8901,20 @@ export const messages = {
     'plugins.setNoLongerExists': '此权限集已不存在',
     'plugins.saveAccessRules': '保存使用权限设置',
     'plugins.saved': '已保存。',
-    'plugins.save': '保存'
+    'plugins.save': '保存',
 
     'plugins.logReadFailed': '无法读取日志',
     'plugins.dataRows': '共 {maximum} 行，当前 {used} 行',
     'plugins.dormantVersions': '有 {count} 个已批准的技能版本；插件处于「{state}」状态时不会应用。',
     'plugins.rollbackNoDownMigration': '版本 {version} 修改过数据，但未提供回退迁移{missing}。',
     'plugins.rollbackPlatformIncompatible': '版本 {version} 需要不同的 RedAmon 平台版本（平台范围：{platform}）。',
-    'plugins.platformRange': '版本范围'
+    'plugins.platformRange': '版本范围',
 
     'graph.fs.resyncConfirmTitle': '确定重新同步已导入的文件夹吗？',
-    'graph.fs.resyncConfirmBody': '重新同步会从来源获取一份新副本并替换 {name} 的全部内容。文件夹内的修改都会丢失，包括重新同步期间由 Kali Shell 命令写入的文件；操作完成前，文件抽屉和 Agent 文件工具将被锁定。'
+    'graph.fs.resyncConfirmBody': '重新同步会从来源获取一份新副本并替换 {name} 的全部内容。文件夹内的修改都会丢失，包括重新同步期间由 Kali Shell 命令写入的文件；操作完成前，文件抽屉和 Agent 文件工具将被锁定。',
 
     'plugins.disableConfirmBody': '停用后，{name} 将对所有用户停止提供操作和界面，其已批准的技能版本也会从下一条消息起停止生效。插件代码和数据会保留，重新启用即可恢复。用户从插件建议中保存为个人技能的内容仍会保留，除非目录撤销其来源版本。',
-    'plugins.rollbackConfirmBody': '版本 {version} 将重新对所有用户生效。如果较新版本修改过数据，会先执行其反向迁移。若回滚的任何步骤失败，则不会应用更改。'
+    'plugins.rollbackConfirmBody': '版本 {version} 将重新对所有用户生效。如果较新版本修改过数据，会先执行其反向迁移。若回滚的任何步骤失败，则不会应用更改。',
 
     'plugins.operationTookEffect': '插件操作已生效，但返回了错误。',
     'plugins.operationOutcomeUnknown': '无法确定插件操作的最终结果。',
@@ -8923,7 +8923,7 @@ export const messages = {
     'plugins.operationRefused': '插件操作已被拒绝。',
     'plugins.disableConfirmTitle': '确定停用「{name}」吗？',
     'plugins.disable': '停用',
-    'plugins.rollbackConfirmTitle': '确定回滚到版本 {version} 吗？'
+    'plugins.rollbackConfirmTitle': '确定回滚到版本 {version} 吗？',
 
     'graph.roe.hostnameMode.section': '目标 IP 上的主机名',
     'graph.roe.hostnameMode.ipOnly': '仅扫描 IP',
@@ -9720,7 +9720,7 @@ export const messages = {
     'graph.versions.activeVersionAnalysisTitle': '当前分析反映的是活动版本（{activeVersion}）',
     'graph.versions.viewingSnapshotNote': '你正在查看已保存的快照版本 {viewedVersion}。图谱和节点表显示的是该快照，但分析功能仍针对实时图谱运行。',
     'graph.versions.activateThisVersion': '激活此版本',
-    'graph.versions.toAnalyzeIt': '以分析该版本。'
+    'graph.versions.toAnalyzeIt': '以分析该版本。',
     'graph.versions.active': '活动',
     'graph.versions.nodes': '个节点',
     'graph.versions.noSnapshot': '无快照',
@@ -10255,7 +10255,7 @@ export const messages = {
     'pluginReview.loadFailed': '无法加载提议。',
     'pluginReview.approveFailed': '无法批准提议。',
     'pluginReview.rejectFailed': '无法拒绝提议。',
-    'pluginReview.rejected': '已拒绝提议。'
+    'pluginReview.rejected': '已拒绝提议。',
     'pluginReview.sessionPredates': '此会话早于 v{revision} 启用；当前提议基于 v{revision} 构建。',
     'pluginReview.proposalOutdated': '此提议基于 v{from} 构建，但当前已启用 v{active}；批准后会丢弃 v{active} 中的更改。',
     'pluginReview.replaces': '批准后将替换由 {name} 创建的 v{revision}。',
@@ -10267,7 +10267,7 @@ export const messages = {
     'pluginReview.approveConfirmTitle': '批准 {skill} 的 {label}？',
     'pluginReview.rejectConfirmBody': '拒绝 {label}？插件之后仍可再次提交提议。',
     'pluginReview.rejectConfirmTitle': '拒绝此提议？',
-    'pluginReview.approved': '已批准 {skill} 的 v{revision}。'
+    'pluginReview.approved': '已批准 {skill} 的 v{revision}。',
     'pluginVersions.noVersions': '暂无版本。当前正在使用出厂文本。',
     'pluginVersions.versionNumbersNeverReused': '版本号不会重复使用，因此删除或重置后，版本列表可能出现编号缺口。',
     'pluginVersions.deleteAllOldVersions': '删除所有旧版本',
@@ -10298,7 +10298,7 @@ export const messages = {
     'pluginVersions.title': '版本 · {name}',
     'pluginVersions.defaultTitle': '技能版本',
     'pluginVersions.actionFailed': '操作失败。',
-    'pluginVersions.loadFailed': '无法加载版本列表。'
+    'pluginVersions.loadFailed': '无法加载版本列表。',
     'pluginVersions.account': '你的账户',
     'pluginVersions.resetProjectBody': '此项目将使用你为此技能设置的默认版本；如果没有默认版本，则使用出厂文本。从下一条消息或恢复会话开始生效；正在运行的任务会继续使用启动时的文本。',
     'pluginVersions.resetUserBody': '从下一条消息或恢复会话开始，你拥有的所有项目都将重新使用出厂文本。正在运行的任务会继续使用启动时的文本。',
@@ -10309,7 +10309,7 @@ export const messages = {
     'pluginVersions.deleteSuccess': '版本已删除。',
     'pluginVersions.deleteAllOldBody': '删除 {skill} 的全部 {count} 个旧版本？当前生效版本会保留。此操作无法撤销。',
     'pluginVersions.deleteAllOldTitle': '删除所有旧版本？',
-    'pluginVersions.deleteAllOldSuccess': '旧版本已删除。'
+    'pluginVersions.deleteAllOldSuccess': '旧版本已删除。',
     'userSkillVersions.versionsTitle': '此技能的版本',
     'userSkillVersions.proposalsTitle': '提议记录',
     'userSkillVersions.noProposal': '此技能暂无提议。',
@@ -10324,19 +10324,19 @@ export const messages = {
     'userSkillVersions.from': '来源：{name}',
     'userSkillVersions.deleteOlderVersions': '删除旧版本',
     'userSkillVersions.proposalDeleted': '提议已删除。',
-    'userSkillVersions.olderVersionsDeleted': '旧版本已删除。'
+    'userSkillVersions.olderVersionsDeleted': '旧版本已删除。',
     'userSkillVersions.became': '已变为“{name}”',
     'userSkillVersions.deleteProposalBody': '删除此提议？此操作无法撤销。',
     'userSkillVersions.deleteProposalTitle': '删除此提议？',
     'userSkillVersions.deleteOlderBody': '删除 {count} 个旧版本（{names}）？最新版本、当前版本以及任何项目正在使用的版本都会保留。等待审核的相关提议也会被删除。此操作无法撤销。',
     'userSkillVersions.deleteOlderTitle': '删除旧版本？',
     'userSkillVersions.loadFailed': '无法加载版本列表。',
-    'userSkillVersions.actionFailed': '操作失败。'
+    'userSkillVersions.actionFailed': '操作失败。',
     'userSkillReview.reject': '拒绝',
     'userSkillReview.sourceDeleted': '自此提议创建以来，“{name}”已被删除。保存仍会创建新技能。',
     'userSkillReview.sourceRenamed': '“{old}”现已更名为“{new}”。',
     'userSkillReview.sourceEdited': '“{name}”在此提议创建后已被编辑。下方差异是相对于创建提议时使用的文本。',
-    'userSkillReview.sessionOlder': '生成此提议的会话使用了比提议所基于版本更旧的技能文本。'
+    'userSkillReview.sessionOlder': '生成此提议的会话使用了比提议所基于版本更旧的技能文本。',
     'userSkillReview.close': '关闭',
     'userSkillReview.saveAsNewSkill': '另存为新技能',
     'userSkillReview.title': '“{name}”的新版本',
@@ -10363,7 +10363,7 @@ export const messages = {
     'userSkillReview.rejectConfirmBody': '拒绝针对“{source}”的此提议？插件之后仍可再次提交。',
     'userSkillReview.rejectConfirmTitle': '拒绝此提议？',
     'userSkillReview.rejected': '已拒绝提议。',
-    'userSkillReview.rejectFailed': '无法拒绝提议。'
+    'userSkillReview.rejectFailed': '无法拒绝提议。',
     'findingDrawer.real': "真实问题",
     'findingDrawer.mcpToken': "MCP 令牌",
     'findingDrawer.theApp': "应用程序",
@@ -10489,12 +10489,12 @@ export const messages = {
     'assistant.connectionCloseCode': "连接关闭代码 {code}",
     'assistant.lastConnectionClose': "上次连接：{detail}{where}",
     'assistant.couldNotConnect': "无法连接{where}",
-    'assistant.agentServiceDetail': "智能体服务：{detail}"
+    'assistant.agentServiceDetail': "智能体服务：{detail}",
     'assistant.phaseExploitation': "漏洞利用",
     'assistant.phasePostExploitation': "后渗透",
     'assistant.turnedOffInProjectCount': "在此项目中已关闭 {count} 项",
     'assistant.disabledInGlobalSettingsCount': "已在全局设置中禁用 {count} 项",
-    'assistant.builtInAgentSkillsCount': "内置智能体技能：{active}/{total}"
+    'assistant.builtInAgentSkillsCount': "内置智能体技能：{active}/{total}",
     'assistant.loop.purposeNextAction': "下一步操作",
     'assistant.loop.purposeDeepThink': "深度思考",
     'assistant.loop.purposeExploitPathSearch': "利用路径搜索",
@@ -11678,7 +11678,7 @@ export const messages = {
     'assistant.shareSessionReadOnly': '与项目成员共享此会话（只读）',
     'assistant.shareSession': '共享此会话',
     'assistant.newestSessionsListed': '此处列出最新的 {count} 个会话。',
-    'assistant.olderSessionOpenHint': '较早的会话仍可通过其发现项或聊天链接打开。'
+    'assistant.olderSessionOpenHint': '较早的会话仍可通过其发现项或聊天链接打开。',
     'assistant.sessions': '会话记录',
     'assistant.backToChat': '返回聊天',
     'assistant.newSession': '新建会话',
@@ -11700,7 +11700,7 @@ export const messages = {
     'settings.tradecraft.mustBeRange': "必须介于 {min} 和 {max}{unit} 之间",
     'settings.tradecraft.invalidValue': "此值无效",
     'settings.tradecraft.upToCharacters': "最多 {count} 个字符",
-    'settings.tradecraft.upToItems': "最多 {count} 个项目"
+    'settings.tradecraft.upToItems': "最多 {count} 个项目",
     'settings.credentialField.trufflehogGithubToken.label': "令牌",
     'settings.credentialField.trufflehogGithubToken.hint': "GitHub 与已删除提交扫描必填。即使扫描公开仓库也建议设置，否则匿名请求每小时仅 60 次，扫描很快会耗尽。私有仓库需要 repo 权限。",
     'settings.credentialField.trufflehogGitlabToken.label': "令牌",
@@ -11799,55 +11799,6 @@ export const messages = {
     'settings.credentialField.onypheApiKey.hint': "Onyphe 网络安全搜索引擎，用于暴露资产搜索、威胁检测和攻击面管理。",
     'settings.credentialField.driftnetApiKey.label': "Driftnet API Key",
     'settings.credentialField.driftnetApiKey.hint': "Driftnet 快速互联网范围端口和服务发现。",
-    'settings.credentialField.trufflehogGithubToken.label': "Secret Multiscanner GitHub 令牌",
-    'settings.credentialField.trufflehogGitlabToken.label': "Secret Multiscanner GitLab 令牌",
-    'settings.credentialField.trufflehogPostmanToken.label': "Secret Multiscanner Postman 令牌",
-    'settings.credentialField.trufflehogCircleciToken.label': "Secret Multiscanner CircleCI 令牌",
-    'settings.credentialField.trufflehogTravisciToken.label': "Secret Multiscanner Travis CI 令牌",
-    'settings.credentialField.trufflehogDockerToken.label': "Secret Multiscanner Docker 令牌",
-    'settings.credentialField.trufflehogAwsAccessKeyId.label': "Secret Multiscanner AWS 访问密钥 ID",
-    'settings.credentialField.trufflehogAwsSecretKey.label': "Secret Multiscanner AWS 密钥",
-    'settings.credentialField.trufflehogAwsSessionToken.label': "Secret Multiscanner AWS 会话令牌",
-    'settings.credentialField.trufflehogGcpServiceAccount.label': "Secret Multiscanner GCP 服务账户（JSON）",
-    'settings.credentialField.trufflehogHuggingfaceToken.label': "Secret Multiscanner Hugging Face 令牌",
-    'settings.credentialField.trufflehogJenkinsUsername.label': "Secret Multiscanner Jenkins 用户名",
-    'settings.credentialField.trufflehogJenkinsPassword.label': "Secret Multiscanner Jenkins 密码",
-    'settings.credentialField.trufflehogElasticUsername.label': "Secret Multiscanner Elasticsearch 用户名",
-    'settings.credentialField.trufflehogElasticPassword.label': "Secret Multiscanner Elasticsearch 密码",
-    'settings.credentialField.trufflehogElasticApiKey.label': "Secret Multiscanner Elasticsearch API Key",
-    'settings.credentialField.trufflehogElasticServiceToken.label': "Secret Multiscanner Elasticsearch 服务令牌",
-    'settings.credentialField.trufflehogGitUsername.label': "Secret Multiscanner Git 用户名",
-    'settings.credentialField.trufflehogGitToken.label': "Secret Multiscanner Git 令牌",
-    'settings.credentialField.githubAccessToken.label': "GitHub 访问令牌",
-    'settings.credentialField.supplyChainGithubToken.label': "供应链扫描 GitHub 令牌",
-    'settings.credentialField.githubEnterpriseHost.label': "GitHub Enterprise 主机",
-    'settings.credentialField.githubEnterpriseToken.label': "GitHub Enterprise 令牌",
-    'settings.credentialField.tavilyApiKey.label': "Tavily API Key",
-    'settings.credentialField.shodanApiKey.label': "Shodan API Key",
-    'settings.credentialField.serpApiKey.label': "SerpAPI Key",
-    'settings.credentialField.wpscanApiToken.label': "WPScan API Token",
-    'settings.credentialField.pdcpApiKey.label': "PDCP API Key",
-    'settings.credentialField.nvdApiKey.label': "NVD API Key",
-    'settings.credentialField.vulnersApiKey.label': "Vulners API Key",
-    'settings.credentialField.urlscanApiKey.label': "URLScan API Key",
-    'settings.credentialField.censysApiToken.label': "Censys API Token",
-    'settings.credentialField.censysOrgId.label': "Censys 组织 ID",
-    'settings.credentialField.fofaApiKey.label': "FOFA API Key",
-    'settings.credentialField.otxApiKey.label': "AlienVault OTX Key",
-    'settings.credentialField.netlasApiKey.label': "Netlas API Key",
-    'settings.credentialField.virusTotalApiKey.label': "VirusTotal API Key",
-    'settings.credentialField.zoomEyeApiKey.label': "ZoomEye API Key",
-    'settings.credentialField.criminalIpApiKey.label': "Criminal IP API Key",
-    'settings.credentialField.securitytrailsApiKey.label': "SecurityTrails API Key",
-    'settings.credentialField.viewdnsApiKey.label': "ViewDNS API Key",
-    'settings.credentialField.quakeApiKey.label': "Quake API Key",
-    'settings.credentialField.hunterApiKey.label': "Hunter API Key",
-    'settings.credentialField.publicWwwApiKey.label': "PublicWWW API Key",
-    'settings.credentialField.hunterHowApiKey.label': "HunterHow API Key",
-    'settings.credentialField.googleApiKey.label': "Google Custom Search API Key",
-    'settings.credentialField.googleApiCx.label': "Google Custom Search CX",
-    'settings.credentialField.onypheApiKey.label': "Onyphe API Key",
-    'settings.credentialField.driftnetApiKey.label': "Driftnet API Key",
     'settings.credentialGroup.github': "GitHub",
     'settings.credentialGroup.gitlab': "GitLab",
     'settings.credentialGroup.postman': "Postman",
@@ -11886,7 +11837,7 @@ export const messages = {
     'settings.tradecraft.accessStatusHeaderOne': "1 个请求头",
     'settings.tradecraft.accessStatusHeaderMany': "{count} 个请求头",
     'settings.tradecraft.accessStatusBasic': "基本身份验证",
-    'settings.tradecraft.accessStatusNoCookies': "未设置 Cookie 或请求头"
+    'settings.tradecraft.accessStatusNoCookies': "未设置 Cookie 或请求头",
     'settings.locked': "已锁定",
     'settings.summarySaveFailed': "无法保存摘要",
     'settings.summaryRegenerateFailed': "无法启动摘要生成任务",
@@ -11902,7 +11853,7 @@ export const messages = {
     'settings.focus.costEstimated': "预计成本：{triage}{checks}",
     'settings.focus.previewModelError': "模型无法判断页面标题（{code}）：将保留所有页面",
     'settings.focus.previewUncertain': "，{count} 个结果不确定",
-    'settings.focus.previewSummary': "将保留 {kept} 个、丢弃 {dropped} 个{maybe}，共 {total} 个页面"
+    'settings.focus.previewSummary': "将保留 {kept} 个、丢弃 {dropped} 个{maybe}，共 {total} 个页面",
     'settings.focus.recipe.web_payload_library': "Web 攻击载荷库",
     'settings.focus.recipe.sql_injection_deep_dive': "SQL 注入深度研究",
     'settings.focus.recipe.exploit_code_only': "仅漏洞利用代码",
@@ -11948,7 +11899,7 @@ export const messages = {
     'settings.tradecraft.typeLabel.github-repo': "GitHub 仓库",
     'settings.tradecraft.typeLabel.cve-poc-db': "CVE 归档",
     'settings.tradecraft.typeLabel.pdf': "PDF 文档",
-    'settings.tradecraft.typeLabel.agentic-crawl': "网站"
+    'settings.tradecraft.typeLabel.agentic-crawl': "网站",
     'settings.inherit': "继承默认值",
     'settings.overrideCountOne': "1 项自定义覆盖",
     'settings.overrideCountMany': "{count} 项自定义覆盖",
@@ -11963,7 +11914,7 @@ export const messages = {
     'settings.tradecraft.resourceSection.fetching': "获取",
     'settings.tradecraft.resourceSection.content': "内容",
     'settings.tradecraft.resourceSection.summary': "摘要",
-    'settings.tradecraft.resourceSection.refreshing': "刷新"
+    'settings.tradecraft.resourceSection.refreshing': "刷新",
     'settings.tradecraft.field.fetching.requestTimeoutSec.label': "请求超时",
     'settings.tradecraft.field.fetching.userAgent.label': "User-Agent",
     'settings.tradecraft.field.fetching.acceptLanguage.label': "Accept-Language",
@@ -12105,7 +12056,7 @@ export const messages = {
     'settings.tradecraft.defaultLabel': "默认值",
     'settings.tradecraft.allowedLabel': "允许范围",
     'settings.addToField': "添加到{field}",
-    'settings.removeItem': "移除{item}"
+    'settings.removeItem': "移除{item}",
     'settings.librarianLoadFailed': "无法读取资料检索模型",
     'settings.tradecraft.notASetting': "不是有效设置项",
     'settings.tradecraft.maxItems': "最多允许 {count} 个项目",
@@ -12115,7 +12066,7 @@ export const messages = {
     'settings.tradecraft.settingsOutOfRange': "部分设置超出允许范围，请检查已标记的字段",
     'settings.tradecraft.accessError': "访问配置错误：{error}",
     'settings.tradecraft.saveResourceFailed': "保存资源失败",
-    'settings.tradecraft.addResourceFailed': "添加资源失败"
+    'settings.tradecraft.addResourceFailed': "添加资源失败",
     'settings.search.synonymPairFormat': "第 {line} 行：请按“PATT = PayloadsAllTheThings”的格式填写词条对",
     'settings.search.synonymPairLimit': "最多允许 {max} 组词条对（当前为 {count} 组）",
     'settings.ingestionLoadFailed': "无法加载导入设置",
@@ -12159,7 +12110,7 @@ export const messages = {
     'settings.tradecraft.skip.disabled': "已停用",
     'settings.tradecraft.skip.job_running': "正在刷新",
     'settings.tradecraft.skip.use_site_logins': "代替该账户操作时不会使用其站点登录凭据",
-    'settings.tradecraft.skip.use_github_token': "代替该账户操作时不会使用其 GitHub 令牌"
+    'settings.tradecraft.skip.use_github_token': "代替该账户操作时不会使用其 GitHub 令牌",
     'settings.skillUpload.fileCount': "{count} 个文件",
     'settings.skillUpload.source.frontmatter': "文件头部",
     'settings.skillUpload.source.heading': "标题",
@@ -12233,7 +12184,7 @@ export const messages = {
     'settings.skillNameTooLong': "技能名称最多为 100 个字符。",
     'settings.skillNameInvalid': "技能名称不能包含控制字符或不可见字符。",
     'settings.skillNameCheckFailed': "无法检查技能名称",
-    'settings.skillNameCheckedAgainOnSave': "保存时会再次检查。"
+    'settings.skillNameCheckedAgainOnSave': "保存时会再次检查。",
     'settings.tunnelEnableHint': "关闭时，已保存的凭据会保留，但不会启动隧道。开启后，如果 Kali 沙箱尚未启动，系统会先启动它，再通过 ngrok 或 chisel 将沙箱内部的 4444 端口（反向 Shell 处理程序）暴露到互联网。",
     'settings.ngrokTokenHint': "启用 ngrok TCP 隧道，将你自己的 Kali 沙箱内部的 4444 端口（反向 Shell 处理程序）映射出去。仅支持无阶段载荷（stageless payload）。",
     'settings.chiselServerHint': "你的 VPS chisel 服务器 URL。在 VPS 上运行以下命令：",
@@ -12249,7 +12200,7 @@ export const messages = {
     'settings.updateMcpPluginFailed': "更新 MCP 工具插件失败",
     'settings.deleteMcpPluginConfirm': "确定删除 MCP 工具插件“{name}”吗？此操作无法撤销。",
     'settings.deleteMcpPluginFailed': "删除失败",
-    'settings.mcpPluginUpdateFailed': "服务器未提供失败原因"
+    'settings.mcpPluginUpdateFailed': "服务器未提供失败原因",
     'settings.agentSkillsLoadFailed': "无法加载你的技能",
     'settings.downloadSkillFailed': "下载技能失败",
     'settings.deleteSkillConfirm': "确定删除此技能吗？它将从所有项目中移除。",
@@ -12394,7 +12345,7 @@ export const messages = {
     'settings.bedrockBearerHint': "Bedrock 控制台长期 API 密钥。使用单个 Bearer 令牌，更易轮换。不支持短期密钥，因为它们会随 AWS 控制台会话过期。",
     'settings.agentOffline': "RedAmon 代理服务当前离线，暂时无法测试连接。",
     'settings.recheck': "重新检查",
-    'settings.agentOfflineUnavailable': "RedAmon 代理服务离线时不可用"
+    'settings.agentOfflineUnavailable': "RedAmon 代理服务离线时不可用",
     'settings.providersLoadFailed': "无法加载服务提供商",
     'settings.settingsLoadFailed': "无法加载已保存的密钥",
     'settings.chatSkillsLoadFailed': "无法加载聊天技能",
@@ -12984,7 +12935,7 @@ export const messages = {
     'cypherfix.viewDashboard': '查看看板',
     'cypherfix.fixPlan': '修复计划',
     'cypherfix.filesChanged': '更改了 {count} 个文件',
-    'cypherfix.viewPr': '查看 PR'
+    'cypherfix.viewPr': '查看 PR',
     'cypherfix.reasoning': '推理过程',
     'cypherfix.showLess': '收起',
     'cypherfix.showMore': '展开',
@@ -13017,7 +12968,7 @@ export const messages = {
     'cypherfix.reviewSummary': '共提出 {proposed} 个代码块，涉及 {files} 个文件：已接受 {accepted} 个、已拒绝 {rejected} 个、尚未审查 {pending} 个',
     'cypherfix.omittedOneBlock': '此文件还有 1 个代码块未保留。',
     'cypherfix.omittedManyBlocks': '此文件还有 {count} 个代码块未保留。',
-    'cypherfix.omittedHistoryNote': '另有 {count} 个未保留（历史记录优先保留已接受和较新的代码块）'
+    'cypherfix.omittedHistoryNote': '另有 {count} 个未保留（历史记录优先保留已接受和较新的代码块）',
     'cypherfix.backToDashboard': '返回修复看板',
     'cypherfix.accepted': '已接受',
     'cypherfix.rejected': '已拒绝',
@@ -14852,7 +14803,7 @@ export const messages = {
     'admin.access.toggle.W+S': "运行扫描",
     'admin.access.toggle.W+A': "使用 AI 智能体",
     'admin.access.toggle.W+X': "漏洞利用与 Shell",
-    'admin.access.toggle.M': "管理"
+    'admin.access.toggle.M': "管理",
     'admin.checkingPolicy': '正在检查共享策略…',
     'admin.sharesHiddenTitle': '当前无法显示共享列表。',
     'admin.sharesHiddenBody': '只有在共享功能已启用，且 Root 的共享策略允许管理员查看所有共享时，此分区才会列出全部共享。',
