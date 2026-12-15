@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from 'react'
 import { FileUp, Loader2, Check, AlertCircle } from 'lucide-react'
 import { Tooltip } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ProjectForm.module.css'
 
 interface FileImportButtonProps {
@@ -46,6 +47,7 @@ export function FileImportButton({
   accept = '.txt,.csv,.list,.lst,text/plain,text/csv',
   disabled = false,
 }: FileImportButtonProps) {
+  const { t } = useI18n()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -72,7 +74,7 @@ export function FileImportButton({
     setStatus('loading')
     try {
       if (file.size > MAX_SIZE) {
-        flash('error', 'File too large (max 5MB)', 3000)
+        flash('error', t('projects.fileImport.tooLarge'), 3000)
         return
       }
       const text = await file.text()
@@ -84,37 +86,37 @@ export function FileImportButton({
         skipped = original - tokens.length
       }
       if (tokens.length === 0) {
-        flash('error', 'No values found in file', 3000)
+        flash('error', t('projects.fileImport.noValues'), 3000)
         return
       }
       onImport(tokens)
       flash(
         'success',
-        skipped > 0 ? `Imported ${tokens.length} (skipped ${skipped})` : `Imported ${tokens.length}`,
+        skipped > 0 ? t('projects.fileImport.importedSkipped').replace('{count}', String(tokens.length)).replace('{skipped}', String(skipped)) : t('projects.fileImport.imported').replace('{count}', String(tokens.length)),
       )
     } catch {
-      flash('error', 'Failed to read file', 3000)
+      flash('error', t('projects.fileImport.readFailed'), 3000)
     }
   }
 
   const tooltipContent = (
     <div className={styles.fileImportTooltip}>
-      <strong className={styles.fileImportTooltipTitle}>Import from text file</strong>
+      <strong className={styles.fileImportTooltipTitle}>{t('projects.fileImport.title')}</strong>
       <span className={styles.fileImportTooltipBody}>
-        {fieldName ? `Load ${fieldName} from a .txt or .csv file.` : 'Load values from a .txt or .csv file.'}
+        {fieldName ? t('projects.fileImport.loadField').replace('{field}', fieldName) : t('projects.fileImport.loadValues')}
       </span>
       <div className={styles.fileImportTooltipSection}>
-        <span className={styles.fileImportTooltipLabel}>Supported delimiters:</span>
+        <span className={styles.fileImportTooltipLabel}>{t('projects.fileImport.delimiters')}</span>
         <ul className={styles.fileImportTooltipList}>
-          <li>newlines</li>
-          <li>commas <code>,</code></li>
-          <li>semicolons <code>;</code></li>
-          <li>tabs</li>
-          <li>pipes <code>|</code></li>
+          <li>{t('projects.fileImport.newlines')}</li>
+          <li>{t('projects.fileImport.commas')} <code>,</code></li>
+          <li>{t('projects.fileImport.semicolons')} <code>;</code></li>
+          <li>{t('projects.fileImport.tabs')}</li>
+          <li>{t('projects.fileImport.pipes')} <code>|</code></li>
         </ul>
       </div>
       <div className={styles.fileImportTooltipFooter}>
-        Lines starting with <code>#</code> or <code>{'//'}</code> are ignored. Duplicates are removed.
+        {t('projects.fileImport.footer')}
       </div>
     </div>
   )
@@ -147,7 +149,7 @@ export function FileImportButton({
           className={buttonClass}
           onClick={() => !disabled && fileInputRef.current?.click()}
           disabled={disabled || status === 'loading'}
-          aria-label="Import values from text file"
+          aria-label={t('projects.fileImport.ariaLabel')}
         >
           <Icon size={14} className={status === 'loading' ? styles.spinner : undefined} />
         </button>
