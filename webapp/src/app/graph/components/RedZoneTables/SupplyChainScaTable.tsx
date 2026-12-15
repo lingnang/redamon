@@ -139,16 +139,17 @@ const PAGE_SIZE = 100
  * This used to hardcode GuardDog for every `verdict !== 'malicious'` row, so a
  * finding from any other tool was mislabelled as a behavioural hit.
  */
-export function suspiciousVerdictTitle(sourceTool: string | null, t: ReturnType<typeof useI18n>['t']): string {
+export function suspiciousVerdictTitle(sourceTool: string | null, translate?: ReturnType<typeof useI18n>['t']): string {
+  const label = (key: MessageKey, fallback: string) => translate ? translate(key) : fallback
   switch ((sourceTool || '').toLowerCase()) {
     case 'guarddog':
-      return t('graph.supplyChainSca.verdictTitles.guarddog')
+      return label('graph.supplyChainSca.verdictTitles.guarddog', 'GuardDog behavioural hit, not a terminal verdict')
     case 'typosquat':
-      return t('graph.supplyChainSca.verdictTitles.typosquat')
+      return label('graph.supplyChainSca.verdictTitles.typosquat', 'Name is a near-miss of a popular package, not a terminal verdict')
     case 'retirejs':
-      return t('graph.supplyChainSca.verdictTitles.retirejs')
+      return label('graph.supplyChainSca.verdictTitles.retirejs', 'retire.js matched a known-vulnerable library version')
     default:
-      return t('graph.supplyChainSca.verdictTitles.default')
+      return label('graph.supplyChainSca.verdictTitles.default', 'Non-terminal verdict: flagged, but not confirmed malicious')
   }
 }
 
