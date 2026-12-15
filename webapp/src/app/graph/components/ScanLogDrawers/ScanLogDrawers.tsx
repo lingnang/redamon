@@ -80,6 +80,7 @@ export const ReconLogs = memo(function ReconLogs({
 export const GvmLogs = memo(function GvmLogs({
   projectId, isOpen, onClose, status, errorMessage, statusError, registerClear, onPause, onResume, onStop,
 }: ScanLogsProps) {
+  const { t } = useI18n()
   const { logs, currentPhase, currentPhaseNumber, clearLogs, error: streamError } = useGvmSSE({
     projectId,
     enabled: isStreaming(status),
@@ -109,6 +110,7 @@ export const GvmLogs = memo(function GvmLogs({
 export const GithubHuntLogs = memo(function GithubHuntLogs({
   projectId, isOpen, onClose, status, errorMessage, statusError, registerClear, onPause, onResume, onStop,
 }: ScanLogsProps) {
+  const { t } = useI18n()
   const { logs, currentPhase, currentPhaseNumber, clearLogs, error: streamError } = useGithubHuntSSE({
     projectId,
     enabled: isStreaming(status),
@@ -138,6 +140,7 @@ export const GithubHuntLogs = memo(function GithubHuntLogs({
 export const SupplyChainLogs = memo(function SupplyChainLogs({
   projectId, isOpen, onClose, status, errorMessage, statusError, registerClear, onPause, onResume, onStop,
 }: ScanLogsProps) {
+  const { t } = useI18n()
   const { logs, clearLogs, error: streamError } = useSupplyChainSSE({ projectId, enabled: isStreaming(status) })
   useClearer(registerClear, 'supplyChain', clearLogs)
   return (
@@ -177,9 +180,6 @@ export const TrufflehogLogs = memo(function TrufflehogLogs({
   onClose: () => void
   onStopSource: (source: string) => void
 }) {
-  const { t } = useI18n()
-  const { t } = useI18n()
-  const { t } = useI18n()
   const { t } = useI18n()
   const { logs, currentPhase, currentPhaseNumber, clearLogs, error: streamError } = useTrufflehogSSE({
     projectId,
