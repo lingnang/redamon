@@ -828,7 +828,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               {editExpiry === 'now' && (
                 <span className="formHint">
                   {tr('settings.mcpTokens.expireNowHint')}
-                  {muteReviewLine(editing, tr) && <> {muteReviewLine(editing)}</>}
+                  {muteReviewLine(editing, tr) && <> {muteReviewLine(editing, tr)}</>}
                 </span>
               )}
             </div>
