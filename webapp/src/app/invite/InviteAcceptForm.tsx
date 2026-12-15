@@ -7,6 +7,7 @@ import { showPendingNotices } from '@/components/auth/PendingNotices'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { validateNewPassword, type PasswordPolicy } from '@/lib/authz/passwordPolicy'
 import styles from '../login/page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface LinkState {
   kind: 'invite' | 'reset'
@@ -22,8 +23,6 @@ type View =
   | { type: 'invalid' }
   | { type: 'ready'; link: LinkState }
 
-const INVALID_TEXT = 'This link is not valid or has expired'
-
 /**
  * The public page an invite or reset link lands on (step 2.9, ID-15). The token already left
  * the address: GET /invite/<token> traded it for a short cookie, which /api/invite/state reads.
@@ -32,6 +31,7 @@ const INVALID_TEXT = 'This link is not valid or has expired'
  * same page, whatever the reason.
  */
 export function InviteAcceptForm() {
+  const { t } = useI18n()
   const alerts = useOptionalAlertModal()
   const [view, setView] = useState<View>({ type: 'loading' })
   const [password, setPassword] = useState('')
@@ -44,15 +44,15 @@ export function InviteAcceptForm() {
     try {
       const res = await fetch('/api/invite/state', { cache: 'no-store' })
       if (!res.ok) {
-        setView({ type: 'error', message: (await readApiError(res, 'Could not read the link')).message })
+        setView({ type: 'error', message: (await readApiError(res, t('invite.readLinkFailed'))).message })
         return
       }
       const body = await res.json()
       setView(body?.valid ? { type: 'ready', link: body as LinkState } : { type: 'invalid' })
     } catch (err) {
-      setView({ type: 'error', message: toApiError(err, 'Could not read the link').message })
+      setView({ type: 'error', message: toApiError(err, t('invite.readLinkFailed')).message })
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     void load()
@@ -68,7 +68,7 @@ export function InviteAcceptForm() {
       return
     }
     if (password !== confirm) {
-      setFormError('The two passwords do not match')
+      setFormError(t('invite.passwordMismatch'))
       return
     }
     setBusy(true)
@@ -83,7 +83,7 @@ export function InviteAcceptForm() {
         return
       }
       if (!res.ok) {
-        const err = await readApiError(res, 'Could not set the password')
+        const err = await readApiError(res, t('invite.setPasswordFailed'))
         setFormError(err.message)
         return
       }
@@ -91,20 +91,20 @@ export function InviteAcceptForm() {
       setPassword('')
       setConfirm('')
       await alerts?.alert(
-        view.link.kind === 'invite' ? 'Your password is set and you are signed in. Welcome to RedAmon.' : 'Your password is set and you are signed in.',
-        'Password set',
+        view.link.kind === 'invite' ? t('invite.passwordSetWelcome') : t('invite.passwordSet'),
+        t('invite.passwordSetTitle'),
       )
       // A reset link's sign-in carries the reset's notice, shown once (step 2.10).
       await showPendingNotices(alerts, body?.notices)
       window.location.assign('/graph')
     } catch (err) {
-      setFormError(toApiError(err, 'Could not set the password').message)
+      setFormError(toApiError(err, t('invite.setPasswordFailed')).message)
     } finally {
       setBusy(false)
     }
   }
 
-  const heading = view.type === 'ready' && view.link.kind === 'reset' ? 'Choose a new password' : 'Accept your invitation'
+  const heading = view.type === 'ready' && view.link.kind === 'reset' ? t('invite.chooseNewPassword') : t('invite.acceptInvitation')
 
   return (
     <div className={styles.page}>
@@ -120,33 +120,33 @@ export function InviteAcceptForm() {
         </div>
 
         <div className={styles.body}>
-          {view.type === 'loading' && <p className={styles.subtitle} role="status">Checking the link…</p>}
+          {view.type === 'loading' && <p className={styles.subtitle} role="status">{t('invite.checkingLink')}</p>}
 
           {view.type === 'error' && (
             <div className={styles.form}>
               <div className={styles.error} role="alert">{view.message}</div>
-              <button type="button" className={styles.submitButton} onClick={() => void load()}>Try again</button>
+              <button type="button" className={styles.submitButton} onClick={() => void load()}>{t('invite.tryAgain')}</button>
             </div>
           )}
 
           {view.type === 'invalid' && (
             <div className={styles.form}>
-              <div className={styles.error} role="alert">{INVALID_TEXT}</div>
+              <div className={styles.error} role="alert">{t('invite.invalidLink')}</div>
               <p className={styles.subtitle}>
-                Open the link you were sent again, or ask an administrator for a new one.
+                {t('invite.invalidLinkHelp')}
               </p>
-              <a className={styles.submitButton} href="/login">Go to sign in</a>
+              <a className={styles.submitButton} href="/login">{t('invite.goToSignIn')}</a>
             </div>
           )}
 
           {view.type === 'ready' && (
             <form className={styles.form} onSubmit={submit} noValidate>
               <p className={styles.subtitle}>
-                {view.link.name} ({view.link.email}): choose the password you will sign in with.
+                {t('invite.choosePasswordLead').replace('{name}', view.link.name).replace('{email}', view.link.email)}
               </p>
               {formError && <div className={styles.error} role="alert">{formError}</div>}
               <div className={styles.field}>
-                <label htmlFor="invite-password" className={styles.label}>Password</label>
+                <label htmlFor="invite-password" className={styles.label}>{t('invite.password')}</label>
                 <input
                   id="invite-password"
                   type="password"
@@ -161,7 +161,7 @@ export function InviteAcceptForm() {
                 <span id="invite-policy" className={styles.subtitle}>{view.link.policy.description}</span>
               </div>
               <div className={styles.field}>
-                <label htmlFor="invite-confirm" className={styles.label}>Confirm password</label>
+                <label htmlFor="invite-confirm" className={styles.label}>{t('invite.confirmPassword')}</label>
                 <input
                   id="invite-confirm"
                   type="password"
@@ -173,7 +173,7 @@ export function InviteAcceptForm() {
                 />
               </div>
               <button type="submit" className={styles.submitButton} disabled={busy || !password || !confirm}>
-                {busy ? 'Setting the password…' : 'Set password and sign in'}
+                {busy ? t('invite.settingPassword') : t('invite.setPasswordAndSignIn')}
               </button>
             </form>
           )}
