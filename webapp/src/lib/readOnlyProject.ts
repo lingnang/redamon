@@ -52,7 +52,7 @@ export function readAccessNotice(access: MyAccess, level: ProjectLevel | null = 
     if (level === 'O') return translate ? translate('admin.access.readWriteOwnerOnly').replace('{owner}', owner) : `Read + Write access, shared by ${owner}; only the owner can do this`
     const missing = level ? LEVEL_TOGGLE[level]?.words : undefined
     if (translate) return missing
-      ? translate('admin.access.readWriteWithoutToggle').replace('{toggle}', translate(`admin.access.toggle.${level}`)).replace('{owner}', owner)
+      ? translate('admin.access.readWriteWithoutToggle').replace('{toggle}', translate(`admin.access.toggle.${level}` as MessageKey)).replace('{owner}', owner)
       : translate('admin.access.readWriteSharedBy').replace('{owner}', owner)
     return `Read + Write access${missing ? ` without ${missing}` : ''}, shared by ${owner}`
   }
