@@ -633,8 +633,8 @@ export function FileSystemDrawer({
     )
   }, [openPicker, addUpload, projectId, currentPath])
 
-  const handleCancelTransfer = useCallback((t: Transfer) => {
-    transfers.cancel(t.id).catch((e) => {
+  const handleCancelTransfer = useCallback((transfer: Transfer) => {
+    transfers.cancel(transfer.id).catch((e) => {
       alertError(errorMessage(e, t('graph.fs.couldNotCancelTransfer')), t('graph.fs.cancelFailedTitle'))
     })
   }, [transfers, alertError])
