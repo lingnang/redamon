@@ -78,7 +78,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
   onDirtyChange?: (dirty: boolean) => void
 }) {
   const { t } = useI18n()
-  const [status, setStatus = useState<Status>({ kind: 'loading' })
+  const [status, setStatus] = useState<Status>({ kind: 'loading' })
   const [view, setView] = useState<SearchSettingsView | null>(null)
   const [resources, setResources] = useState<ResourceView[]>([])
   const [draft, setDraft] = useState<DialogDraft>({ values: {}, synonyms: '', priorities: {} })
