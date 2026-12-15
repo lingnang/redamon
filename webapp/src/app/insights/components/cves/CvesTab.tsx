@@ -18,9 +18,9 @@ const EVIDENCE: Record<Grade, { cls: string; text: string }> = {
 }
 /** `scanner` means a counted finding cites the CVE, and that finding may be the agent's own. */
 const GRADE_TITLE: Record<Grade, string> = {
-  proven: 'Exploited on this target: a GVM active check or a proof-grade agent finding',
-  scanner: 'Cited by a finding (a scanner or the RedAmon agent)',
-  association: 'Known for a technology seen on the target; no finding cites it',
+  proven: 'cve.exploitedOnTarget',
+  scanner: 'cve.citedByFinding',
+  association: 'cve.knownForTechnology',
 }
 const FILTERS = [
   { value: 'all', label: 'All' }, { value: 'kev', label: 'KEV' }, { value: 'epss', label: 'EPSS ≥ 0.1' },
@@ -144,7 +144,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
 
       <Card id="insights-cve-table" icon={Bug} title={t('insights.cveExposureObserved')} flush
         sub={t('cve.tableSub')}
-        actions={<Segmented label="Evidence filter" value={filter} onChange={x => { setFilter(x); setCursor(0) }} options={[...FILTERS]} />}>
+        actions={<Segmented label="Evidence filter" value={filter} onChange={x => { setFilter(x); setCursor(0) }} options={FILTERS.map(x => ({ ...x, label: t(`cve.filter.${x.value}`) }))} />}>
         <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-default)' }}>
           <label className={cx('search')}><Search size={13} />
             <input aria-label={t('insights.searchCves')} placeholder={t('insights.searchCvePlaceholder')} value={typed} onChange={e => setTyped(e.target.value)} />
@@ -170,7 +170,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
                   <td><div className={cx('t1')} style={{ fontSize: 12, fontWeight: 500 }}>{r.tech ?? '—'}</div><div className={cx('t2')}>{r.version ?? ''}</div></td>
                   <td>{r.hosts.length ? <><div className={cx('mono')} style={{ fontSize: 11 }}>{r.hosts[0]}</div>{r.hostCount > 1 && <span className={cx('sub')}>{t('insights.more').replace('{count}', String(r.hostCount - 1))}</span>}</> : <span className={cx('faint')}>{t('insights.notRecorded')}</span>}</td>
                   <td>
-                    <span className={cx('chip', EVIDENCE[r.grade].cls)} title={GRADE_TITLE[r.grade]}>{EVIDENCE[r.grade].text}</span>
+                    <span className={cx('chip', EVIDENCE[r.grade].cls)} title={t(GRADE_TITLE[r.grade])}>{t(EVIDENCE[r.grade].text)}</span>
                     {r.citedBy.length > 0 && (
                       <span className={cx('sub')}>
                         cited by {t('cve.citedBy').replace('{count}', String(r.citedBy.length))}{r.citedBy.some(x => x.disposition === 'excluded') ? ` (${t('cve.someExcluded')})` : ''}
