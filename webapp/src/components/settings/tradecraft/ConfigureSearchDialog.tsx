@@ -79,7 +79,8 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
   onSaved: () => void
   onDirtyChange?: (dirty: boolean) => void
 }) {
-  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+  const { t } = useI18n()
+  const [status, setStatus = useState<Status>({ kind: 'loading' })
   const [view, setView] = useState<SearchSettingsView | null>(null)
   const [resources, setResources] = useState<ResourceView[]>([])
   const [draft, setDraft] = useState<DialogDraft>({ values: {}, synonyms: '', priorities: {} })
@@ -221,7 +222,7 @@ export function ConfigureSearchDialog({ userId, onClose, onSaved, onDirtyChange 
       {status.kind === 'denied' && <div className={tc.state} role="alert">{t('settings.cannotChangeSettings')} {status.text}.</div>}
       {status.kind === 'error' && (
         <div className={tc.state} role="alert">
-          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>Retry</button>
+          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
         </div>
       )}
       {status.kind === 'ready' && view && (
