@@ -57,8 +57,27 @@ function stateLabel(transfer: Transfer, t: (key: any) => string): string {
   if (transfer.status === 'queued') return t('graph.fs.transfer.queued')
   if (transfer.status === 'uploading') return t('graph.fs.transfer.uploading')
   const phase = transfer.phase
-  const phaseKeys: Record<string, string> = { queued: 'starting', resolving: 'resolving', downloading: 'downloading', crawling: 'crawling', extracting: 'extracting', placing: 'placing', done: 'finishing' }
-  return phase && phaseKeys[phase] ? t(`graph.fs.transfer.phase.${phaseKeys[phase]}`) : t('graph.fs.transfer.processing')
+  const phases: Record<string, () => string> = {
+    queued: () => t('graph.fs.transfer.phase.starting'),
+    resolving: () => t('graph.fs.transfer.phase.resolving'),
+    downloading: () => t('graph.fs.transfer.phase.downloading'),
+    crawling: () => t('graph.fs.transfer.phase.crawling'),
+    extracting: () => t('graph.fs.transfer.phase.extracting'),
+    placing: () => t('graph.fs.transfer.phase.placing'),
+    done: () => t('graph.fs.transfer.phase.finishing'),
+  }
+  return phase && phases[phase] ? phases[phase]() : t('graph.fs.transfer.processing')
+}
+
+function stopReasonText(reason: string | undefined, t: (key: any) => string): string {
+  switch (reason) {
+    case 'max_pages': return t('graph.fs.transfer.stop.maxPages')
+    case 'max_depth': return t('graph.fs.transfer.stop.maxDepth')
+    case 'max_bytes': return t('graph.fs.transfer.stop.maxBytes')
+    case 'time_budget': return t('graph.fs.transfer.stop.timeBudget')
+    case 'roe_window': return t('graph.fs.transfer.stop.roeWindow')
+    default: return ''
+  }
 }
 
 /** Fraction done (null when unknown) and the numbers beside the bar. */
@@ -139,8 +158,8 @@ function TransferRow({ t: transfer, onCancel, onDismiss, onOpen }: { t: Transfer
           {t('graph.fs.transfer.savedAs')} <code>{transfer.savedPath}</code>
         </button>
       )}
-      {t.status === 'done' && stopReasonLabel(transfer.stoppedBecause) && (
-        <div className={styles.transferNote}>{stopReasonLabel(t.stoppedBecause)}</div>
+      {transfer.status === 'done' && stopReasonText(transfer.stoppedBecause, t) && (
+        <div className={styles.transferNote}>{stopReasonText(transfer.stoppedBecause, t)}</div>
       )}
       {transfer.status === 'failed' && (
         <div className={styles.transferError} role="alert">
@@ -148,7 +167,7 @@ function TransferRow({ t: transfer, onCancel, onDismiss, onOpen }: { t: Transfer
           {needsGithubToken(transfer) && ` ${t('graph.fs.transfer.githubTokenHint')}`}
         </div>
       )}
-      {t.status === 'failed' && needsGithubToken(transfer) && <GithubTokenFix />}
+      {transfer.status === 'failed' && needsGithubToken(transfer) && <GithubTokenFix />}
       {transfer.status === 'cancelled' && (
         <div className={styles.transferNote}>{transfer.cancelReason ? `${t('graph.fs.transfer.cancelled')}: ${transfer.cancelReason}` : t('graph.fs.transfer.cancelled')}</div>
       )}
