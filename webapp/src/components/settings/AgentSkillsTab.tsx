@@ -37,15 +37,6 @@ export interface UserSkillRow {
   duplicateName?: boolean
 }
 
-const QUARANTINE_TEXT: Record<string, string> = {
-  plugin_version_revoked:
-    'The plugin version that proposed this skill was revoked by the plugin catalog, so it was turned off in every project.',
-  derived_from_revoked:
-    'It was saved from a skill whose plugin version the plugin catalog revoked, so it carries that text on and was turned off in every project.',
-}
-
-const LOAD_FAILED = 'Your skills could not be loaded'
-
 /** " (code · HTTP n)", the part of a failure's message after its reason. */
 function causeOf(err: ApiError): string {
   return formatApiError({ ...err, reason: '' })
@@ -99,15 +90,15 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
         setSkills(await resp.json())
         setLoadError(null)
       } else {
-        setLoadError(causeOf(await readApiError(resp, LOAD_FAILED)))
+        setLoadError(causeOf(await readApiError(resp, t('settings.agentSkillsLoadFailed'))))
       }
     } catch (err) {
       console.error('Failed to fetch attack skills:', err)
-      setLoadError(causeOf(toApiError(err, LOAD_FAILED)))
+      setLoadError(causeOf(toApiError(err, t('settings.agentSkillsLoadFailed'))))
     } finally {
       setLoading(false)
     }
-  }, [userId])
+  }, [userId, t])
 
   useEffect(() => { fetchSkills() }, [fetchSkills])
   useUserSkillsChanged(() => { fetchSkills() })
@@ -125,59 +116,59 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
     try {
       const resp = await fetch(`/api/users/${userId}/attack-skills/${skill.id}`)
       if (!resp.ok) {
-        toast.error((await readApiError(resp, 'Failed to download the skill')).message)
+        toast.error((await readApiError(resp, t('settings.downloadSkillFailed'))).message)
         return
       }
       downloadText(skill.name, (await resp.json()).content)
     } catch (err) {
       console.error('Failed to download skill:', err)
-      toast.error(toApiError(err, 'Failed to download the skill').message)
+      toast.error(toApiError(err, t('settings.downloadSkillFailed')).message)
     }
-  }, [userId, toast])
+  }, [userId, toast, t])
 
   const remove = useCallback(async (skill: UserSkillRow) => {
     if (!userId) return
     const waiting = skill.pendingChangeSetIds?.length ?? 0
-    const message = 'Delete this skill? It will be removed from all projects.' +
-      (waiting ? ` Its ${waiting} proposal${waiting === 1 ? '' : 's'} waiting for review ${waiting === 1 ? 'is' : 'are'} deleted too.` : '')
+    const message = waiting
+      ? t('settings.deleteSkillWithProposalsConfirm').replace('{count}', String(waiting))
+      : t('settings.deleteSkillConfirm')
     if (!(await showConfirm(message))) return
     try {
       const resp = await fetch(`/api/users/${userId}/attack-skills/${skill.id}`, { method: 'DELETE' })
       if (!resp.ok) {
-        alertError((await readApiError(resp, 'Failed to delete skill')).message)
+        alertError((await readApiError(resp, t('settings.deleteSkillFailed'))).message)
         return
       }
       // Its toggle was removed from every project of the owner.
       markProjectsStale()
       postUserSkillsChanged({})
-      toast.success('Attack skill deleted')
+      toast.success(t('settings.attackSkillDeleted'))
     } catch (err) {
       console.error('Failed to delete skill:', err)
-      toast.error(toApiError(err, 'Failed to delete skill').message)
+      toast.error(toApiError(err, t('settings.deleteSkillFailed')).message)
     }
-  }, [userId, fetchSkills, showConfirm, alertError, toast])
+  }, [userId, fetchSkills, showConfirm, alertError, toast, t])
 
   const release = useCallback(async (skill: UserSkillRow) => {
     if (!userId) return
     const ok = await dangerConfirm(
-      `Release "${skill.name}"? Read its text first (Download): a plugin version the catalog revoked proposed it. ` +
-      'Once released it can be turned on in your projects again.',
-      'Release a quarantined skill',
-      { confirmLabel: 'I have read it, release' },
+      t('settings.releaseQuarantinedSkillConfirm').replace('{name}', skill.name),
+      t('settings.releaseQuarantinedSkillTitle'),
+      { confirmLabel: t('settings.releaseQuarantinedSkillConfirmButton') },
     )
     if (!ok) return
     try {
       const resp = await fetch(`/api/users/${userId}/attack-skills/${skill.id}/release`, { method: 'POST' })
       if (!resp.ok) {
-        alertError((await readApiError(resp, 'Failed to release the skill')).message)
+        alertError((await readApiError(resp, t('settings.releaseSkillFailed'))).message)
         return
       }
       postUserSkillsChanged({})
-      toast.success('Skill released; turn it on in a project to use it')
+      toast.success(t('settings.skillReleased'))
     } catch (err) {
-      toast.error(toApiError(err, 'Failed to release the skill').message)
+      toast.error(toApiError(err, t('settings.releaseSkillFailed')).message)
     }
-  }, [userId, dangerConfirm, alertError, fetchSkills, toast])
+  }, [userId, dangerConfirm, alertError, fetchSkills, toast, t])
 
   const openEdit = useCallback((skill: UserSkillRow) => {
     setEditError(null)
@@ -202,8 +193,8 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       if (!model) return
       const text = await fetch(`/api/users/${userId}/attack-skills/${skillId}`)
       if (!text.ok) {
-        const err = await readApiError(text, 'The skill text could not be read')
-        if (stillOpen()) setEditAiError(`${formatApiError({ ...err, reason: 'The skill text could not be read' })}.`)
+        const err = await readApiError(text, t('settings.skillTextReadFailed'))
+        if (stillOpen()) setEditAiError(`${formatApiError({ ...err, reason: t('settings.skillTextReadFailed') })}.`)
         return
       }
       const { content } = await text.json()
@@ -240,7 +231,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       if (editGeneratingRef.current === skillId) editGeneratingRef.current = null
       setEditGenerating((g) => (g === skillId ? null : g))
     }
-  }, [userId, edit, ensureFeatureModel, fetchWithFeatureModel])
+  }, [userId, edit, ensureFeatureModel, fetchWithFeatureModel, t])
 
   const saveEdit = useCallback(async () => {
     if (!userId || !edit) return
@@ -254,10 +245,10 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       if (resp.ok) {
         setEdit(null)
         postUserSkillsChanged({})
-        toast.success('Skill updated')
+        toast.success(t('settings.skillUpdated'))
         return
       }
-      const err = await readApiError(resp, 'Failed to update the skill')
+      const err = await readApiError(resp, t('settings.updateSkillFailed'))
       if (err.code === 'name_taken' || err.code === 'name_invalid' || err.code === 'name_too_long') {
         setEditError(err.reason)
       } else {
@@ -265,11 +256,11 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       }
     } catch (err) {
       console.error('Failed to update skill:', err)
-      toast.error(toApiError(err, 'Failed to update the skill').message)
+      toast.error(toApiError(err, t('settings.updateSkillFailed')).message)
     } finally {
       setEditSaving(false)
     }
-  }, [userId, edit, fetchSkills, toast, alertError])
+  }, [userId, edit, fetchSkills, toast, alertError, t])
 
   const importCommunity = useCallback(async () => {
     if (!userId) return
@@ -277,40 +268,40 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
     try {
       const resp = await fetch(`/api/users/${userId}/attack-skills/import-community`, { method: 'POST' })
       if (!resp.ok) {
-        alertError((await readApiError(resp, 'Failed to import {t('settings.communitySkills')}')).message)
+        alertError((await readApiError(resp, t('settings.importCommunitySkillsFailed'))).message)
         return
       }
       // Skills may have landed even when the answer cannot be read.
       postUserSkillsChanged({})
       const data = await resp.json().catch(() => null)
       if (!data) {
-        alertError(`Failed to read the import's answer (invalid_json · HTTP ${resp.status}). Check your skills list.`)
+        alertError(t('settings.communitySkillsImportAnswerFailed').replace('{status}', String(resp.status)))
         return
       }
       const update = await offerCommunityUpdates(userId, data, showConfirm)
       if (update) {
         postUserSkillsChanged({})
         if (!update.ok) {
-          alertError((await readApiError(update, 'Failed to update community skills')).message)
+          alertError((await readApiError(update, t('settings.updateCommunitySkillsFailed'))).message)
           return
         }
-        showAlert(importSummary(data) + updatedSummary(await update.json().catch(() => null)))
+        showAlert(importSummary(data, t) + updatedSummary(await update.json().catch(() => null), t))
         return
       }
-      showAlert(importSummary(data))
+      showAlert(importSummary(data, t))
     } catch (err) {
       console.error('Failed to import community skills:', err)
-      alertError(toApiError(err, 'Failed to import community skills').message)
+      alertError(toApiError(err, t('settings.importCommunitySkillsFailed')).message)
     } finally {
       setImporting(false)
     }
-  }, [userId, fetchSkills, showAlert, alertError, showConfirm])
+  }, [userId, fetchSkills, showAlert, alertError, showConfirm, t])
 
   const atLimit = skills.length >= MAX_SKILLS_PER_USER
   const upload = useSkillUpload({ userId, existingCount: skills.length })
   const uploadTitle = loading
-    ? 'Loading your skills…'
-    : loadError !== null ? `${LOAD_FAILED}${loadError}. Reload the page to upload.` : atLimit ? USER_SKILL_LIMIT_TEXT : undefined
+    ? t('settings.loadingYourSkills')
+    : loadError !== null ? `${t('settings.agentSkillsLoadFailed')}${loadError}. ${t('settings.reloadPageToUpload')}` : atLimit ? t('settings.userSkillLimit') : undefined
   const uploadDisabled = !userId || loading || loadError !== null || atLimit
   const editEmptyField = !!edit && (!edit.name.trim() || !edit.description.trim())
 
@@ -357,11 +348,11 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
       {loading ? (
         <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
       ) : skills.length === 0 && loadError !== null ? (
-        <div className={styles.emptyState} role="alert">{LOAD_FAILED}{loadError}. {t('settings.reloadPage')}</div>
+        <div className={styles.emptyState} role="alert">{t('settings.agentSkillsLoadFailed')}{loadError}. {t('settings.reloadPage')}</div>
       ) : skills.length === 0 ? (
         <div className={styles.emptyState}>{t('settings.noCustomSkills')}</div>
       ) : visible.length === 0 ? (
-        <div className={styles.emptyState}>{t('settings.noSkillMatches')} “{query}”。</div>
+        <div className={styles.emptyState}>{t('settings.noSkillMatches')} “{query}”.</div>
       ) : (
         <div className={styles.providerList}>
           {visible.map((skill) => {
@@ -439,7 +430,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
               onClick={saveEdit}
             >
               {editSaving ? <Loader2 size={14} className={styles.spin} /> : <Pencil size={14} />}
-              Save
+              {t('settings.save')}
             </button>
           </>
         }
@@ -456,7 +447,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
             autoFocus
           />
           <span className="formHint" role={editError || nameCheckMessage(editCheck) ? 'alert' : undefined}>
-            {editError || nameCheckMessage(editCheck) || '{t('settings.skillNameUniqueHint')}'}
+            {editError || nameCheckMessage(editCheck) || t('settings.skillNameUniqueHint')}
           </span>
         </div>
         <div className="formGroup" style={{ marginTop: '12px' }}>
@@ -506,9 +497,9 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
 
 /** The community import's answer, with each reason a skill was skipped said apart. */
 /** What the second call of an update said, appended to the import's summary. */
-export function updatedSummary(answer: unknown): string {
+export function updatedSummary(answer: unknown, t: ReturnType<typeof useI18n>['t']): string {
   const n = answer && typeof answer === 'object' ? (answer as { updated?: unknown }).updated : undefined
-  return typeof n === 'number' ? ` Updated ${n} to the catalog's version.` : ' The update\'s answer could not be read: check your skills list.'
+  return typeof n === 'number' ? ` ${t('settings.communitySkillsUpdated').replace('{count}', String(n))}` : ` ${t('settings.communitySkillsUpdateAnswerFailed')}`
 }
 
 export function importSummary(data: {
@@ -516,17 +507,17 @@ export function importSummary(data: {
   skippedBy?: Partial<Record<'duplicate' | 'outdated' | 'limit' | 'fetchFailed' | 'tooLarge' | 'invalid' | 'saveFailed', number>>
   skipped?: number
   message?: string
-}): string {
+}, t: ReturnType<typeof useI18n>['t']): string {
   if (data.message) return data.message
   const by = data.skippedBy ?? {}
   const parts = [
-    by.duplicate ? `${by.duplicate} already in your skills` : '',
-    by.outdated ? `${by.outdated} older than the catalog's version (kept as you have them)` : '',
-    by.limit ? `${by.limit} over your ${MAX_SKILLS_PER_USER}-skill limit` : '',
-    by.tooLarge ? `${by.tooLarge} too large` : '',
-    by.fetchFailed ? `${by.fetchFailed} could not be fetched` : '',
-    by.invalid ? `${by.invalid} not valid` : '',
-    by.saveFailed ? `${by.saveFailed} could not be saved` : '',
+    by.duplicate ? t('settings.communityImport.duplicate').replace('{count}', String(by.duplicate)) : '',
+    by.outdated ? t('settings.communityImport.outdated').replace('{count}', String(by.outdated)) : '',
+    by.limit ? t('settings.communityImport.limit').replace('{count}', String(by.limit)).replace('{limit}', String(MAX_SKILLS_PER_USER)) : '',
+    by.tooLarge ? t('settings.communityImport.tooLarge').replace('{count}', String(by.tooLarge)) : '',
+    by.fetchFailed ? t('settings.communityImport.fetchFailed').replace('{count}', String(by.fetchFailed)) : '',
+    by.invalid ? t('settings.communityImport.invalid').replace('{count}', String(by.invalid)) : '',
+    by.saveFailed ? t('settings.communityImport.saveFailed').replace('{count}', String(by.saveFailed)) : '',
   ].filter(Boolean)
-  return `Imported ${data.imported ?? 0} community skill(s)` + (parts.length ? `; skipped ${parts.join(', ')}.` : '.')
+  return t('settings.communityImport.summary').replace('{count}', String(data.imported ?? 0)).replace('{details}', parts.length ? t('settings.communityImport.details').replace('{items}', parts.join(t('settings.communityImport.separator'))) : '')
 }
