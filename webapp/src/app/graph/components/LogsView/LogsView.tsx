@@ -7,6 +7,7 @@
  * decided by its route, and a refusal is shown as the route words it.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { RefreshCw, ScrollText, Settings } from 'lucide-react'
 import { CopyButton, useAlertModal, useToast, WikiInfoButton } from '@/components/ui'
 import { readApiError, toApiError } from '@/lib/apiError'
@@ -80,6 +81,7 @@ interface LogsViewProps {
 }
 
 export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
+  const { t } = useI18n()
   const { logs, error, loading, fetchedAt, refresh } = useProjectLogs(projectId)
   const { alertError, alertWarning, dangerConfirm } = useAlertModal()
   const toast = useToast()
@@ -134,9 +136,9 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
     if (!signal) return
     const name = bundle ? `${entry.group}_${entry.stem}.zip` : `${entry.stem}.log`
     const failure = await saveAttachment(
-      `${entryUrl(projectId, entry)}/download?bundle=${bundle ? 1 : 0}`, {}, name, 'Could not download the log', signal,
+      `${entryUrl(projectId, entry)}/download?bundle=${bundle ? 1 : 0}`, {}, name, t('graph.logs.downloadFailed'), signal,
     )
-    if (failure) void alertError(failure, 'Download failed')
+    if (failure) void alertError(failure, t('graph.logs.downloadFailedTitle'))
   }
 
   const zip = async (ids: string[]) => {
@@ -147,7 +149,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
       const failure = await saveAttachment(
         `${logsUrl(projectId)}/zip`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) },
-        `logs_${projectId}.zip`, 'Could not build the logs archive', signal,
+        `logs_${projectId}.zip`, t('graph.logs.archiveFailed'), signal,
       )
       if (failure) void alertError(failure, 'Download failed')
     } finally {
@@ -160,8 +162,8 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
     const ok = await dangerConfirm(
       `Delete ${plural(targets.length, 'log', 'logs')}? Their files are removed from the server's logs folder, `
         + 'and the record of who ran what goes with them. This cannot be undone.',
-      'Delete logs',
-      { confirmLabel: 'Delete' },
+      t('graph.logs.deleteLogs'),
+      { confirmLabel: t('graph.logs.delete') },
     )
     if (!ok) return
     setBusy('delete')
@@ -172,12 +174,12 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
         body: JSON.stringify({ ids: targets.map((e) => e.id) }),
       })
       if (!res.ok) {
-        void alertError((await readApiError(res, 'Could not delete the logs')).message, 'Delete failed')
+        void alertError((await readApiError(res, t('graph.logs.deleteFailed'))).message, t('graph.logs.deleteFailedTitle'))
         return
       }
       const result = await res.json() as LogsDeleteResult
       if (result.deleted.length > 0) toast.success(`Deleted ${plural(result.deleted.length, 'log', 'logs')}.`)
-      if (result.refused.length > 0) void alertWarning(refusalSummary(result.refused), 'Some logs were not deleted')
+      if (result.refused.length > 0) void alertWarning(refusalSummary(result.refused), t('graph.logs.someNotDeleted'))
       if (viewingId && result.deleted.includes(viewingId)) setViewingId(null)
     } catch (err) {
       void alertError(toApiError(err, 'Could not delete the logs').message, 'Delete failed')
@@ -192,10 +194,10 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
   return (
     <div className={styles.wrap}>
       <div className={styles.header}>
-        <div className={styles.chips} role="group" aria-label="Log group">
+        <div className={styles.chips} role="group" aria-label={t('graph.logs.logGroup')}>
           <button type="button" aria-pressed={group === 'all'}
             className={`chip chipClickable ${group === 'all' ? 'chipSelected' : ''}`} onClick={() => setGroup('all')}>
-            All <span className={styles.chipCount}>{entries.length}</span>
+            {t('graph.logs.all')} <span className={styles.chipCount}>{entries.length}</span>
           </button>
           {LOG_GROUPS.map((g) => (
             <button key={g} type="button" aria-pressed={group === g}
@@ -210,64 +212,63 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
             <input
               type="search"
               className="searchInputField"
-              placeholder="Search logs"
-              aria-label="Search logs"
+              placeholder={t('graph.logs.searchLogs')}
+              aria-label={t('graph.logs.searchLogs')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <select className="select" aria-label="Started" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value as TimeWindow)}>
+          <select className="select" aria-label={t('graph.logs.started')} value={timeWindow} onChange={(e) => setTimeWindow(e.target.value as TimeWindow)}>
             {TIME_WINDOWS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
           </select>
-          <select className="select" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-            <option value="all">Any status</option>
+          <select className="select" aria-label={t('graph.logs.status')} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
+            <option value="all">{t('graph.logs.anyStatus')}</option>
             {LOG_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-            <option value="unknown">Unknown</option>
+            <option value="unknown">{t('graph.logs.unknown')}</option>
           </select>
           {logs && (
-            <span className={styles.usage} title="Every byte of this project's logs, entries you cannot read included">
-              {formatBytes(logs.usageBytes)} on disk · {plural(entries.length, 'entry', 'entries')}
+            <span className={styles.usage} title={t('graph.logs.usageHint')}>
+              {formatBytes(logs.usageBytes)} {t('graph.logs.onDisk')} · {t('graph.logs.entriesCount').replace('{count}', String(entries.length))}
             </span>
           )}
           <button type="button" className={styles.refresh} onClick={() => { void refresh() }}
-            aria-label="Refresh the list" title="Refresh the list">
+            aria-label={t('graph.logs.refresh')} title={t('graph.logs.refresh')}>
             <RefreshCw size={13} />
           </button>
           <button type="button" className={styles.refresh} onClick={() => setSettingsOpen((open) => !open)}
-            aria-label="Logging settings" title="What this project saves, at which level, for how long" aria-expanded={settingsOpen}>
+            aria-label={t('graph.logs.loggingSettings')} title={t('graph.logs.settingsHint')} aria-expanded={settingsOpen}>
             <Settings size={13} />
           </button>
-          <WikiInfoButton target="Logs" title="Open the Logs wiki page" />
+          <WikiInfoButton target="Logs" title={t('graph.logs.openWiki')} />
         </div>
 
         <div className={styles.disk}>
-          <span>On disk:</span>
+          <span>{t('graph.logs.onDisk')}:</span>
           <code className={styles.diskPath}>{diskPath}</code>
-          <CopyButton text={diskPath} title="Copy the folder path" />
+          <CopyButton text={diskPath} title={t('graph.logs.copyFolderPath')} />
         </div>
       </div>
 
       {logs && !logs.available && (
         <p className={styles.notice} role="status">
-          The log archive is not available on this server: new scan logs are not being saved.
+          {t('graph.logs.archiveUnavailable')}
         </p>
       )}
       {error && (
         <div className={styles.error} role="alert">
           <span>{error}</span>
-          <button type="button" className={styles.retry} onClick={() => { void refresh() }}>Retry</button>
+          <button type="button" className={styles.retry} onClick={() => { void refresh() }}>{t('graph.logs.retry')}</button>
         </div>
       )}
 
       {loading ? (
-        <div className={styles.placeholder}>Loading the logs…</div>
+        <div className={styles.placeholder}>{t('graph.logs.loading')}</div>
       ) : !logs ? null : entries.length === 0 ? (
         <div className={styles.emptyState}>
           <ScrollText size={28} />
-          <p className={styles.emptyTitle}>No saved logs yet</p>
+          <p className={styles.emptyTitle}>{t('graph.logs.noLogs')}</p>
           <p className={styles.emptyText}>
-            From now on every scan, agent chat, triage and CodeFix run of this project saves its log here.
-            Scans and chats run before log saving was added have no saved log.
+            {t('graph.logs.emptyDescription')}
           </p>
         </div>
       ) : (
