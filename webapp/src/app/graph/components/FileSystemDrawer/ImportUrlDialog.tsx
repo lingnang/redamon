@@ -541,7 +541,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
 
   const renderPreviewHelp = () => {
     if (!preview || !isGithubFamilyHost(preview.host) || keys.loading) return null
-    if (actingAs) return <p className={styles.note}><Info size={12} /> <span>{ACT_AS_TEXT}</span></p>
+    if (actingAs) return <p className={styles.note}><Info size={12} /> <span>{t('graph.import.actingAsNoToken')}</span></p>
     if (hasToken) return null
     return (
       <div className={styles.tokenHelp}>
