@@ -173,11 +173,11 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
   const readOn = useCallback(async (signal: AbortSignal) => {
     const current = loadRef.current
     if (current.status !== 'ready') return
-    const { bytes, next } = await readChunk(`${url}?offset=${current.next}`, signal, t('graph.logViewer.readFailed'))
+    const { bytes, next } = await readChunk(`${url}?offset=${current.next}`, signal, t('graph.logViewer.readFailed'), t('graph.logViewer.missingOffset'))
     if (signal.aborted) return
     if (bytes.length === 0) {
       // A rotated or truncated file now ends before where this one did; an unchanged one where it did.
-      const probe = await readChunk(`${url}?tail=1`, signal, t('graph.logViewer.readFailed'))
+      const probe = await readChunk(`${url}?tail=1`, signal, t('graph.logViewer.readFailed'), t('graph.logViewer.missingOffset'))
       if (!signal.aborted && probe.next < current.next) await readTail(signal, true)
       return
     }
@@ -237,7 +237,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     const from = Math.max(0, current.start - EARLIER_BYTES)
     setEarlier({ busy: true, error: null })
     try {
-      const { bytes } = await readChunk(`${url}?offset=${from}&limit=${current.start - from}`, signal, t('graph.logViewer.readFailed'))
+      const { bytes } = await readChunk(`${url}?offset=${from}&limit=${current.start - from}`, signal, t('graph.logViewer.readFailed'), t('graph.logViewer.missingOffset'))
       if (signal.aborted) return
       // A range that starts inside a line: its first, partial line is left for the next click.
       let body = bytes
