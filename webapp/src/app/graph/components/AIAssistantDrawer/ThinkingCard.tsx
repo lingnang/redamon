@@ -23,6 +23,7 @@ interface ThinkingCardProps {
 }
 
 export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardProps) {
+  const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const inTok = item.input_tokens ?? 0
   const outTok = item.output_tokens ?? 0
@@ -53,13 +54,13 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
             <Brain size={14} className={styles.thinkingIcon} />
           </div>
           <div className={styles.headerInfo}>
-            <span className={styles.titleText}>Thinking</span>
+            <span className={styles.titleText}>{t('assistant.thinking')}</span>
             {item.action && item.action !== 'thinking' && (
               <span className={styles.actionBadge}>{item.action}</span>
             )}
             {hasTokens && (
-              <span className={styles.tokenMeta} title="LLM usage for this step">
-                in {formatTokenCount(inTok)} · out {formatTokenCount(outTok)}
+              <span className={styles.tokenMeta} title={t('assistant.llmUsageForStep')}>
+                {t('assistant.inputTokens').replace('{count}', formatTokenCount(inTok))} · {t('assistant.outputTokens').replace('{count}', formatTokenCount(outTok))}
               </span>
             )}
           </div>
@@ -70,7 +71,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
                 e.stopPropagation()
                 handleCopy()
               }}
-              title="Copy JSON"
+              title={t('assistant.copyJson')}
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
             </button>
@@ -99,7 +100,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
           {/* Thought */}
           {item.thought && item.thought.trim() && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Thought</div>
+              <div className={styles.sectionLabel}>{t('assistant.thought')}</div>
               <div className={styles.sectionContent}>
                 <p className={styles.text}>{item.thought}</p>
               </div>
@@ -109,7 +110,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
           {/* Reasoning */}
           {item.reasoning && item.reasoning.trim() && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Reasoning</div>
+              <div className={styles.sectionLabel}>{t('assistant.reasoning')}</div>
               <div className={styles.sectionContent}>
                 <p className={styles.text}>{item.reasoning}</p>
               </div>
@@ -119,7 +120,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
           {/* Action (skip redundant "thinking" label) */}
           {item.action && item.action !== 'thinking' && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Action</div>
+              <div className={styles.sectionLabel}>{t('assistant.action')}</div>
               <div className={styles.sectionContent}>
                 <span className={styles.badge}>{item.action}</span>
                 {item.tool_name && (
@@ -135,7 +136,7 @@ export function ThinkingCard({ item, isExpanded, onToggleExpand }: ThinkingCardP
           {/* Todo List */}
           {item.updated_todo_list && item.updated_todo_list.length > 0 && (
             <div className={styles.section}>
-              <div className={styles.sectionLabel}>Tasks</div>
+              <div className={styles.sectionLabel}>{t('assistant.tasks')}</div>
               <div className={styles.sectionContent}>
                 <TodoListWidget items={item.updated_todo_list} />
               </div>
