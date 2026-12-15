@@ -11,7 +11,7 @@ import { useRefusal } from '@/hooks/useRefusal'
 import { useI18n } from '@/i18n/I18nProvider'
 import { MAX_LOG_IDS, type LogEntry, type LogStatus } from '@/lib/logs/types'
 import {
-  GROUP_LABELS, STATUS_LABELS, compareNewestFirst, entryDuration, formatBytes, formatStarted, runLabel,
+  compareNewestFirst, entryDuration, formatBytes, formatStarted, runLabel,
 } from './logsDisplay'
 import { logGroupLabel, logStatusLabel } from './logsI18n'
 import styles from './LogsTable.module.css'
