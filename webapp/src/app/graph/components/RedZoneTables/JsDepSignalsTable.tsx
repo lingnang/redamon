@@ -25,6 +25,7 @@ import {
 } from './formatters'
 import { normalizeSeverity } from './types'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * JS Dep Signals: JsReconFinding nodes that carry dependency/build-hygiene
@@ -102,6 +103,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const JsDepSignalsTable = memo(function JsDepSignalsTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<JsDepSignalsRow>('supplyChain', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -133,11 +135,11 @@ export const JsDepSignalsTable = memo(function JsDepSignalsTable({ projectId }: 
 
   return (
     <RedZoneTableShell
-      title="JS Dep Signals (source maps, dev comments, dependency confusion)"
+      title={t('graph.redZone.jsDepSignals.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search package, framework, title, URL..."
+      searchPlaceholder={t('graph.redZone.jsDepSignals.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -145,20 +147,20 @@ export const JsDepSignalsTable = memo(function JsDepSignalsTable({ projectId }: 
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No JS dependency signals yet. Enable js_recon with dependency-confusion + source-map + framework detection. Malicious/vulnerable package verdicts live in the Supply-Chain SCA table."
+      emptyLabel={t('graph.redZone.jsDepSignals.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Type</th>
-            <th>Sev</th>
-            <th>Title</th>
-            <th>Package / Framework</th>
-            <th>Version</th>
-            <th>Source URL</th>
-            <th>Subdomain</th>
-            <th>Evidence</th>
+            <th>{t('graph.redZone.jsDepSignals.header1')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header2')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header3')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header4')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header5')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header6')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header7')}</th>
+            <th>{t('graph.redZone.jsDepSignals.header8')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
