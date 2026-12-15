@@ -1718,6 +1718,10 @@
     'settings.githubSupplyChainIntro': 'One token per consumer. Secret Hunt and Supply Chain scan different repository sets, so they use separate github.com tokens: scope them differently or revoke one without stopping the other. GitHub Enterprise repositories use the Enterprise token instead; it is never sent to github.com.',
     'settings.secretMultiscannerTitle': 'Secret Multiscanner',
     'settings.secretMultiscannerIntro': 'One key per source. A source with a required key cannot start until the key is set; the scan card identifies what is missing. Keys are stored per user and are never included in a project export.'
+    'settings.mcpTokens.deleteConfirm': "Delete '{name}' ({prefix}…)? The token is removed from the database, not just switched off, so this row disappears and any agent using it stops working immediately. The audit log keeps a record that it existed. This cannot be undone.{mutes}",
+    'settings.mcpTokens.outboundSummary': '(The MCP Tool Plugins tab is the opposite direction: RedAmon connecting out to other servers.)',
+    'settings.mcpTokens.dismiss': 'Dismiss',
+    'settings.mcpTokens.savedDismiss': 'I have saved it - dismiss'
     'settings.mcpTokens.loadFailed': "Could not load tokens",
     'settings.mcpTokens.saveFailed': "Could not save the token",
     'settings.mcpTokens.createFailed': "Could not create the token",
@@ -5082,6 +5086,11 @@
   },
 
   'zh-CN': {
+    'settings.mcpTokens.deleteConfirm': '确定删除“{name}”（{prefix}…）吗？该令牌将从数据库中删除，而不仅仅是停用，因此此行会消失，正在使用它的 Agent 会立即停止工作。审计日志仍会保留其存在记录。此操作无法撤销。{mutes}',
+    'settings.mcpTokens.outboundSummary': '（MCP 工具插件标签页的方向相反：由 RedAmon 主动连接其他服务器。）',
+    'settings.mcpTokens.dismiss': '关闭',
+    'settings.mcpTokens.savedDismiss': '我已保存，关闭'
+
     'settings.mcpTokens.loadFailed': "无法加载令牌",
     'settings.mcpTokens.saveFailed': "无法保存令牌",
     'settings.mcpTokens.createFailed': "无法创建令牌",
