@@ -70,7 +70,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
       setLoadError(errorMessage(err, t('admin.deleteWizard.readPlanFailed')))
       setState('error')
     }
-  }, [userId])
+  }, [userId, t])
 
   useEffect(() => {
     if (!isOpen) return
@@ -128,7 +128,7 @@ export function DeleteUserWizard({ isOpen, userId, userName, targetIsAdmin, onCl
     if (!ok) return
     try {
       await act({ action: 'cancel', projectId: project.id })
-      setStatus(`The offer of ${project.name} was withdrawn.`)
+      setStatus(t('admin.deleteWizard.offerWithdrawn').replace('{project}', project.name))
       setActionError('')
       await load()
     } catch (err) {
