@@ -18,7 +18,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, Check, Copy, Loader2, RotateCcw, X } from 'lucide-react'
 import {
-  FACTOR_KEYS, FACTOR_NAMES, NOT_REVIEWABLE_TEXT, TIER_LABELS, asTier, baseLine,
+  FACTOR_KEYS, NOT_REVIEWABLE_TEXT, asTier, baseLine,
   changedFactors, decisionChip, fmtWhen, formatFactor, parseFactors, parseJson,
   personDecided, personDuplicate, reviewChip, tierForScore, tierOf,
   type TriageFinding, type VerdictResult, type VerdictStatus,
@@ -365,6 +365,25 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+function tierLabel(tier: NonNullable<ReturnType<typeof asTier>>, t: (key: any) => string): string {
+  switch (tier) {
+    case 'T1': return t('triage.table.tier.t1')
+    case 'T2': return t('triage.table.tier.t2')
+    case 'T3': return t('triage.table.tier.t3')
+    case 'T4': return t('triage.table.tier.t4')
+  }
+}
+
+function factorLabel(key: string, t: (key: any) => string): string {
+  switch (key) {
+    case 'C': return t('triage.table.factor.real')
+    case 'L': return t('triage.table.factor.exploit')
+    case 'I': return t('triage.table.factor.impact')
+    case 'R': return t('triage.table.factor.reach')
+    default: return key
+  }
+}
+
 function neverScored(row: TriageFinding): boolean {
   return !row.triage_run_id && typeof row.triage_priority_score !== 'number'
 }
@@ -439,7 +458,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
           <tbody>
             {FACTOR_KEYS.map(key => (
               <tr key={key}>
-                <td>{FACTOR_NAMES[key]}</td>
+                <td>{factorLabel(key, t)}</td>
                 <td className={styles.num}>{formatFactor(key, baseF[key]?.value)}</td>
                 <td className={`${styles.num} ${moved.has(key) ? styles.moved : ''}`}>
                   {formatFactor(key, finalF?.[key]?.value)}
@@ -455,7 +474,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
       {baseTier && (
         <p className={styles.muted}>
           Rules score{typeof row.triage_math_score === 'number'
-            ? ` ${row.triage_math_score.toFixed(1)}` : ''} · {TIER_LABELS[baseTier]}
+            ? ` ${row.triage_math_score.toFixed(1)}` : ''} · {tierLabel(baseTier, t)}
           {row.triage_base_tier_rule ? ` (${row.triage_base_tier_rule})` : ''}
         </p>
       )}
