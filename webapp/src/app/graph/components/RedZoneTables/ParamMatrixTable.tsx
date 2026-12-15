@@ -207,7 +207,7 @@ export const ParamMatrixTable = memo(function ParamMatrixTable({ projectId }: Pr
       {limit < filtered.length && (
         <div className={rowStyles.loadMoreBar}>
           <button className={rowStyles.loadMoreBtn} onClick={() => setLimit(l => l + PAGE_SIZE)}>
-            Showing {sliced.length} of {filtered.length} - Load more
+            {t('graph.dataTable.showingItems').replace('{shown}', String(sliced.length)).replace('{total}', String(filtered.length))} - {t('graph.jsRecon.loadMore')}
           </button>
         </div>
       )}
