@@ -11,6 +11,7 @@
  */
 
 import Link from 'next/link'
+import { useI18n } from '@/i18n/I18nProvider'
 import { FileCode2, MessageSquare, ShieldCheck } from 'lucide-react'
 import { priorityBoardHref } from '@/app/graph/deepLinks'
 import { codePlace, codeRoleText, evidenceBasisText, parseCodeLocation } from '@/lib/codeLocations'
@@ -46,6 +47,7 @@ interface AgentEvidenceBodyProps {
 }
 
 export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplicate }: AgentEvidenceBodyProps) {
+  const { t } = useI18n()
   const e = evidence
   const proofType = proofTypeText(e.proofType)
   return (
@@ -53,15 +55,15 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
       <p className={styles.line}>
         {e.proven ? (
           <span className={styles.demonstrated} data-testid="agent-demonstrated">
-            <ShieldCheck size={12} /> Demonstrated by the RedAmon agent{proofType ? ` (${proofType})` : ''}
+            <ShieldCheck size={12} /> {t('graph.agentEvidence.demonstratedByAgent')}{proofType ? ` (${proofType})` : ''}
           </span>
         ) : (
-          <span className={styles.claim}>Not demonstrated: the agent&apos;s claim</span>
+          <span className={styles.claim}>{t('graph.agentEvidence.notDemonstrated')}</span>
         )}
         {e.proven && when(e.provenAt) && <span className={styles.muted}> · {when(e.provenAt)}</span>}
       </p>
       <p className={styles.muted}>
-        Seen {plural(e.observations, 'time')}, chats since deleted included · {plural(e.sessionCount, 'live session')}
+        {t('graph.agentEvidence.seenSummary').replace('{observations}', String(e.observations)).replace('{sessions}', String(e.sessionCount))}
       </p>
       <p className={styles.muted} data-testid="agent-anchor">{anchorText(e.anchorState, e.anchorLabel, e.triageState)}</p>
       {e.evidenceBasis && (
@@ -72,7 +74,7 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
 
       {e.codeLocations.length > 0 && (
         <div className={styles.code} data-testid="agent-code-locations">
-          <span className={styles.muted}><FileCode2 size={12} /> Root cause in code</span>
+          <span className={styles.muted}><FileCode2 size={12} /> {t('graph.agentEvidence.rootCauseInCode')}</span>
           <ul className={styles.codeList}>
             {e.codeLocations.map(raw => {
               const loc = parseCodeLocation(raw)
@@ -85,7 +87,7 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
               )
             })}
           </ul>
-          <span className={styles.muted}>Checked against the source attached when the agent recorded it.</span>
+          <span className={styles.muted}>{t('graph.agentEvidence.checkedAgainstSource')}</span>
         </div>
       )}
 
@@ -94,17 +96,17 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
           {e.sessions.map(s => (
             <li key={s.chainId} className={styles.session}>
               <span className={styles.sessionText}>
-                <span className={styles.chat} title={s.chatTitle ?? undefined}>{s.chatTitle ?? 'Untitled chat'}</span>
+                <span className={styles.chat} title={s.chatTitle ?? undefined}>{s.chatTitle ?? t('graph.agentEvidence.untitledChat')}</span>
                 {(() => {
-                  const meta = [s.findingTitle, when(s.seenAt), s.sightings > 1 ? plural(s.sightings, 'sighting') : null]
+                  const meta = [s.findingTitle, when(s.seenAt), s.sightings > 1 ? t('graph.agentEvidence.sightings').replace('{count}', String(s.sightings)) : null]
                     .filter(Boolean).join(' · ')
                   return meta ? <span className={`${styles.muted} ${styles.meta}`} title={meta}>{meta}</span> : null
                 })()}
               </span>
               {openChat?.isOwn(s.chainId) && (openChat.onOpen ? (
                 <button type="button" className={styles.button} onClick={() => openChat.onOpen!(s.chainId)}
-                  aria-label={`Open the chat ${s.chatTitle ?? s.chainId}`}>
-                  <MessageSquare size={12} /> Open chat
+                  aria-label={t('graph.agentEvidence.openChatAria').replace('{chat}', s.chatTitle ?? s.chainId)}>
+                  <MessageSquare size={12} /> {t('graph.agentEvidence.openChat')}
                 </button>
               ) : openChat.href ? (
                 <Link className={styles.button} href={openChat.href(s.chainId)} aria-label={`Open the chat ${s.chatTitle ?? s.chainId}`}>
@@ -115,28 +117,28 @@ export function AgentEvidenceBody({ evidence, projectId, openChat, onOpenDuplica
           ))}
         </ul>
       ) : (
-        <p className={styles.muted}>No live session: every chat that saw it was deleted. The finding and its proof are kept.</p>
+        <p className={styles.muted}>{t('graph.agentEvidence.noLiveSession')}</p>
       )}
       {e.sessionCount > e.sessions.length && (
-        <p className={styles.muted}>Showing the newest {e.sessions.length} of {e.sessionCount} sessions.</p>
+        <p className={styles.muted}>{t('graph.agentEvidence.showingSessions').replace('{shown}', String(e.sessions.length)).replace('{total}', String(e.sessionCount))}</p>
       )}
 
       {e.possibleDuplicates.length > 0 && (
         <div className={styles.duplicates}>
-          <span className={styles.muted}>Possible duplicate of</span>
+          <span className={styles.muted}>{t('graph.agentEvidence.possibleDuplicate')}</span>
           <div className={styles.chips}>
             {e.possibleDuplicates.map(id => onOpenDuplicate ? (
-              <button key={id} type="button" className={styles.chip} onClick={() => onOpenDuplicate(id)} title="Open this finding">
+              <button key={id} type="button" className={styles.chip} onClick={() => onOpenDuplicate(id)} title={t('graph.agentEvidence.openFinding')}>
                 {id}
               </button>
             ) : (
               <Link key={id} className={styles.chip} href={priorityBoardHref(projectId, { finding: id, label: 'Vulnerability' })}
-                title="Open this finding on the Priority Board">
+                title={t('graph.agentEvidence.openFindingOnBoard')}>
                 {id}
               </Link>
             ))}
           </div>
-          <span className={styles.muted}>A scanner finding on the same host and weakness; a hint for a person, never proof.</span>
+          <span className={styles.muted}>{t('graph.agentEvidence.duplicateHint')}</span>
         </div>
       )}
     </div>
