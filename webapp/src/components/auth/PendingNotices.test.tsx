@@ -7,6 +7,7 @@
 import { describe, test, expect, vi, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { useEffect, useRef } from 'react'
+import { messages } from '@/i18n/messages'
 import { AlertProvider } from '@/components/ui'
 import { noticeMessage, readNoticeViews, showPendingNotices, usePendingNotices } from './PendingNotices'
 
@@ -49,6 +50,20 @@ describe('what a notice says', () => {
     expect(readNoticeViews(undefined)).toEqual([])
     expect(readNoticeViews('x')).toEqual([])
     expect(readNoticeViews([null, 1, { type: 'other' }, notice({ by: null }), notice()])).toHaveLength(1)
+  })
+})
+
+describe('Simplified Chinese security notices', () => {
+  test('renders act-as notices in Chinese when a translator is supplied', () => {
+    const acted = {
+      id: 'a1', type: 'acted_as', at: '2026-11-12T10:00:00.000Z',
+      by: { name: 'Laura', email: 'laura@e2e.local' }, reason: 'ticket #42', durationMinutes: 35,
+    }
+    const translate = (key: string) => messages['zh-CN'][key as keyof typeof messages['zh-CN']]
+    const text = noticeMessage(readNoticeViews([acted])[0], translate)
+    expect(text).toContain('以你的身份操作')
+    expect(text).toContain('35 分钟')
+    expect(text).toContain('请告知管理员')
   })
 })
 
