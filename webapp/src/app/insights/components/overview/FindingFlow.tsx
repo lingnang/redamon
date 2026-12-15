@@ -14,7 +14,9 @@ import { cx } from '../../ui/cx'
 import { FlowChart, TableTwin } from '../charts/ChartKit'
 import type { FlowLink, FlowNode } from '../charts/flowLayout'
 
-const MEANING: Record<FlowTarget, string> = {
+import type { MessageKey } from '@/i18n/messages'
+
+const MEANING: Record<FlowTarget, MessageKey> = {
   reportable: 'insights.flowMeaningReportable', candidate: 'insights.flowMeaningCandidate',
   info: 'insights.flowMeaningInfo', excluded: 'insights.flowMeaningExcluded', muted: 'insights.flowMeaningMuted',
   stale: 'insights.flowMeaningStale', leads: 'insights.flowMeaningLeads',
