@@ -253,58 +253,48 @@ const ACT_AS_ENDED: Readonly<Record<string, string>> = {
 }
 
 function noticeText(n: NoticeItem, t: ReturnType<typeof useI18n>['t']): string {
-  if (n.type === 'email_changed') return `Your sign-in email was changed from ${n.from} to ${n.to}`
-  if (n.type === 'break_glass') {
-    return `Break-glass access to your project "${n.project?.name ?? ''}" was opened for up to ${n.durationMinutes ?? 0} min${n.reason ? ` (reason: ${n.reason})` : ''}`
-  }
+  const reasonSuffix = n.reason ? t('account.notice.reasonSuffix').replace('{reason}', n.reason) : ''
+  if (n.type === 'email_changed') return t('account.notice.emailChanged').replace('{from}', n.from ?? '').replace('{to}', n.to ?? '')
+  if (n.type === 'break_glass') return t('account.notice.breakGlass').replace('{project}', n.project?.name ?? '').replace('{minutes}', String(n.durationMinutes ?? 0)).replace('{reasonSuffix}', reasonSuffix)
   if (n.type === 'schedule_paused') {
-    const who = n.by.name || n.by.email || 'the person it ran as'
-    return `A scan schedule${n.schedule?.label ? ` "${n.schedule.label}"` : ''} on your project "${n.project?.name ?? ''}" paused: ${who} no longer has access`
+    const who = n.by.name || n.by.email || t('account.notice.personItRanAs')
+    return t('account.notice.schedulePaused').replace('{schedule}', n.schedule?.label ?? t('account.notice.unnamedSchedule')).replace('{project}', n.project?.name ?? '').replace('{who}', who)
   }
   if (n.type === 'project_transfer') {
     const who = n.by.name || n.by.email
     return n.direction === 'given'
-      ? `You gave the project "${n.project?.name ?? ''}" to ${who}${n.oldOwnerRole === 'co-owner' ? ' and stayed as a co-owner' : ''}`
-      : `${who} gave you the project "${n.project?.name ?? ''}"${n.cleared ? ` (${n.cleared} setting${n.cleared === 1 ? '' : 's'} to re-pick)` : ''}`
+      ? t('account.notice.projectGiven').replace('{project}', n.project?.name ?? '').replace('{who}', who).replace('{roleSuffix}', n.oldOwnerRole === 'co-owner' ? t('account.notice.andStayedCoOwner') : '')
+      : t('account.notice.projectReceived').replace('{who}', who).replace('{project}', n.project?.name ?? '').replace('{clearedSuffix}', n.cleared ? t('account.notice.settingsToRepick').replace('{count}', String(n.cleared)) : '')
   }
-  return `Your password was reset with ${n.mode === 'link' ? 'a reset link' : 'a temporary password'}${n.reason ? ` (reason: ${n.reason})` : ''}`
+  return t('account.notice.passwordReset').replace('{method}', n.mode === 'link' ? t('account.event.method.resetLink') : t('account.event.method.temporaryPassword')).replace('{reasonSuffix}', reasonSuffix)
 }
-
 /** What an activity row says. The server sends only the safe fields of each action. */
 export function eventText(e: EventItem, t: ReturnType<typeof useI18n>['t']): string {
   const d = e.details
+  const reasonSuffix = text(d.reason) ? t('account.notice.reasonSuffix').replace('{reason}', text(d.reason) ?? '') : ''
   switch (e.action) {
     case 'user.credentials_reset':
-      return `Password reset with ${d.mode === 'link' ? 'a reset link' : 'a temporary password'}${text(d.reason) ? ` (reason: ${d.reason})` : ''}`
+      return t('account.event.passwordReset').replace('{method}', d.mode === 'link' ? t('account.event.method.resetLink') : t('account.event.method.temporaryPassword')).replace('{reasonSuffix}', reasonSuffix)
     case 'auth.login.after_reset':
-      return `First sign-in after a reset${text(d.ip) ? `, from ${d.ip}` : ''}${text(d.userAgent) ? ` (${d.userAgent})` : ''}`
+      return t('account.event.firstSignInAfterReset').replace('{ipSuffix}', text(d.ip) ? `，IP：${text(d.ip)}` : '').replace('{userAgentSuffix}', text(d.userAgent) ? `（${text(d.userAgent)}）` : '')
     case 'user.email_changed':
-      return `Sign-in email changed from ${d.from} to ${d.to}`
+      return t('account.event.emailChanged').replace('{from}', String(d.from ?? '')).replace('{to}', String(d.to ?? ''))
     case 'act_as.start':
-      return `An admin started acting as you${typeof d.durationMinutes === 'number' ? ` for up to ${d.durationMinutes} minutes` : ''}${text(d.reason) ? ` (reason: ${d.reason})` : ''}`
+      return t('account.event.actAsStarted').replace('{durationSuffix}', typeof d.durationMinutes === 'number' ? t('account.event.durationSuffix').replace('{minutes}', String(d.durationMinutes)) : '').replace('{reasonSuffix}', reasonSuffix)
     case 'act_as.end': {
-      const why = typeof d.endedBy === 'string' ? ACT_AS_ENDED[d.endedBy] : undefined
-      return why ? `An admin's acting as you ended (${why})` : 'An admin stopped acting as you'
+      const why = typeof d.endedBy === 'string' ? t(`account.actAsEnded.${d.endedBy}` as never) : ''
+      return why ? t('account.event.actAsEnded').replace('{reason}', why) : t('account.event.actAsStopped')
     }
-    case 'root.transfer_offered':
-      return 'Root was offered to you'
-    case 'root.transfer':
-      return 'You became Root'
-    case 'root.transfer_cancelled':
-      return 'A Root transfer offer to you was withdrawn'
-    case 'root.transfer_declined':
-      return 'You declined a Root transfer'
-    case 'root.set_by_host':
-      return 'The host made you Root'
-    case 'root.confirmed_by_host':
-      return 'The host confirmed you as Root'
-    case 'system.rbac_root_assigned':
-      return 'You were chosen as Root automatically'
-    default:
-      return e.action
+    case 'root.transfer_offered': return t('account.event.rootOffered')
+    case 'root.transfer': return t('account.event.becameRoot')
+    case 'root.transfer_cancelled': return t('account.event.rootOfferWithdrawn')
+    case 'root.transfer_declined': return t('account.event.rootOfferDeclined')
+    case 'root.set_by_host': return t('account.event.hostMadeRoot')
+    case 'root.confirmed_by_host': return t('account.event.hostConfirmedRoot')
+    case 'system.rbac_root_assigned': return t('account.event.rootChosenAutomatically')
+    default: return e.action
   }
 }
-
 const when = (iso: string) => new Date(iso).toLocaleString()
 const byText = (by: { name: string; email: string } | null, t: ReturnType<typeof useI18n>['t']) => (by ? ` ${t('account.by')} ${by.name ? `${by.name} (${by.email})` : by.email}` : '')
 
