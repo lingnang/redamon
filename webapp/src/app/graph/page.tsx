@@ -1483,8 +1483,8 @@ export default function GraphPage() {
     const tasks: Array<Promise<string | null>> = []
     const viaHook = (label: string, call: Promise<unknown>, lastError: () => string | null) => tasks.push(
       call.then(
-        result => result ? null : `${label}: ${lastError() ?? 'no reason given'}`,
-        err => `${label}: ${toApiError(err, 'request failed').message}`,
+        result => result ? null : `${label}: ${lastError() ?? t('graph.noReasonGiven')}`,
+        err => `${label}: ${toApiError(err, t('graph.requestFailed')).message}`,
       ),
     )
     let reconFailed = false
@@ -1889,8 +1889,8 @@ export default function GraphPage() {
             ) : isViewingPastVersion && tableViewMode !== 'nodeDetails' && tableViewMode !== 'all' ? (
               <div className={styles.pastVersionPanel}>
                 <ActiveVersionOnlyNotice
-                  activeVersionLabel={activeVersion?.label ?? 'the active version'}
-                  viewedVersionLabel={viewedVersion?.label ?? 'a saved snapshot'}
+                  activeVersionLabel={activeVersion?.label ?? t('graph.activeVersionLabel')}
+                  viewedVersionLabel={viewedVersion?.label ?? t('graph.savedSnapshot')}
                   onOpenManager={openVersionManager}
                 />
               </div>
