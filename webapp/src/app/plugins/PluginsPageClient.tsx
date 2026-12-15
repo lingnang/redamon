@@ -112,8 +112,8 @@ export function PluginsPageClient() {
       <div className={styles.page}>
         <div className="alert alertError">
           <div className="alertContent">
-            <div className="alertTitle">The Plugins page could not be loaded.</div>
-            {error && <div className="alertMessage">{errorMessage(error, 'The Plugins page could not be loaded')}</div>}
+            <div className="alertTitle">{t('plugins.pageLoadFailed')}</div>
+            {error && <div className="alertMessage">{errorMessage(error, t('plugins.pageLoadFailed'))}</div>}
             <button type="button" className="secondaryButton" onClick={() => refetch()}>
               {t('plugins.tryAgain')}
             </button>
@@ -133,8 +133,8 @@ export function PluginsPageClient() {
         <div className={styles.header}>
           <div>
             <div className={styles.titleRow}>
-              <h1 className={styles.title}>Plugins</h1>
-              <WikiInfoButton target="plugins" title="Open Plugins wiki page" size={15} />
+              <h1 className={styles.title}>{t('nav.plugins')}</h1>
+              <WikiInfoButton target="plugins" title={t('nav.wiki')} size={15} />
             </div>
             <p className={styles.subtitle}>
               {t('plugins.subtitle')}{' '}
@@ -143,7 +143,7 @@ export function PluginsPageClient() {
                 <ExternalLink size={12} />
               </a>
             </p>
-            <div className={styles.platform}>RedAmon plugin platform {data.platformVersion}</div>
+            <div className={styles.platform}>{t('plugins.platform')} {data.platformVersion}</div>
           </div>
           {data.managesPlugins && (
             <button type="button" className="secondaryButton" onClick={() => setDialog({ kind: 'offline' })} disabled={busy}>
@@ -169,7 +169,7 @@ export function PluginsPageClient() {
         <div className="emptyState">
           <div className="emptyStateTitle">{t('plugins.noneInstalled')}</div>
           <div className="emptyStateDescription">
-            The catalog&apos;s plugins appear here once it can be read; until then an admin can use Install from file.
+            {t('plugins.catalogNotReady')}
           </div>
         </div>
       ) : data.plugins.length === 0 ? (
