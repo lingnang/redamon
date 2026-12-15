@@ -43,9 +43,9 @@ export function HistoryView({ threads, loading, error, activeId, retentionDays, 
         </ul>
       )}
       {!loading && error && (
-        <div className={styles.inlineError}>{error} <button type="button" className={styles.linkButton} onClick={onRetry}>{t('navigator.retry')}</button></div>
+        <div className={styles.inlineError}>{error} <button type="button" className={styles.linkButton} onClick={onRetry}>{tFn('navigator.retry')}</button></div>
       )}
-      {!loading && !error && threads.length === 0 && <p className={styles.muted}>{t('navigator.noConversations')}</p>}
+      {!loading && !error && threads.length === 0 && <p className={styles.muted}>{tFn('navigator.noConversations')}</p>}
       {!loading && !error && threads.length > 0 && (
         <ul className={styles.threadList}>
           {threads.map((thread) => (
