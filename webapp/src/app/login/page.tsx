@@ -7,8 +7,10 @@ import { useVersionCheck } from '@/hooks/useVersionCheck'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { usePendingNotices } from '@/components/auth/PendingNotices'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export default function LoginPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const { currentVersion } = useVersionCheck()
   const showNotices = usePendingNotices()
@@ -32,9 +34,9 @@ export default function LoginPage() {
       if (!res.ok) {
         // nginx answers a sign-in burst (429) and a restarting webapp (502) with
         // an HTML page, so the status and Retry-After are all there is to show.
-        const err = await readApiError(res, 'Login failed')
+        const err = await readApiError(res, t('login.failed'))
         const retryAfter = Number(res.headers?.get('Retry-After'))
-        setError(retryAfter > 0 ? `${err.message}. Retry in ${retryAfter} s.` : err.message)
+        setError(retryAfter > 0 ? t('login.retryAfter').replace('{message}', err.message).replace('{seconds}', String(retryAfter)) : err.message)
         setLoading(false)
         return
       }
@@ -46,7 +48,7 @@ export default function LoginPage() {
       // Force full page reload to pick up the new cookie in middleware
       window.location.href = '/graph'
     } catch (err) {
-      setError(toApiError(err, 'Unable to connect to the server').message)
+      setError(toApiError(err, t('login.serverUnavailable')).message)
       setLoading(false)
     }
   }
@@ -70,7 +72,7 @@ export default function LoginPage() {
               <span className={styles.logoAccent}>Red</span>Amon
             </span>
           </div>
-          <p className={styles.subtitle}>Sign in to your account</p>
+          <p className={styles.subtitle}>{t('login.subtitle')}</p>
         </div>
 
         <div className={styles.body}>
@@ -78,7 +80,7 @@ export default function LoginPage() {
             {error && <div className={styles.error}>{error}</div>}
 
             <div className={styles.field}>
-              <label htmlFor="email" className={styles.label}>Email</label>
+              <label htmlFor="email" className={styles.label}>{t('login.email')}</label>
               <input
                 id="email"
                 type="email"
@@ -93,12 +95,12 @@ export default function LoginPage() {
             </div>
 
             <div className={styles.field}>
-              <label htmlFor="password" className={styles.label}>Password</label>
+              <label htmlFor="password" className={styles.label}>{t('login.password')}</label>
               <input
                 id="password"
                 type="password"
                 className={styles.input}
-                placeholder="Enter your password"
+                placeholder={t('login.enterPassword')}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
@@ -111,7 +113,7 @@ export default function LoginPage() {
               className={styles.submitButton}
               disabled={loading || !email || !password}
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? t('login.signingIn') : t('login.signIn')}
             </button>
           </form>
         </div>
