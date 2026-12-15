@@ -66,7 +66,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
 
   const readList = useCallback(
     () => fetchJson<SetListAnswer>(words.listUrl, { cache: 'no-store' }, t('admin.couldNotListSets').replace('{kind}', one)),
-    [words],
+    [words, t, one],
   )
 
   // The list and what the person may give arrive together, so an editor never opens on a half answer.
@@ -84,7 +84,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
       const permission = forbiddenPermission(error)
       setView(permission ? { kind: 'denied', permission } : { kind: 'error', message: error.message })
     }
-  }, [readList, selfId, words, queryClient])
+  }, [readList, selfId, words, queryClient, t, one])
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch in an effect: load() also serves Retry, so it starts from the loading state
   useEffect(() => { void load() }, [load])
@@ -93,7 +93,7 @@ export function SetsManager({ kind }: { kind: SetKind }) {
     try {
       setView({ kind: 'ready', list: await readList() })
     } catch (err) {
-      setView({ kind: 'error', message: toApiError(err, `Could not list the ${words.title.toLowerCase()}`).message })
+      setView({ kind: 'error', message: toApiError(err, t('admin.couldNotListSets').replace('{kind}', one)).message })
     }
   }
 
@@ -143,10 +143,10 @@ export function SetsManager({ kind }: { kind: SetKind }) {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ stepUpPassword }),
-      }, `Could not delete the ${words.one}`)
+      }, t('admin.couldNotDeleteSet').replace('{kind}', one))
       deleted(set)
     } catch (err) {
-      const error = toApiError(err, `Could not delete the ${words.one}`)
+      const error = toApiError(err, t('admin.couldNotDeleteSet').replace('{kind}', one))
       // A conflict is about the profile, not the password: close the dialog and show it on the page.
       if (error.status !== 409) throw error
       deleteRefused(set, error)
