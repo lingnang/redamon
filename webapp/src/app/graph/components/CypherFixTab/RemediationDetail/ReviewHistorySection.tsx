@@ -11,16 +11,17 @@ import {
   type Remediation,
 } from '@/lib/cypherfix-types'
 import styles from './RemediationDetail.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ReviewHistorySectionProps {
   remediation: Remediation
 }
 
 /** `pending` reads "Not reviewed": the run ended before anyone decided, or approval was off. */
-const STATUS_LABELS: Record<FileChangeBlockStatus, string> = {
-  accepted: 'Accepted',
-  rejected: 'Rejected',
-  pending: 'Not reviewed',
+const STATUS_LABELS: Record<FileChangeBlockStatus, 'cypherfix.accepted' | 'cypherfix.rejected' | 'cypherfix.notReviewed'> = {
+  accepted: 'cypherfix.accepted',
+  rejected: 'cypherfix.rejected',
+  pending: 'cypherfix.notReviewed',
 }
 
 const STATUS_CLASSES: Record<FileChangeBlockStatus, string> = {
@@ -40,16 +41,17 @@ function codeLines(code: string): string[] {
 }
 
 const HistoryBlock = memo(function HistoryBlock({ block }: { block: FileChangeBlock }) {
+  const { t } = useI18n()
   const first = block.startLine ?? 1
   const range = block.startLine !== undefined
-    ? `Lines ${block.startLine}-${block.endLine ?? block.startLine}`
+    ? t('cypherfix.diffLines').replace('{start}', String(block.startLine)).replace('{end}', String(block.endLine ?? block.startLine))
     : null
   return (
     <div className={styles.historyBlock}>
       <div className={styles.historyBlockBar}>
         <span className={`${styles.historyStatus} ${STATUS_CLASSES[block.status]}`}>
           <StatusIcon status={block.status} />
-          {STATUS_LABELS[block.status]}
+          {t(STATUS_LABELS[block.status])}
         </span>
         {range && <span className={styles.historyLines}>{range}</span>}
         {block.description && <span className={styles.historyDescription}>{block.description}</span>}
@@ -71,6 +73,7 @@ const HistoryBlock = memo(function HistoryBlock({ block }: { block: FileChangeBl
  * Written on every ending of a run (CypherFix bug 8), so it survives a reload.
  */
 export const ReviewHistorySection = memo(function ReviewHistorySection({ remediation }: ReviewHistorySectionProps) {
+  const { t } = useI18n()
   const files = useMemo(() => fileChangesOf(remediation.fileChanges), [remediation.fileChanges])
   if (files.length === 0) return null
 
@@ -85,12 +88,18 @@ export const ReviewHistorySection = memo(function ReviewHistorySection({ remedia
     <div className={styles.section}>
       <h4 className={styles.sectionTitle}>
         <History size={14} />
-        Review history
+        {t('cypherfix.reviewHistory')}
       </h4>
       <p className={styles.historySummary}>
-        {`${proposed} ${blockWord} proposed in ${files.length} ${fileWord}: `}
-        {`${count('accepted')} accepted, ${count('rejected')} rejected, ${count('pending')} not reviewed`}
-        {omitted > 0 && `, ${omitted} not kept (the history keeps accepted and newer blocks first)`}
+        {t('cypherfix.reviewSummary')
+          .replace('{proposed}', String(proposed))
+          .replace('{blocks}', blockWord)
+          .replace('{files}', String(files.length))
+          .replace('{fileWord}', fileWord)
+          .replace('{accepted}', String(count('accepted')))
+          .replace('{rejected}', String(count('rejected')))
+          .replace('{pending}', String(count('pending')))}
+        {omitted > 0 && `, ${t('cypherfix.omittedHistoryNote').replace('{count}', String(omitted))}`}
       </p>
       {files.map((file, i) => (
         <div key={`${file.filePath}-${i}`} className={styles.historyFile}>
@@ -102,8 +111,8 @@ export const ReviewHistorySection = memo(function ReviewHistorySection({ remedia
           {(file.omittedBlocks ?? 0) > 0 && (
             <p className={styles.historyOmitted}>
               {file.omittedBlocks === 1
-                ? '1 more block in this file was not kept.'
-                : `${file.omittedBlocks} more blocks in this file were not kept.`}
+                ? t('cypherfix.omittedOneBlock')
+                : t('cypherfix.omittedManyBlocks').replace('{count}', String(file.omittedBlocks))}
             </p>
           )}
         </div>
