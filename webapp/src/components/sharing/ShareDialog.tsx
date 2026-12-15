@@ -260,7 +260,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
   const grantMessage = grantError instanceof ApiError ? grantError.message : grantError
 
   return (
-    <Modal isOpen onClose={onClose} title={`Share "${project.name}"`} size="large">
+    <Modal isOpen onClose={onClose} title={t('sharing.dialog.title').replace('{name}', project.name)} size="large">
       <div className={styles.dialog}>
         {readOnly && (
           <p className={styles.callout} role="note">
@@ -275,9 +275,9 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
           </p>
         ) : (
           <>
-            <form className={styles.form} aria-label="Share with a person" onSubmit={grant} noValidate>
+            <form className={styles.form} aria-label={t('sharing.dialog.formLabel')} onSubmit={grant} noValidate>
               <div className={styles.field}>
-                <label className={styles.label} htmlFor={ids.email}>Email</label>
+                <label className={styles.label} htmlFor={ids.email}>{t('sharing.dialog.email')}</label>
                 <input
                   id={ids.email}
                   type="email"
@@ -292,7 +292,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                   autoFocus
                 />
                 <span id={ids.emailHint} className={styles.hint}>
-                  Their exact sign-in email. The share goes to the account it names now.
+                  {t('sharing.dialog.emailHint')}
                 </span>
               </div>
               <AccessPicker value={choice} onChange={setChoice} writeRefusal={writeRefusal} grantable={grantable} disabled={readOnly || pending} />
@@ -301,7 +301,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
               {copyWarningApplies(terms) && <p className={styles.warning}>{COPY_WARNING}</p>}
               <div className={styles.row}>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor={ids.ends}>Ends on (optional)</label>
+                  <label className={styles.label} htmlFor={ids.ends}>{t('sharing.dialog.endsOptional')}</label>
                   <input
                     id={ids.ends}
                     type="date"
@@ -313,11 +313,11 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                     disabled={readOnly || pending}
                   />
                   <span id={ids.endsHint} className={styles.hint}>
-                    Empty: the instance&apos;s default end applies if one is set; otherwise until you revoke it.
+                    {t('sharing.dialog.endsHint')}
                   </span>
                 </div>
                 <div className={styles.field}>
-                  <label className={styles.label} htmlFor={ids.note}>Note (optional)</label>
+                  <label className={styles.label} htmlFor={ids.note}>{t('sharing.dialog.noteOptional')}</label>
                   <input
                     id={ids.note}
                     type="text"
@@ -325,7 +325,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                     value={note}
                     maxLength={NOTE_MAX_CHARS}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="e.g. until the engagement ends"
+                    placeholder={t('sharing.dialog.notePlaceholder')}
                     disabled={readOnly || pending}
                   />
                 </div>
@@ -336,8 +336,8 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                 <div className={styles.error} role="alert">{grantMessage}</div>
               ) : null}
               {confirmed && (
-                <div className={styles.confirmed} role="status" aria-label="Shared">
-                  <span>Shared with</span>
+                <div className={styles.confirmed} role="status" aria-label={t('sharing.dialog.shared')}>
+                  <span>{t('sharing.dialog.sharedWith')}</span>
                   <IdentityLabel
                     name={confirmed.user.name ?? ''}
                     email={confirmed.user.email ?? ''}
@@ -348,24 +348,24 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
               )}
               <div className={styles.actions}>
                 <button type="submit" className="primaryButton" disabled={readOnly || pending}>
-                  {pending ? 'Sharing...' : 'Share'}
+                  {pending ? t('sharing.dialog.sharing') : t('sharing.dialog.share')}
                 </button>
               </div>
             </form>
 
             {grantable?.grantor === 'owner' && (
-              <div className={styles.callout} role="status" aria-label="Spending your credentials">
+              <div className={styles.callout} role="status" aria-label={t('sharing.dialog.credentialsLabel')}>
                 {grantable.ownerConsent ? (
                   <>
-                    <span>Collaborators with Run scans, Use AI agent or Exploitation &amp; shells may spend this project&apos;s credentials (your keys and providers).</span>
+                    <span>{t('sharing.dialog.credentialsAllowed')}</span>
                     {!readOnly && (
                       <button type="button" className={styles.linkButton} onClick={() => void withdrawConsent()} disabled={withdrawing}>
-                        {withdrawing ? 'Withdrawing...' : 'Withdraw'}
+                        {withdrawing ? t('sharing.dialog.withdrawing') : t('sharing.dialog.withdrawButton')}
                       </button>
                     )}
                   </>
                 ) : (
-                  <span>Collaborators cannot spend this project&apos;s credentials yet: you are asked when you grant Run scans, Use AI agent or Exploitation &amp; shells.</span>
+                  <span>{t('sharing.dialog.credentialsDenied')}</span>
                 )}
               </div>
             )}
@@ -377,10 +377,10 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
             />
 
             <section className={styles.section} aria-labelledby={ids.people}>
-              <h3 id={ids.people} className={styles.sectionTitle}>People with access</h3>
+              <h3 id={ids.people} className={styles.sectionTitle}>{t('sharing.dialog.people')}</h3>
               {notice && <p className={styles.warning} role="status">{notice}</p>}
               {list.kind === 'loading' ? (
-                <p className={styles.hint} role="status">Loading who has access...</p>
+                <p className={styles.hint} role="status">{t('sharing.dialog.loading')}</p>
               ) : list.kind === 'error' ? (
                 <div className={styles.error} role="alert">
                   <span>{list.message}</span>
@@ -389,7 +389,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
                   </button>
                 </div>
               ) : list.shares.length === 0 ? (
-                <p className={styles.hint}>Not shared with anyone yet.</p>
+                <p className={styles.hint}>{t('sharing.dialog.empty')}</p>
               ) : (
                 <CollaboratorList
                   projectName={project.name}
@@ -414,7 +414,7 @@ export function ShareDialog({ project, onClose }: ShareDialogProps) {
         isOpen={ask !== null}
         title={ask?.title ?? ''}
         message={ask?.message ?? ''}
-        confirmLabel={ask?.confirmLabel ?? 'Confirm'}
+        confirmLabel={ask?.confirmLabel ?? t('sharing.dialog.confirm')}
         onConfirm={async (password) => {
           if (!ask) return
           await ask.run(password)
