@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useEffect, type ReactNode } from 'react'
 import { Move, RotateCcw, ZoomIn, ZoomOut, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Crosshair } from 'lucide-react'
 import styles from './GraphNavControls.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface GraphNavControlsProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,6 +46,7 @@ function RepeatButton({ action, startRepeat, stopRepeat, title, children }: Repe
 }
 
 export function GraphNavControls({ graphRef, is3D }: GraphNavControlsProps) {
+  const { t } = useI18n()
   const [mode, setMode] = useState<'translate' | 'rotate'>('translate')
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const resetTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>())
@@ -185,31 +187,31 @@ export function GraphNavControls({ graphRef, is3D }: GraphNavControlsProps) {
             type="button"
             className={`${styles.btn} ${mode === 'translate' ? styles.btnActive : ''}`}
             onClick={() => setMode('translate')}
-            title="Move mode"
+            title={t('graph.nav.moveMode')}
           >
             <Move size={ICON_SIZE} />
           </button>
-          <RepeatButton {...repeat} action={() => dpad(0, 1)} title={mode === 'rotate' ? 'Tilt up' : 'Pan up'}>
+          <RepeatButton {...repeat} action={() => dpad(0, 1)} title={mode === 'rotate' ? t('graph.nav.tiltUp') : t('graph.nav.panUp')}>
             <ChevronUp size={ICON_SIZE} />
           </RepeatButton>
           <button
             type="button"
             className={`${styles.btn} ${mode === 'rotate' ? styles.btnActive : ''}`}
             onClick={() => setMode('rotate')}
-            title="Orbit mode"
+            title={t('graph.nav.orbitMode')}
           >
             <RotateCcw size={ICON_SIZE} />
           </button>
         </div>
       ) : (
         <div className={styles.row}>
-          <RepeatButton {...repeat} action={() => zoom(-1)} title="Zoom in">
+          <RepeatButton {...repeat} action={() => zoom(-1)} title={t('graph.nav.zoomIn')}>
             <ZoomIn size={ICON_SIZE} />
           </RepeatButton>
-          <RepeatButton {...repeat} action={() => dpad(0, 1)} title="Pan up">
+          <RepeatButton {...repeat} action={() => dpad(0, 1)} title={t('graph.nav.panUp')}>
             <ChevronUp size={ICON_SIZE} />
           </RepeatButton>
-          <RepeatButton {...repeat} action={() => zoom(1)} title="Zoom out">
+          <RepeatButton {...repeat} action={() => zoom(1)} title={t('graph.nav.zoomOut')}>
             <ZoomOut size={ICON_SIZE} />
           </RepeatButton>
         </div>
@@ -217,13 +219,13 @@ export function GraphNavControls({ graphRef, is3D }: GraphNavControlsProps) {
 
       {/* Row 2: left, center (reset), right */}
       <div className={styles.row}>
-        <RepeatButton {...repeat} action={() => dpad(-1, 0)} title={is3D && mode === 'rotate' ? 'Orbit left' : 'Pan left'}>
+        <RepeatButton {...repeat} action={() => dpad(-1, 0)} title={is3D && mode === 'rotate' ? t('graph.nav.orbitLeft') : t('graph.nav.panLeft')}>
           <ChevronLeft size={ICON_SIZE} />
         </RepeatButton>
-        <button type="button" className={styles.centerBtn} onClick={resetView} title="Fit all nodes">
+        <button type="button" className={styles.centerBtn} onClick={resetView} title={t('graph.nav.fitAllNodes')}>
           <Crosshair size={ICON_SIZE} />
         </button>
-        <RepeatButton {...repeat} action={() => dpad(1, 0)} title={is3D && mode === 'rotate' ? 'Orbit right' : 'Pan right'}>
+        <RepeatButton {...repeat} action={() => dpad(1, 0)} title={is3D && mode === 'rotate' ? t('graph.nav.orbitRight') : t('graph.nav.panRight')}>
           <ChevronRight size={ICON_SIZE} />
         </RepeatButton>
       </div>
@@ -231,20 +233,20 @@ export function GraphNavControls({ graphRef, is3D }: GraphNavControlsProps) {
       {/* Row 3: zoom in, down, zoom out (3D) or just down (2D) */}
       {is3D ? (
         <div className={styles.row}>
-          <RepeatButton {...repeat} action={() => zoom(-1)} title="Zoom in">
+          <RepeatButton {...repeat} action={() => zoom(-1)} title={t('graph.nav.zoomIn')}>
             <ZoomIn size={ICON_SIZE} />
           </RepeatButton>
-          <RepeatButton {...repeat} action={() => dpad(0, -1)} title={mode === 'rotate' ? 'Tilt down' : 'Pan down'}>
+          <RepeatButton {...repeat} action={() => dpad(0, -1)} title={mode === 'rotate' ? t('graph.nav.tiltDown') : t('graph.nav.panDown')}>
             <ChevronDown size={ICON_SIZE} />
           </RepeatButton>
-          <RepeatButton {...repeat} action={() => zoom(1)} title="Zoom out">
+          <RepeatButton {...repeat} action={() => zoom(1)} title={t('graph.nav.zoomOut')}>
             <ZoomOut size={ICON_SIZE} />
           </RepeatButton>
         </div>
       ) : (
         <div className={styles.row}>
           <div className={styles.spacer} />
-          <RepeatButton {...repeat} action={() => dpad(0, -1)} title="Pan down">
+          <RepeatButton {...repeat} action={() => dpad(0, -1)} title={t('graph.nav.panDown')}>
             <ChevronDown size={ICON_SIZE} />
           </RepeatButton>
           <div className={styles.spacer} />
