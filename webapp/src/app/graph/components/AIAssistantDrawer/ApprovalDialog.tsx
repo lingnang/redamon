@@ -76,7 +76,7 @@ export function ApprovalDialog({
 
         <textarea
           className={styles.modificationInput}
-          placeholder="{t('assistant.modificationPlaceholder')}"
+          placeholder={t('assistant.modificationPlaceholder')}
           value={modificationText}
           onChange={(e) => setModificationText(e.target.value)}
         />
@@ -92,21 +92,21 @@ export function ApprovalDialog({
           onClick={() => handleApproval('approve')}
           disabled={blocked}
         >
-          Approve
+          {t('assistant.approve')}
         </button>
         <button
           className={`${styles.approvalButton} ${styles.approvalButtonModify}`}
           onClick={() => handleApproval('modify')}
           disabled={blocked || !modificationText.trim()}
         >
-          Modify
+          {t('assistant.modify')}
         </button>
         <button
           className={`${styles.approvalButton} ${styles.approvalButtonAbort}`}
           onClick={() => handleApproval('abort')}
           disabled={blocked}
         >
-          Abort
+          {t('assistant.abort')}
         </button>
       </div>
     </div>
