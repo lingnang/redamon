@@ -4101,6 +4101,7 @@
     'projects.partialReconRunning': 'Running'
     'projects.projectNameRequired': 'Project name is required',
     'projects.validationErrors': 'Validation errors:\n{errors}'
+    'projects.reconMayBeRunning': '{error} — a recon may be running; the graph page shows its status.',
     'projects.loadingWorkflow': "Loading workflow…",
     'projects.checkingLlmProvider': "Checking LLM provider…",
     'projects.createNewProject': "Create New Project",
@@ -5038,6 +5039,8 @@
   },
 
   'zh-CN': {
+    'projects.reconMayBeRunning': '{error} — 侦察任务可能仍在运行；可在图谱页面查看其状态。',
+
     'settings.loadErrorNote': '{error}。设置加载完成前将禁用保存，避免覆盖任何已存储的数据。',
     'settings.githubSupplyChainTitle': 'GitHub 与供应链',
     'settings.githubSupplyChainIntro': '每个使用方配置一个令牌。Secret Hunt 和供应链扫描使用不同的仓库集合，因此需要分别配置 github.com 令牌：可以设置不同权限范围，也可以单独撤销其中一个而不影响另一个。GitHub Enterprise 仓库使用 Enterprise 令牌，该令牌绝不会发送到 github.com。',
