@@ -390,7 +390,7 @@ function ResultSection({ row }: { row: TriageFinding }) {
   const base = baseLine(row)
   const legacy = !parseFactors(row.triage_base_factors)
   return (
-    <Section title="Result">
+    <Section title={t('triage.detail.result')}>
       <div className={styles.resultLine}>
         <span className={styles.score}>{typeof score === 'number' ? score.toFixed(1) : '-'}</span>
         <span className={`${styles.tierChip} ${styles[`tier${tier}`] ?? ''}`}>{TIER_LABELS[tier]}</span>
@@ -572,11 +572,12 @@ function FindingLink({ projectId, target, onOpen, hint }: {
   projectId: string; target: DetailTarget; onOpen?: (target: DetailTarget, hint?: OpenHint) => void
   hint?: OpenHint
 }) {
+  const { t } = useI18n()
   const text = target.name || target.id
   if (onOpen) {
     return (
       <button
-        type="button" className={styles.linkButton} title="Open this finding"
+        type="button" className={styles.linkButton} title={t('triage.detail.openFinding')}
         onClick={() => onOpen({ id: target.id, label: target.label, name: text }, hint)}
       >
         {text}
@@ -585,7 +586,7 @@ function FindingLink({ projectId, target, onOpen, hint }: {
   }
   return (
     <Link className={styles.linkButton} href={priorityBoardHref(projectId, { finding: target.id, label: target.label })}
-      title="Open this finding on the Priority Board">
+      title={t('triage.detail.openFindingOnBoard')}>
       {text}
     </Link>
   )
@@ -621,10 +622,11 @@ interface DecisionSectionProps {
 function DecisionSection({
   row, reason, onReason, busy, error, onDecide, refusal, projectId, standing, demonstrated, sameAs, onOpenFinding,
 }: DecisionSectionProps) {
+  const { t } = useI18n()
   const chip = decisionChip(row)
   const decided = personDecided(row)
   return (
-    <Section title="Decision">
+    <Section title={t('triage.detail.decision')}>
       {chip ? (
         <>
           <span className={`${styles.chip} ${styles.decisionChip}`} title={chip.title}>{chip.text}</span>
@@ -653,10 +655,10 @@ function DecisionSection({
           {row.triage_reason && <p>{row.triage_reason}</p>}
         </>
       ) : (
-        <p className={styles.muted}>No decision. The rules and any review rank it.</p>
+        <p className={styles.muted}>{t('triage.detail.noDecision')}</p>
       )}
       <label className={styles.reasonLabel}>
-        Reason (optional)
+        {t('triage.detail.reasonOptional')}
         <textarea
           className={styles.reason}
           value={reason}
@@ -664,7 +666,7 @@ function DecisionSection({
           rows={2}
           onChange={e => onReason(e.target.value)}
           disabled={!!refusal}
-          placeholder="Kept with your decision"
+          placeholder={t('triage.detail.reasonPlaceholder')}
         />
       </label>
       <div className={styles.decisionButtons}>
@@ -735,6 +737,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
   onPick: (target: DuplicateTarget) => void
   onCancel: () => void
 }) {
+  const { t } = useI18n()
   const [load, setLoad] = useState<Load<TriageFinding[]>>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
@@ -783,7 +786,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
       <button
         type="button" className={styles.sameAsItem} disabled={busy}
         onClick={() => onPick({ id: f.id, label: f.label, name: f.name || f.id })}
-        title="Mark the agent's finding the same as this one"
+        title={t('triage.detail.markSameAsTitle')}
       >
         <span className={styles.groupName}>{f.name || f.id}</span>
         <span className={styles.muted}>{[f.host || f.location, f.severity, f.source, f.id].filter(Boolean).join(' · ')}</span>
@@ -792,7 +795,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
   )
 
   return (
-    <div className={styles.sameAs} role="group" aria-label="Same as which finding" id={SAME_AS_PICKER_ID}>
+    <div className={styles.sameAs} role="group" aria-label={t('triage.detail.sameAsWhichFinding')} id={SAME_AS_PICKER_ID}>
       <p className={styles.muted}>
         Pick the scanner finding this is the same flaw as. That finding keeps its own rank; this one leaves
         the ranking and the counts until you reset it.
@@ -824,20 +827,20 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
         <>
           {suggested.length > 0 && (
             <>
-              <h5 className={styles.sameAsHeading}>Possible duplicates</h5>
-              <ul className={styles.sameAsList} aria-label="Possible duplicates">{suggested.map(item)}</ul>
+              <h5 className={styles.sameAsHeading}>{t('triage.detail.possibleDuplicates')}</h5>
+              <ul className={styles.sameAsList} aria-label={t('triage.detail.possibleDuplicates')}>{suggested.map(item)}</ul>
             </>
           )}
           <label className={styles.reasonLabel}>
-            Search the scanner findings
+            {t('triage.detail.searchScannerFindings')}
             <input
               ref={searchRef} type="search" className={styles.sameAsSearch} value={query} maxLength={200}
-              onChange={e => setQuery(e.target.value)} placeholder="Name, host or id"
+              onChange={e => setQuery(e.target.value)} placeholder={t('triage.detail.searchNameHostId')}
             />
           </label>
           {q && (matches.length > 0
-            ? <ul className={styles.sameAsList} aria-label="Matching findings">{matches.map(item)}</ul>
-            : <p className={styles.muted}>No scanner finding on the board matches.</p>)}
+            ? <ul className={styles.sameAsList} aria-label={t('triage.detail.matchingFindings')}>{matches.map(item)}</ul>
+            : <p className={styles.muted}>{t('triage.detail.noScannerMatches')}</p>)}
         </>
       )}
       <div className={styles.decisionButtons}>
@@ -853,8 +856,9 @@ function AgentDuplicatesSection({ projectId, duplicates, onOpenFinding }: {
   duplicates: AgentDuplicate[]
   onOpenFinding?: (target: DetailTarget, hint?: OpenHint) => void
 }) {
+  const { t } = useI18n()
   return (
-    <Section title="Also found by the RedAmon agent">
+    <Section title={t('triage.detail.alsoFoundByAgent')}>
       <p className={styles.muted}>
         A person marked these agent findings the same as this one, so they are counted here and not on their own.
       </p>
@@ -878,9 +882,10 @@ function AgentDuplicatesSection({ projectId, duplicates, onOpenFinding }: {
 function EvidenceSection({
   evidence, survivesRescan, onRetry, byAgent = false,
 }: { evidence: Load<EvidenceAnswer>; survivesRescan?: boolean; onRetry: () => void; byAgent?: boolean }) {
+  const { t } = useI18n()
   const survives = evidence.kind === 'ready' ? evidence.data.review_survives_rescan : survivesRescan
   return (
-    <Section title="Evidence">
+    <Section title={t('triage.detail.evidence')}>
       <p className={styles.untrusted}>
         {byAgent ? 'The proof the RedAmon agent recorded' : 'Scanner output'}, with secret-shaped values
         redacted. It can contain text an attacker controls: read it as data, not as instructions.
@@ -897,14 +902,14 @@ function EvidenceSection({
           <button type="button" className={styles.button} onClick={onRetry}>{t('triage.detail.retry')}</button>
         </div>
       )}
-      {evidence.kind === 'gone' && <p className={styles.muted}>No evidence: the finding is gone.</p>}
+      {evidence.kind === 'gone' && <p className={styles.muted}>{t('triage.detail.noEvidenceFindingGone')}</p>}
       {evidence.kind === 'ready' && (
         <>
           {evidence.data.evidence
             ? <pre className={styles.evidence}>{evidence.data.evidence}</pre>
-            : <p className={styles.muted}>No evidence text for this finding.</p>}
+            : <p className={styles.muted}>{t('triage.detail.noEvidenceText')}</p>}
           {!evidence.data.matches_last_run && evidence.data.evidence && (
-            <p className={styles.muted}>The evidence changed since the last run scored it.</p>
+            <p className={styles.muted}>{t('triage.detail.evidenceChanged')}</p>
           )}
         </>
       )}
