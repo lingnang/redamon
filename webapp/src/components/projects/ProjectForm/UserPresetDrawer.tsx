@@ -10,6 +10,7 @@ import { markProjectsStale } from '@/lib/projectStale'
 import { presetRemoved, PRESETS_READ_FAILED, useUserPresets } from '@/hooks/useUserPresets'
 import styles from './UserPresetDrawer.module.css'
 import provenanceStyles from './presetProvenance.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   PRESET_FILTER_THRESHOLD,
   filterPresetsByName,
@@ -35,6 +36,7 @@ interface UserPresetDrawerProps {
 }
 
 export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPresetDrawerProps) {
+  const { t } = useI18n()
   const toast = useToast()
   const { dangerConfirm } = useAlertModal()
   const queryClient = useQueryClient()
@@ -74,22 +76,22 @@ export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPreset
   }
 
   const handleDelete = async (preset: PresetListItem) => {
-    const confirmed = await dangerConfirm(`Delete preset "${preset.name}"?`, 'Delete Preset', {
-      confirmLabel: 'Delete',
+    const confirmed = await dangerConfirm(t('projects.presets.deleteConfirm').replace('{name}', preset.name), t('projects.presets.deleteTitle'), {
+      confirmLabel: t('projects.delete'),
     })
     if (!confirmed) return
 
     setDeletingPresetId(preset.id)
     try {
       const res = await fetch(`/api/presets/${preset.id}?userId=${userId}`, { method: 'DELETE' })
-      if (!res.ok) throw await readApiError(res, 'Failed to delete preset')
+      if (!res.ok) throw await readApiError(res, t('projects.presets.deleteFailed'))
       // The badge naming it was cleared from every project that loaded it.
       markProjectsStale()
 
       if (userId) presetRemoved(queryClient, userId, preset.id)
-      toast.success(`Preset "${preset.name}" deleted`, 'Preset Deleted')
+      toast.success(t('projects.presets.deleted').replace('{name}', preset.name), t('projects.presets.deletedTitle'))
     } catch (err) {
-      toast.error(toApiError(err, 'Failed to delete preset').message)
+      toast.error(toApiError(err, t('projects.presets.deleteFailed')).message)
     } finally {
       setDeletingPresetId(null)
     }
@@ -108,12 +110,12 @@ export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPreset
 
       <div className={styles.drawer} onClick={(e) => e.stopPropagation()}>
         <div className={styles.drawerHeader}>
-          <h2 className={styles.drawerTitle}>My Presets</h2>
+          <h2 className={styles.drawerTitle}>{t('projects.presets.myPresets')}</h2>
           <button
             type="button"
             className={styles.drawerClose}
             onClick={onClose}
-            aria-label="Close drawer"
+            aria-label={t('projects.presets.closeDrawer')}
           >
             <X size={14} />
           </button>
@@ -131,8 +133,8 @@ export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPreset
           ) : presets.length === 0 ? (
             <div className={styles.emptyState}>
               <FolderOpen size={32} className={styles.emptyIcon} />
-              <p>No saved presets yet.</p>
-              <p>Use &quot;Save as Preset&quot; to create one.</p>
+              <p>{t('projects.presets.noneSaved')}</p>
+              <p>{t('projects.presets.useSaveAsPreset')}</p>
             </div>
           ) : (
             <>
@@ -140,8 +142,8 @@ export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPreset
               <input
                 type="search"
                 className={`textInput ${provenanceStyles.filter}`}
-                placeholder="Filter by name"
-                aria-label="Filter presets by name"
+                placeholder={t('projects.presets.filterByName')}
+                aria-label={t('projects.presets.filterByName')}
                 value={nameFilter}
                 onChange={e => setNameFilter(e.target.value)}
               />
@@ -162,7 +164,7 @@ export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPreset
                     className={styles.deleteButton}
                     onClick={() => handleDelete(preset)}
                     disabled={deletingPresetId === preset.id}
-                    aria-label="Delete preset"
+                    aria-label={t('projects.presets.deletePreset')}
                   >
                     <Trash2 size={12} />
                   </button>
@@ -175,10 +177,10 @@ export function UserPresetDrawer({ isOpen, onClose, onLoad, userId }: UserPreset
                     {loadingPresetId === preset.id ? (
                       <>
                         <Loader2 size={12} className={styles.spinner} />
-                        Loading...
+                        {t('projects.loading')}
                       </>
                     ) : (
-                      'Load'
+                      t('projects.presets.load')
                     )}
                   </button>
                 </div>
