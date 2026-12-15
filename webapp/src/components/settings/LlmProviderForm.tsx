@@ -353,13 +353,13 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
       {!embedded && (
         <div className={`${styles.formHeader} ${styles.stickyHeader}`}>
           <h3 className={styles.formTitle}>
-            {isEditing ? 'Edit' : 'Add'} {providerDef?.name || ptype} Provider
+            {isEditing ? t('settings.edit') : t('settings.addProvider')} {providerDef?.name || ptype} {t('settings.providerLabel')}
           </h3>
           <div className={styles.sectionHeaderActions}>
             {!isEditing && !lockedType && (
               <button type="button" className="textButton" onClick={() => setStep('type')}>{t('settings.providerChangeType')}</button>
             )}
-            <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)}>Cancel</button>
+            <button type="button" className="secondaryButton" onClick={() => guardedNavigate(onCancel)}>{t('settings.cancel')}</button>
             {saveButton}
           </div>
         </div>
@@ -574,14 +574,14 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
           </div>
 
           <div className="formGroup">
-            <label className="formLabel">API Key</label>
+            <label className="formLabel">{t('settings.providerApiKey')}</label>
             <input
               ref={secretRef('apiKey')}
               className="textInput"
               type="password"
               value={form.apiKey}
               onChange={e => updateForm('apiKey', e.target.value)}
-              placeholder="{t('settings.providerOptionalOllamaKey')}"
+              placeholder={t('settings.providerOptionalOllamaKey')}
               aria-label={t('settings.providerApiKey')}
             />
             {reentryHint('apiKey') || (
