@@ -146,7 +146,7 @@ export function OverrideReviewModal({
     }
   }
 
-  const title = model ? `Skill: ${model.skill.displayName}`  : t('pluginReview.defaultTitle')
+  const title = model ? t('pluginReview.skillTitle').replace('{name}', model.skill.displayName) : t('pluginReview.defaultTitle')
   const approveBlocked = !!model && (model.parts.some((p) => p.factoryChanged) || !!model.registryError)
 
   const footer = model && (
