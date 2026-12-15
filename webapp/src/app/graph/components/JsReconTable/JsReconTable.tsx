@@ -447,9 +447,6 @@ function sortSecrets(rows: readonly JsReconSecret[]): JsReconSecret[] {
   })
 }
 
-const LOAD_FAILED = 'Failed to load JS Recon data'
-const NO_DATA = 'No JS Recon data. Run a recon scan with JS Recon enabled.'
-
 export const JsReconTable = memo(function JsReconTable({
   projectId, search, onDataLoaded,
 }: JsReconTableProps) {
@@ -857,7 +854,7 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
         <>
           <div className={styles.sectionTitle}>{t('graph.jsRecon.newSubdomains')} ({subs.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.subdomain')}</th><th>Updated</th></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.subdomain')}</th><th>{t('graph.jsRecon.updated')}</th></tr></thead>
             <tbody>{subs.slice(0, subsLimit).map(s => (
               <tr key={s}><td><NodeIdCell value={undefined} /></td><td><code className={styles.mono}>{s}</code></td><td><UpdatedAtCell value={undefined} /></td></tr>
             ))}</tbody>
