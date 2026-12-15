@@ -17,7 +17,7 @@ import type { ChatMessage, CitationView } from './useNavigatorChat'
 import { RouteBadges } from './RouteBadges'
 import { TraceDisclosure } from './TraceDisclosure'
 import { SourcesList } from './CitationChips'
-import { navigatorMessage, REFUSED_REASON_TEXT, ROUTE_BADGES } from './messages'
+import { navigatorMessage, refusedReasonText, routeBadgeLabel, ROUTE_BADGES } from './messages'
 import styles from './Navigator.module.css'
 
 const AGENT_LINK = /^\/graph\?project=[A-Za-z0-9_-]{1,64}&agent=open$/
@@ -128,7 +128,7 @@ export const MessageBubble = memo(function MessageBubble({ message, last, onRetr
       {refused.length > 0 && (
         <ul className={styles.refused}>
           {refused.map((r, i) => (
-            <li key={i}>{ROUTE_BADGES[r.route]?.label ?? r.route}: {REFUSED_REASON_TEXT[r.summary] ?? REFUSED_REASON_TEXT.not_allowed}</li>
+            <li key={i}>{routeBadgeLabel(r.route, t)}: {refusedReasonText(r.summary, t)}</li>
           ))}
         </ul>
       )}
@@ -140,7 +140,7 @@ export const MessageBubble = memo(function MessageBubble({ message, last, onRetr
       )}
       {message.status === 'stopped' && <span className={styles.tagStopped}>{t('navigator.stopped')}</span>}
       {message.status === 'failed' && (
-        <p className={styles.failed}>{t('navigator.failed').replace('{reason}', navigatorMessage(message.errorCode))}</p>
+        <p className={styles.failed}>{t('navigator.failed').replace('{reason}', navigatorMessage(message.errorCode, {}, t))}</p>
       )}
       {!running && <TraceDisclosure trace={message.trace} />}
       {last && !running && (message.status === 'failed' || message.status === 'stopped') && onRetry && retryText !== undefined && (
