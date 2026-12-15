@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChevronDown, Users, LogOut, KeyRound, UserRound } from 'lucide-react'
 import { useProject } from '@/providers/ProjectProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useAuth } from '@/providers/AuthProvider'
 import { useCan, useRbacFlags } from '@/hooks/useCan'
 import { useUsers } from '@/hooks/useUsers'
@@ -15,6 +16,7 @@ import { opensOwnPasswordDialog } from '@/components/auth/ownPasswordDialog'
 import styles from './UserSelector.module.css'
 
 export function UserSelector() {
+  const { t } = useI18n()
   const router = useGuardedRouter()
   const guard = useNavigationGuard()
   const [isOpen, setIsOpen] = useState(false)
@@ -32,8 +34,8 @@ export function UserSelector() {
   const offersChangePassword = opensOwnPasswordDialog({ readUsers: canReadUsers, switchUser: canSwitchUser, permissionsOn: viaDialog })
   const { data: users } = useUsers({ enabled: !!authUser })
   // Both providers sit above the toast layer, so their failures are shown here.
-  useErrorToast(userSwitchError, 'User not switched')
-  useErrorToast(sessionError, 'Your session could not be read')
+  useErrorToast(userSwitchError, t('layout.userSelector.userNotSwitched'))
+  useErrorToast(sessionError, t('layout.userSelector.sessionReadFailed'))
 
   const currentUser = users?.find(u => u.id === userId)
 
@@ -122,17 +124,17 @@ export function UserSelector() {
         className={styles.trigger}
         onClick={unreachable ? () => window.location.reload() : () => setIsOpen(!isOpen)}
         title={unreachable && sessionError
-          ? `Could not reach the server: ${sessionError.message}. Retry reloads the page.`
-          : 'User Menu'}
+          ? t('layout.userSelector.serverError').replace('{error}', sessionError.message)
+          : t('layout.userSelector.userMenu')}
         aria-label={displayType && displayUser
-          ? `User menu: ${identityText({ name: displayUser.name, email: displayUser.email ?? '', accountType: displayType })}`
+          ? t('layout.userSelector.userMenuNamed').replace('{identity}', identityText({ name: displayUser.name, email: displayUser.email ?? '', accountType: displayType }))
           : undefined}
       >
         <div className={styles.avatar}>
           <span>{initials}</span>
         </div>
         <span className={styles.userName}>
-          {displayUser?.name || (unreachable ? 'Server unreachable · Retry' : 'No User')}
+          {displayUser?.name || (unreachable ? t('layout.userSelector.serverUnreachable') : t('layout.userSelector.noUser'))}
         </span>
         {displayType && (
           <span className={`${styles.roleBadge} ${displayType === 'member' ? styles.roleBadgeStandard : styles.roleBadgeAdmin}`}>
@@ -146,13 +148,13 @@ export function UserSelector() {
         <div className={styles.dropdown}>
           {!canSwitchUser && (
             <div className={styles.header}>
-              <span className={styles.headerTitle}>Account</span>
+              <span className={styles.headerTitle}>{t('layout.userSelector.account')}</span>
             </div>
           )}
           {canSwitchUser && (
             <>
               <div className={styles.header}>
-                <span className={styles.headerTitle}>Users</span>
+                <span className={styles.headerTitle}>{t('layout.userSelector.users')}</span>
               </div>
 
               <div className={styles.list}>
@@ -186,7 +188,7 @@ export function UserSelector() {
                   ))
                 ) : (
                   <div className={styles.empty}>
-                    No users yet
+                    {t('layout.userSelector.noUsers')}
                   </div>
                 )}
               </div>
@@ -198,20 +200,20 @@ export function UserSelector() {
               {hasAccountPage && (
                 <button className={styles.menuItem} onClick={handleMyAccount}>
                   <UserRound size={16} />
-                  My account
+                  {t('layout.userSelector.myAccount')}
                 </button>
               )}
               {/* The switcher never offered it (DV-30); opensOwnPasswordDialog keeps the rest in step with the Users page. */}
               {!canSwitchUser && offersChangePassword && (
                 <button className={styles.menuItem} onClick={handleChangePassword}>
                   <KeyRound size={16} />
-                  Change Password
+                  {t('layout.userSelector.changePassword')}
                 </button>
               )}
               {canReadUsers && (
                 <button className={styles.menuItem} onClick={handleManageUsers}>
                   <Users size={16} />
-                  Manage Users
+                  {t('layout.userSelector.manageUsers')}
                 </button>
               )}
             </div>
@@ -220,7 +222,7 @@ export function UserSelector() {
           <div className={styles.menu}>
             <button className={`${styles.menuItem} ${styles.menuItemDanger}`} onClick={handleLogout}>
               <LogOut size={16} />
-              Logout
+              {t('layout.userSelector.logout')}
             </button>
           </div>
         </div>
@@ -228,9 +230,9 @@ export function UserSelector() {
 
       <StepUpModal
         isOpen={stepUpTarget !== null}
-        title="Act as an admin"
-        message={`${stepUpTarget?.name ?? ''} is an admin: acting as them needs your own password.`}
-        confirmLabel="Switch user"
+        title={t('layout.userSelector.actAsAdmin')}
+        message={t('layout.userSelector.actAsAdminMessage').replace('{name}', stepUpTarget?.name ?? '')}
+        confirmLabel={t('layout.userSelector.switchUser')}
         onConfirm={confirmActAsAdmin}
         onClose={() => setStepUpTarget(null)}
       />
