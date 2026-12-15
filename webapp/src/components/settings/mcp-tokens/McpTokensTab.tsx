@@ -160,13 +160,15 @@ function clientSnippet(token: string): string {
 
 export default function McpTokensTab({ userId, onDirtyChange }: Props) {
   const { t: tr } = useI18n()
+  const profileLabel = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.label` as any)
+  const profileBlurb = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.blurb` as any)
   const { dangerConfirm, confirm, alertError } = useAlertModal()
 
   const [tokens, setTokens] = useState<TokenRow[]>([])
   // Agent in the Loop on this deployment (from the list answer): off, its scope
   // and its profile are not offered.
   const [loopOn, setLoopOn] = useState(false)
-  const profileList = PROFILE_LIST.filter(p => profileOffered(p.id, loopOn))
+  const profileList = PROFILE_LIST.filter(p => profileOffered(p.id, loopOn)).map(p => ({ ...p, label: profileLabel(p.id) }))
   // The scopes this account cannot grant and why (permissions switch on; absent off). A profile
   // or the defaults never tick one, and the checklist shows it disabled with the reason.
   const [scopeLimits, setScopeLimits] = useState<Partial<Record<McpScope, readonly string[]>> | undefined>(undefined)
@@ -207,7 +209,8 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
 
   const [tokenQuota, setTokenQuota] = useState<TokenQuota | null>(null)
   const maxExpiryDays = tokenQuota?.maxMcpTokenExpiryDays ?? null
-  const mintOptions = mintExpiryOptions(maxExpiryDays)
+  const expiryLabel = (label: string) => ({ '30 days': tr('settings.mcpTokens.expiry30Days'), '60 days': tr('settings.mcpTokens.expiry60Days'), '90 days': tr('settings.mcpTokens.expiry90Days'), '1 year': tr('settings.mcpTokens.expiryOneYear'), 'No expiry': tr('settings.mcpTokens.noExpiry'), 'Expire now': tr('settings.mcpTokens.expireNow'), '30 days from today': tr('settings.mcpTokens.expiry30DaysFromToday'), '60 days from today': tr('settings.mcpTokens.expiry60DaysFromToday'), '90 days from today': tr('settings.mcpTokens.expiry90DaysFromToday'), '1 year from today': tr('settings.mcpTokens.expiryOneYearFromToday'), 'Pick a date…': tr('settings.mcpTokens.pickDate') } as Record<string, string>)[label] ?? label
+  const mintOptions = mintExpiryOptions(maxExpiryDays).map(o => ({ ...o, label: expiryLabel(o.label) }))
   const mintDefault = defaultMintExpiry(maxExpiryDays)
 
   const [editing, setEditing] = useState<TokenRow | null>(null)
@@ -348,7 +351,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       : profileScopeDiff(profile, scopes).modified
     if (diverged) {
       const ok = await confirm(
-        tr('settings.mcpTokens.profileChangeConfirm').replace('{profile}', PROFILES[next].label),
+        tr('settings.mcpTokens.profileChangeConfirm').replace('{profile}', profileLabel(next)),
         tr('settings.mcpTokens.changeProfileTitle'),
         { confirmLabel: tr('settings.mcpTokens.useProfilePermissions'), cancelLabel: tr('settings.mcpTokens.keepMine') }
       )
@@ -371,7 +374,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
     setServerWantsPassword(false)
     if (diverged) {
       const ok = await confirm(
-        tr('settings.mcpTokens.profileChangeEditConfirm').replace('{profile}', PROFILES[next].label),
+        tr('settings.mcpTokens.profileChangeEditConfirm').replace('{profile}', profileLabel(next)),
         'Change Agent Profile',
         { confirmLabel: tr('settings.mcpTokens.useProfilePermissions'), cancelLabel: tr('settings.mcpTokens.keepCurrent') }
       )
@@ -685,7 +688,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                 ))}
               </select>
               <span className="formHint">
-                {PROFILES[profile].blurb} {tr('settings.mcpTokens.profileHint')}
+                {profileBlurb(profile)} {tr('settings.mcpTokens.profileHint')}
               </span>
             </div>
 
@@ -802,7 +805,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                   <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
               </select>
-              <span className="formHint">{PROFILES[editProfile].blurb}</span>
+              <span className="formHint">{profileBlurb(editProfile)}</span>
             </div>
 
             <div className={`formGroup ${styles.field}`}>
@@ -820,7 +823,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                     : tr('settings.mcpTokens.keepCurrentNoExpiry')}
                 </option>
                 {editExpiryPresets(maxExpiryDays).map(o => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{expiryLabel(o.label)}</option>
                 ))}
               </select>
               {editExpiry === 'now' && (
@@ -880,7 +883,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               <div className={styles.noticeBanner}>
                 <ShieldAlert size={14} />
                 <span>
-                  {tr('settings.mcpTokens.profileMismatch').replace('{profile}', PROFILES[editProfile].label)}
+                  {tr('settings.mcpTokens.profileMismatch').replace('{profile}', profileLabel(editProfile))}
                 </span>
               </div>
             )}
