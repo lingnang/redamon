@@ -193,6 +193,15 @@ function normalizeDestDir(raw: string): string {
 
 function PreviewFacts({ preview }: { preview: Preview }) {
   const { t } = useI18n()
+  const warningText = (code: string) => {
+    switch (code) {
+      case 'history_not_included': return t('graph.import.warning.historyNotIncluded')
+      case 'tree_truncated': return t('graph.import.warning.treeTruncated')
+      case 'large_download': return t('graph.import.warning.largeDownload')
+      case 'submodules_not_included': return t('graph.import.warning.submodulesNotIncluded')
+      default: return code
+    }
+  }
   const d = preview.details
   const rows: Array<[string, ReactNode]> = [[t('graph.import.host'), preview.host]]
   if (d.ref) {
@@ -515,16 +524,6 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
   const failure = importError ?? (check.phase === 'error' ? check.error : null)
   const failureIsGithub = failure !== null && (
     preview ? isGithubFamilyHost(preview.host) : check.phase === 'error' && isGithubFamilyUrl(check.url))
-
-  const warningText = (code: string) => {
-    switch (code) {
-      case 'history_not_included': return t('graph.import.warning.historyNotIncluded')
-      case 'tree_truncated': return t('graph.import.warning.treeTruncated')
-      case 'large_download': return t('graph.import.warning.largeDownload')
-      case 'submodules_not_included': return t('graph.import.warning.submodulesNotIncluded')
-      default: return code
-    }
-  }
 
   const renderFailureHelp = () => {
     if (!failure || !failureIsGithub || keys.loading) return null
