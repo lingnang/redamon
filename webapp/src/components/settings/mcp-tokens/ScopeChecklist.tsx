@@ -131,7 +131,7 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
             <span className={styles.scopeLinks}>
               {copy.learnMore.map(link => (
                 <ExternalLink key={link.href} href={link.href} className={styles.scopeLink}>
-                  {link.text}
+                  {t(scope === 'triage:mute' ? 'settings.mcpTokens.learnMoreMute' : 'settings.mcpTokens.learnMoreKali')}
                 </ExternalLink>
               ))}
             </span>
@@ -175,8 +175,8 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
         <div key={group.id} className={styles.scopeExecPanel}>
           <div className={styles.scopeExecHeader}>
             <Terminal size={14} />
-            <span className={styles.scopeGroupLabel}>{group.label}</span>
-            <span className={styles.scopeGroupHint}>{group.hint}</span>
+            <span className={styles.scopeGroupLabel}>{t(`settings.mcpTokens.group.${group.id}.label` as any)}</span>
+            <span className={styles.scopeGroupHint}>{t(`settings.mcpTokens.group.${group.id}.hint` as any)}</span>
           </div>
           <div className={styles.scopeList}>
             {group.scopes.map(s => renderRow(s, 'exec'))}
@@ -191,7 +191,7 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
             <strong>{profileLabel(profile!)}</strong> {t('settings.mcpTokens.profileSuggests')}{' '}
             {meta.optInScopes.map((s, i) => (
               <span key={s}>
-                {i > 0 && ' and '}
+                {i > 0 && ` ${t('settings.mcpTokens.and')} `}
                 <code className={styles.scopeCode}>{s}</code>
               </span>
             ))}
