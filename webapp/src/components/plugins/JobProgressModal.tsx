@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
+import { useI18n } from '@/i18n/I18nProvider'
 import { fetchJson, formatApiError, toApiError } from '@/lib/apiError'
 import { featureModelMessage, pluginFeatureId, type FeatureModelCode } from '@/lib/llmFeatures'
 import type { FeatureModelGateApi } from '@/components/shared/FeatureModelGate'
@@ -62,6 +63,7 @@ export function JobProgressModal({
   pollMs?: number
   now?: () => number
 }) {
+  const { t } = useI18n()
   const [view, setView] = useState<JobView | null>(null)
   const [fatal, setFatal] = useState<string | null>(null)
   const [cancelError, setCancelError] = useState<string | null>(null)
@@ -187,7 +189,7 @@ export function JobProgressModal({
       <div className={styles.jobBody}>
         <PluginBadge label={job.displayName} />
         {job.skillName !== undefined && (
-          <div className={styles.jobSkill} data-testid="job-skill">Skill: {job.skillName ?? 'a deleted skill'}</div>
+          <div className={styles.jobSkill} data-testid="job-skill">{t('plugins.job.skill').replace('{name}', job.skillName ?? t('plugins.sessionSkill.deletedSkill'))}</div>
         )}
 
         {!terminal && !fatal && (
@@ -196,7 +198,7 @@ export function JobProgressModal({
               <Loader2 size={14} className={styles.spin} aria-hidden />
               {view?.progress?.message ?? 'Working…'}
             </div>
-            <div className={styles.jobProgressTrack} role="progressbar" aria-label="Working">
+            <div className={styles.jobProgressTrack} role="progressbar" aria-label={t('plugins.job.working')}>
               <div className={styles.jobProgressBar} aria-hidden />
             </div>
             {stage && (
@@ -238,8 +240,8 @@ export function JobProgressModal({
             {view.status === 'cancelled' && 'Cancelled.'}
             {view.status === 'failed' && (
               <>
-                {timedOut && <div className={styles.jobLabel}>The action timed out.</div>}
-                {reportRefused && <div className={styles.jobLabel}>The plugin&apos;s result was refused.</div>}
+                {timedOut && <div className={styles.jobLabel}>{t('plugins.job.timedOut')}</div>}
+                {reportRefused && <div className={styles.jobLabel}>{t('plugins.job.resultRefused')}</div>}
                 {view.error?.message ?? 'The action failed.'}
                 {view.error?.code && <span className={styles.jobCode} data-testid="job-error-code">{view.error.code}</span>}
               </>
