@@ -7517,7 +7517,7 @@
     'settings.mcpTokens.sharedProjects': "共享项目",
     'settings.mcpTokens.includeSharedProjects': "包含与我共享的项目",
     'settings.mcpTokens.sharedProjectsHint': "关闭时，令牌只能访问你自己的项目。开启后，还可以按共享者授予你的权限读取其他人与你共享的项目：仅限读取工具，不能修改、扫描，也不会消耗对方的模型额度。开启此选项需要再次输入密码。沙盒命令（kali_exec）始终在你自己的 Kali 沙盒中运行；该沙盒包含你可与 Agent 一起使用的所有项目，包括共享项目，不受此处选择影响。",
-    'settings.mcpTokens.limitSharedProjects': "Limit to these shared projects",
+    'settings.mcpTokens.limitSharedProjects': "仅限这些共享项目",
     'settings.mcpTokens.loadingSharedProjects': "正在加载与你共享的项目…",
     'settings.mcpTokens.noSharedProjects': "目前没有与你共享的项目。之后共享给你的项目也会自动纳入令牌可访问范围。",
     'settings.mcpTokens.sharedProjectsLimitHint': "勾选项目可将令牌限制为这些项目；如果一个都不勾选，则可访问现在和未来与你共享的所有项目。",
