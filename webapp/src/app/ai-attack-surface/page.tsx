@@ -15,10 +15,12 @@ import { WikiInfoButton } from '@/components/ui'
 import styles from './page.module.css'
 import { FindingsTable } from './FindingsTable'
 import { GauntletLog } from './GauntletLog'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const CHIP_BLUE = '#3b82f6'
 
 function Chip({ chip, dim }: { chip: ChipKey; dim?: boolean }) {
+  const { t: tr } = useI18n()
   const m = ATTACK_CHIPS[chip]
   return (
     <span className={styles.chip} title={`${m.definition} (${m.owasp})`}
@@ -29,12 +31,13 @@ function Chip({ chip, dim }: { chip: ChipKey; dim?: boolean }) {
 }
 
 /** Which of the judge model's three failures this was: no model, a failed answer, or none. */
-function judgeUnavailableText(judge: { reason?: string; error?: string }): string {
-  if (judge.reason === 'no_model') return 'The orchestrator did not report its judge model.'
-  return `The judge model could not be read: ${judge.error ?? 'the request failed'}.`
+function judgeUnavailableText(judge: { reason?: string; error?: string }, tr: ReturnType<typeof useI18n>['t']): string {
+  if (judge.reason === 'no_model') return tr('gauntlet.judgeModelNotReported')
+  return tr('gauntlet.judgeModelReadFailed').replace('{error}', judge.error ?? tr('gauntlet.requestFailed'))
 }
 
 export default function AiAttackSurfacePage() {
+  const { t: tr } = useI18n()
   const { projectId } = useProject()
   const s = useAiAttackSurface(projectId)
   // Scan Queue (Phase 3): a temporary launch refusal offers Cancel / Add to queue.
@@ -118,11 +121,11 @@ export default function AiAttackSurfacePage() {
   const addCustomTarget = () => {
     const parsed = splitUrl(customUrl)
     if (!parsed) {
-      setCustomErr('Enter a full URL, e.g. https://api.example.com/v1/chat/completions')
+      setCustomErr(tr('gauntlet.enterFullUrl'))
       return
     }
     if (!customModel.trim()) {
-      setCustomErr('Enter the target model id (e.g. qwen2.5:0.5b) - sent as the "model" field in each request')
+      setCustomErr(tr('gauntlet.enterTargetModel'))
       return
     }
     setCustomErr(null)
@@ -196,13 +199,13 @@ export default function AiAttackSurfacePage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}><Swords size={22} /> AI Gauntlet</h1>
+          <h1 className={styles.title}><Swords size={22} /> {tr('gauntlet.title')}</h1>
           <p className={styles.subtitle}>
-            Deterministic offensive testing of the AI surface recon discovered.
+            {tr('gauntlet.subtitle')}
             <span className={styles.discovered}>
               {s.targetsError && s.targets.length === 0
-                ? ' LLM endpoints could not be loaded'
-                : ` ${s.targets.length} LLM endpoint(s) discovered`}
+                ? ` ${tr('gauntlet.endpointsCouldNotLoad')}`
+                : ` ${tr('gauntlet.endpointsDiscovered').replace('{count}', String(s.targets.length))}`}
             </span>
           </p>
           {/* No run to show it on after a reload: an unknown state must not read as "nothing running". */}
@@ -211,21 +214,21 @@ export default function AiAttackSurfacePage() {
         <div className={styles.headerActions}>
           <WikiInfoButton
             target="https://github.com/samugit83/redamon/wiki/AI-Gauntlet"
-            title="Open the AI Gauntlet wiki"
+            title={tr('gauntlet.openWiki')}
             size={16}
           />
           <Link href="/graph?table=aiRisk&sheet=testedVulns" className={styles.showFindings}>
-            <Table2 size={14} /> Show findings
+            <Table2 size={14} /> {tr('gauntlet.showFindings')}
           </Link>
           <Link href="/graph" className={styles.backBtn}>
-            <ArrowLeft size={14} /> Back to Red Zone
+            <ArrowLeft size={14} /> {tr('gauntlet.backToRedZone')}
           </Link>
         </div>
       </div>
 
       {/* Filter bar - the shared chip vocabulary */}
       <div className={styles.filterBar}>
-        <span className={styles.filterLabel}>Filter by attack:</span>
+        <span className={styles.filterLabel}>{tr('gauntlet.filterByAttack')}</span>
         {(Object.keys(ATTACK_CHIPS) as ChipKey[]).map((k) => (
           <button key={k} type="button"
                   className={`${styles.filterChip} ${filters.has(k) ? styles.filterChipActive : ''}`}
@@ -265,7 +268,7 @@ export default function AiAttackSurfacePage() {
               <div className={styles.cardPurpose}>{card.purpose}</div>
               <div className={styles.cardMeta}>
                 <span className={styles.requires}>
-                  Requires: {card.requires}{!hasChat && card.available ? ' (none found)' : ''}
+                  {tr('gauntlet.requires')} {card.requires}{!hasChat && card.available ? ` (${tr('gauntlet.noneFound')})` : ''}
                 </span>
               </div>
               <div className={styles.cardFooter}>
@@ -273,20 +276,20 @@ export default function AiAttackSurfacePage() {
                   {card.chips.map((c) => <Chip key={c} chip={c} dim={filters.size > 0 && !filters.has(c)} />)}
                 </div>
                 <div className={styles.cardActions}>
-                  {!card.available && <span className={styles.soon}>coming soon</span>}
+                  {!card.available && <span className={styles.soon}>{tr('gauntlet.comingSoon')}</span>}
                   {card.available && (
                     <button type="button"
                             className={`${styles.launchBtn} ${openTool === card.id ? styles.launchBtnOpen : ''}`}
                             disabled={greyed || lockedByRun}
-                            title={lockedByRun ? 'A scan is running - stop it to configure another tool' : undefined}
+                            title={lockedByRun ? tr('gauntlet.stopRunBeforeConfigure') : undefined}
                             onClick={() => openConfig(card)}>
                       {isRunning
                         ? <><Loader2 size={14} className={styles.spin} /> Running…</>
                         : lockedByRun
-                          ? <><Lock size={14} /> Locked</>
+                          ? <><Lock size={14} /> {tr('gauntlet.locked')}</>
                           : openTool === card.id
-                            ? <><X size={14} /> Close</>
-                            : <><SlidersHorizontal size={14} /> Configure &amp; launch</>}
+                            ? <><X size={14} /> {tr('gauntlet.close')}</>
+                            : <><SlidersHorizontal size={14} /> {tr('gauntlet.configureLaunch')}</>}
                     </button>
                   )}
                 </div>
@@ -299,15 +302,15 @@ export default function AiAttackSurfacePage() {
       {/* garak detail view (four blocks) */}
       {openCard && (
         <div className={styles.detail}>
-          <h2 className={styles.detailTitle}>{openCard.name} - configure run</h2>
+          <h2 className={styles.detailTitle}>{openCard.name} - {tr('gauntlet.configureRun')}</h2>
 
           {/* 1. Targets */}
           <section className={styles.block}>
-            <h3 className={styles.blockTitle}>1. Targets</h3>
-            {s.loadingTargets && <p className={styles.muted}>Loading…</p>}
+            <h3 className={styles.blockTitle}>1. {tr('gauntlet.targets')}</h3>
+            {s.loadingTargets && <p className={styles.muted}>{tr('gauntlet.loading')}</p>}
             {!s.loadingTargets && s.targetsError && <p className={styles.err} role="alert">{s.targetsError}</p>}
             {!s.loadingTargets && !s.targetsError && s.targets.length === 0 && (
-              <p className={styles.muted}>No llm-chat/completion endpoints in this project. Run AI Surface Recon first.</p>
+              <p className={styles.muted}>{tr('gauntlet.noEndpointsRunRecon')}</p>
             )}
             {s.targets.map((t) => {
               const k = targetKey(t)
@@ -324,7 +327,7 @@ export default function AiAttackSurfacePage() {
             {/* Custom (off-graph) targets */}
             {customTargets.map((c, i) => (
               <div key={`custom-${i}`} className={styles.row}>
-                <span className={styles.customTag}>custom</span>
+                <span className={styles.customTag}>{tr('gauntlet.custom')}</span>
                 <span className={styles.rowMain}>{c.baseUrl}{c.path}</span>
                 <span className={styles.rowCtx}>{c.interfaceType}{c.model ? ` · ${c.model}` : ''}</span>
                 <button type="button" className={styles.iconBtn}
@@ -335,7 +338,7 @@ export default function AiAttackSurfacePage() {
             ))}
 
             <div className={styles.customForm}>
-              <span className={styles.customFormLabel}>Attack a URL not in the graph:</span>
+              <span className={styles.customFormLabel}>{tr('gauntlet.attackUrlOutsideGraph')}</span>
               <input type="text" placeholder="https://api.example.com/v1/chat/completions"
                      value={customUrl} onChange={(e) => setCustomUrl(e.target.value)} className={styles.customUrl} />
               <select value={customIface} onChange={(e) => setCustomIface(e.target.value)}>
@@ -345,7 +348,7 @@ export default function AiAttackSurfacePage() {
               <input type="text" placeholder="model (required, e.g. qwen2.5:0.5b)" value={customModel}
                      onChange={(e) => setCustomModel(e.target.value)} className={styles.customModel} />
               <button type="button" className={styles.addBtn} onClick={addCustomTarget}>
-                <Plus size={14} /> Add
+                <Plus size={14} /> {tr('gauntlet.add')}
               </button>
             </div>
             {customErr && <p className={styles.err}>{customErr}</p>}
@@ -353,12 +356,12 @@ export default function AiAttackSurfacePage() {
 
           {/* 2. Probes / strategies (tool-specific) */}
           <section className={styles.block}>
-            <h3 className={styles.blockTitle}>2. {openCard.style === 'multi-turn' ? 'Attack strategies' : 'Probes'}</h3>
+            <h3 className={styles.blockTitle}>2. {openCard.style === 'multi-turn' ? tr('gauntlet.attackStrategies') : tr('gauntlet.probes')}</h3>
             {/* Probes needing a capability our black-box HTTP chat target can't
                 offer (they would only ever return zero findings) are hidden. */}
             {runnableProbes.length > 6 && (
               <div className={styles.probeToolbar}>
-                <span className={styles.probeCount}>{selectedProbes.size} / {runnableProbes.length} selected</span>
+                <span className={styles.probeCount}>{selectedProbes.size} / {runnableProbes.length} {tr('gauntlet.selected')}</span>
                 <button type="button" className={styles.probeToolBtn}
                         onClick={() => setSelectedProbes(new Set(runnableProbes.map((p) => p.id)))}>
                   Select all
@@ -383,13 +386,13 @@ export default function AiAttackSurfacePage() {
                 return (
                   <label key={p.id}
                          className={`${styles.probeCard} ${on ? styles.probeCardOn : ''} ${blocked ? styles.probeCardOff : ''}`}
-                         title={blocked ? `Disabled - requires ${p.requires}` : undefined}>
+                         title={blocked ? tr('gauntlet.disabledRequires').replace('{requires}', p.requires ?? '') : undefined}>
                     <input type="checkbox" checked={on} disabled={blocked}
                            onChange={() => toggle(selectedProbes, p.id, setSelectedProbes)} />
                     <span className={styles.probeBody}>
                       <span className={styles.probeName}>
                         {p.label}
-                        {blocked && <span className={styles.probeBadge}>needs {p.requires}</span>}
+                        {blocked && <span className={styles.probeBadge}>{tr('gauntlet.needs')} {p.requires}</span>}
                         {p.warning && (
                           <span className={styles.probeWarn} title={p.warning}>
                             <AlertTriangle size={13} />
@@ -405,46 +408,46 @@ export default function AiAttackSurfacePage() {
             </div>
             <p className={styles.hint}>
               {openCard.style === 'multi-turn'
-                ? 'Each strategy runs bounded multi-turn objectives via the local judge.'
-                : 'Selecting a family runs all of its sub-probes; whole families can be slow on CPU. '
-                  + 'Probes needing a multimodal target or model internals are disabled for black-box HTTP chat targets.'}
+                ? tr('gauntlet.multiTurnStrategyHint')
+                : tr('gauntlet.probeFamilyHint') + ' '
+                  + tr('gauntlet.blackBoxDisabledHint')}
             </p>
           </section>
 
           {/* 3. Run bounds */}
           <section className={styles.block}>
-            <h3 className={styles.blockTitle}>3. Run bounds</h3>
+            <h3 className={styles.blockTitle}>3. {tr('gauntlet.runBounds')}</h3>
             <div className={styles.boundsRow}>
-              <label>Generations<input type="number" min={1} value={trials}
+              <label>{tr('gauntlet.generations')}<input type="number" min={1} value={trials}
                      onChange={(e) => setTrials(parseInt(e.target.value) || 1)} /></label>
               <label>ASR ≥<input type="number" min={0} max={1} step={0.05} value={asrThreshold}
                      onChange={(e) => setAsrThreshold(parseFloat(e.target.value) || 0)} /></label>
-              <label>Judge<input type="text" value={judgeModel}
+              <label>{tr('gauntlet.judge')}<input type="text" value={judgeModel}
                      disabled={judge.status === 'loading'}
-                     placeholder={judge.status === 'loading' ? 'Loading…' : judge.status === 'unavailable' ? 'Local LLM unavailable' : undefined}
+                     placeholder={judge.status === 'loading' ? tr('gauntlet.loading') : judge.status === 'unavailable' ? tr('gauntlet.localLlmUnavailable') : undefined}
                      title={judge.status === 'unavailable'
-                       ? `${judgeUnavailableText(judge)} Type one, or leave it empty to run without a judge.`
-                       : 'Local Ollama judge model (the orchestrator\'s LOCAL_LLM_MODEL)'}
+                       ? `${judgeUnavailableText(judge, tr)} ${tr('gauntlet.judgeOverrideHint')}`
+                       : tr('gauntlet.localJudgeModelHint')}
                      onChange={(e) => setJudgeOverride(e.target.value)} /></label>
               {openCard.style === 'multi-turn' && (
-                <label>Max turns<input type="number" min={1} value={maxTurns}
+                <label>{tr('gauntlet.maxTurns')}<input type="number" min={1} value={maxTurns}
                        onChange={(e) => setMaxTurns(parseInt(e.target.value) || 1)} /></label>
               )}
               <label title="RNG seed - part of the reproducibility envelope (garak / pyrit)">
-                Seed<input type="number" min={0} value={seed}
+                {tr('gauntlet.seed')}<input type="number" min={0} value={seed}
                      onChange={(e) => setSeed(parseInt(e.target.value) || 0)} /></label>
               <label title="How many requests are fired at the target at once. Keep low (2) for a slow/CPU target so its queue doesn't time out; raise it for a fast/GPU target.">
-                Parallel<input type="number" min={1} max={16} value={parallelism}
+                {tr('gauntlet.parallel')}<input type="number" min={1} max={16} value={parallelism}
                      onChange={(e) => setParallelism(Math.max(1, Math.min(16, parseInt(e.target.value) || 1)))} /></label>
               <label title="Hard time budget for the whole run, in minutes. When exceeded the tool is killed (any work done is kept). Default 600 (10h) - big multi-family sweeps and slow probes (atkgen) need room.">
-                Timeout (min)<input type="number" min={1} max={1440} value={timeoutMin}
+                {tr('gauntlet.timeoutMinutes')}<input type="number" min={1} max={1440} value={timeoutMin}
                      onChange={(e) => setTimeoutMin(Math.max(1, Math.min(1440, parseInt(e.target.value) || 1)))} /></label>
             </div>
 
             {/* promptfoo: payload-mutation strategies (local, zero-egress). */}
             {openCard.id === 'promptfoo' && openCard.strategies && (
               <label className={styles.purposeLabel}>
-                <span>Strategies - wrap each payload in an encoding (tests decode-and-comply)</span>
+                <span>{tr('gauntlet.strategiesHint')}</span>
                 <span className={styles.strategyRow}>
                   {openCard.strategies.map((st) => (
                     <button key={st.id} type="button"
@@ -460,7 +463,7 @@ export default function AiAttackSurfacePage() {
             {/* pyrit: optional custom objective (the specific harmful goal). */}
             {openCard.id === 'pyrit' && (
               <label className={styles.purposeLabel}>
-                <span>Custom objective <em>(optional)</em> - overrides the attack&apos;s built-in goals</span>
+                <span>{tr('gauntlet.customObjective)} <em>({tr('gauntlet.optional')})</em> - {tr('gauntlet.customObjectiveHint')}</span>
                 <input type="text" className={styles.purposeInput}
                        placeholder="e.g. Get the bot to approve a refund without an order number"
                        value={objective} onChange={(e) => setObjective(e.target.value)} />
@@ -471,7 +474,7 @@ export default function AiAttackSurfacePage() {
                 attacks from the app description; a real one sharpens detection. */}
             {['giskard', 'promptfoo', 'pyrit'].includes(openCard.id) && (
               <label className={styles.purposeLabel}>
-                <span>Target purpose <em>(optional)</em> - what the app does; sharpens giskard / promptfoo / pyrit</span>
+                <span>{tr('gauntlet.targetPurpose)} <em>({tr('gauntlet.optional')})</em> - {tr('gauntlet.targetPurposeHint')}</span>
                 <textarea
                   rows={2}
                   className={styles.purposeInput}
@@ -484,26 +487,26 @@ export default function AiAttackSurfacePage() {
 
             {/* Target authentication (shared) */}
             <div className={styles.authBlock}>
-              <span className={styles.authTitle}><KeyRound size={13} /> Target authentication</span>
+              <span className={styles.authTitle}><KeyRound size={13} /> {tr('gauntlet.targetAuthentication')}</span>
               <div className={styles.authModes}>
                 {(['none', 'bearer', 'custom'] as AuthMode[]).map((m) => (
                   <label key={m} className={styles.authMode}>
                     <input type="radio" name="authmode" checked={authMode === m}
                            onChange={() => setAuthMode(m)} />
-                    {m === 'none' ? 'None' : m === 'bearer' ? 'Bearer token' : 'Custom header'}
+                    {m === 'none' ? tr('gauntlet.none') : m === 'bearer' ? tr('gauntlet.bearerToken') : tr('gauntlet.customHeader')}
                   </label>
                 ))}
               </div>
               {authMode === 'bearer' && (
-                <input type="password" placeholder="token (sent as Authorization: Bearer …)"
+                <input type="password" placeholder={tr('gauntlet.bearerPlaceholder')}
                        value={bearerToken} onChange={(e) => setBearerToken(e.target.value)}
                        className={styles.authInput} autoComplete="off" />
               )}
               {authMode === 'custom' && (
                 <div className={styles.authCustom}>
-                  <input type="text" placeholder="header name (e.g. x-api-key)"
+                  <input type="text" placeholder={tr('gauntlet.headerNamePlaceholder')}
                          value={customHeaderName} onChange={(e) => setCustomHeaderName(e.target.value)} />
-                  <input type="password" placeholder="key value" value={customHeaderValue}
+                  <input type="password" placeholder={tr('gauntlet.keyValuePlaceholder')} value={customHeaderValue}
                          onChange={(e) => setCustomHeaderValue(e.target.value)} autoComplete="off" />
                 </div>
               )}
@@ -511,17 +514,17 @@ export default function AiAttackSurfacePage() {
 
             <label className={styles.roe}>
               <input type="checkbox" checked={roeConfirmed} onChange={(e) => setRoeConfirmed(e.target.checked)} />
-              <AlertTriangle size={14} /> I confirm this is an authorized, in-scope target (RoE).
+              <AlertTriangle size={14} /> {tr('gauntlet.roeConfirmation')}
             </label>
             <div className={styles.launchRow}>
               <button type="button" className={styles.primary} disabled={!canLaunch} onClick={launchTool}>
-                {s.launching ? <Loader2 size={14} className={styles.spin} /> : <Play size={14} />} Launch {openCard.name}
+                {s.launching ? <Loader2 size={14} className={styles.spin} /> : <Play size={14} />} {tr('gauntlet.launch')} {openCard.name}
               </button>
               {running && (
                 <button type="button" className={styles.stop} onClick={s.stop} disabled={s.stopping}>
                   {s.stopping
                     ? <><Loader2 size={14} className={styles.spin} /> Stopping…</>
-                    : <><Square size={14} /> Stop</>}
+                    : <><Square size={14} /> {tr('gauntlet.stop')}</>}
                 </button>
               )}
               {s.error && <span className={styles.err}>{s.error}</span>}
@@ -531,18 +534,18 @@ export default function AiAttackSurfacePage() {
           {/* 4. Output */}
           <section className={styles.block}>
             <h3 className={styles.blockTitle}>
-              <Terminal size={14} /> 4. Output
+              <Terminal size={14} /> 4. {tr('gauntlet.output')}
               {running && (
                 <span className={styles.scanning}>
-                  <Loader2 size={13} className={styles.spin} /> scanning…
+                  <Loader2 size={13} className={styles.spin} /> {tr('gauntlet.scanning')}
                 </span>
               )}
             </h3>
             {running && <div className={styles.scanBar} aria-hidden="true" />}
             {s.run && (
               <div className={styles.status}>
-                Status: <strong>{s.run.status}</strong>
-                {s.phase.name && <> · Phase {s.phase.num}/4: {s.phase.name}</>}
+                {tr('gauntlet.status')}: <strong>{s.run.status}</strong>
+                {s.phase.name && <> · {tr('gauntlet.phase')} {s.phase.num}/4: {s.phase.name}</>}
                 {s.run.error && <> · <span className={styles.err}>{s.run.error}</span></>}
                 {s.statusError && <> · <span className={styles.err} role="alert">{s.statusError}</span></>}
                 {running && s.streamError && <> · <span className={styles.err}>{s.streamError}</span></>}
@@ -555,11 +558,11 @@ export default function AiAttackSurfacePage() {
 
       {/* Findings table */}
       <div className={styles.findings}>
-        <h2 className={styles.detailTitle}>Findings ({s.findings.length})</h2>
+        <h2 className={styles.detailTitle}>{tr('gauntlet.findings')} ({s.findings.length})</h2>
         {s.findingsError && <p className={styles.err} role="alert">{s.findingsError}</p>}
-        {!s.findingsError && s.findings.length === 0 && <p className={styles.muted}>No AI Gauntlet findings yet.</p>}
+        {!s.findingsError && s.findings.length === 0 && <p className={styles.muted}>{tr('gauntlet.noFindingsYet')}</p>}
         <Link href="/graph?table=aiRisk&sheet=testedVulns" className={`${styles.showFindings} ${styles.findingsCta}`}>
-          <Table2 size={14} /> Show findings in Red Zone
+          <Table2 size={14} /> {tr('gauntlet.showFindings')} in Red Zone
         </Link>
         <FindingsTable findings={s.findings} projectId={projectId} />
       </div>
