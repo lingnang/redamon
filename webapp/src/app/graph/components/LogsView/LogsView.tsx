@@ -23,6 +23,7 @@ import {
   type TimeWindow,
 } from './logsDisplay'
 import { useProjectLogs } from './useProjectLogs'
+import { logGroupLabel, logStatusLabel, logTimeWindowLabel } from './logsI18n'
 import styles from './LogsView.module.css'
 
 type StatusFilter = LogStatus | 'unknown' | 'all'
@@ -124,7 +125,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
       if (status === 'unknown' ? e.status !== null : status !== 'all' && e.status !== status) return false
       if (!withinWindow(e, timeWindow, fetchedAt)) return false
       if (!query) return true
-      return [e.id, GROUP_LABELS[e.group], runLabel(e), e.title, e.runId, e.kind, e.by]
+      return [e.id, logGroupLabel(e.group, t), runLabel(e), e.title, e.runId, e.kind, e.by]
         .some((v) => typeof v === 'string' && v.toLowerCase().includes(query))
     })
   }, [entries, group, status, timeWindow, search, fetchedAt])
@@ -201,7 +202,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
           {LOG_GROUPS.map((g) => (
             <button key={g} type="button" aria-pressed={group === g}
               className={`chip chipClickable ${group === g ? 'chipSelected' : ''}`} onClick={() => setGroup(g)}>
-              {GROUP_LABELS[g]} <span className={styles.chipCount}>{groupCounts.get(g) ?? 0}</span>
+              {logGroupLabel(g, t)} <span className={styles.chipCount}>{groupCounts.get(g) ?? 0}</span>
             </button>
           ))}
         </div>
@@ -218,11 +219,11 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
             />
           </div>
           <select className="select" aria-label={t('graph.logs.started')} value={timeWindow} onChange={(e) => setTimeWindow(e.target.value as TimeWindow)}>
-            {TIME_WINDOWS.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}
+            {TIME_WINDOWS.map((w) => <option key={w.value} value={w.value}>{logTimeWindowLabel(w.value, t)}</option>)}
           </select>
           <select className="select" aria-label={t('graph.logs.status')} value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
             <option value="all">{t('graph.logs.anyStatus')}</option>
-            {LOG_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
+            {LOG_STATUSES.map((s) => <option key={s} value={s}>{logStatusLabel(s, t)}</option>)}
             <option value="unknown">{t('graph.logs.unknown')}</option>
           </select>
           {logs && (
