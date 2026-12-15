@@ -30,6 +30,7 @@ import { excludeLoop } from '@/lib/agentInTheLoop'
 import { useProject } from '@/providers/ProjectProvider'
 import { NEW_PROJECT_DEFAULTS } from '../formDefaults'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -111,6 +112,12 @@ function ownershipRecordNames(g: { scanRoot: string; orgDomain: string }, prefix
 }
 
 export function TargetSection({ data, updateField, mode = 'create', savedScope, projectId }: TargetSectionProps) {
+  const { t: tr } = useI18n()
+  const targetModeLabels = {
+    domain: { title: tr('projects.targetMode.domain'), subtitle: tr('projects.targetMode.domainHint') },
+    ip: { title: tr('projects.targetMode.ip'), subtitle: tr('projects.targetMode.ipHint') },
+    batch: { title: tr('projects.targetMode.batch'), subtitle: tr('projects.targetMode.batchHint') },
+  }
   const jevStatus = useHasJevProvider()
   const isLocked = mode === 'edit'
   const [isOpen, setIsOpen] = useState(true)
@@ -419,7 +426,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 const active = opt.mode === targetMode
                 return (
                   <button
-                    key={opt.title}
+                    key={opt.mode}
                     type="button"
                     data-mode={opt.mode}
                     className={`${styles.modeCard} ${active ? styles.modeCardActive : ''}`}
@@ -429,11 +436,11 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   >
                     <span className={styles.modeCardHead}>
                       {opt.icon}
-                      <span className={styles.modeCardTitle}>{opt.title}</span>
+                      <span className={styles.modeCardTitle}>{targetModeLabels[opt.mode].title}</span>
                       {active && !isLocked && <Check size={16} className={styles.modeCardMark} />}
                       {isLocked && active && <Lock size={14} className={styles.modeCardMark} />}
                     </span>
-                    <span className={styles.modeCardSubtitle}>{opt.subtitle}</span>
+                    <span className={styles.modeCardSubtitle}>{targetModeLabels[opt.mode].subtitle}</span>
                   </button>
                 )
               })}
@@ -496,23 +503,23 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 className="textInput"
                 value={data.name}
                 onChange={(e) => updateField('name', e.target.value)}
-                placeholder="My Security Project"
+                placeholder={tr('projects.projectNamePlaceholder')}
               />
             </div>
 
             {targetMode === 'domain' && (
               <div className={styles.fieldGroup}>
                 <label className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>
-                  Target domain or hostname
+                  {tr('projects.targetDomainOrHostname')}
                 </label>
                 <input
                   type="text"
                   className="textInput"
                   value={data.targetDomain}
                   onChange={(e) => updateField('targetDomain', e.target.value)}
-                  placeholder="example.com or api.example.com"
+                  placeholder={tr('projects.targetDomainPlaceholder')}
                   disabled={isLocked}
-                  title={isLocked ? 'Target domain cannot be changed after creation. Create a new project instead.' : undefined}
+                  title={isLocked ? tr('projects.targetDomainLocked') : undefined}
                 />
                 {targetInvalid ? (
                   <span className={styles.fieldHint}>
@@ -556,7 +563,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   value={displayBatchHosts}
                   onChange={(e) => handleBatchHostsChange(e.target.value)}
                   placeholder={'sub1.domain1.com\nsub2.domain2.it\n*.domain3.com\nsuba.sub3.domain4.com'}
-                  title={'The next scan rebuilds the graph against this list.'}
+                  title={tr('projects.batchTargetListHint')}
                 />
                 <FileImportButton
                   onImport={(values) => { setBatchHostDraft(null); updateField('domainBatchHosts', values) }}
@@ -579,13 +586,13 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                       <thead>
                         <tr style={{ textAlign: 'left' }}>
                           <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>#</th>
-                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>Scan root</th>
-                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>Domain (org)</th>
-                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>Mode</th>
-                          <th style={{ padding: '6px 8px' }}>Hosts</th>
-                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>Root</th>
+                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{tr('projects.scanRoot')}</th>
+                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{tr('projects.domainOrg')}</th>
+                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{tr('projects.mode')}</th>
+                          <th style={{ padding: '6px 8px' }}>{tr('projects.hosts')}</th>
+                          <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{tr('projects.root')}</th>
                           {data.verifyDomainOwnership && (
-                            <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>Ownership TXT</th>
+                            <th style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>{tr('projects.ownershipTxt')}</th>
                           )}
                         </tr>
                       </thead>
@@ -673,7 +680,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 <div className={`${styles.callout} ${styles.calloutDanger}`}>
                   <AlertTriangle size={16} />
                   <span>
-                    <strong>Not accepted:</strong>
+                    <strong>{tr('projects.notAccepted')}:</strong>
                     <ul style={{ margin: '4px 0', paddingLeft: '18px' }}>
                       {batchResult.invalid.map(i => (
                         <li key={i.entry}><code>{i.entry}</code>: {INVALID_REASON_TEXT[i.reason]}</li>
@@ -712,7 +719,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   placeholder={"192.168.1.1\n10.0.0.0/24\n2001:db8::1"}
                   rows={4}
                   disabled={isLocked}
-                  title={isLocked ? 'Target IPs cannot be changed after creation.' : undefined}
+                  title={isLocked ? tr('projects.targetIpsLocked') : undefined}
                 />
                 {!isLocked && (
                   <FileImportButton
@@ -758,7 +765,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               here, so each updateField call of the section stays in this file. */}
           {ipMode && (
             <div className={`${styles.fieldGroup} ${styles.ipHostnameBlock}`} data-testid="ip-hostname-policy">
-              <span className={styles.fieldLabel} id={hostnameLabelId}>Hostnames on target IPs</span>
+              <span className={styles.fieldLabel} id={hostnameLabelId}>{tr('projects.hostnamesOnTargetIps')}</span>
               <IpHostnameModeCards
                 value={hostnameMode}
                 labelledBy={hostnameLabelId}
@@ -823,7 +830,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
 
               {(hostnameMode === 'record_filter' || hostnameMode === 'scan_all') && (
                 <details className={styles.ipHostnameAdvanced}>
-                  <summary>Advanced: per-run limits</summary>
+                  <summary>{tr('projects.advancedPerRunLimits')}</summary>
                   <label className={styles.fieldLabel} htmlFor="ipHostnameMaxScanned">Most hostnames scanned per run</label>
                   <input
                     id="ipHostnameMaxScanned"
@@ -854,12 +861,12 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           )}
 
           <div className={styles.fieldGroup}>
-            <label className={styles.fieldLabel}>Description</label>
+            <label className={styles.fieldLabel}>{tr('projects.description')}</label>
             <textarea
               className="textarea"
               value={data.description || ''}
               onChange={(e) => updateField('description', e.target.value)}
-              placeholder="Project description (optional)"
+              placeholder={tr('projects.projectDescriptionPlaceholder')}
               rows={2}
             />
           </div>
@@ -890,16 +897,16 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           {targetMode === 'domain' && (
             <>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Subdomain Prefixes</label>
+                <label className={styles.fieldLabel}>{tr('projects.subdomainPrefixes')}</label>
                 <div className={styles.fileImportWrap}>
                   <input
                     type="text"
                     className="textInput"
                     value={displayPrefixes}
                     onChange={(e) => handlePrefixesChange(e.target.value)}
-                    placeholder="www, api, eu.api (comma-separated)"
+                    placeholder={tr('projects.subdomainPrefixesPlaceholder')}
                     disabled={isLocked}
-                    title={isLocked ? 'Subdomain list cannot be changed after creation. Create a new project instead.' : undefined}
+                    title={isLocked ? tr('projects.subdomainListLocked') : undefined}
                   />
                   {!isLocked && (
                     <FileImportButton
@@ -917,7 +924,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   <div className={`${styles.callout} ${styles.calloutDanger}`}>
                     <AlertTriangle size={16} />
                     <span>
-                      <strong>Not accepted:</strong>{' '}
+                      <strong>{tr('projects.notAccepted')}:</strong>{' '}
                       {prefixInvalid.map(i => `${i.entry.replace(/\.$/, '')} (${INVALID_REASON_TEXT[i.reason]})`).join('; ')}
                     </span>
                   </div>
@@ -949,7 +956,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Include Root Domain</span>
+                  <span className={styles.toggleLabel}>{tr('projects.includeRootDomain')}</span>
                   <p className={styles.toggleDescription}>
                     Also scan {targetName} itself, not only the names under it.
                     {forceIncludeRootDomain && (
@@ -973,7 +980,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   )}
                 </div>
                 <Toggle
-                  aria-label="Include Root Domain"
+                  aria-label={tr('projects.includeRootDomain')}
                   checked={includesRootDomain}
                   onChange={handleRootDomainToggle}
                   disabled={isLocked || forceIncludeRootDomain}
@@ -987,7 +994,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           <div className={styles.subSection}>
             <div className={styles.toggleRow} style={{ gap: 'var(--space-4)', alignItems: 'center' }}>
               <AiToggleLabel
-                label="Enable AI in Pipeline"
+                label={tr('projects.enableAiInPipeline')}
                 tooltip={
                   'Master switch that unlocks every per-tool AI toggle below. ' +
                   'When OFF, all per-tool AI flags are forced OFF and disabled, ' +
@@ -1171,7 +1178,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                               />
                             </div>
                             <div className={aiStyles.hookEngine}>
-                              <span className={aiStyles.engineLabel}>Engine</span>
+                              <span className={aiStyles.engineLabel}>{tr('projects.engine')}</span>
                               {hook.engineField ? (
                                 <JevEngineControl
                                   value={data[hook.engineField]}
@@ -1205,7 +1212,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                             </div>
                           </div>
                           <div className={aiStyles.hookEngine}>
-                            <span className={aiStyles.engineLabel}>Jev only</span>
+                            <span className={aiStyles.engineLabel}>{tr('projects.jevOnly')}</span>
                             <JevEngineControl
                               variant="jevOnly"
                               value={data[hook.field]}
@@ -1226,10 +1233,10 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           {/* Domain ownership is a DNS TXT check, which a bare IP target cannot satisfy. */}
           {!ipMode && (
             <div className={styles.subSection}>
-              <h3 className={styles.subSectionTitle}>Domain Verification</h3>
+              <h3 className={styles.subSectionTitle}>{tr('projects.domainVerification')}</h3>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Verify Domain Ownership</span>
+                  <span className={styles.toggleLabel}>{tr('projects.verifyDomainOwnership')}</span>
                   <p className={styles.toggleDescription}>
                     Require a DNS TXT record <code>redamon-verify=&lt;token&gt;</code> before
                     scanning. Each scan root accepts it at <code>{ownershipPrefix}.&lt;scan root&gt;</code>{' '}
@@ -1255,13 +1262,13 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               {data.verifyDomainOwnership && (
                 <div className={styles.fieldRow}>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor="ownership-token">Ownership Token</label>
+                    <label className={styles.fieldLabel} htmlFor="ownership-token">{tr('projects.ownershipToken')}</label>
                     <input
                       id="ownership-token"
                       type="text"
                       className="textInput"
                       value={data.ownershipToken ?? ''}
-                      placeholder={mode === 'create' ? 'Generated when the project is created' : undefined}
+                      placeholder={mode === 'create' ? tr('projects.ownershipTokenGenerated') : undefined}
                       onChange={(e) => updateField('ownershipToken', e.target.value)}
                     />
                     {mode === 'create' && (
@@ -1279,7 +1286,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     )}
                   </div>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>TXT Record Prefix</label>
+                    <label className={styles.fieldLabel}>{tr('projects.txtRecordPrefix')}</label>
                     <input
                       type="text"
                       className="textInput"
@@ -1354,7 +1361,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
             </div>
 
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Never-touch hosts</label>
+              <label className={styles.fieldLabel}>{tr('projects.neverTouchHosts')}</label>
               <span className={styles.fieldHint}>
                 IPs or domains that must NEVER be scanned, even though they fall inside the
                 target scope. Dropped from expanded IPs, from discovered subdomains, and from
@@ -1366,14 +1373,14 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     className="textInput"
                     value={host}
                     onChange={(e) => updateExcludedHost(i, e.target.value)}
-                    placeholder="IP or domain"
+                    placeholder={tr('projects.ipOrDomain')}
                     aria-label={`Excluded host ${i + 1}`}
                   />
                   <input
                     className="textInput"
                     value={(data.roeExcludedHostReasons || [])[i] || ''}
                     onChange={(e) => updateExcludedReason(i, e.target.value)}
-                    placeholder="Why excluded"
+                    placeholder={tr('projects.whyExcluded')}
                     aria-label={`Exclusion reason ${i + 1}`}
                   />
                   <button type="button" className="secondaryButton" onClick={() => removeExcludedHost(i)}
@@ -1390,7 +1397,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
 
             <div className={styles.toggleRow} style={{ gap: 'var(--space-4)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span className={styles.toggleLabel}>Restrict scanning to a time window</span>
+                <span className={styles.toggleLabel}>{tr('projects.restrictScanningTimeWindow')}</span>
                 <p className={styles.toggleDescription}>
                   Outside the window the orchestrator refuses a scan start outright, so a
                   nightly job scheduled outside it will not run.
@@ -1412,7 +1419,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     <input id="engagement-window-tz" className="textInput"
                       value={data.roeTimeWindowTimezone}
                       onChange={(e) => updateField('roeTimeWindowTimezone', e.target.value)}
-                      placeholder="e.g. Europe/Rome, America/New_York" />
+                      placeholder={tr('projects.timezonePlaceholder')} />
                   </div>
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="engagement-window-start">
@@ -1432,7 +1439,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   </div>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Allowed days</label>
+                  <label className={styles.fieldLabel}>{tr('projects.allowedDays')}</label>
                   <div className={styles.dayPicker}>
                     {WEEKDAYS.map(day => {
                       const on = (data.roeTimeWindowDays || []).includes(day)
@@ -1450,10 +1457,10 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Stealth Mode</h3>
+            <h3 className={styles.subSectionTitle}>{tr('projects.stealthMode')}</h3>
             <div className={styles.toggleRow} style={{ gap: 'var(--space-4)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span className={styles.toggleLabel}>Enable Stealth Mode</span>
+                <span className={styles.toggleLabel}>{tr('projects.enableStealthMode')}</span>
                 <p className={styles.toggleDescription}>
                   Force the entire pipeline to use only passive and low-noise techniques.
                   Active scanners (Kiterunner, banner grabbing, OpenAPI import) are disabled. Port scanning
@@ -1471,10 +1478,10 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
 
           {/* Target Guardrail */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Target Guardrail</h3>
+            <h3 className={styles.subSectionTitle}>{tr('projects.targetGuardrail')}</h3>
             <div className={styles.toggleRow} style={{ gap: 'var(--space-4)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span className={styles.toggleLabel}>Enable Target Guardrail</span>
+                <span className={styles.toggleLabel}>{tr('projects.enableTargetGuardrail')}</span>
                 <p className={styles.toggleDescription}>
                   Block well-known public targets (major tech companies,
                   cloud providers, financial institutions, etc.) when saving the project.
