@@ -43,7 +43,7 @@ export function FocusDefaultsFields({ recipes, onRecipes, ...fields }: SectionFi
 
 /** The default mode as radios, each with its words. */
 function DefaultModeField({ def, value, error, onChange }: { def: SettingDef; value: unknown; error?: string; onChange: (v: unknown) => void }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const id = useId()
   const rawLabels = VALUE_LABELS[def.key]
   const labels = Object.fromEntries(Object.entries(rawLabels ?? {}).map(([value, label]) => [value, t(`settings.tradecraft.enum.${def.key}.${value}` as Parameters<typeof t>[0]) || label]))
@@ -63,7 +63,7 @@ function DefaultModeField({ def, value, error, onChange }: { def: SettingDef; va
           </label>
         ))}
       </div>
-      <div className={css.fieldMeta}>{t(`settings.tradecraft.field.${def.key}.help` as Parameters<typeof t>[0]) || def.help} {t('settings.tradecraft.defaultLabel')}: {formatValue(def, def.default, labels)}.</div>
+      <div className={css.fieldMeta}>{t(`settings.tradecraft.field.${def.key}.help` as Parameters<typeof t>[0]) || def.help} {t('settings.tradecraft.defaultLabel')}: {formatValue(def, def.default, labels, t, locale)}.</div>
       {error && <div className={css.fieldError} role="alert">{error}</div>}
     </div>
   )
