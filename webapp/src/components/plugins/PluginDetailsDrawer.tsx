@@ -170,7 +170,7 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
                   ? t('plugins.rollbackNoDownMigration').replace('{version}', installed?.version ?? '').replace('{missing}', rollback.missing?.length ? ` (${rollback.missing.join(', ')})` : '')
                   : rollback.reason === 'platform_incompatible'
                     ? t('plugins.rollbackPlatformIncompatible').replace('{version}', installed?.previousVersion ?? '').replace('{platform}', rollback.platform ?? t('plugins.platformRange'))
-                    : 'No previous version on disk to roll back to.'}
+                    : t('plugins.noPreviousVersion')}
               </p>
             ) : null}
           </section>
