@@ -27,6 +27,7 @@ import {
 } from './formatters'
 import { normalizeSeverity } from './types'
 import rowStyles from './RedZoneTableRow.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface KillChainRow {
   /** The Technology carrying the CVE; CVE nodes are global and unaddressable by id. */
@@ -82,6 +83,7 @@ const COLUMNS: RedZoneFilterColumn[] = [
 interface Props { projectId: string | null }
 
 export const KillChainTable = memo(function KillChainTable({ projectId }: Props) {
+  const { t } = useI18n()
   const { data, isLoading, error, refetch } = useRedZoneTable<KillChainRow>('killChain', projectId)
   const [search, setSearch] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
@@ -111,11 +113,11 @@ export const KillChainTable = memo(function KillChainTable({ projectId }: Props)
 
   return (
     <RedZoneTableShell
-      title="Kill-Chain Explorer"
+      title={t('graph.redZone.killChain.title')}
       meta={meta}
       search={search}
       onSearchChange={setSearch}
-      searchPlaceholder="Search subdomain, CVE, tech, CWE..."
+      searchPlaceholder={t('graph.redZone.killChain.search')}
       exportConfig={exportConfig}
       filterUi={filterUi}
       onRefresh={refetch}
@@ -123,23 +125,23 @@ export const KillChainTable = memo(function KillChainTable({ projectId }: Props)
       error={error}
       rowCount={rows.length}
       filteredRowCount={filtered.length}
-      emptyLabel="No Subdomain → IP → Port → Tech → CVE chains found. Run recon + vuln scan to populate."
+      emptyLabel={t('graph.redZone.killChain.empty')}
     >
       <table className={rowStyles.table}>
         <thead>
           <tr>
             <NodeIdTh />
-            <th>Subdomain</th>
-            <th>IP</th>
-            <th>Port</th>
-            <th>Service</th>
-            <th>Technology</th>
-            <th>CVE</th>
-            <th>CVSS</th>
-            <th>Sev</th>
-            <th>KEV</th>
-            <th>CWE</th>
-            <th>CAPEC</th>
+            <th>{t('graph.redZone.killChain.header1')}</th>
+            <th>{t('graph.redZone.killChain.header2')}</th>
+            <th>{t('graph.redZone.killChain.header3')}</th>
+            <th>{t('graph.redZone.killChain.header4')}</th>
+            <th>{t('graph.redZone.killChain.header5')}</th>
+            <th>{t('graph.redZone.killChain.header6')}</th>
+            <th>{t('graph.redZone.killChain.header7')}</th>
+            <th>{t('graph.redZone.killChain.header8')}</th>
+            <th>{t('graph.redZone.killChain.header9')}</th>
+            <th>{t('graph.redZone.killChain.header10')}</th>
+            <th>{t('graph.redZone.killChain.header11')}</th>
             <UpdatedAtTh dir={sortDir} onToggle={toggleSort} />
             <th />
           </tr>
