@@ -239,28 +239,24 @@ type PresetSource =
   | { kind: 'builtin'; preset: ReconPreset }
   | { kind: 'user'; id: string; name: string }
 
-function PresetLoadWarning({ saves, documentKeys = [] }: { saves: boolean; documentKeys?: string[] }) {
+function PresetLoadWarning({ saves, documentKeys = [], t }: { saves: boolean; documentKeys?: string[]; t: (key: any) => string }) {
   return (
     <>
       {documentKeys.length > 0 && (
         <p>
-          <strong>It also changes {documentKeys.length} setting{documentKeys.length === 1 ? '' : 's'} the Rules of
-          Engagement document set:</strong> <code>{documentKeys.join(', ')}</code>. Replacing or removing the
-          document later keeps these as the preset leaves them.
+          <strong>{t('projects.presetDocumentChanges').replace('{count}', String(documentKeys.length))}</strong> <code>{documentKeys.join(', ')}</code>. {t('projects.presetDocumentChangesNote')}
         </p>
       )}
       <p>
-        The current project settings will be <strong>discarded</strong> and replaced with the
-        preset&apos;s. Every setting the preset does not define goes back to its default.
+        {t('projects.presetDiscardWarning')}
       </p>
       <p>
-        Not changed: the project name and description, the target and scope, the Rules of
-        Engagement, uploaded files, and credentials.
+        {t('projects.presetNotChanged')}
       </p>
       <p>
         {saves
-          ? 'The project is saved as soon as you confirm.'
-          : 'Nothing is stored until you create the project.'}
+          ? t('projects.presetSavedOnConfirm')
+          : t('projects.presetNotStoredUntilCreate')}
       </p>
     </>
   )
@@ -299,14 +295,14 @@ function firstHardBlockedTarget(
 // Fetch defaults from the recon backend (single source of truth). On a failure
 // the form still opens on the minimal fallback, and `error` says why, so the
 // person knows the values are not the backend's.
-async function fetchDefaults(): Promise<{ defaults: Partial<ProjectFormData>; error: string | null }> {
+async function fetchDefaults(t: (key: any) => string): Promise<{ defaults: Partial<ProjectFormData>; error: string | null }> {
   try {
-    const defaults = await fetchJson<Partial<ProjectFormData>>('/api/projects/defaults', undefined, 'Could not load the recon defaults')
+    const defaults = await fetchJson<Partial<ProjectFormData>>('/api/projects/defaults', undefined, t('projects.reconDefaultsLoadFailed'))
     // Merge with minimal defaults to ensure required fields exist
     return { defaults: { ...MINIMAL_DEFAULTS, ...defaults }, error: null }
   } catch (error) {
     console.warn('Error fetching defaults:', error)
-    return { defaults: MINIMAL_DEFAULTS, error: errorMessage(error, 'Could not load the recon defaults') }
+    return { defaults: MINIMAL_DEFAULTS, error: errorMessage(error, t('projects.reconDefaultsLoadFailed')) }
   }
 }
 
@@ -831,7 +827,7 @@ export function ProjectForm({
   useEffect(() => {
     if (mode !== 'create') return
     Promise.all([
-      fetchDefaults(),
+      fetchDefaults(tr),
       userId
         ? fetch(`/api/users/${userId}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
         : Promise.resolve(null),
@@ -883,7 +879,7 @@ export function ProjectForm({
       .catch((err) => {
         // Don't hard-block on a failed check; the model gate still applies.
         setProviderChecked(true)
-        toastRef.current.warning(errorMessage(err, 'Could not check your LLM providers'))
+        toastRef.current.warning(errorMessage(err, tr('projects.llmProvidersCheckFailed')))
       })
   }, [mode, userId, queryClient])
 
@@ -1083,7 +1079,7 @@ export function ProjectForm({
       ;[presetSettings, backendDefaults] = await Promise.all([
         source.kind === 'builtin'
           ? Promise.resolve({ ...source.preset.parameters, reconPresetId: source.preset.id })
-          : fetchJson<{ settings?: Record<string, unknown> }>(`/api/presets/${source.id}`, undefined, 'Failed to fetch preset')
+          : fetchJson<{ settings?: Record<string, unknown> }>(`/api/presets/${source.id}`, undefined, tr('projects.presetFetchFailed'))
               .then(body => (body.settings ?? {}) as Record<string, unknown>),
         // Unavailable defaults are not fatal: the Prisma defaults cover every field.
         fetch('/api/projects/defaults')
@@ -1108,8 +1104,8 @@ export function ProjectForm({
       .filter(k => !deepEqual((next as unknown as Record<string, unknown>)[k], (formData as unknown as Record<string, unknown>)[k]))
       .sort()
     const ask = saves ? dangerConfirm : confirmModal
-    const confirmed = await ask(<PresetLoadWarning saves={saves} documentKeys={documentKeys} />, `Load preset "${presetName}"?`, {
-      confirmLabel: saves ? 'Replace and save' : 'Replace settings',
+    const confirmed = await ask(<PresetLoadWarning saves={saves} documentKeys={documentKeys} t={tr} />, tr('projects.loadPresetConfirmTitle').replace('{name}', presetName), {
+      confirmLabel: saves ? tr('projects.replaceAndSave') : tr('projects.replaceSettings'),
       size: 'default',
     })
     if (!confirmed) return
@@ -1434,7 +1430,7 @@ export function ProjectForm({
         body: JSON.stringify(params),
       })
       if (!response.ok) {
-        const startError = await readScanStartError(response, 'Failed to start partial recon')
+        const startError = await readScanStartError(response, tr('projects.partialReconStartFailed'))
         setPartialReconToolId(null)
         // Temporary -> Cancel / Add to queue; permanent -> error (Scan Queue Phase 3).
         await handlePartialStartFailure('partial_recon', startError, params as unknown as Record<string, unknown>)
@@ -1447,7 +1443,7 @@ export function ProjectForm({
       // List the run now, which also polls at the running pace, not the idle one.
       void refetchPartialReconStatuses()
     } catch (err) {
-      toast.error(toApiError(err, 'Failed to start partial recon').message)
+      toast.error(toApiError(err, tr('projects.partialReconStartFailed')).message)
     } finally {
       setIsPartialReconStarting(false)
     }
@@ -1458,10 +1454,10 @@ export function ProjectForm({
   const stopPartialRun = useCallback(async (runId: string): Promise<boolean> => {
     if (!projectId) return false
     try {
-      await fetchOk(`/api/recon/${projectId}/partial/${runId}/stop`, { method: 'POST' }, 'Failed to stop partial recon')
+      await fetchOk(`/api/recon/${projectId}/partial/${runId}/stop`, { method: 'POST' }, tr('projects.partialReconStopFailed'))
       return true
     } catch (err) {
-      toast.error(errorMessage(err, 'Failed to stop partial recon'))
+      toast.error(errorMessage(err, tr('projects.partialReconStopFailed')))
       return false
     }
   }, [projectId, toast])
@@ -1490,7 +1486,7 @@ export function ProjectForm({
     if (!projectId) return
     setIsExporting(true)
     try {
-      const res = await fetchOk(`/api/projects/${projectId}/export`, undefined, 'Export failed')
+      const res = await fetchOk(`/api/projects/${projectId}/export`, undefined, tr('projects.exportFailed'))
       const blob = await res.blob()
       const name = /filename="([^"]+)"/i.exec(res.headers.get('content-disposition') || '')?.[1] ?? `redamon-project-${projectId}.zip`
       const href = URL.createObjectURL(blob)
@@ -1502,7 +1498,7 @@ export function ProjectForm({
       a.remove()
       setTimeout(() => URL.revokeObjectURL(href), 1000)
     } catch (err) {
-      alertError(errorMessage(err, 'Export failed'), 'Export failed')
+      alertError(errorMessage(err, tr('projects.exportFailed')), tr('projects.exportFailed'))
     } finally {
       setIsExporting(false)
     }
