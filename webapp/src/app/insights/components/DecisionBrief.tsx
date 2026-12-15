@@ -50,15 +50,15 @@ export function DecisionBrief({ s, sourceUnreachable }: { s: InsightsSummary; so
   const rt = s.reportableTiers
   const notRanked = s.sections?.[1] ?? null
   return (
-    <div className={cx('brief')} role="region" aria-label="Decision brief">
+    <div className={cx('brief')} role="region" aria-label={t('insights.decisionBrief')}>
       <h2>{d.reportable ? t('insights.readyForReport').replace('{count}', fmt(d.reportable)) : t('insights.nothingProven')}</h2>
       <p>
         {d.reportable ? (
-          <>{tierSplit(rt) ? <><b>{tierSplit(rt)}</b>: </> : null}each is proven by an exploit or a validator, or confirmed by a person. </>
+          <>{tierSplit(rt) ? <><b>{tierSplit(rt)}</b>: </> : null}{t('insights.provenExplanation')} </>
         ) : null}
         <b>{t('insights.candidateNeedValidation').replace('{count}', fmt(d.candidate))}</b>
         {top ? <>; {t('insights.topGap').replace('{blocker}', top.blocker).replace('{count}', fmt(top.count))}</> : null}.
-        {notRanked ? <> {fmt(notRanked)} findings were found since the last run, or never triaged, and are not ranked yet.</> : null}
+        {notRanked ? <> {t('insights.findingsSinceLastRun').replace('{count}', fmt(notRanked))}</> : null}
         {s.judged?.aiFlagged ? <> {t('insights.aiFalsePositive').replace('{count}', fmt(s.judged.aiFlagged))}</> : null}
       </p>
       <details>
