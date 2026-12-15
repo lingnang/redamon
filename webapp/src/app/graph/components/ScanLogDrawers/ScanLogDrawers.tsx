@@ -10,6 +10,7 @@
  */
 import { memo, useCallback, useLayoutEffect } from 'react'
 import { useReconSSE } from '@/hooks/useReconSSE'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useGvmSSE } from '@/hooks/useGvmSSE'
 import { useGithubHuntSSE } from '@/hooks/useGithubHuntSSE'
 import { useTrufflehogSSE } from '@/hooks/useTrufflehogSSE'
@@ -99,7 +100,7 @@ export const GvmLogs = memo(function GvmLogs({
       onPause={onPause}
       onResume={onResume}
       onStop={onStop}
-      title="GVM Vulnerability Scan Logs"
+      title={t('graph.scanLogs.gvm')}
       totalPhases={GVM_PHASES.length}
     />
   )
@@ -128,7 +129,7 @@ export const GithubHuntLogs = memo(function GithubHuntLogs({
       onPause={onPause}
       onResume={onResume}
       onStop={onStop}
-      title="GitHub Secret Hunt Logs"
+      title={t('graph.scanLogs.githubHunt')}
       totalPhases={GITHUB_HUNT_PHASES.length}
     />
   )
@@ -154,7 +155,7 @@ export const SupplyChainLogs = memo(function SupplyChainLogs({
       onPause={onPause}
       onResume={onResume}
       onStop={onStop}
-      title="Supply Chain Scanner Logs"
+      title={t('graph.scanLogs.supplyChain')}
       totalPhases={1}
     />
   )
@@ -176,6 +177,10 @@ export const TrufflehogLogs = memo(function TrufflehogLogs({
   onClose: () => void
   onStopSource: (source: string) => void
 }) {
+  const { t } = useI18n()
+  const { t } = useI18n()
+  const { t } = useI18n()
+  const { t } = useI18n()
   const { logs, currentPhase, currentPhaseNumber, clearLogs, error: streamError } = useTrufflehogSSE({
     projectId,
     source,
@@ -196,7 +201,7 @@ export const TrufflehogLogs = memo(function TrufflehogLogs({
       streamError={streamError}
       onClearLogs={clearLogs}
       onStop={onStop}
-      title={`Secret Multiscanner Logs — ${source ?? ''}`}
+      title={t('graph.scanLogs.secretMultiscanner').replace('{source}', source ?? '')}
       totalPhases={TRUFFLEHOG_PHASES.length}
     />
   )
@@ -216,6 +221,7 @@ const PartialRunDrawer = memo(function PartialRunDrawer({
   onClearRun: (runId: string) => void
   onStopRun: (runId: string) => void
 }) {
+  const { t } = useI18n()
   const label = WORKFLOW_TOOLS.find(t => t.id === run.tool_id)?.label
   const runId = run.run_id
   const onClearLogs = useCallback(() => onClearRun(runId), [onClearRun, runId])
@@ -234,7 +240,7 @@ const PartialRunDrawer = memo(function PartialRunDrawer({
       streamError={streamError}
       onClearLogs={onClearLogs}
       onStop={onStop}
-      title={`Partial Recon: ${label || 'Running'}`}
+      title={t('graph.scanLogs.partialRecon').replace('{label}', label || t('graph.scanLogs.running'))}
       totalPhases={PARTIAL_RECON_TOTAL_PHASES}
       hidePhaseProgress
     />
