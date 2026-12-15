@@ -204,7 +204,7 @@ function transportIcon(t: Transport) {
 const LOAD_FAILED = "Couldn't load your MCP Tool Plugins"
 
 export default function McpServersTab({ userId, onDirtyChange }: Props) {
-  const { t } = useI18n()
+  const { t: tr } = useI18n()
   const [servers, setServers] = useState<MCPServer[]>([])
   // Whether this account's stdio servers run (an administrator's: NF-14). The server
   // refuses the rest anyway; until it answers, nothing is greyed out.
@@ -569,14 +569,14 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         <div className={styles.sectionHeader}>
           <div>
             <h2 className={styles.sectionTitle}>
-              <Server size={18} /> {t('settings.mcpPluginsTitle')}
+              <Server size={18} /> {tr('settings.mcpPluginsTitle')}
             </h2>
             <p className={styles.sectionDescription}>
-              {t('settings.mcpPluginsDescription')}
+              {tr('settings.mcpPluginsDescription')}
             </p>
           </div>
           <button className={styles.primaryBtn} onClick={startNew}>
-            <Plus size={14} /> {t('settings.addMcp')}
+            <Plus size={14} /> {tr('settings.addMcp')}
           </button>
         </div>
 
@@ -585,7 +585,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         {!loading && loadError && (
           <div className={styles.errorBanner} role="alert">
             <AlertTriangle size={14} /> {loadError}.{' '}
-            <button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
+            <button type="button" className="textButton" onClick={load}>{tr('settings.retry')}</button>
           </div>
         )}
 
@@ -593,9 +593,9 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         {!loading && (
           <div className={styles.presetsBlock}>
             <div className={styles.presetsHeader}>
-              <strong>{t('settings.quickAdd')}</strong>
+              <strong>{tr('settings.quickAdd')}</strong>
               <span className={styles.muted} style={{ fontSize: '11px', marginLeft: 'var(--space-2)' }}>
-                {t('settings.quickAddHint')}
+                {tr('settings.quickAddHint')}
               </span>
             </div>
             <div className={styles.presetsGrid}>
@@ -618,10 +618,10 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                     <div className={styles.presetCardFooter}>
                       <span className={styles.presetTransportTag}>{preset.template.transport}</span>
                       {preset.authRequired && (
-                        <span className={styles.presetAuthTag}>{t('settings.auth')}</span>
+                        <span className={styles.presetAuthTag}>{tr('settings.auth')}</span>
                       )}
                       {alreadyAdded && (
-                        <span className={styles.presetAddedTag}>{t('settings.alreadyAdded')}</span>
+                        <span className={styles.presetAddedTag}>{tr('settings.alreadyAdded')}</span>
                       )}
                     </div>
                   </button>
@@ -632,18 +632,18 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         )}
 
         {!loading && !loadError && servers.length === 0 && (
-          <p className={styles.muted}>{t('settings.noMcpPlugins')}</p>
+          <p className={styles.muted}>{tr('settings.noMcpPlugins')}</p>
         )}
 
         {!loading && servers.length > 0 && (
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>{t('settings.mcpName')}</th>
-                <th>{t('settings.transport')}</th>
-                <th>{t('settings.tools')}</th>
-                <th>{t('settings.enabled')}</th>
-                <th>{t('settings.actions')}</th>
+                <th>{tr('settings.mcpName')}</th>
+                <th>{tr('settings.transport')}</th>
+                <th>{tr('settings.tools')}</th>
+                <th>{tr('settings.enabled')}</th>
+                <th>{tr('settings.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -675,10 +675,10 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                     </label>
                   </td>
                   <td>
-                    <button className={styles.iconBtn} onClick={() => startEdit(srv)} title={t('settings.edit')}>
+                    <button className={styles.iconBtn} onClick={() => startEdit(srv)} title={tr('settings.edit')}>
                       <Pencil size={14} />
                     </button>
-                    <button className={styles.iconBtn} onClick={() => onDelete(srv.id)} title={t('settings.delete')}>
+                    <button className={styles.iconBtn} onClick={() => onDelete(srv.id)} title={tr('settings.delete')}>
                       <Trash2 size={14} />
                     </button>
                   </td>
@@ -701,17 +701,17 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
     <div className={styles.section}>
       <div className={`${styles.sectionHeader} ${styles.stickyHeader}`}>
         <h2 className={styles.sectionTitle}>
-          <Server size={18} /> {isNew ? t('settings.addMcpTitle') : t('settings.editMcpTitle').replace('{id}', editing.id)}
+          <Server size={18} /> {isNew ? tr('settings.addMcpTitle') : tr('settings.editMcpTitle').replace('{id}', editing.id)}
         </h2>
         <div className={styles.headerActions}>
           <button className={styles.discoverBtn} onClick={onTest} disabled={testing}>
             {testing
-              ? <><Loader2 className={styles.spin} size={14} /> {t('settings.discovering')}</>
-              : <><Zap size={14} /> {t('settings.discoverTools')}</>}
+              ? <><Loader2 className={styles.spin} size={14} /> {tr('settings.discovering')}</>
+              : <><Zap size={14} /> {tr('settings.discoverTools')}</>}
           </button>
-          <button className={styles.secondaryBtn} onClick={() => guardedNavigate(cancel)} disabled={saving}>{t('settings.cancel')}</button>
+          <button className={styles.secondaryBtn} onClick={() => guardedNavigate(cancel)} disabled={saving}>{tr('settings.cancel')}</button>
           <button className={styles.primaryBtn} onClick={onSave} disabled={saving || !dirty}>
-            {saving ? <><Loader2 className={styles.spin} size={14} /> {t('settings.saving')}</> : t('settings.save')}
+            {saving ? <><Loader2 className={styles.spin} size={14} /> {tr('settings.saving')}</> : tr('settings.save')}
           </button>
         </div>
       </div>
@@ -726,8 +726,8 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         <div className={testResult.ok ? styles.testOk : styles.testFail}>
           {testResult.ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
           {testResult.ok
-            ? <span><strong>{t('settings.ok')}</strong> - {testResult.discovered_tools.length} tool(s) discovered in {testResult.elapsed_ms}ms.</span>
-            : <span><strong>{t('settings.failed')}</strong> - {testResult.error}</span>}
+            ? <span><strong>{tr('settings.ok')}</strong> - {testResult.discovered_tools.length} tool(s) discovered in {testResult.elapsed_ms}ms.</span>
+            : <span><strong>{tr('settings.failed')}</strong> - {testResult.error}</span>}
           {testResult.warnings.length > 0 && (
             <ul className={styles.warnList}>
               {testResult.warnings.map((w, i) => (
@@ -738,22 +738,22 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
           {testResult.ok && testResult.discovered_tools.length > 0 && (
             <div className={styles.discoveredToolsBlock}>
               <div className={styles.discoveredHeader}>
-                <strong>{t('settings.discoveredTools').replace('{count}', String(testResult.discovered_tools.length))}</strong>
+                <strong>{tr('settings.discoveredTools').replace('{count}', String(testResult.discovered_tools.length))}</strong>
                 <button
                   className={styles.primaryBtn}
                   onClick={() => importAllDiscoveredTools(testResult.discovered_tools)}
                   style={{ padding: '4px 10px', fontSize: '12px' }}
                 >
-                  <Plus size={12} /> {t('settings.addAll')}
+                  <Plus size={12} /> {tr('settings.addAll')}
                 </button>
               </div>
               <div className={styles.discoveredTableWrap}>
                 <table className={styles.discoveredTable}>
                   <thead>
                     <tr>
-                      <th>{t('settings.tool')}</th>
-                      <th>{t('settings.description')}</th>
-                      <th style={{ width: '160px', textAlign: 'right' }}>{t('settings.action')}</th>
+                      <th>{tr('settings.tool')}</th>
+                      <th>{tr('settings.description')}</th>
+                      <th style={{ width: '160px', textAlign: 'right' }}>{tr('settings.action')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -774,11 +774,11 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                                 onClick={() => importDiscoveredTool(t.name, t.description, t.input_schema)}
                                 style={{ padding: '3px 8px', fontSize: '11px' }}
                               >
-                                <Plus size={11} /> {t('settings.add')}
+                                <Plus size={11} /> {tr('settings.add')}
                               </button>
                             )}
-                            {alreadyAdded && <span className={styles.tag}>{t('settings.alreadyAdded')}</span>}
-                            {reserved && <span className={styles.tagWarn}>{t('settings.reserved')}</span>}
+                            {alreadyAdded && <span className={styles.tag}>{tr('settings.alreadyAdded')}</span>}
+                            {reserved && <span className={styles.tagWarn}>{tr('settings.reserved')}</span>}
                           </td>
                         </tr>
                       )
@@ -793,41 +793,41 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
 
       <div className={styles.formGrid}>
         <label className={styles.field}>
-          <span>{t('settings.mcpId')}</span>
+          <span>{tr('settings.mcpId')}</span>
           <input
             type="text"
             value={editing.id}
             onChange={e => updateField('id', e.target.value)}
             disabled={idLocked}
-            placeholder="my-mcp"
+            placeholder={tr('settings.mcpIdPlaceholder')}
           />
           {errOf('id') && <span className={styles.fieldErr}>{errOf('id')}</span>}
-          {idLocked && <span className={styles.muted}>id is immutable after creation</span>}
+          {idLocked && <span className={styles.muted}>{tr('settings.mcpIdImmutable')}</span>}
         </label>
 
         <label className={styles.field}>
-          <span>{t('settings.mcpName')}</span>
+          <span>{tr('settings.mcpName')}</span>
           <input
             type="text"
             value={editing.name}
             onChange={e => updateField('name', e.target.value)}
-            placeholder="My MCP Tool Plugin"
+            placeholder={tr('settings.mcpNamePlaceholder')}
           />
           {errOf('name') && <span className={styles.fieldErr}>{errOf('name')}</span>}
         </label>
 
         <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{t('settings.mcpDescription')}</span>
+          <span>{tr('settings.mcpDescription')}</span>
           <input
             type="text"
             value={editing.description}
             onChange={e => updateField('description', e.target.value)}
-            placeholder="Short summary shown in the project Tool Matrix"
+            placeholder={tr('settings.mcpDescriptionPlaceholder')}
           />
         </label>
 
         <label className={styles.field}>
-          <span>{t('settings.mcpTransport')}</span>
+          <span>{tr('settings.mcpTransport')}</span>
           <select value={editing.transport} onChange={e => updateField('transport', e.target.value as Transport)}>
             {TRANSPORTS.map(t => (
               <option key={t} value={t} disabled={t === 'stdio' && !stdioAllowed && editing.transport !== 'stdio'}>{t}</option>
@@ -836,15 +836,15 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={styles.field}>
-          <span>{t('settings.mcpEnabled')}</span>
+          <span>{tr('settings.mcpEnabled')}</span>
           <select value={editing.enabled ? '1' : '0'} onChange={e => updateField('enabled', e.target.value === '1')}>
-            <option value="1">{t('settings.mcpYes')}</option>
-            <option value="0">{t('settings.mcpNo')}</option>
+            <option value="1">{tr('settings.mcpYes')}</option>
+            <option value="0">{tr('settings.mcpNo')}</option>
           </select>
         </label>
 
         <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{t('settings.mcpDefaultPhases')}</span>
+          <span>{tr('settings.mcpDefaultPhases')}</span>
           <div className={styles.phasesRow}>
             {PHASES.map(p => (
               <label key={p} className={styles.checkInline}>
@@ -864,34 +864,34 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         </label>
 
         <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{t('settings.mcpTagsOptional')}</span>
+          <span>{tr('settings.mcpTagsOptional')}</span>
           <input
             type="text"
             value={(editing.tags || []).join(', ')}
             onChange={e => updateField('tags',
               e.target.value.split(',').map(s => s.trim()).filter(s => s !== ''),
             )}
-            placeholder="osint, recon, threat-intel"
+            placeholder={tr('settings.mcpTagsPlaceholder')}
           />
           <span className={styles.muted} style={{ fontSize: '11px' }}>
-            {t('settings.mcpTagsHint')}
+            {tr('settings.mcpTagsHint')}
           </span>
         </label>
 
         {isHttp && (
           <>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{t('settings.mcpUrl')}</span>
+              <span>{tr('settings.mcpUrl')}</span>
               <input
                 type="text"
                 value={editing.url || ''}
                 onChange={e => updateField('url', e.target.value)}
-                placeholder="http://my-mcp:8080/mcp or https://api.example.com/mcp/sse"
+                placeholder={tr('settings.mcpUrlPlaceholder')}
               />
               {errOf('url') && <span className={styles.fieldErr}>{errOf('url')}</span>}
             </label>
             <label className={styles.field}>
-              <span>{t('settings.mcpConnectTimeout')}</span>
+              <span>{tr('settings.mcpConnectTimeout')}</span>
               <input
                 type="number"
                 value={editing.connect_timeout}
@@ -899,7 +899,7 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               />
             </label>
             <label className={styles.field}>
-              <span>{t('settings.mcpReadTimeout')}</span>
+              <span>{tr('settings.mcpReadTimeout')}</span>
               <input
                 type="number"
                 value={editing.read_timeout}
@@ -907,17 +907,17 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
               />
             </label>
             <div className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{t('settings.mcpAuthOptional')}</span>
+              <span>{tr('settings.mcpAuthOptional')}</span>
               <div className={styles.tokenInputRow}>
                 <input
                   ref={tokenInput}
-                  aria-label={t('settings.mcpBearerToken')}
+                  aria-label={tr('settings.mcpBearerToken')}
                   type={tokenVisible ? 'text' : 'password'}
                   value={editing.auth?.token || ''}
                   onChange={e => updateField('auth', e.target.value
                     ? { type: 'bearer', token: e.target.value }
                     : undefined)}
-                  placeholder={t('settings.mcpPasteToken')}
+                  placeholder={tr('settings.mcpPasteToken')}
                   autoComplete="off"
                   spellCheck={false}
                 />
@@ -925,18 +925,18 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                   type="button"
                   className={styles.iconBtn}
                   onClick={() => setTokenVisible(v => !v)}
-                  title={tokenVisible ? t('settings.mcpHideToken') : t('settings.mcpShowToken')}
+                  title={tokenVisible ? tr('settings.mcpHideToken') : tr('settings.mcpShowToken')}
                 >
                   {tokenVisible ? <EyeOff size={14} /> : <Eye size={14} />}
                 </button>
               </div>
               <span className={styles.muted} style={{ fontSize: '11px' }}>
-                 {t('settings.mcpBearerSent')}
+                 {tr('settings.mcpBearerSent')}
               </span>
               {errOf('auth.token') && <span className={styles.fieldErr} role="alert">{errOf('auth.token')}</span>}
             </div>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{t('settings.mcpCustomHeaders')} (<code>Header-Name: value</code>)</span>
+              <span>{tr('settings.mcpCustomHeaders')} (<code>Header-Name: value</code>)</span>
               <textarea
                 ref={headersInput}
                 rows={3}
@@ -954,10 +954,10 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                   }
                   updateField('headers', next)
                 }}
-                placeholder="X-Organization-ID: abc-123&#10;X-Custom-Tenant: my-team"
+                placeholder={tr('settings.mcpHeaderExample')}
               />
               <span className={styles.muted} style={{ fontSize: '11px' }}>
-                {t('settings.mcpHeadersSent')}
+                {tr('settings.mcpHeadersSent')}
               </span>
               {Object.keys(errors).filter(k => k.startsWith('headers.')).map(k => (
                 <span key={k} className={styles.fieldErr} role="alert">{errors[k]}</span>
@@ -969,35 +969,35 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
         {!isHttp && (
           <>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{t('settings.mcpCommand')}</span>
+              <span>{tr('settings.mcpCommand')}</span>
               <input
                 type="text"
                 value={editing.command || ''}
                 onChange={e => updateField('command', e.target.value)}
-                placeholder="uvx, npx, python, ..."
+                placeholder={tr('settings.mcpCommandPlaceholder')}
               />
               {errOf('command') && <span className={styles.fieldErr}>{errOf('command')}</span>}
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{t('settings.mcpArgs')}</span>
+              <span>{tr('settings.mcpArgs')}</span>
               <textarea
                 rows={3}
                 value={(editing.args || []).join('\n')}
                 onChange={e => updateField('args', e.target.value.split('\n').map(s => s).filter(s => s !== ''))}
-                placeholder="duckduckgo-mcp-server"
+                placeholder={tr('settings.mcpArgsPlaceholder')}
               />
             </label>
             <label className={styles.field}>
-              <span>{t('settings.mcpCwd')}</span>
+              <span>{tr('settings.mcpCwd')}</span>
               <input
                 type="text"
                 value={editing.cwd || ''}
                 onChange={e => updateField('cwd', e.target.value)}
-                placeholder="/tmp (optional)"
+                placeholder={tr('settings.mcpCwdPlaceholder')}
               />
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{t('settings.mcpEnvVars')}</span>
+              <span>{tr('settings.mcpEnvVars')}</span>
               <textarea
                 ref={envInput}
                 rows={4}
@@ -1015,12 +1015,12 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                   }
                   updateField('env', next)
                 }}
-                placeholder="SHODAN_API_KEY=kQDRu5etVi2vSb1LjopLSlIKDMRDFtkR&#10;ANOTHER_VAR=optional-second-line"
+                placeholder={tr('settings.mcpEnvPlaceholder')}
                 autoComplete="off"
                 spellCheck={false}
               />
               <span className={styles.muted} style={{ fontSize: '11px' }}>
-                {t('settings.mcpEnvHint')}
+                {tr('settings.mcpEnvHint')}
               </span>
               {Object.keys(errors).filter(k => k.startsWith('env.')).map(k => (
                 <span key={k} className={styles.fieldErr} role="alert">{errors[k]}</span>
@@ -1031,51 +1031,51 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       </div>
 
       <h3 className={styles.subTitle}>
-        {t('settings.mcpToolCount')} <span className={styles.muted}>({editing.tools.length})</span>
+        {tr('settings.mcpToolCount')} <span className={styles.muted}>({editing.tools.length})</span>
         <button
           className={styles.secondaryBtn}
           onClick={addTool}
           style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: '12px' }}
         >
-          <Plus size={12} /> {t('settings.addToolManually')}
+          <Plus size={12} /> {tr('settings.addToolManually')}
         </button>
       </h3>
       <p className={styles.sectionDescription}>
-        {t('settings.mcpToolStrategicFields')}
+        {tr('settings.mcpToolStrategicFields')}
       </p>
 
       {editing.tools.length === 0 && (
-        <p className={styles.muted}>{t('settings.noToolsYet')}</p>
+        <p className={styles.muted}>{tr('settings.noToolsYet')}</p>
       )}
 
       {editing.tools.map((t, i) => (
         <div key={i} className={styles.toolBlock}>
           <div className={styles.toolHeader}>
             <strong>Tool #{i + 1}</strong>
-            <button className={styles.iconBtn} onClick={() => removeTool(i)} title={t('settings.removeTool')}>
+            <button className={styles.iconBtn} onClick={() => removeTool(i)} title={tr('settings.removeTool')}>
               <Trash2 size={14} />
             </button>
           </div>
           <div className={styles.formGrid}>
             <label className={styles.field}>
               <span>
-                name
-                <span className={styles.injectedBadge} title={t('settings.mcpInjectedBadge')}>
-                  {t('settings.mcpInjectedBadge')}
+                {tr('settings.mcpToolName')}
+                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedBadge')}>
+                  {tr('settings.mcpInjectedBadge')}
                 </span>
               </span>
               <input
                 type="text"
                 value={t.name}
                 onChange={e => updateTool(i, { name: e.target.value })}
-                placeholder="my_tool_name"
+                placeholder={tr('settings.mcpToolNamePlaceholder')}
               />
               {errOf(`tools.${i}.name`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.name`)}</span>}
             </label>
             <label className={styles.field}>
               <span>
-                purpose
-                <span className={styles.injectedBadge} title={t('settings.mcpInjectedPrompt')}>
+                {tr('settings.mcpToolPurpose')}
+                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedPrompt')}>
                   → injected in LLM prompt
                 </span>
               </span>
@@ -1083,13 +1083,13 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                 type="text"
                 value={t.purpose}
                 onChange={e => updateTool(i, { purpose: e.target.value })}
-                placeholder="One-line summary"
+                placeholder={tr('settings.mcpToolPurposePlaceholder')}
               />
               {errOf(`tools.${i}.purpose`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.purpose`)}</span>}
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
               <span>
-                when_to_use
+                {tr('settings.mcpToolWhen')}
                 <span className={styles.injectedBadge} title="Injected into the system prompt's tool availability table (every iteration). Strategic signal for tool selection.">
                   → injected in LLM prompt
                 </span>
@@ -1098,13 +1098,13 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                 type="text"
                 value={t.when_to_use}
                 onChange={e => updateTool(i, { when_to_use: e.target.value })}
-                placeholder="Strategic guidance - when should the agent pick this?"
+                placeholder={tr('settings.mcpToolWhenPlaceholder')}
               />
               {errOf(`tools.${i}.when_to_use`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.when_to_use`)}</span>}
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
               <span>
-                args_format
+                {tr('settings.mcpToolArgsFormat')}
                 <span className={styles.injectedBadge} title="Injected verbatim into the system prompt's `### Tool Arguments:` section (every iteration). The LLM mimics this pattern when shaping tool_args JSON.">
                   → injected in LLM prompt
                 </span>
@@ -1113,13 +1113,13 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                 rows={4}
                 value={t.args_format}
                 onChange={e => updateTool(i, { args_format: e.target.value })}
-                placeholder='&quot;target_url&quot;: &lt;string&gt;  // The URL to scan'
+                placeholder={tr('settings.mcpToolArgsPlaceholder')}
               />
               {errOf(`tools.${i}.args_format`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.args_format`)}</span>}
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
               <span>
-                description
+                {tr('settings.mcpToolDescription')}
                 <span className={styles.injectedBadge} title="Injected as full multi-line guidance into the system prompt - every phase where this tool's `default_phases` allows it. The phase checkbox toggles whether the tool exists in the registry for that phase, NOT which fields render. If a tool is allowed in a phase, the LLM sees all four fields (name, purpose, when_to_use, args_format, description) in that phase.">
                   → injected in LLM prompt
                 </span>
@@ -1128,12 +1128,12 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
                 rows={4}
                 value={t.description}
                 onChange={e => updateTool(i, { description: e.target.value })}
-                placeholder="Detailed guidance shown in the system prompt..."
+                placeholder={tr('settings.mcpToolDescriptionPlaceholder')}
               />
               {errOf(`tools.${i}.description`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.description`)}</span>}
             </label>
             <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>default_phases for this tool (optional override of server default)</span>
+              <span>{tr('settings.mcpToolDefaultPhases')}</span>
               <div className={styles.phasesRow}>
                 {PHASES.map(p => (
                   <label key={p} className={styles.checkInline}>
@@ -1159,9 +1159,9 @@ export default function McpServersTab({ userId, onDirtyChange }: Props) {
       {stepUpOpen && (
         <StepUpModal
           isOpen
-          title="Confirm the new endpoint"
-          message="This MCP Tool Plugin's secrets and the agent's tool calls will go to a new address or process. Enter your password to save the change."
-          confirmLabel="Save"
+          title={tr('settings.providerConfirmEndpoint')}
+          message={tr('settings.mcpConfirmEndpointMessage')}
+          confirmLabel={tr('settings.save')}
           onConfirm={confirmStepUp}
           onClose={() => setStepUpOpen(false)}
         />
