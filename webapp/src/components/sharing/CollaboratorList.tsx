@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages'
 import { useAlertModal } from '@/components/ui'
-import { ACCOUNT_TYPE_LABEL, IdentityLabel } from '@/components/auth/IdentityLabel'
+import { IdentityLabel } from '@/components/auth/IdentityLabel'
 import type { ShareGrantable, ShareView } from '@/lib/authz/projectShares'
 import { AccessPicker, choiceOf, termsOf, type AccessChoice } from './AccessPicker'
 import {
@@ -66,7 +66,7 @@ function grantedByText(share: ShareView, viewerId: string | null, t: (key: Messa
   if (viewerId && share.grantedById === viewerId) return t('sharing.collab.grantedYou')
   const by = share.grantedBy
   if (!by) return t('sharing.collab.grantedUnknown')
-  const detail = [by.email, ACCOUNT_TYPE_LABEL[by.accountType]].filter(Boolean).join(', ')
+  const detail = [by.email, t(`auth.identity.${by.accountType}`)].filter(Boolean).join(', ')
   return t('sharing.collab.grantedBy').replace('{name}', by.name || by.email || t('sharing.collab.none')).replace('{detail}', detail ? ` (${detail})` : '')
 }
 
