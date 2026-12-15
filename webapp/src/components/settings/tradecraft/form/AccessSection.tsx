@@ -106,14 +106,14 @@ export function AccessSection({ draft, onChange, tokenSet }: {
   const setHeader = (i: number, patch: Partial<{ name: string; value: string }>) =>
     set({ headers: draft.headers.map((h, j) => (j === i ? { ...h, ...patch } : h)) })
   const error = accessError(draft)
-  const secretPlaceholder = (value: string, empty: string) => (value === SET ? 'set: type a new value to replace it' : empty)
+  const secretPlaceholder = (value: string, empty: string) => (value === SET ? t('settings.tokenSetReplace') : empty)
   // A kept secret is held as "set" but never shown in its field: the field shows what was typed.
   const shown = (value: string) => (value === SET ? '' : value)
 
   return (
     <FormSection title={t('settings.access')} status={accessStatus(draft, tokenSet)}>
       {locked && (
-        <span className="formHint" role="note">Not available while acting as {actingAs.name || actingAs.email}: the logins stay the account&apos;s own.</span>
+        <span className="formHint" role="note">{t('settings.notAvailableWhileActingAs').replace('{name}', actingAs.name || actingAs.email)}</span>
       )}
       <fieldset disabled={locked} className={fcss.plainFieldset}>
         <div className="formGroup">
@@ -121,7 +121,7 @@ export function AccessSection({ draft, onChange, tokenSet }: {
           <input
             id={`${id}-token`} className="textInput" type="password" autoComplete="new-password" value={draft.githubToken}
             onChange={e => set({ githubToken: e.target.value })}
-            placeholder={tokenSet ? 'A token is set: type a new one to replace it' : 'optional: ghp_…'}
+            placeholder={tokenSet ? t('settings.tokenSetReplace') : t('settings.optionalGithubToken')}
           />
         </div>
         <div className="formGroup">
@@ -130,7 +130,7 @@ export function AccessSection({ draft, onChange, tokenSet }: {
             <input
               id={`${id}-cookie`} className="textInput" type="password" autoComplete="new-password" maxLength={8000}
               value={shown(draft.cookie)} onChange={e => set({ cookie: e.target.value })}
-              placeholder={secretPlaceholder(draft.cookie, 'session=…; other=…')}
+              placeholder={secretPlaceholder(draft.cookie, t('settings.cookieExample'))}
             />
             {draft.cookie && (
               <button type="button" className="secondaryButton" onClick={() => set({ cookie: '' })}>{t('settings.removeCookie')}</button>
@@ -143,15 +143,15 @@ export function AccessSection({ draft, onChange, tokenSet }: {
           {draft.headers.map((h, i) => (
             <div key={i} className={fcss.headerRow} data-header-row={i}>
               <input
-                className="textInput" aria-label={`Header ${i + 1} name`} value={h.name} maxLength={200}
+                className="textInput" aria-label={t('settings.headerNameAria').replace('{number}', String(i + 1))} value={h.name} maxLength={200}
                 onChange={e => setHeader(i, { name: e.target.value })} placeholder="X-Api-Key"
               />
               <input
-                className="textInput" type="password" autoComplete="new-password" aria-label={`Header ${i + 1} value`}
+                className="textInput" type="password" autoComplete="new-password" aria-label={t('settings.headerValueAria').replace('{number}', String(i + 1))}
                 value={shown(h.value)} maxLength={4096} onChange={e => setHeader(i, { value: e.target.value })}
-                placeholder={secretPlaceholder(h.value, 'value')}
+                placeholder={secretPlaceholder(h.value, t('settings.secretValue'))}
               />
-              <button type="button" className="iconButton" aria-label={`Remove header ${i + 1}`} onClick={() => set({ headers: draft.headers.filter((_, j) => j !== i) })}>
+              <button type="button" className="iconButton" aria-label={t('settings.removeHeaderAria').replace('{number}', String(i + 1))} onClick={() => set({ headers: draft.headers.filter((_, j) => j !== i) })}>
                 <X size={14} />
               </button>
             </div>
@@ -161,7 +161,7 @@ export function AccessSection({ draft, onChange, tokenSet }: {
               type="button" className="secondaryButton" disabled={draft.headers.length >= HEADERS_MAX}
               onClick={() => set({ headers: [...draft.headers, { name: '', value: '' }] })}
             >
-              <Plus size={12} /> Add a header
+              <Plus size={12} /> {t('settings.addHeader')}
             </button>
           </div>
         </div>
@@ -183,12 +183,12 @@ export function AccessSection({ draft, onChange, tokenSet }: {
                 className="textInput" type="password" autoComplete="new-password" aria-label={t('settings.password')}
                 value={shown(draft.basic.password)} maxLength={2000}
                 onChange={e => set({ basic: { ...draft.basic!, password: e.target.value } })}
-                placeholder={secretPlaceholder(draft.basic.password, 'password')}
+                placeholder={secretPlaceholder(draft.basic.password, t('settings.passwordPlaceholder'))}
               />
             </div>
           )}
         </div>
-        <span className="formHint">{LOGIN_NOTE}</span>
+        <span className="formHint">{t('settings.loginAccessNote')}</span>
         {error && <span className={fcss.checkFailed} role="alert">{error}</span>}
       </fieldset>
     </FormSection>
