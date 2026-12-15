@@ -208,7 +208,7 @@ export function GeneratePresetModal({
         footer={
           <>
             <button type="button" className="secondaryButton" onClick={onClose} disabled={isGenerating}>
-              Cancel
+              {t('projects.generatePreset.cancel')}
             </button>
             <button
               type="button"
@@ -276,7 +276,7 @@ export function GeneratePresetModal({
       size="large"
       closeOnOverlayClick={false}
       closeOnEscape={false}
-      headerActions={<WikiInfoButton target="ReconPreset" title="Open Recon Presets wiki page" />}
+      headerActions={<WikiInfoButton target="ReconPreset" title={t('projects.generatePreset.wikiTitle')} />}
       footer={
         <>
           <button type="button" className="secondaryButton" onClick={handleRegenerate} disabled={isSaving}>
