@@ -398,10 +398,10 @@ function TrafficBody() {
                 <td>{r.responseTimeMs ?? '-'}</td>
                 <td>
                   <span className={styles.flags}>
-                    {r.hasSetCookie && <span className={styles.flag}>cookie</span>}
-                    {r.reflectedParams && <span className={`${styles.flag} ${styles.flagWarn}`}>reflect</span>}
-                    {r.isReplay && <span className={styles.flag}>replay</span>}
-                    {!r.inScope && <span className={`${styles.flag} ${styles.flagWarn}`}>oos</span>}
+                    {r.hasSetCookie && <span className={styles.flag}>{t('traffic.flagCookie')}</span>}
+                    {r.reflectedParams && <span className={`${styles.flag} ${styles.flagWarn}`}>{t('traffic.flagReflect')}</span>}
+                    {r.isReplay && <span className={styles.flag}>{t('traffic.flagReplay')}</span>}
+                    {!r.inScope && <span className={`${styles.flag} ${styles.flagWarn}`}>{t('traffic.flagOutOfScope')}</span>}
                     {r.iocIncidentId && (
                       // The strongest signal this table can carry: the target
                       // contacted a host named in a published supply-chain
