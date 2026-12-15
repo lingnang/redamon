@@ -72,13 +72,13 @@ export function ReconConfirmModal({
   // screen before it starts.
   const enumerated = (batchGroups ?? []).filter(g => g.mode === 'enumerate').length
   const targetDisplay = ipMode && targetIps?.length
-    ? targetIps.slice(0, 5).join(', ') + (targetIps.length > 5 ? ` (+${targetIps.length - 5} more)` : '')
+    ? targetIps.slice(0, 5).join(', ') + (targetIps.length > 5 ? ` (${t('graph.confirm.more').replace('{count}', String(targetIps.length - 5))})` : '')
     : batchGroups?.length
-      ? `${batchGroups.length} scope group${batchGroups.length === 1 ? '' : 's'}: `
+      ? t('graph.confirm.scopeGroups').replace('{count}', String(batchGroups.length))
         + batchGroups.slice(0, 5).map(groupLabel).join('; ')
-        + (batchGroups.length > 5 ? ` (+${batchGroups.length - 5} more)` : '')
+        + (batchGroups.length > 5 ? ` (${t('graph.confirm.more').replace('{count}', String(batchGroups.length - 5))})` : '')
         + (enumerated > 0
-            ? ` — ${enumerated} enumerated group${enumerated === 1 ? '' : 's'} (may take hours)`
+            ? ` — ${t('graph.confirm.enumeratedGroups').replace('{count}', String(enumerated))}`
             : '')
       : targetDomain
   const hasExistingData = stats && stats.totalNodes > 0
