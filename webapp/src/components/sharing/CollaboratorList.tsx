@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState, type FormEvent } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useAlertModal } from '@/components/ui'
 import { ACCOUNT_TYPE_LABEL, IdentityLabel } from '@/components/auth/IdentityLabel'
 import type { ShareGrantable, ShareView } from '@/lib/authz/projectShares'
@@ -43,8 +44,8 @@ interface CollaboratorListProps {
   onRevoke: (share: ShareView) => Promise<void>
 }
 
-const formatDay = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+const formatDay = (iso: string, locale: string) =>
+  new Date(iso).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })
 
 export const displayName = (share: ShareView) => share.user.name || share.user.email || 'this account'
 
@@ -54,16 +55,16 @@ const fullName = (share: ShareView) => {
   return name && email ? `${name} (${email})` : name || email || 'this account'
 }
 
-function expiryText(share: ShareView): string {
-  if (!share.expiresAt) return 'No end date'
+function expiryText(share: ShareView, t: (key: string) => string, locale: string): string {
+  if (!share.expiresAt) return t('sharing.collab.noEnd')
   if (share.expired) return `Expired ${formatDay(share.expiresAt)}: it gives no access`
   return `Ends ${formatDay(share.expiresAt)}`
 }
 
-function grantedByText(share: ShareView, viewerId: string | null): string {
-  if (viewerId && share.grantedById === viewerId) return 'Granted by you'
+function grantedByText(share: ShareView, viewerId: string | null, t: (key: string) => string): string {
+  if (viewerId && share.grantedById === viewerId) return t('sharing.collab.grantedYou')
   const by = share.grantedBy
-  if (!by) return 'Granted by an account that no longer exists'
+  if (!by) return t('sharing.collab.grantedUnknown')
   const detail = [by.email, ACCOUNT_TYPE_LABEL[by.accountType]].filter(Boolean).join(', ')
   return `Granted by ${by.name || by.email || 'an account'}${detail ? ` (${detail})` : ''}`
 }
@@ -77,14 +78,15 @@ function grantedByText(share: ShareView, viewerId: string | null): string {
  */
 export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, grantable = null, readOnly = false, onChange, onRevoke }: CollaboratorListProps) {
   const { dangerConfirm } = useAlertModal()
+  const { t, locale } = useI18n()
   const [editing, setEditing] = useState<string | null>(null)
   const [revoking, setRevoking] = useState<string | null>(null)
 
   const revoke = async (share: ShareView) => {
     const ok = await dangerConfirm(
       `${fullName(share)} loses access to "${projectName}" now: their open pages of it close within 30 seconds, and their open connections to it are closed.`,
-      'Revoke access',
-      { confirmLabel: 'Revoke' },
+      t('sharing.collab.revokeTitle'),
+      { confirmLabel: t('sharing.collab.revoke') },
     )
     if (!ok) return
     setRevoking(share.user.id)
@@ -96,7 +98,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
   }
 
   return (
-    <ul className={styles.people} aria-label="People with access">
+    <ul className={styles.people} aria-label={t('sharing.collab.people')}>
       {shares.map((share) => {
         const name = displayName(share)
         const toggles = toggleLabels(share)
@@ -124,7 +126,7 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
                     onClick={() => void revoke(share)}
                     disabled={revoking === share.user.id}
                   >
-                    {revoking === share.user.id ? 'Revoking...' : 'Revoke'}
+                    {revoking === share.user.id ? t('sharing.collab.revoking') : t('sharing.collab.revoke')}
                   </button>
                 </span>
               )}
@@ -132,8 +134,8 @@ export function CollaboratorList({ projectName, shares, viewerId, writeRefusal, 
             <div className={styles.personMeta}>
               <span className="tag">{shareTermsLabel(share)}</span>
               <span>{`Toggles: ${toggles.length ? toggles.join(', ') : 'none'}`}</span>
-              <span className={share.expired ? styles.warnText : undefined}>{expiryText(share)}</span>
-              <span>{grantedByText(share, viewerId)}</span>
+              <span className={share.expired ? styles.warnText : undefined}>{expiryText(share, t, locale)}</span>
+              <span>{grantedByText(share, viewerId, t)}</span>
             </div>
             {inactive && <p className={styles.warnText}>{`This account is ${inactive}: the share gives no access while it is.`}</p>}
             {ownersOnly && !readOnly && <p className={styles.hint}>Only the project&apos;s owner can change or revoke a co-owner&apos;s share.</p>}
@@ -169,6 +171,7 @@ interface ShareEditorProps {
 
 function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }: ShareEditorProps) {
   const ids = { ends: useId(), note: useId(), endsHint: useId() }
+  const { t } = useI18n()
   const initialDay = dateInputValue(share.expiresAt)
   const [choice, setChoice] = useState<AccessChoice>(() => choiceOf(share))
   const [endsOn, setEndsOn] = useState(initialDay)
@@ -195,7 +198,7 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
       await onSave(patch)
     } catch (err) {
       setPending(false)
-      setError(err instanceof Error && err.message ? err.message : 'Could not change the share')
+      setError(err instanceof Error && err.message ? err.message : t('sharing.collab.changeError'))
     }
   }
 
@@ -204,7 +207,7 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
       <AccessPicker value={choice} onChange={setChoice} writeRefusal={writeRefusal} grantable={grantable} disabled={pending} />
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.ends}>Ends on</label>
+          <label className={styles.label} htmlFor={ids.ends}{t('sharing.collab.ends')}</label>
           <input
             id={ids.ends}
             type="date"
@@ -215,10 +218,10 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
             aria-describedby={ids.endsHint}
             disabled={pending}
           />
-          <span id={ids.endsHint} className={styles.hint}>Empty: no end date.</span>
+          <span id={ids.endsHint} className={styles.hint}{t('sharing.collab.noEndHint')}</span>
         </div>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={ids.note}>Note</label>
+          <label className={styles.label} htmlFor={ids.note}{t('sharing.collab.note')}</label>
           <input
             id={ids.note}
             type="text"
@@ -232,8 +235,8 @@ function ShareEditor({ share, name, writeRefusal, grantable, onCancel, onSave }:
       </div>
       {error && <div className={styles.error} role="alert">{error}</div>}
       <div className={styles.actions}>
-        <button type="button" className={styles.cancel} onClick={onCancel} disabled={pending}>Cancel</button>
-        <button type="submit" className="primaryButton" disabled={pending}>{pending ? 'Saving...' : 'Save'}</button>
+        <button type="button" className={styles.cancel} onClick={onCancel} disabled={pending}{t('sharing.collab.cancel')}</button>
+        <button type="submit" className="primaryButton" disabled={pending}>{pending ? t('sharing.collab.saving') : t('sharing.dialog.save')}</button>
       </div>
     </form>
   )
