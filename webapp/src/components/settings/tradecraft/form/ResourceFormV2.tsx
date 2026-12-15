@@ -130,6 +130,7 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
   onCancel: () => void
   onDirtyChange?: (dirty: boolean) => void
 }) {
+  const { t } = useI18n()
   const isEdit = !!resource
   const formId = useId()
   const accountValues = useMemo<Record<string, SettingValue>>(() => settings?.values ?? specDefaults('ingestion'), [settings])
