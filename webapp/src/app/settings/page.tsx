@@ -1843,7 +1843,7 @@ function GlobalSettings() {
                 setRotationDraft(prev => ({ ...prev, extraKeys: e.target.value }))
                 setRotationDraftDirty(true)
               }}
-              placeholder="Paste API keys here, one per line..."
+              placeholder={t('settings.pasteApiKeys')}
               style={{ fontFamily: 'monospace', fontSize: '12px' }}
               autoFocus
             />
