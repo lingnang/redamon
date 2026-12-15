@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Plus, Trash2, MessageSquare, Loader2, AlertCircle, Share2, Lock } from 'lucide-react'
 import type { Conversation } from '@/hooks/useConversations'
+import type { MessageKey } from '@/i18n/messages'
 import type { AgentVulnerabilityMode } from '@/lib/agentVulnerabilities/types'
 import { CONVERSATION_LIST_LIMIT, isWholeConversationList } from '@/lib/conversationList'
 import { DeleteSessionModal } from './DeleteSessionModal'
@@ -15,23 +16,25 @@ const PHASE_COLORS: Record<string, { color: string; bg: string }> = {
   post_exploitation: { color: 'var(--status-error)', bg: 'rgba(239, 68, 68, 0.1)' },
 }
 
-function formatRelativeTime(dateStr: string): string {
+function formatRelativeTime(dateStr: string, t: (key: MessageKey) => string): string {
   const diff = Date.now() - new Date(dateStr).getTime()
   const minutes = Math.floor(diff / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
+  if (minutes < 1) return t('assistant.justNow')
+  if (minutes < 60) return t('assistant.minutesAgo').replace('{count}', String(minutes))
   const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
+  if (hours < 24) return t('assistant.hoursAgo').replace('{count}', String(hours))
   const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d ago`
+  if (days < 7) return t('assistant.daysAgo').replace('{count}', String(days))
   return new Date(dateStr).toLocaleDateString()
 }
 
 /** Who wrote another person's session, as the list names it (step 5.8). */
-export function conversationAuthorText(conv: Pick<Conversation, 'access'>): string | null {
+export function conversationAuthorText(conv: Pick<Conversation, 'access'>, t?: (key: MessageKey) => string): string | null {
   const access = conv.access
   if (!access?.by) return null
-  return access.authorDeleted ? `by ${access.by} (account deleted)` : `by ${access.by}`
+  const by = t ? t('assistant.by') : 'by'
+  const deleted = t ? t('assistant.accountDeleted') : 'account deleted'
+  return access.authorDeleted ? `${by} ${access.by} (${deleted})` : `${by} ${access.by}`
 }
 
 /**
@@ -109,10 +112,10 @@ export function ConversationHistory({
                 checked={sharing.policy.managersSeeAll}
                 onChange={(e) => sharing.policy?.onChange(e.target.checked)}
               />
-              <span>Co-owners can read every session of this project</span>
+              <span>{t('assistant.coOwnersReadEverySession')}</span>
             </label>
           ) : (
-            <span className={styles.policyLabel}>The owner lets co-owners read every session of this project</span>
+            <span className={styles.policyLabel}>{t('assistant.ownerAllowsCoOwnersRead')}</span>
           )}
         </div>
       )}
@@ -127,25 +130,25 @@ export function ConversationHistory({
         {error && conversations.length === 0 ? (
           <div className={styles.empty} role="alert">
             <AlertCircle size={22} style={{ marginBottom: 8, opacity: 0.7 }} />
-            <span>Could not load the sessions</span>
+            <span>{t('assistant.sessionsLoadFailed')}</span>
             <span className={styles.emptyDetail}>{error}</span>
           </div>
         ) : loading && conversations.length === 0 ? (
           <div className={styles.empty}>
             <Loader2 size={22} className={styles.spinner} />
-            <span>Loading sessions…</span>
+            <span>{t('assistant.loadingSessions')}</span>
           </div>
         ) : conversations.length === 0 ? (
           <div className={styles.empty}>
             <MessageSquare size={24} style={{ marginBottom: 8, opacity: 0.5 }} />
-            <span>No sessions yet</span>
+            <span>{t('assistant.noSessionsYet')}</span>
           </div>
         ) : (
           conversations.map((conv) => {
             const phaseStyle = PHASE_COLORS[conv.currentPhase] || PHASE_COLORS.informational
             const isActive = conv.sessionId === currentSessionId
             const mine = conv.access?.mine !== false
-            const author = conversationAuthorText(conv)
+            const author = conversationAuthorText(conv, t)
             const shareable = mine && sharing?.canShare === true && conv.access !== undefined
 
             return (
@@ -158,14 +161,14 @@ export function ConversationHistory({
                 >
                   <div className={styles.itemContent}>
                     <div className={styles.itemTitle}>
-                      {conv.title || 'New session'}
+                      {conv.title || t('assistant.newSessionTitle')}
                     </div>
                     <div className={styles.itemMeta}>
                       <span className={styles.itemTime} title={conv.sessionId}>
                         {conv.sessionId.slice(-8)}
                       </span>
                       <span className={styles.itemTime}>
-                        {formatRelativeTime(conv.updatedAt)}
+                        {formatRelativeTime(conv.updatedAt, t)}
                       </span>
                       <span
                         className={styles.phaseBadge}
@@ -182,13 +185,13 @@ export function ConversationHistory({
                           Step {conv.iterationCount}
                         </span>
                       )}
-                      {conv.agentRunning && <span className={styles.runningDot} title="Agent running" />}
+                      {conv.agentRunning && <span className={styles.runningDot} title={t('assistant.agentRunning')} />}
                       {conv.access?.readOnly && (
-                        <span className={styles.readOnlyBadge} title="Opens without the message box">
-                          <Lock size={9} /> Read-only
+                        <span className={styles.readOnlyBadge} title={t('assistant.opensReadOnly')}>
+                          <Lock size={9} /> {t('assistant.readOnly')}
                         </span>
                       )}
-                      {mine && conv.access?.shared && <span className={styles.sharedBadge}>Shared</span>}
+                      {mine && conv.access?.shared && <span className={styles.sharedBadge}>{t('assistant.shared')}</span>}
                     </div>
                     {author && <div className={styles.itemAuthor}>{author}</div>}
                   </div>
@@ -199,8 +202,8 @@ export function ConversationHistory({
                         e.stopPropagation()
                         sharing?.onShare(conv.id, !conv.access?.shared)
                       }}
-                      title={conv.access?.shared ? 'Stop sharing this session' : "Share this session with the project's members (read-only)"}
-                      aria-label={conv.access?.shared ? 'Stop sharing this session' : 'Share this session'}
+                      title={conv.access?.shared ? t('assistant.stopSharingSession') : t('assistant.shareSessionReadOnly')}
+                      aria-label={conv.access?.shared ? t('assistant.stopSharingSession') : t('assistant.shareSession')}
                       aria-pressed={conv.access?.shared === true}
                     >
                       <Share2 size={13} />
@@ -210,7 +213,7 @@ export function ConversationHistory({
                     <button
                       className={styles.deleteButton}
                       onClick={(e) => handleDeleteClick(e, conv)}
-                      title="Delete session"
+                      title={t('assistant.deleteSession')}
                     >
                       <Trash2 size={13} />
                     </button>
@@ -222,7 +225,7 @@ export function ConversationHistory({
         )}
         {!isWholeConversationList(conversations) && (
           <div className={styles.listNote} role="note">
-            The newest {CONVERSATION_LIST_LIMIT} sessions are listed. An older one still opens from its finding or a chat link.
+            {t('assistant.newestSessionsListed').replace('{count}', String(CONVERSATION_LIST_LIMIT))} {t('assistant.olderSessionOpenHint')}
           </div>
         )}
       </div>
