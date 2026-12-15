@@ -154,7 +154,7 @@ export function AccessPicker({ value, onChange, writeRefusal, grantable = null, 
             if (offer.state === 'hidden' && !terms[toggle]) return null
             const noticeId = `${id}-${toggleInfo.id}-notices`
             const why = offer.state === 'disabled' && writeRefusal === null ? offer.reason : null
-            const notices = [...(why ? [why] : []), ...toggleInfo.notices.map(n => n === 'Raw data includes captured traffic, workspace files and loot; grant it as you would hand over the files.' ? t('sharing.warning.rawData') : n === "Run scans and Use AI agent carry the project's target credentials (its auth profile)." ? t('sharing.warning.targetCredentials') : n === 'Their own Kali sandbox mounts this project\'s folder read-write: they can read and change its workspace files and loot, whatever Raw data says.' ? t('sharing.warning.sandbox') : n)]
+            const notices = [...(why ? [why] : []), ...toggleInfo.notices.map(n => n === 'Raw data includes captured traffic, workspace files and loot; grant it as you would hand over the files.' ? t('sharing.warning.rawData') : n === "Run scans and Use AI agent carry the project's target credentials (its auth profile)." ? t('sharing.warning.targetCredentials') : n === 'Their own Kali sandbox mounts this project\'s folder read-write: they can read and change its workspace files and loot, whatever Raw data says.' ? t('sharing.warning.sandbox') : n.startsWith("This person's agent runs on this project") ? t('sharing.warning.shareKeys') : n)]
             return (
               <li key={toggleInfo.id}>
                 <label className={styles.choice}>
