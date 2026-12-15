@@ -14,6 +14,7 @@ import {
   AlertTriangle, RefreshCw, ShieldAlert, Braces, GraduationCap, MoreVertical,
 } from 'lucide-react'
 import { Menu, MenuItem, Tooltip, useAlertModal, WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useDirtyState } from '@/hooks/useDirtyState'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { copyText } from '@/lib/copyText'
@@ -156,6 +157,7 @@ function clientSnippet(token: string): string {
 }
 
 export default function McpTokensTab({ userId, onDirtyChange }: Props) {
+  const { t } = useI18n()
   const { dangerConfirm, confirm, alertError } = useAlertModal()
 
   const [tokens, setTokens] = useState<TokenRow[]>([])
@@ -270,7 +272,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
     setLoadError(null)
     try {
       const r = await fetch(`/api/users/${userId}/mcp-tokens`)
-      if (!r.ok) throw await readApiError(r, 'Could not load tokens')
+      if (!r.ok) throw await readApiError(r, t('settings.mcpTokens.loadFailed'))
       const data = await r.json()
       setTokens(Array.isArray(data.tokens) ? data.tokens : [])
       setLoopOn(data.features?.agentInTheLoop === true)
@@ -425,7 +427,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         body: JSON.stringify(body),
       })
       if (!r.ok) {
-        const err = await readApiError(r, 'Could not save the token')
+        const err = await readApiError(r, t('settings.mcpTokens.saveFailed'))
         if (err.body?.passwordRequired) setServerWantsPassword(true)
         // Keep the panel populated so nothing is re-chosen.
         setEditError(err.message)
@@ -463,7 +465,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       })
       if (!r.ok) {
         // Keep the form populated so the operator does not retype everything.
-        setFormError((await readApiError(r, 'Could not create the token')).message)
+        setFormError((await readApiError(r, t('settings.mcpTokens.createFailed'))).message)
         return
       }
       const data = await r.json()
@@ -486,13 +488,13 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       'just switched off, so this row disappears and any agent using it stops working ' +
       'immediately. The audit log keeps a record that it existed. This cannot be undone.' +
       (mutes ? `\n\n${mutes}` : ''),
-      'Delete MCP Access Token',
+      t('settings.mcpTokens.deleteTitle'),
     )
     if (!confirmed) return
     try {
       const r = await fetch(`/api/users/${userId}/mcp-tokens/${t.id}`, { method: 'DELETE' })
       if (!r.ok) {
-        await alertError((await readApiError(r, 'Delete failed')).message, 'Delete MCP Access Token')
+        await alertError((await readApiError(r, t('settings.mcpTokens.deleteFailed'))).message, 'Delete MCP Access Token')
         return
       }
       // The edit panel may be open on the row that just stopped existing.
@@ -509,7 +511,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       setCopied(which)
       setTimeout(() => setCopied(null), 2000)
     } catch {
-      await alertError('Could not copy to the clipboard. Select the text and copy it manually.', 'Copy')
+      await alertError(t('settings.mcpTokens.copyFailed'), t('settings.mcpTokens.copyTitle'))
     }
   }
 
@@ -521,33 +523,33 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             <KeyRound size={16} /> MCP Server
             <WikiInfoButton
               target="https://github.com/samugit83/redamon/wiki/MCP-Server"
-              title="Open MCP Server wiki page"
+              title={t('settings.mcpTokens.openServerWiki')}
             />
             <WikiInfoButton
               target="https://github.com/samugit83/redamon/wiki/MCP-API-Reference"
-              title="Open MCP API Reference wiki page"
+              title={t('settings.mcpTokens.openApiWiki')}
               icon={Braces}
             />
           </h3>
           <p className={styles.sectionDescription}>
-            <strong>Inbound:</strong> let an external AI agent connect to RedAmon and act as you,
-            within your own projects. (The <em>MCP Tool Plugins</em> tab is the opposite
-            direction: RedAmon connecting out to other servers.)
+            <strong>{t('settings.mcpTokens.inbound')}</strong> {t('settings.mcpTokens.inboundDescription')}
+            (The <em>{t('settings.mcpTokens.outboundTab')}</em> tab is the opposite
+            {t('settings.mcpTokens.outboundDescription')})
           </p>
         </div>
         <div className={styles.headerActions}>
           <button
             className={styles.secondaryBtn}
-            title="Generate the instructions an external agent loads"
+            title={t('settings.mcpTokens.generateOnboardingTitle')}
             onClick={() => setOnboarding({ profile: null, scopes: [...DEFAULT_MCP_SCOPES] })}
           >
-            <GraduationCap size={14} /> Agent Onboarding
+            <GraduationCap size={14} /> {t('settings.mcpTokens.agentOnboarding')}
           </button>
           <button className={styles.secondaryBtn} onClick={() => void load()} disabled={loading}>
-            <RefreshCw size={14} /> Refresh
+            <RefreshCw size={14} /> {t('settings.mcpTokens.refresh')}
           </button>
           <Tooltip
-            content="You can only create a token for the account you are logged in with, admins included. To create one for this user, log in as them."
+            content={t('settings.mcpTokens.createOnlyForSelf')}
             position="bottom"
             maxWidth={280}
             disabled={!viewingOtherUser}
@@ -557,7 +559,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               onClick={() => { closeEdit(); setShowForm(true); resetForm() }}
               disabled={!canMint || showForm}
             >
-              <Plus size={14} /> New token
+              <Plus size={14} /> {t('settings.mcpTokens.newToken')}
             </button>
           </Tooltip>
         </div>
@@ -567,7 +569,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         <div className={styles.noticeBanner}>
           <ShieldAlert size={14} />
           <span>
-            You are viewing another user&apos;s settings. A token can only be created by its own
+            {t('settings.mcpTokens.viewingOtherUser')}
             user, signed in as themselves. You can still review and revoke their tokens here.
           </span>
         </div>
@@ -601,7 +603,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         <div className={styles.revealPanel}>
           <div className={styles.revealHeader}>
             <AlertTriangle size={15} />
-            <strong>Copy this token now. You will not be able to see it again.</strong>
+            <strong>{t('settings.mcpTokens.copyTokenNow')}</strong>
           </div>
           <div className={styles.revealRow}>
             <code className={styles.revealToken}>{minted}</code>
@@ -609,7 +611,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               {copied === 'token' ? <Check size={14} /> : <Copy size={14} />} Copy
             </button>
           </div>
-          <p className={styles.muted}>Paste this into your MCP client&apos;s config:</p>
+          <p className={styles.muted}>{t('settings.mcpTokens.pasteIntoClient')}</p>
           <div className={styles.revealRow}>
             <pre className={styles.snippet}>{clientSnippet(minted)}</pre>
             <button className={styles.secondaryBtn} onClick={() => void copy(clientSnippet(minted), 'snippet')}>
@@ -642,7 +644,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         <div className={styles.formBlock}>
           <div className={`${styles.formHeader} ${styles.stickyFormHeader}`}>
             <div>
-              <h4 className={styles.formTitle}>New access token</h4>
+              <h4 className={styles.formTitle}>{t('settings.mcpTokens.newAccessToken')}</h4>
               <p className={styles.formSubtitle}>
                 Name it after the agent that will use it, so a revoke later is an obvious choice.
               </p>
@@ -665,19 +667,19 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
 
           <div className={styles.formBody}>
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpTokenName">Name</label>
+              <label className="formLabel" htmlFor="mcpTokenName">{t('settings.mcpTokens.name')}</label>
               <input
                 id="mcpTokenName"
                 className={`textInput ${styles.control}`}
                 value={name}
                 maxLength={64}
-                placeholder="e.g. CI agent"
+                placeholder={t('settings.mcpTokens.namePlaceholder')}
                 onChange={e => setName(e.target.value)}
               />
             </div>
 
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpTokenProfile">Agent Profile</label>
+              <label className="formLabel" htmlFor="mcpTokenProfile">{t('settings.mcpTokens.agentProfile')}</label>
               <select
                 id="mcpTokenProfile"
                 className={`select ${styles.control}`}
@@ -695,7 +697,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             </div>
 
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpTokenExpiry">Expires</label>
+              <label className="formLabel" htmlFor="mcpTokenExpiry">{t('settings.mcpTokens.expires')}</label>
               <select
                 id="mcpTokenExpiry"
                 className={`select ${styles.control}`}
@@ -729,7 +731,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
             )}
 
             <div className={`formGroup ${styles.field}`}>
-              <label className="formLabel" htmlFor="mcpTokenPassword">Confirm your password</label>
+              <label className="formLabel" htmlFor="mcpTokenPassword">{t('settings.mcpTokens.confirmPassword')}</label>
               <input
                 id="mcpTokenPassword"
                 type="password"
@@ -750,7 +752,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
         <div className={styles.formBlock}>
           <div className={`${styles.formHeader} ${styles.stickyFormHeader}`}>
             <div>
-              <h4 className={styles.formTitle}>Edit token</h4>
+              <h4 className={styles.formTitle}>{t('settings.mcpTokens.editToken')}</h4>
               <p className={styles.formSubtitle}>
                 <code className={styles.prefix}>{editing.tokenPrefix}…</code> Changes apply to the
                 agent&apos;s very next call.
@@ -777,7 +779,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
           {editing.revokedAt && (
             <div className={styles.noticeBanner}>
               <ShieldAlert size={14} />
-              <span>This token is revoked, so only its name can change. Create a new token to restore access.</span>
+              <span>{t('settings.mcpTokens.revokedEditNotice')}</span>
             </div>
           )}
 
@@ -839,7 +841,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
 
             {editExpiry === 'date' && (
               <div className={`formGroup ${styles.field}`}>
-                <label className="formLabel" htmlFor="mcpEditDate">Expiry date</label>
+                <label className="formLabel" htmlFor="mcpEditDate">{t('settings.mcpTokens.expiryDate')}</label>
                 <input
                   id="mcpEditDate"
                   type="date"
@@ -926,7 +928,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       )}
 
       {loading && (
-        <div className={styles.skeleton} aria-busy="true" aria-label="Loading tokens">
+        <div className={styles.skeleton} aria-busy="true" aria-label={t('settings.mcpTokens.loadingTokens')}>
           <div className={styles.skeletonRow} />
           <div className={styles.skeletonRow} />
         </div>
@@ -935,13 +937,13 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       {!loading && loadError && (
         <div className={styles.errorBanner}>
           <AlertTriangle size={14} /> {loadError}
-          <button className={styles.linkBtn} onClick={() => void load()}>Retry</button>
+          <button className={styles.linkBtn} onClick={() => void load()}>{t('settings.mcpTokens.retry')}</button>
         </div>
       )}
 
       {!loading && !loadError && tokens.length === 0 && (
         <div className={styles.empty}>
-          <p>No MCP access tokens yet.</p>
+          <p>{t('settings.mcpTokens.noTokens')}</p>
           <p className={styles.muted}>
             A token lets an external AI agent start recon scans, read your attack-surface graph and
             adjust recon tuning, scoped to your own projects and to the permissions you tick.
@@ -965,12 +967,12 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Token</th>
-                <th>Permissions</th>
-                <th>Created</th>
-                <th>Expires</th>
-                <th>Last used</th>
+                <th>{t('settings.mcpTokens.name')}</th>
+                <th>{t('settings.mcpTokens.token')}</th>
+                <th>{t('settings.mcpTokens.permissions')}</th>
+                <th>{t('settings.mcpTokens.created')}</th>
+                <th>{t('settings.mcpTokens.expires')}</th>
+                <th>{t('settings.mcpTokens.lastUsed')}</th>
                 <th />
               </tr>
             </thead>
@@ -992,8 +994,8 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                       ))}
                     </td>
                     <td>{fmtDate(t.createdAt)}</td>
-                    <td>{fmtDate(t.expiresAt) ?? <span className={styles.muted}>Never</span>}</td>
-                    <td>{fmtDate(t.lastUsedAt) ?? <span className={styles.muted}>Never used</span>}</td>
+                    <td>{fmtDate(t.expiresAt) ?? <span className={styles.muted}>{t('settings.mcpTokens.never')}</span>}</td>
+                    <td>{fmtDate(t.lastUsedAt) ?? <span className={styles.muted}>{t('settings.mcpTokens.neverUsed')}</span>}</td>
                     <td className={styles.actionsCell}>
                       <Menu
                         align="right"
