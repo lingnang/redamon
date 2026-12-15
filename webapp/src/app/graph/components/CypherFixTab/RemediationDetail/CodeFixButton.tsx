@@ -76,7 +76,7 @@ export const CodeFixButton = memo(function CodeFixButton({
           disabled={missingSettings.length > 0}
         >
           <RefreshCw size={16} />
-          Retry CodeFix Agent
+          {t('cypherfix.retryCodeFixAgent')}
         </button>
       </div>
     )
@@ -86,7 +86,7 @@ export const CodeFixButton = memo(function CodeFixButton({
     return (
       <div className={styles.codeFixArea}>
         <p className={styles.noCodeFix}>
-          This remediation type ({remediationTypeLabel(remediation.remediationType)}) requires manual intervention.
+          {t('cypherfix.manualInterventionRequired').replace('{type}', remediationTypeLabel(remediation.remediationType))}
         </p>
       </div>
     )
@@ -100,8 +100,8 @@ export const CodeFixButton = memo(function CodeFixButton({
         <div className={styles.settingsAlert}>
           <AlertTriangle size={14} />
           <span>
-            Missing settings: {missingSettings.join(', ')}.
-            Update your project settings in the CypherFix tab to enable CodeFix.
+            {t('cypherfix.missingSettings').replace('{settings}', missingSettings.join(', '))}
+            {t('cypherfix.updateProjectSettings')}
             {projectId && (
               <>
                 {' '}
@@ -110,7 +110,7 @@ export const CodeFixButton = memo(function CodeFixButton({
                   className={styles.settingsLink}
                 >
                   <Settings size={12} />
-                  Open CypherFix settings
+                  {t('cypherfix.openCypherFixSettings')}
                 </Link>
               </>
             )}
@@ -123,11 +123,11 @@ export const CodeFixButton = memo(function CodeFixButton({
         disabled={settingsMissing}
       >
         <Code size={16} />
-        Start CodeFix Agent
+        {t('cypherfix.startCodeFixAgent')}
       </button>
       {!settingsMissing && (
         <p className={styles.codeFixHint}>
-          The agent will clone the repository, explore the codebase, and implement the fix.
+          {t('cypherfix.codeFixProcessHint')}
         </p>
       )}
     </div>
