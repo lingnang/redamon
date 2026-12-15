@@ -1,6 +1,7 @@
 'use client'
 
 import { AlertCircle } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './AIAssistantDrawer.module.css'
 
 /**
@@ -9,12 +10,13 @@ import styles from './AIAssistantDrawer.module.css'
  * the last data that loaded.
  */
 export function SkillDataNotice({ error }: { error: Error | string | null | undefined }) {
+  const { t } = useI18n()
   if (!error) return null
   const text = typeof error === 'string' ? error : error.message
   return (
     <div className={styles.skillDataNotice} role="status">
       <AlertCircle size={11} />
-      <span>Skill toggles could not be loaded: {text}</span>
+      <span>{t('assistant.skillTogglesLoadFailed')}: {text}</span>
     </div>
   )
 }
