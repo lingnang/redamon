@@ -3310,6 +3310,8 @@
     'reports.readOnlyHint': "You can download and open this project's reports, but cannot generate them.",
     'reports.narrativesIncluded': "Includes LLM-generated narratives",
     'reports.vulnerabilitiesShort': "vulns",
+    'reports.medium': 'Medium',
+    'reports.low': 'Low',
     'reports.critical': "critical",
     'reports.high': "high",
     'reports.remediations': "remediations",
@@ -6218,6 +6220,9 @@
   },
 
   'zh-CN': {
+    'reports.medium': '中危',
+    'reports.low': '低危',
+
     'graph.aiTables.surfaceTitle': "AI / LLM 攻击面",
     'graph.aiTables.riskTitle': "AI 风险（OWASP-LLM / ATLAS）",
     'graph.aiTables.search': "搜索{sheet}…",
