@@ -4,19 +4,22 @@ import { memo, useState, useCallback } from 'react'
 import { Monitor, Globe, MessageSquare, Skull, Square, Loader2, User, FolderOpen } from 'lucide-react'
 import type { MsfSession, MsfJob, NonMsfSession } from '@/lib/websocket-types'
 import { sessionRowKey, type ShownRow } from '@/hooks/useActiveSessions'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './SessionCard.module.css'
 
 /** The Kali sandbox instance a row runs in, when the agent named one (per-user sandboxes). */
 function SandboxTag({ sandbox }: { sandbox?: string }) {
+  const { t } = useI18n()
   if (!sandbox) return null
-  return <span className={styles.sandboxTag} title="Kali sandbox instance">{sandbox}</span>
+  return <span className={styles.sandboxTag} title={t('graph.sessionCard.kaliSandbox')}>{sandbox}</span>
 }
 
 /** A row kept from an earlier read because its sandbox did not answer the last one. */
 function StaleTag({ row }: { row: { staleSince?: number } }) {
+  const { t } = useI18n()
   if (row.staleSince === undefined) return null
   return (
-    <span className={styles.staleTag} title="Its Kali sandbox did not answer the last read: shown as last listed">
+    <span className={styles.staleTag} title={t('graph.sessionCard.staleHint')}>
       not refreshed
     </span>
   )
@@ -62,6 +65,7 @@ export const SessionCard = memo(function SessionCard({
   onSelect,
   onKill,
 }: SessionCardProps) {
+  const { t } = useI18n()
   const isMeterpreter = session.type === 'meterpreter'
   const [killing, setKilling] = useState(false)
   const drivable = !!session.sandbox
@@ -76,7 +80,7 @@ export const SessionCard = memo(function SessionCard({
     <div
       className={`${styles.card} ${isSelected ? styles.cardSelected : ''}`}
       onClick={drivable ? onSelect : undefined}
-      title={drivable ? undefined : NOT_DRIVABLE}
+      title={drivable ? undefined : t('graph.sessionCard.notDrivable')}
       data-session-key={sessionRowKey(session)}
     >
       <div className={styles.cardHeader}>
@@ -118,10 +122,10 @@ export const SessionCard = memo(function SessionCard({
             className={`${styles.actionBtn} ${styles.killBtn} ${killing ? styles.loading : ''}`}
             onClick={handleKill}
             disabled={killing}
-            title="Kill session"
+            title={t('graph.sessionCard.killSession')}
           >
             {killing ? <Loader2 size={11} className={styles.spinner} /> : <Skull size={11} />}
-            {killing ? 'Killing...' : 'Kill'}
+            {killing ? t('graph.sessionCard.killing') : t('graph.sessionCard.kill')}
           </button>
         </div>
       )}
@@ -178,6 +182,7 @@ interface JobCardProps {
 }
 
 export const JobCard = memo(function JobCard({ job, onKill }: JobCardProps) {
+  const { t } = useI18n()
   const [stopping, setStopping] = useState(false)
 
   const handleStop = useCallback(async () => {
@@ -203,13 +208,13 @@ export const JobCard = memo(function JobCard({ job, onKill }: JobCardProps) {
           className={`${styles.actionBtn} ${styles.killBtn} ${stopping ? styles.loading : ''}`}
           onClick={handleStop}
           disabled={stopping}
-          title="Stop job"
+          title={t('graph.sessionCard.stopJob')}
         >
           {stopping ? <Loader2 size={10} className={styles.spinner} /> : <Square size={10} />}
-          {stopping ? 'Stopping...' : 'Stop'}
+          {stopping ? t('graph.sessionCard.stopping') : t('graph.sessionCard.stop')}
         </button>
       ) : (
-        <span className={styles.jobMeta} title={NOT_DRIVABLE}>not stoppable here</span>
+        <span className={styles.jobMeta} title={t('graph.sessionCard.notDrivable')}>{t('graph.sessionCard.notStoppableHere')}</span>
       )}
     </div>
   )
