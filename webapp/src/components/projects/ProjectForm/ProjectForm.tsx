@@ -1745,7 +1745,7 @@ export function ProjectForm({
                               }}
                             >
                               {tab.id === 'preset' && <Zap size={15} className={styles.presetIcon} />}
-                              {tabLabels[tab.id] ?? tab.label}
+                              {tab.id === 'attack' && tradecraftV2 ? tr('projects.tab.attackV2') : tabLabels[tab.id] ?? tab.label}
                             </button>
                           ))}
                         </div>
@@ -1772,7 +1772,7 @@ export function ProjectForm({
                           }}
                         >
                           {(tab.id as string) === 'preset' && <Zap size={15} className={styles.presetIcon} />}
-                          {tabLabels[tab.id] ?? (tab.id === 'attack' && tradecraftV2 ? TAB_LABEL_V2 : tab.label)}
+                          {tab.id === 'attack' && tradecraftV2 ? tr('projects.tab.attackV2') : tabLabels[tab.id] ?? tab.label}
                         </button>
                       ))}
                     </div>
