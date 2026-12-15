@@ -71,7 +71,7 @@ function MeterRow({ m }: { m: Meter }) {
         <div className={styles.meterFoot}>
           {m.resetsAt && (
             <span title={m.resetsAtSource === 'computed' ? t('settings.apiUsageResetComputed') : t('settings.apiUsageReportedByProvider')}>
-              Resets {formatDateTime(m.resetsAt)} ({formatRelative(m.resetsAt)}){m.resetsAtSource === 'computed' ? ', estimated' : ''}
+              {t('settings.apiUsageResets')} {formatDateTime(m.resetsAt)} ({formatRelative(m.resetsAt)}){m.resetsAtSource === 'computed' ? `, ${t('settings.apiUsageEstimated')}` : ''}
             </span>
           )}
           {m.note && <span>{m.note}</span>}
@@ -87,13 +87,13 @@ function StatusBadge({ r }: { r: KeyResult }) {
     return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> {errorText(r.error?.kind).title}</span>
   }
   if (r.outcome === 'usage') {
-    if (r.health === 'exhausted') return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden / > {t('settings.apiUsageExhausted')}</span>
-    if (r.health === 'low') return <span className={`${styles.badge} ${styles.badgeWarning}`}><AlertTriangle size={12} aria-hidden / > {t('settings.apiUsageLow')}</span>
-    return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden / > {t('settings.apiUsageOk')}</span>
+    if (r.health === 'exhausted') return <span className={`${styles.badge} ${styles.badgeError}`}><CircleAlert size={12} aria-hidden /> {t('settings.apiUsageExhausted')}</span>
+    if (r.health === 'low') return <span className={`${styles.badge} ${styles.badgeWarning}`}><AlertTriangle size={12} aria-hidden /> {t('settings.apiUsageLow')}</span>
+    return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden /> {t('settings.apiUsageOk')}</span>
   }
-  if (r.outcome === 'valid_no_usage') return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden / > {t('settings.apiUsageValid')}</span>
+  if (r.outcome === 'valid_no_usage') return <span className={`${styles.badge} ${styles.badgeOk}`}><CircleCheck size={12} aria-hidden /> {t('settings.apiUsageValid')}</span>
   if (r.outcome === 'not_checked') return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleDashed size={12} aria-hidden /> {notCheckedText(r.notCheckedReason)}</span>
-  return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleHelp size={12} aria-hidden / > {t('settings.apiUsageUnknown')}</span>
+  return <span className={`${styles.badge} ${styles.badgeMuted}`}><CircleHelp size={12} aria-hidden /> {t('settings.apiUsageUnknown')}</span>
 }
 
 function ResultRow({ r }: { r: KeyResult }) {
