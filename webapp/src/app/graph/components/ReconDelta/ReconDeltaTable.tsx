@@ -141,7 +141,7 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
   const delta = useQuery({
     queryKey: projectKeys.table(projectId ?? '', 'delta', comparison),
     queryFn: ({ signal }) =>
-      fetchJson<ReconDeltaResponse>(deltaUrl(projectId!, from, to, false), { signal }, 'Failed to compare versions'),
+      fetchJson<ReconDeltaResponse>(deltaUrl(projectId!, from, to, false), { signal }, t('graph.reconDelta.compareFailed')),
     enabled: comparing,
     ...queryClass.heavy(projectKeys.table(projectId ?? '', 'delta')),
     ...deltaReadOptions(from, to),
@@ -158,7 +158,7 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
     queryKey: projectKeys.table(projectId ?? '', 'delta', { ...comparison, overlay: true }),
     queryFn: async ({ signal }) => {
       const body = await fetchJson<{ overlay?: OverlayPayload }>(
-        deltaUrl(projectId!, from, to, true), { signal }, 'Failed to load the graph overlay')
+        deltaUrl(projectId!, from, to, true), { signal }, t('graph.reconDelta.overlayLoadFailed'))
       return body.overlay ?? { nodes: [], links: [] }
     },
     enabled: comparing && section === 'overlay',
@@ -566,7 +566,7 @@ function DeltaOverlay({
               </button>
             </div>
             <p className={styles.overlayPanelState}>
-              {selectedNode.type} · <strong>{selectedNode.deltaState}</strong>
+              {selectedNode.type} · <strong>{t(`graph.reconDelta.state.${selectedNode.deltaState}` as import('@/i18n/messages').MessageKey)}</strong>
             </p>
             {changes.length > 0 ? (
               <table className={styles.table}>
