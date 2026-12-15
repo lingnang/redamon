@@ -2552,6 +2552,14 @@
     'plugins.nothingLogged': 'Nothing logged yet.',
     'plugins.exportDownloadFailed': 'The export could not be downloaded',
     'plugins.runnerOutdated': 'The plugin runner is out of date for this RedAmon: rebuild it with ./redamon.sh up.',
+    'plugins.operationTookEffect': 'The plugin operation took effect, but returned an error.',
+    'plugins.operationOutcomeUnknown': 'The outcome of the plugin operation is unknown.',
+    'plugins.operationMayStillRun': 'It may still be running; the page refreshes to show its state.',
+    'plugins.operationFailed': 'The plugin operation failed.',
+    'plugins.operationRefused': 'The plugin operation was refused.',
+    'plugins.disableConfirmTitle': 'Disable {name}?',
+    'plugins.disable': 'Disable',
+    'plugins.rollbackConfirmTitle': 'Roll back to {version}?'
     'plugins.pageLoadFailed': 'The Plugins page could not be loaded.',
     'plugins.catalogNotReady': 'The catalog’s plugins appear here once it can be read; until then an admin can use Install from file.',
     'plugins.platform': 'RedAmon plugin platform',
@@ -4963,6 +4971,15 @@
   },
 
   'zh-CN': {
+    'plugins.operationTookEffect': '插件操作已生效，但返回了错误。',
+    'plugins.operationOutcomeUnknown': '无法确定插件操作的最终结果。',
+    'plugins.operationMayStillRun': '操作可能仍在运行；页面会刷新以显示最新状态。',
+    'plugins.operationFailed': '插件操作失败。',
+    'plugins.operationRefused': '插件操作已被拒绝。',
+    'plugins.disableConfirmTitle': '确定停用「{name}」吗？',
+    'plugins.disable': '停用',
+    'plugins.rollbackConfirmTitle': '确定回滚到版本 {version} 吗？'
+
     'graph.roe.hostnameMode.section': '目标 IP 上的主机名',
     'graph.roe.hostnameMode.ipOnly': '仅扫描 IP',
     'graph.roe.hostnameMode.recordOnly': '仅记录主机名',
