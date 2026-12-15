@@ -6,6 +6,7 @@ import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
 import styles from '../ProjectForm.module.css'
 import { RegistryFields } from '../RegistryFields'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -51,6 +52,7 @@ function isParentEnabled(moduleId: string, enabledModules: string[]): boolean {
 }
 
 export function ScanModulesSection({ data, updateField }: ScanModulesSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   const toggleModule = (moduleId: string) => {
@@ -79,7 +81,7 @@ export function ScanModulesSection({ data, updateField }: ScanModulesSectionProp
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Layers size={16} />
-          Scan Modules
+          {t('projects.scanModules')}
           <WikiInfoButton target="ScanModules" />
         </h2>
         <ChevronDown
@@ -91,12 +93,12 @@ export function ScanModulesSection({ data, updateField }: ScanModulesSectionProp
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Control the reconnaissance pipeline by enabling or disabling specific modules. Each module builds upon the results of its parent, creating a comprehensive attack surface map from domain discovery through vulnerability detection.
+            {t('projects.scanModulesDescription')}
           </p>
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Enabled Modules</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.enabledModules')}</h3>
             <p className={styles.fieldHint} style={{ marginBottom: '0.75rem' }}>
-              Modules have dependencies: disabling a parent disables all children
+              {t('projects.moduleDependenciesHint')}
             </p>
             {SCAN_MODULE_OPTIONS.map(module => {
               const isEnabled = data.scanModules.includes(module.id)
@@ -115,11 +117,11 @@ export function ScanModulesSection({ data, updateField }: ScanModulesSectionProp
                   <div>
                     <span className={styles.toggleLabel}>
                       {module.indent > 0 && '└ '}
-                      {module.label}
+                      {t(`projects.scanModule.${module.id}.label` as never)}
                     </span>
                     <p className={styles.toggleDescription}>
-                      {module.description}
-                      {isDisabledByParent && ' (requires parent module)'}
+                      {t(`projects.scanModule.${module.id}.description` as never)}
+                      {isDisabledByParent && ` (${t('projects.requiresParentModule')})`}
                     </p>
                   </div>
                   <Toggle
@@ -132,12 +134,12 @@ export function ScanModulesSection({ data, updateField }: ScanModulesSectionProp
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>General Options</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.generalOptions')}</h3>
             <div className={styles.toggleRow} style={{ opacity: 0.7 }}>
               <div>
-                <span className={styles.toggleLabel}>Update Graph Database</span>
+                <span className={styles.toggleLabel}>{t('projects.updateGraphDatabase')}</span>
                 <p className={styles.toggleDescription}>
-                  Store scan results in Neo4j graph database (always enabled)
+                  {t('projects.graphDatabaseAlwaysEnabled')}
                 </p>
               </div>
               <Toggle
@@ -155,8 +157,8 @@ export function ScanModulesSection({ data, updateField }: ScanModulesSectionProp
             keys={['captureProxyEnabled']}
             data={data}
             updateField={updateField}
-            title="Traffic capture"
-            description="Route the pipeline's HTTP traffic through the capture proxy so it can be replayed and fuzzed later. Off the scan runs identically and records nothing."
+            title={t('projects.trafficCapture')}
+            description={t('projects.trafficCaptureDescription')}
           />
         </div>
       )}
