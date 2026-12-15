@@ -22,7 +22,6 @@ import styles from './LogViewer.module.css'
 export const TAIL_POLL_MS = 3_000
 export const VIEWER_MAX_LINES = 20_000
 const EARLIER_BYTES = 1024 * 1024
-const FAILED = 'Could not read the log'
 const OFFSET = /^\d{1,16}$/
 const NEWLINE = 0x0a
 const decoder = new TextDecoder()
@@ -69,13 +68,13 @@ function toLines(text: string, scan: boolean): LogLineData[] {
   })
 }
 
-async function readChunk(url: string, signal: AbortSignal): Promise<{ bytes: Uint8Array; next: number }> {
+async function readChunk(url: string, signal: AbortSignal, failed: string): Promise<{ bytes: Uint8Array; next: number }> {
   const res = await fetch(url, { signal, cache: 'no-store' })
-  if (!res.ok) throw await readApiError(res, FAILED)
+  if (!res.ok) throw await readApiError(res, failed)
   const bytes = new Uint8Array(await res.arrayBuffer())
   const next = res.headers.get(LOG_NEXT_OFFSET_HEADER)
   if (!next || !OFFSET.test(next)) {
-    throw new ApiError({ reason: 'The log answer did not say where its text ends', status: res.status, code: 'missing_offset' })
+    throw new ApiError({ reason: 'The log response did not specify where its text ends', status: res.status, code: 'missing_offset', message: 'The log response did not specify where its text ends' })
   }
   return { bytes, next: Number(next) }
 }
@@ -124,7 +123,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
   const anchor = useRef<number | null>(null)
 
   const readTail = useCallback(async (signal: AbortSignal, restarted: boolean) => {
-    const { bytes, next } = await readChunk(`${url}?tail=${MAX_TAIL_LINES}`, signal)
+    const { bytes, next } = await readChunk(`${url}?tail=${MAX_TAIL_LINES}`, signal, t('graph.logViewer.readFailed'))
     if (signal.aborted) return
     // An offset smaller than the text it ends can only be a broken answer: nothing earlier to read.
     const start = Math.max(0, next - bytes.length)
@@ -140,7 +139,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
       try {
         await readTail(ctrl.signal, false)
       } catch (err) {
-        if (!ctrl.signal.aborted) setLoad({ status: 'error', message: errorMessage(err, FAILED) })
+        if (!ctrl.signal.aborted) setLoad({ status: 'error', message: errorMessage(err, t('graph.logViewer.readFailed')) })
       }
     }
     void open()
@@ -174,11 +173,11 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
   const readOn = useCallback(async (signal: AbortSignal) => {
     const current = loadRef.current
     if (current.status !== 'ready') return
-    const { bytes, next } = await readChunk(`${url}?offset=${current.next}`, signal)
+    const { bytes, next } = await readChunk(`${url}?offset=${current.next}`, signal, t('graph.logViewer.readFailed'))
     if (signal.aborted) return
     if (bytes.length === 0) {
       // A rotated or truncated file now ends before where this one did; an unchanged one where it did.
-      const probe = await readChunk(`${url}?tail=1`, signal)
+      const probe = await readChunk(`${url}?tail=1`, signal, t('graph.logViewer.readFailed'))
       if (!signal.aborted && probe.next < current.next) await readTail(signal, true)
       return
     }
@@ -238,7 +237,7 @@ export function LogViewer({ projectId, entry, onClose, onDownload, maxLines = VI
     const from = Math.max(0, current.start - EARLIER_BYTES)
     setEarlier({ busy: true, error: null })
     try {
-      const { bytes } = await readChunk(`${url}?offset=${from}&limit=${current.start - from}`, signal)
+      const { bytes } = await readChunk(`${url}?offset=${from}&limit=${current.start - from}`, signal, t('graph.logViewer.readFailed'))
       if (signal.aborted) return
       // A range that starts inside a line: its first, partial line is left for the next click.
       let body = bytes
