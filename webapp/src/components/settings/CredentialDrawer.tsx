@@ -116,9 +116,10 @@ export function CredentialDrawer({
             const all = group.fields.length
             const blocking = group.requirement === 'required' && set < all
             const state = set === all ? styles.pillSet : blocking ? styles.pillMissing : styles.pillIdle
+            const groupLabel = t(`settings.credentialGroup.${group.source}` as Parameters<typeof t>[0]) || group.label
             return (
               <span key={group.source} className={`${styles.pill} ${state}`}>
-                {group.label}
+                {groupLabel}
                 {set === all ? <Check size={10} /> : <span className={styles.pillCount}>{set}/{all}</span>}
               </span>
             )
@@ -133,6 +134,11 @@ export function CredentialDrawer({
           <div className={styles.cards}>
             {groups.map(group => {
               const chip = REQUIREMENT_CHIP[group.requirement]
+              const groupLabel = t(`settings.credentialGroup.${group.source}` as Parameters<typeof t>[0]) || group.label
+              const alsoUsedBy = group.alsoUsedBy.map(name => {
+                const key = name === 'Tradecraft Lookup' ? 'tradecraftLookup' : name === 'Workspace URL import' ? 'workspaceUrlImport' : name === 'White-box source code' ? 'whiteBoxSourceCode' : name
+                return t(`settings.credentialConsumer.${key}` as Parameters<typeof t>[0]) || name
+              })
               const set = group.fields.filter(f => isSet(f.name)).length
               const solo = group.fields.length === 1
 
@@ -147,9 +153,9 @@ export function CredentialDrawer({
                   {!solo && (
                     <header className={styles.cardHead}>
                       <span className={styles.cardName}>
-                        {group.label}
-                        {group.alsoUsedBy.length > 0 && (
-                          <span className={styles.also}> + {group.alsoUsedBy.join(', ')}</span>
+                        {groupLabel}
+                        {alsoUsedBy.length > 0 && (
+                          <span className={styles.also}> + {alsoUsedBy.join(', ')}</span>
                         )}
                       </span>
                       <span className={`${styles.chip} ${chip.className}`}>{t(chip.labelKey as Parameters<typeof t>[0])}</span>
@@ -162,9 +168,10 @@ export function CredentialDrawer({
                     <KeyRow
                       key={field.name}
                       field={field}
-                      label={solo ? shortCredentialLabel(field.label)
-                        : labelUnder(group.label, shortCredentialLabel(field.label))}
-                      note={solo ? group.alsoUsedBy.join(', ') : ''}
+                      label={solo ? (t(`settings.credentialField.${field.name}.label` as Parameters<typeof t>[0]) || shortCredentialLabel(field.label))
+                        : labelUnder(groupLabel, t(`settings.credentialField.${field.name}.label` as Parameters<typeof t>[0]) || shortCredentialLabel(field.label))}
+                      hint={t(`settings.credentialField.${field.name}.hint` as Parameters<typeof t>[0]) || field.hint}
+                      note={solo ? alsoUsedBy.join(', ') : ''}
                       // Under a card head the requirement is already stated; a
                       // row only repeats it when it differs from the group's.
                       chip={solo || field.requirement !== group.requirement
@@ -189,6 +196,7 @@ export function CredentialDrawer({
 function KeyRow({
   field,
   label,
+  hint,
   note,
   chip,
   value,
@@ -198,6 +206,7 @@ function KeyRow({
 }: {
   field: GroupField
   label: string
+  hint: string
   note: string
   chip: { labelKey: string; className: string } | null
   value: string
@@ -209,7 +218,7 @@ function KeyRow({
   const inputId = `credential-key-${field.name}`
   // Shortened for the eye, never for the ear: a screen reader still gets the
   // name that identifies the key on its own.
-  const fullLabel = shortCredentialLabel(field.label)
+  const fullLabel = label
   // A hostname is configuration, not a credential. Masking it hides the
   // allowlist value the operator needs to be able to read back.
   const secret = isSecretField(field.name)
@@ -227,7 +236,7 @@ function KeyRow({
           {chip && <span className={`${styles.chip} ${chip.className}`}>{t(chip.labelKey as Parameters<typeof t>[0])}</span>}
         </div>
         <p className={styles.rowHint}>
-          {field.hint}
+          {hint}
           {field.signupUrl && (
             <>
               {' '}
