@@ -90,7 +90,7 @@ export function RootTransferBanner() {
           disabled={busy}
           onClick={() => void withdraw(t('admin.cancelRootOfferConfirm').replace('{email}', offer.toEmail), t('admin.cancelRootTransfer'), t('admin.cancelTheOffer'))}
         >
-          Cancel the offer
+          {t('admin.cancelTheOffer')}
         </button>
       </div>
     )
@@ -103,7 +103,7 @@ export function RootTransferBanner() {
         {t('admin.rootOfferedToYou').replace('{email}', offer.fromEmail).replace('{until}', until)}{' '}
       </span>
       <button type="button" className={styles.bannerAction} disabled={busy} onClick={() => setAccepting(true)}>
-        Accept Root
+        {t('admin.acceptRoot')}
       </button>
       <button
         type="button"
@@ -111,7 +111,7 @@ export function RootTransferBanner() {
         disabled={busy}
         onClick={() => void withdraw(t('admin.declineRootConfirm').replace('{email}', offer.fromEmail), t('admin.declineRoot'), t('admin.decline'))}
       >
-        Decline
+        {t('admin.decline')}
       </button>
       <StepUpModal
         isOpen={accepting}
