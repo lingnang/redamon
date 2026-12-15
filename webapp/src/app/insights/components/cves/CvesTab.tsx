@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { ArrowUpRight, Bug, ChevronLeft, ChevronRight, Search, ShieldCheck } from 'lucide-react'
 import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import type { CvesAnswer } from '@/lib/insights/types'
@@ -11,13 +12,13 @@ import { cx } from '../../ui/cx'
 import { useCves } from '../../hooks/useInsights'
 import { ChartCard, Dots, HBars, HStack, type Series } from '../charts/ChartKit'
 
-const EVIDENCE: Record<Grade, { cls: string; text: string }> = {
+const EVIDENCE: Record<Grade, { cls: string; text: MessageKey }> = {
   proven: { cls: 'reportable', text: 'cve.provenOnTarget' },
   scanner: { cls: 'candidate', text: 'cve.scannerHit' },
   association: { cls: '', text: 'cve.associationOnly' },
 }
 /** `scanner` means a counted finding cites the CVE, and that finding may be the agent's own. */
-const GRADE_TITLE: Record<Grade, string> = {
+const GRADE_TITLE: Record<Grade, MessageKey> = {
   proven: 'cve.exploitedOnTarget',
   scanner: 'cve.citedByFinding',
   association: 'cve.knownForTechnology',
@@ -117,7 +118,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
           foot={t('cve.scatterFoot').replace('{count}', fmt(k.noIntel))}>
           {v.scatter.length ? <Dots c={c} data={v.scatter} x="cvss" y="epss" xLabel="CVSS" yLabel="EPSS" xDomain={[0, 10]} yDomain={[0, 1]} refX={7} refY={0.1}
             yFmt={x => `${Math.round(x * 100)}%`} groupOf={p => (p.kev ? 'kev' : 'no')}
-            groups={[{ key: 'no', label: 'Not in KEV', color: c['chart-kev-other'] }, { key: 'kev', label: 'In CISA KEV', color: c['chart-kev'] }]} height={270}
+            groups={[{ key: 'no', label: t('cve.notInKev'), color: c['chart-kev-other'] }, { key: 'kev', label: t('cve.inCisaKev'), color: c['chart-kev'] }]} height={270}
             onClick={p => narrow({ term: String(p.id) })}
             title={p => (<>
               <div style={{ fontWeight: 600 }} className={cx('mono')}>{String(p.id)}</div>
@@ -174,7 +175,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
                     {r.citedBy.length > 0 && (
                       <span className={cx('sub')}>
                         {t('cve.citedBy').replace('{count}', String(r.citedBy.length))}{r.citedBy.some(x => x.disposition === 'excluded') ? ` (${t('cve.someExcluded')})` : ''}
-                        {r.citedBy.some(x => x.source === AGENT_SOURCE) ? ` · ${sourceLabel(AGENT_SOURCE)}` : ''}
+                        {r.citedBy.some(x => x.source === AGENT_SOURCE) ? ` · ${t('insights.redamonAgent')}` : ''}
                       </span>
                     )}
                   </td>
@@ -201,7 +202,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
             sub={t('cve.ladderSub')}
             legend={[['general', t('cve.aboutCveGeneral')], ['scanner', t('cve.seenOnTarget')], ['proven', t('cve.provenOnTarget')]].map(([key, l]) => ({ label: l, color: ev[key as keyof typeof ev] }))}
             table={{ cols: [t('cve.signal'), t('cve.class'), 'CVEs'], rows: v.ladder.map(l => [l.step, l.cls, l.count]) }} foot={t('cve.stepsAreCounts')}>
-            <HBars c={c} data={v.ladder} cat="step" val="count" colorOf={r => ev[r.cls as keyof typeof ev]} catWidth={200} name="CVEs" />
+            <HBars c={c} data={v.ladder} cat="step" val="count" colorOf={r => ev[r.cls as keyof typeof ev]} catWidth={200} name={t('cve.cves')} />
           </ChartCard>
           <ChartCard span={7} source="Graph" q={t('cve.technologiesWithCves')} legend={kevSeries} id="chart-techs"
             sub={t('cve.techSub')}
@@ -216,7 +217,7 @@ export function CvesTab({ projectId, c, onOpenFinding }: { projectId: string; c:
             sub={t('cve.hostsSub')}
             table={{ cols: [t('insights.host'), t('cve.kevCves'), t('cve.otherCves')], rows: (v.hostsTop ?? []).map(h => [h.host, h.kev, h.other]), onRow: i => narrow({ term: v.hostsTop![i].host }) }}
             foot={t('cve.hostBarHint')}>
-            {v.hostsTop === null ? <div className={cx('err')}>Where the technologies were seen could not be read.</div>
+            {v.hostsTop === null ? <div className={cx('err')}>{t('cve.hostsUnreadable')}</div>
               : v.hostsTop.length ? <HStack c={c} data={v.hostsTop} cat="host" catWidth={190} series={kevSeries} onClick={r => narrow({ term: String(r.host) })} />
                 : <div className={cx('empty')}>{t('insights.noHostKnownCve')}</div>}
           </ChartCard>
