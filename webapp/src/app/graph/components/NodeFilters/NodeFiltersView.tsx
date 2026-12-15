@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, Loader2, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useAlertModal, useToast, WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
 import { NODE_FILTER_CATALOG, enabledKinds } from '@/lib/nodeFilters/catalog'
 import type { NodeFilterDoc, NodeFilterMode } from '@/lib/nodeFilters/model'
@@ -64,6 +65,7 @@ function fmtWhen(iso: string | null | undefined): string {
 export function NodeFiltersView({
   projectId, isViewingPastVersion, viewedVersionLabel, viewedVersionId, focus, onStatusChange, onGraphChanged,
 }: NodeFiltersViewProps) {
+  const { t } = useI18n()
   const catalog = NODE_FILTER_CATALOG
   const kinds = useMemo(() => enabledKinds(catalog), [catalog])
   const nf = useNodeFilters(projectId)
@@ -88,12 +90,11 @@ export function NodeFiltersView({
     const totals = run.stats?.totals ?? {}
     if (run.status === 'completed') {
       toast.success(
-        `Rules applied: muted ${(totals.muted ?? 0).toLocaleString()}, ` +
-        `unmuted ${(totals.unmuted ?? 0).toLocaleString()}.`,
+        t('graph.nodeFilters.rulesApplied').replace('{muted}', (totals.muted ?? 0).toLocaleString()).replace('{unmuted}', (totals.unmuted ?? 0).toLocaleString()),
         'Mute rules',
       )
     } else {
-      toast.error(`The apply ${run.status}${run.error ? `: ${run.error}` : '.'}`, 'Mute rules')
+      toast.error(t('graph.nodeFilters.applyStatus').replace('{status}', run.status).replace('{error}', run.error ? `: ${run.error}` : '.'), 'Mute rules')
     }
     void nf.load(true)
     preview.retry()
@@ -115,8 +116,8 @@ export function NodeFiltersView({
       const overwrite = await confirm(
         'Someone saved these rules since you opened them. Overwrite their version with yours, or keep editing: '
           + 'your changes stay on screen, and Discard replaces them with theirs.',
-        'The rules changed elsewhere',
-        { confirmLabel: 'Overwrite', cancelLabel: 'Keep editing' },
+        t('graph.nodeFilters.rulesChangedElsewhere'),
+        { confirmLabel: t('graph.nodeFilters.overwrite'), cancelLabel: t('graph.nodeFilters.keepEditing') },
       )
       if (overwrite) {
         const forced = await nf.save(true)
@@ -127,14 +128,14 @@ export function NodeFiltersView({
       await nf.load(true)
       return null
     }
-    await alertError([result.error, ...(result.errors ?? [])].join('\n'), 'Save failed')
+    await alertError([result.error, ...(result.errors ?? [])].join('\n'), t('graph.nodeFilters.saveFailed'))
     return null
   }, [nf, confirm, alertError])
 
   const save = useCallback(async () => {
     const revision = await handleSaveResult(await nf.save())
     if (revision !== null) {
-      toast.success('Rules saved.', 'Mute rules')
+      toast.success(t('graph.nodeFilters.rulesSaved'), t('graph.nodeFilters.title'))
       onStatusChange?.()
     }
   }, [nf, handleSaveResult, toast, onStatusChange])
@@ -142,10 +143,9 @@ export function NodeFiltersView({
   const changeMode = useCallback(async (mode: NodeFilterMode) => {
     if (mode === 'allowlist' && saved?.applyToScans) {
       const ok = await confirm(
-        'In allowlist mode every finding of an active kind that NO rule keeps is muted. ' +
-        'These rules are active on new scans, so once you save, the next scan mutes by the new mode.',
-        'Switch to allowlist?',
-        { confirmLabel: 'Switch' },
+        t('graph.nodeFilters.switchAllowlistWarning'),
+        t('graph.nodeFilters.switchAllowlistTitle'),
+        { confirmLabel: t('graph.nodeFilters.switch') },
       )
       if (!ok) return
     }
@@ -161,12 +161,12 @@ export function NodeFiltersView({
       const versionId = viewedVersionId !== undefined ? viewedVersionId : saved.activeVersion?.id ?? null
       const result = await run.apply(target, revision, versionId)
       setApplyOpen(false)
-      if (result.runId) toast.info('Applying the rules to the current graph…', 'Mute rules')
-      else toast.success('Active on new scans.', 'Mute rules')
+      if (result.runId) toast.info(t('graph.nodeFilters.applyingToCurrentGraph'), t('graph.nodeFilters.title'))
+      else toast.success(t('graph.nodeFilters.activeOnNewScans'), t('graph.nodeFilters.title'))
       await nf.load(true)
       onStatusChange?.()
     } catch (e) {
-      await alertError(e instanceof Error ? e.message : 'Apply failed', 'Apply mute rules')
+      await alertError(e instanceof Error ? e.message : t('graph.nodeFilters.applyFailed'), t('graph.nodeFilters.applyMuteRules'))
     }
   }, [saved, nf, handleSaveResult, run, toast, alertError, onStatusChange, viewedVersionId])
 
@@ -178,11 +178,11 @@ export function NodeFiltersView({
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
       })
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Turn off failed (${res.status})`)
-      toast.success('New scans no longer apply the rules. Nothing already muted changed.', 'Mute rules')
+      toast.success(t('graph.nodeFilters.disarmed'), t('graph.nodeFilters.title'))
       await nf.load(true)
       onStatusChange?.()
     } catch (e) {
-      await alertError(e instanceof Error ? e.message : 'Turn off failed', 'Mute rules')
+      await alertError(e instanceof Error ? e.message : t('graph.nodeFilters.turnOffFailed'), 'Mute rules')
     } finally {
       setBusyAction(false)
     }
@@ -194,8 +194,8 @@ export function NodeFiltersView({
     try {
       const res = await fetch(`/api/mute-rule-presets/${encodeURIComponent(summary.id)}`)
       if (!res.ok) {
-        const err = await readApiError(res, 'could not be read')
-        await alertError(`${formatApiError({ ...err, reason: `The preset "${summary.name}" could not be read` })}.`, 'Load preset')
+        const err = await readApiError(res, t('graph.nodeFilters.couldNotRead'))
+        await alertError(`${formatApiError({ ...err, reason: t('graph.nodeFilters.presetCouldNotRead').replace('{name}', summary.name) })}.`, t('graph.nodeFilters.loadPreset'))
         return false
       }
       const preset = await res.json() as { name: string; mode: NodeFilterMode; rules: NodeFilterDoc }
@@ -203,15 +203,15 @@ export function NodeFiltersView({
         ? preset.mode === 'allowlist'
           ? ' These rules are active on new scans, so the next scan mutes in ALLOWLIST mode: '
             + 'every finding of an active kind that no rule keeps.'
-          : ' These rules are active on new scans, so the next scan mutes by the preset.'
+          : ` ${t('graph.nodeFilters.presetActiveOnScans')}`
         : ''
       const ok = await confirm(
-        `Replace the rules and the mode with the preset "${preset.name}" and save them?`
-          + (nf.dirty ? ' Your unsaved changes are lost.' : '')
+        t('graph.nodeFilters.replaceWithPreset').replace('{name}', preset.name)
+          + (nf.dirty ? ` ${t('graph.nodeFilters.unsavedChangesLost')}` : '')
           + armedNote
-          + ' The current graph does not change until you Apply.',
-        'Load preset',
-        { confirmLabel: 'Load and save' },
+          + ` ${t('graph.nodeFilters.graphUnchangedUntilApply')}`,
+        t('graph.nodeFilters.loadPreset'),
+        { confirmLabel: t('graph.nodeFilters.loadAndSave') },
       )
       if (!ok) return false
 
@@ -222,8 +222,8 @@ export function NodeFiltersView({
         const overwrite = await confirm(
           'Someone saved these rules since you opened them. Overwrite their version with the preset, or keep '
             + 'the preset on screen unsaved: Discard replaces it with theirs.',
-          'The rules changed elsewhere',
-          { confirmLabel: 'Overwrite', cancelLabel: 'Keep unsaved' },
+          t('graph.nodeFilters.rulesChangedElsewhere'),
+          { confirmLabel: t('graph.nodeFilters.overwrite'), cancelLabel: t('graph.nodeFilters.keepUnsaved') },
         )
         if (!overwrite) {
           await nf.load(true)
@@ -232,15 +232,15 @@ export function NodeFiltersView({
         result = await nf.applyPreset(next, true)
       }
       if (result.ok) {
-        toast.success(`Preset "${preset.name}" loaded and saved.`, 'Mute rules')
+        toast.success(t('graph.nodeFilters.presetLoaded').replace('{name}', preset.name), t('graph.nodeFilters.title'))
         onStatusChange?.()
       } else if (!result.conflict) {
         // Still on screen: a rule can name a field the catalog has since dropped.
         await alertWarning(
-          `Preset "${preset.name}" was loaded but NOT saved:\n`
+          t('graph.nodeFilters.presetNotSaved').replace('{name}', preset.name) + '\n'
             + [result.error, ...(result.errors ?? [])].join('\n')
-            + '\n\nFix the rules marked in red, then Save.',
-          'Load preset',
+            + `\n\n${t('graph.nodeFilters.fixMarkedRulesThenSave')}`,
+          t('graph.nodeFilters.loadPreset'),
         )
       }
       return true
@@ -249,9 +249,9 @@ export function NodeFiltersView({
       // copy is re-read rather than assumed: the header then says what is true.
       if (onScreen) await nf.load(true)
       await alertError(
-        `Preset "${summary.name}" could not be loaded: ${e instanceof Error ? e.message : 'the request failed'}.`
-          + (onScreen ? ' Check whether the rules on screen were saved.' : ''),
-        'Load preset',
+        t('graph.nodeFilters.presetLoadFailed').replace('{name}', summary.name).replace('{error}', e instanceof Error ? e.message : t('graph.nodeFilters.requestFailed'))
+          + (onScreen ? ` ${t('graph.nodeFilters.checkIfSaved')}` : ''),
+        t('graph.nodeFilters.loadPreset'),
       )
       return onScreen
     }
@@ -260,36 +260,35 @@ export function NodeFiltersView({
   const clearExemptions = useCallback(async (label: string) => {
     if (!projectId) return
     const ok = await confirm(
-      `Findings an operator unmuted are exempt from every rule. Clearing the exemptions on ${label} ` +
-      'findings lets the rules mute them again at the next apply or scan.',
-      'Clear exemptions?',
-      { confirmLabel: 'Clear' },
+      t('graph.nodeFilters.clearExemptionsConfirm').replace('{label}', label),
+      t('graph.nodeFilters.clearExemptionsTitle'),
+      { confirmLabel: t('graph.nodeFilters.clear') },
     )
     if (!ok) return
     const res = await fetch(
       `/api/projects/${encodeURIComponent(projectId)}/node-filters/exemptions?label=${encodeURIComponent(label)}`,
       { method: 'DELETE' })
     if (!res.ok) {
-      await alertError('The exemptions could not be cleared.', 'Mute rules')
+      await alertError(t('graph.nodeFilters.exemptionsClearFailed'), t('graph.nodeFilters.title'))
       return
     }
     const { cleared } = await res.json()
-    toast.success(`Cleared ${cleared} exemption${cleared === 1 ? '' : 's'}.`, 'Mute rules')
+    toast.success(t('graph.nodeFilters.exemptionsCleared').replace('{count}', String(cleared)), t('graph.nodeFilters.title'))
     await nf.load(true)
     preview.retry()
   }, [projectId, confirm, alertError, toast, nf, preview])
 
-  if (!projectId) return <div className={styles.empty}>Select a project to edit its mute rules.</div>
+  if (!projectId) return <div className={styles.empty}>{t('graph.nodeFilters.selectProjectToEdit')}</div>
 
   if (nf.error?.status === 404) {
-    return <div className={styles.empty}>Mute rules are not available for this project.</div>
+    return <div className={styles.empty}>{t('graph.nodeFilters.notAvailable')}</div>
   }
   if (nf.error && !saved) {
     return (
       <div className={styles.empty}>
         <p>{nf.error.message}</p>
         <button type="button" className={styles.button} onClick={() => void nf.load()}>
-          <RotateCcw size={12} /> Retry
+          <RotateCcw size={12} /> {t('graph.nodeFilters.retry')}
         </button>
       </div>
     )
@@ -320,11 +319,11 @@ export function NodeFiltersView({
       <div className={styles.header}>
         <div className={styles.headerRow}>
           <SlidersHorizontal size={14} />
-          <span className={styles.label}>Mode</span>
+          <span className={styles.label}>{t('graph.nodeFilters.mode')}</span>
           <ModeToggle mode={nf.draftMode} onChange={m => void changeMode(m)} disabled={run.running} />
           <PresetMenu
             disabled={run.running || nf.saving}
-            saveBlockedReason={nf.errors.length ? 'Fix the rules marked in red first' : null}
+            saveBlockedReason={nf.errors.length ? t('graph.nodeFilters.fixMarkedRulesFirst') : null}
             onSave={() => setPresetSaveOpen(true)}
             onLoad={() => setPresetList('load')}
             onManage={() => setPresetList('manage')}
@@ -333,23 +332,23 @@ export function NodeFiltersView({
           {nf.appliedPreset && (
             <span
               className={styles.presetApplied}
-              title={`The rules match the "${nf.appliedPreset}" preset. Changing a rule or the mode removes this.`}
+              title={t('graph.nodeFilters.presetMatchHint').replace('{name}', nf.appliedPreset)}
             >
-              <span className={styles.presetAppliedLabel}>Preset</span>
+              <span className={styles.presetAppliedLabel}>{t('graph.nodeFilters.preset')}</span>
               <Check size={12} strokeWidth={3} />
               <span className={styles.presetAppliedName}>{nf.appliedPreset}</span>
             </span>
           )}
-          {nf.dirty && <span className={styles.dirty}>Unsaved changes</span>}
+          {nf.dirty && <span className={styles.dirty}>{t('graph.nodeFilters.unsavedChanges')}</span>}
           {nf.dirty && (
-            <button type="button" className={styles.button} onClick={nf.discard} disabled={nf.saving}>Discard</button>
+            <button type="button" className={styles.button} onClick={nf.discard} disabled={nf.saving}>{t('graph.nodeFilters.discard')}</button>
           )}
           <button
             type="button"
             className={styles.button}
             onClick={() => void save()}
             disabled={!nf.dirty || nf.saving || run.running || nf.errors.length > 0}
-            title={nf.errors.length ? 'Fix the rules marked in red first' : undefined}
+            title={nf.errors.length ? t('graph.nodeFilters.fixMarkedRulesFirst') : undefined}
           >
             {nf.saving && <Loader2 size={12} className={styles.spin} />} Save
           </button>
@@ -377,17 +376,17 @@ export function NodeFiltersView({
           <div className={styles.headerRow}>
             {last && (
               <span className={styles.lastApply}>
-                Last applied to the current graph: {fmtWhen(last.finishedAt ?? last.startedAt)}
-                {' · '}muted {(last.stats?.totals?.muted ?? 0).toLocaleString()}
-                {' · '}unmuted {(last.stats?.totals?.unmuted ?? 0).toLocaleString()}
+                {t('graph.nodeFilters.lastAppliedToCurrentGraph').replace('{date}', fmtWhen(last.finishedAt ?? last.startedAt))}
+                {' · '}{t('graph.nodeFilters.mutedCount').replace('{count}', (last.stats?.totals?.muted ?? 0).toLocaleString())}
+                {' · '}{t('graph.nodeFilters.unmutedCount').replace('{count}', (last.stats?.totals?.unmuted ?? 0).toLocaleString())}
               </span>
             )}
             {changedSinceApply && (
-              <span className={styles.changedNote}>· the graph or the rules changed since then</span>
+              <span className={styles.changedNote}>· {t('graph.nodeFilters.changedSinceApply')}</span>
             )}
             {lastFailed && (
               <span className={styles.changedNote}>
-                · the last apply {lastFailed.status}{lastFailed.error ? `: ${lastFailed.error}` : ''}
+                · {t('graph.nodeFilters.lastApplyStatus').replace('{status}', lastFailed.status).replace('{error}', lastFailed.error ? `: ${lastFailed.error}` : '')}
               </span>
             )}
           </div>
@@ -396,17 +395,17 @@ export function NodeFiltersView({
           <div className={styles.headerRow}>
             {preview.state === 'unavailable' && (
               <span className={styles.changedNote}>
-                Preview unavailable: {preview.message}{' '}
-                <button type="button" className={styles.linkButton} onClick={preview.retry}>Retry</button>
+                {t('graph.nodeFilters.previewUnavailable').replace('{message}', preview.message)}{' '}
+                <button type="button" className={styles.linkButton} onClick={preview.retry}>{t('graph.nodeFilters.retry')}</button>
               </span>
             )}
-            {preview.result?.partial && <span className={styles.lastApply}>Counts are partial (≥): the graph is large.</span>}
+            {preview.result?.partial && <span className={styles.lastApply}>{t('graph.nodeFilters.partialCounts')}</span>}
           </div>
         )}
         {run.running && (
           <div className={styles.progress} role="status">
             <Loader2 size={13} className={styles.spin} />
-            Applying…{typeof scanned === 'number' ? ` ${scanned.toLocaleString()} nodes checked` : ''}
+            {t('graph.nodeFilters.applyingProgress')}{typeof scanned === 'number' ? ` ${t('graph.nodeFilters.nodesChecked').replace('{count}', scanned.toLocaleString())}` : ''}
           </div>
         )}
         {docErrors.length > 0 && (
@@ -444,12 +443,12 @@ export function NodeFiltersView({
             onClearExemptions={label => void clearExemptions(label)}
           />
         ) : (
-          <section className={styles.panel} aria-label="Locked kinds">
-            <h3 className={styles.panelTitle}>Locked</h3>
+          <section className={styles.panel} aria-label={t('graph.nodeFilters.lockedKinds')}>
+            <h3 className={styles.panelTitle}>{t('graph.nodeFilters.locked')}</h3>
             {catalog.locked.map(l => (
               <p key={l.label} className={styles.note}><strong>{l.label}</strong>: {l.reason}</p>
             ))}
-            <h3 className={styles.panelTitle}>Later phases</h3>
+            <h3 className={styles.panelTitle}>{t('graph.nodeFilters.laterPhases')}</h3>
             {catalog.planned.map(p => (
               <p key={p.id} className={styles.note}>
                 <strong>{p.label}</strong>: {p.behaviour === 'finding' ? 'mute' : p.behaviour}, phase {p.phase}
