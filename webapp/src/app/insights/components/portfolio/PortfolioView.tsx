@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useQueries } from '@tanstack/react-query'
 import { queryClass } from '@/lib/queryKeys'
 import { AlertTriangle, ArrowLeft, ArrowUpRight, CircleDashed, Flame, Info, RefreshCw, Search, ShieldCheck } from 'lucide-react'
@@ -62,6 +63,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
   state: InsightsState; projects: ProjectListItem[]; listState: 'ok' | 'loading' | 'error'
   onOpen: (id: string) => void; onBack: () => void
 }) {
+  const { t } = useI18n()
   const c = useChartColors()
   const [q, setQ] = useState('')
   const [mode, setMode] = useState('')
@@ -69,7 +71,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
   const results = useQueries({
     queries: scoped.map(p => ({
       queryKey: ['insights-v2', 'summary', p.id],
-      queryFn: () => limiter(() => fetchJson<InsightsSummary>(`/api/insights/summary?projectId=${encodeURIComponent(p.id)}`, undefined, 'Insights could not read this project')),
+      queryFn: () => limiter(() => fetchJson<InsightsSummary>(`/api/insights/summary?projectId=${encodeURIComponent(p.id)}`, undefined, t('insights.readFailed'))),
       ...queryClass.project,
       retry: 1,
     })),
@@ -94,54 +96,54 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
   const refresh = () => { for (const r of results) void r.refetch() }
   return (
     <>
-      <div className={cx('eyebrow')}>Insights · Portfolio</div>
+      <div className={cx('eyebrow')}>{t('insights.portfolioEyebrow')}</div>
       <div className={cx('ins-titlebar')} style={{ marginTop: 4 }}>
-        <h1 className={cx('ins-title')}>Exposure across your projects</h1>
+        <h1 className={cx('ins-title')}>{t('insights.exposureAcrossProjects')}</h1>
         <span className={cx('grow')} />
-        <button type="button" className={cx('btn')} onClick={onBack}><ArrowLeft size={13} />Back to project</button>
-        <button type="button" className={cx('btn')} onClick={refresh}><RefreshCw size={13} />Refresh portfolio</button>
+        <button type="button" className={cx('btn')} onClick={onBack}><ArrowLeft size={13} />{t('insights.backToProject')}</button>
+        <button type="button" className={cx('btn')} onClick={refresh}><RefreshCw size={13} />{t('insights.refreshPortfolio')}</button>
       </div>
       <p className={cx('muted')} style={{ margin: '4px 0 0', fontSize: 13 }}>
-        Proof, validation gaps and coverage for every project you can open (the project list is scoped server-side). Each figure sums per-project records; shared assets and CVEs are not deduplicated.
+        {t('insights.portfolioDescription')}
       </p>
       <div className={cx('ins-scopebar')} style={{ marginTop: 14 }}>
         <label className={cx('search')} style={{ maxWidth: 420 }}><Search size={13} />
-          <input aria-label="Search projects" placeholder="Project name, target, batch host or description…" value={q} onChange={e => setQ(e.target.value)} />
+          <input aria-label={t('insights.searchProjects')} placeholder={t('insights.projectSearchPlaceholder')} value={q} onChange={e => setQ(e.target.value)} />
         </label>
-        <Select label="Target mode" value={mode} onChange={setMode}
-          options={[{ value: '', label: 'All' }, { value: 'domain', label: 'Single domain' }, { value: 'batch', label: 'Domain batch' }, { value: 'ip', label: 'IP targets' }]} />
+        <Select label={t('insights.targetMode')} value={mode} onChange={setMode}
+          options={[{ value: '', label: 'All' }, { value: 'domain', label: t('insights.singleDomain') }, { value: 'batch', label: t('insights.domainBatch') }, { value: 'ip', label: t('insights.ipTargets') }]} />
         <span className={cx('faint')} style={{ fontSize: 11.5 }}>
-          {rows.length} projects · {triaged.length} with a triage run · {failed} could not be read
+          {t('insights.projectsWithTriage').replace('{projects}', String(rows.length)).replace('{triaged}', String(triaged.length)).replace('{failed}', String(failed))}
         </span>
       </div>
-      {listState === 'error' && <div className={cx('callout')} role="alert" style={{ margin: '12px 0 0' }}><b>The project list could not be read.</b></div>}
-      {listState === 'loading' && <div className={cx('loading')}>Reading your projects…</div>}
+      {listState === 'error' && <div className={cx('callout')} role="alert" style={{ margin: '12px 0 0' }}><b>{t('insights.projectListUnreadable')}</b></div>}
+      {listState === 'loading' && <div className={cx('loading')}>{t('insights.readingProjects')}</div>}
 
       <div className={cx('portfolio-cards')}>
-        <div className={cx('pc')}><div className={cx('l')}>Reportable <ShieldCheck size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.disposition?.reportable))}</div><div className={cx('d')}>proven or confirmed · {triaged.length}/{rows.length} projects triaged</div></div>
-        <div className={cx('pc')}><div className={cx('l')}>Act now <Flame size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.tiers?.T1))}</div><div className={cx('d')}>ranked T1, counted findings only{read.some(r => r.s!.tiers === null) ? ' · some projects hide board data' : ''}</div></div>
-        <div className={cx('pc')}><div className={cx('l')}>Candidates <CircleDashed size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.disposition?.candidate))}</div><div className={cx('d')}>need validation before a report</div></div>
-        <div className={cx('pc')}><div className={cx('l')}>Need attention <AlertTriangle size={15} /></div><div className={cx('v')}>{fmt(attention)}</div><div className={cx('d')}>never triaged, unreadable, or with an unknown block</div></div>
+        <div className={cx('pc')}><div className={cx('l')}>{t('insights.reportable')} <ShieldCheck size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.disposition?.reportable))}</div><div className={cx('d')}>{t('insights.provenOrConfirmed').replace('{triaged}', String(triaged.length)).replace('{projects}', String(rows.length))}</div></div>
+        <div className={cx('pc')}><div className={cx('l')}>{t('insights.actNow')} <Flame size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.tiers?.T1))}</div><div className={cx('d')}>ranked T1, counted findings only{read.some(r => r.s!.tiers === null) ? ' · some projects hide board data' : ''}</div></div>
+        <div className={cx('pc')}><div className={cx('l')}>{t('insights.candidates')} <CircleDashed size={15} /></div><div className={cx('v')}>{fmt(sum(s => s.disposition?.candidate))}</div><div className={cx('d')}>{t('insights.needValidationBeforeReport')}</div></div>
+        <div className={cx('pc')}><div className={cx('l')}>{t('insights.needAttention')} <AlertTriangle size={15} /></div><div className={cx('v')}>{fmt(attention)}</div><div className={cx('d')}>{t('insights.attentionReasons')}</div></div>
       </div>
 
       <div className={cx('chart-grid')} style={{ marginTop: 16 }}>
-        <ChartCard span={12} source="Priority Board" q="Where is the proven exposure?" id="chart-portfolio"
-          sub="Findings per project by disposition. Bars are per-project records, not distinct vulnerabilities."
+        <ChartCard span={12} source="Priority Board" q={t('insights.whereProvenExposure')} id="chart-portfolio"
+          sub={t('insights.findingsByDisposition')}
           legend={disp} table={{ cols: ['Project', ...disp.map(x => x.label)], rows: chartRows.map(r => [r.name, ...DISPOSITIONS.map(k => r[k])]), onRow: i => onOpen(chartRows[i].id) }}
-          foot="A bar opens that project">
+          foot={t('insights.barOpensProject')}>
           {chartRows.length ? <HStack c={c} data={chartRows} cat="name" catWidth={200} series={disp} barSize={16} onClick={r => onOpen(String(r.id))} />
             : <div className={cx('empty')}>{rows.length ? 'Reading the projects…' : 'No project to show.'}</div>}
         </ChartCard>
       </div>
 
-      <section className={cx('card')} style={{ marginTop: 16 }} aria-label="Projects and next actions">
-        <header className={cx('card-h')}><div><h2 className={cx('card-t')}>Projects and next actions</h2><div className={cx('card-s')}>Ordered by reportable, then Act now. Open a project to see its proof.</div></div></header>
+      <section className={cx('card')} style={{ marginTop: 16 }} aria-label={t('insights.projectsNextActions')}>
+        <header className={cx('card-h')}><div><h2 className={cx('card-t')}>{t('insights.projectsNextActions')}</h2><div className={cx('card-s')}>{t('insights.orderedByExposure')}</div></div></header>
         <div className={cx('tbl-wrap')}>
           <table className={cx('tbl')}>
             <thead><tr>
-              <th scope="col">Project · scope</th><th scope="col" className={cx('r')}>Reportable</th><th scope="col" className={cx('r')}>Act now</th>
-              <th scope="col" className={cx('r')}>Candidates</th><th scope="col" className={cx('r')}>Not triaged</th><th scope="col">Last triage</th>
-              <th scope="col">Nuclei coverage</th><th scope="col" className={cx('r')}>Chains</th><th scope="col">Data availability</th><th aria-label="Open" />
+              <th scope="col">{t('insights.projectScope')}</th><th scope="col" className={cx('r')}>Reportable</th><th scope="col" className={cx('r')}>Act now</th>
+              <th scope="col" className={cx('r')}>Candidates</th><th scope="col" className={cx('r')}>{t('insights.notTriagedLabel')}</th><th scope="col">{t('insights.lastTriage')}</th>
+              <th scope="col">{t('insights.nucleiCoverage')}</th><th scope="col" className={cx('r')}>{t('insights.chains')}</th><th scope="col">{t('insights.dataAvailability')}</th><th aria-label="Open" />
             </tr></thead>
             <tbody>
               {sorted.map(r => {
@@ -152,7 +154,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
                 const open = () => onOpen(r.project.id)
                 const unknown = s ? unknownBlocks(s) : 0
                 return (
-                  <tr key={r.project.id} className={cx('click')} tabIndex={0} onClick={open} onKeyDown={activate(open)} aria-label={`${r.project.name}: open Insights`} data-project={r.project.id}>
+                  <tr key={r.project.id} className={cx('click')} tabIndex={0} onClick={open} onKeyDown={activate(open)} aria-label={t('insights.openInsights').replace('{name}', r.project.name)} data-project={r.project.id}>
                     <td>
                       <div className={cx('t1')}>{r.project.name}</div>
                       <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}>
@@ -160,17 +162,17 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
                         <span className={cx('mono', 'faint')} style={{ fontSize: 11 }}>{r.target}</span>
                       </div>
                     </td>
-                    <td className={cx('r', 'num')}>{s?.triaged ? fmt(s.disposition?.reportable) : <span className={cx('faint')} title="never triaged: unknown, not zero">—</span>}</td>
+                    <td className={cx('r', 'num')}>{s?.triaged ? fmt(s.disposition?.reportable) : <span className={cx('faint')} title={t('insights.neverTriagedUnknown')}>—</span>}</td>
                     <td className={cx('r', 'num')}>{s?.triaged && s.tiers ? (s.tiers.T1 ? <span className={cx('chip', 'T1', 'sm')}>{s.tiers.T1}</span> : 0) : <span className={cx('faint')}>—</span>}</td>
                     <td className={cx('r', 'num')}>{s ? fmt(s.disposition?.candidate) : '—'}</td>
                     <td className={cx('r', 'num')}>{s?.sections ? (s.sections[1] || <span className={cx('faint')}>0</span>) : <span className={cx('faint')}>—</span>}</td>
-                    <td className={cx('muted')}>{!s ? '—' : s.run ? ago(s.run.finishedAt ?? s.run.startedAt) : s.triaged ? 'run record not kept' : <span className={cx('status', 'unknown')}>never</span>}</td>
-                    <td>{nu && nu.recorded && nuTotal ? <span className={cx('num')}>{Math.round((nu.complete / nuTotal) * 100)}% complete</span> : <span className={cx('faint')}>not recorded</span>}</td>
+                    <td className={cx('muted')}>{!s ? '—' : s.run ? ago(s.run.finishedAt ?? s.run.startedAt) : s.triaged ? t('insights.runRecordNotKept') : <span className={cx('status', 'unknown')}>{t('insights.never')}</span>}</td>
+                    <td>{nu && nu.recorded && nuTotal ? <span className={cx('num')}>{Math.round((nu.complete / nuTotal) * 100)}% complete</span> : <span className={cx('faint')}>{t('insights.notRecorded')}</span>}</td>
                     <td className={cx('r', 'num')}>{s ? fmt(s.chains) : '—'}</td>
-                    <td>{r.loading ? <span className={cx('faint')}>reading…</span>
-                      : r.error ? <span className={cx('status', 'unknown')}>could not be read</span>
+                    <td>{r.loading ? <span className={cx('faint')}>{t('insights.reading')}</span>
+                      : r.error ? <span className={cx('status', 'unknown')}>{t('insights.couldNotRead')}</span>
                         : unknown ? <span className={cx('status', 'unknown')}>{unknown} {unknown === 1 ? 'block' : 'blocks'} unknown</span>
-                          : <span className={cx('status', 'completed')}>all blocks read</span>}</td>
+                          : <span className={cx('status', 'completed')}>{t('insights.allBlocksRead')}</span>}</td>
                     <td className={cx('r')}><button type="button" className={cx('open-btn')} tabIndex={-1} aria-hidden="true"><ArrowUpRight size={13} /></button></td>
                   </tr>
                 )
@@ -180,7 +182,7 @@ export function PortfolioView({ state, projects, listState, onOpen, onBack }: {
         </div>
         <div className={cx('note')} style={{ borderTop: '1px solid var(--border-subtle)' }}>
           <Info size={13} />
-          <span><b>What leadership can conclude.</b> Reportable means supported by RedAmon&apos;s proof or a person&apos;s confirmation; candidates still need validation. A project never triaged has no reportable findings because nobody looked, not because it is clean.</span>
+          <span><b>{t('insights.leadershipConclusion')}</b> {t('insights.leadershipSummary')}</span>
         </div>
       </section>
     </>
