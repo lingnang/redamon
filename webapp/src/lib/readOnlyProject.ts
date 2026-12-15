@@ -45,24 +45,32 @@ export function myAccessMeets(access: MyAccess | null | undefined, level: Projec
  * Raw data & files toggle, and how an admin reads a project nobody shared with them. A Read + Write
  * share names the toggle the control needs, or that only the owner may do it (step 5.2).
  */
-export function readAccessNotice(access: MyAccess, level: ProjectLevel | null = null): string {
+export function readAccessNotice(access: MyAccess, level: ProjectLevel | null = null, translate?: (key: any) => string): string {
   const owner = sharedByLabel({ myAccess: access })
   if (access.level === 'write') {
-    if (level === 'O') return `Read + Write access, shared by ${owner}; only the owner can do this`
+    if (level === 'O') return translate ? translate('admin.access.readWriteOwnerOnly').replace('{owner}', owner) : `Read + Write access, shared by ${owner}; only the owner can do this`
     const missing = level ? LEVEL_TOGGLE[level]?.words : undefined
+    if (translate) return missing
+      ? translate('admin.access.readWriteWithoutToggle').replace('{toggle}', translate(`admin.access.toggle.${level}`)).replace('{owner}', owner)
+      : translate('admin.access.readWriteSharedBy').replace('{owner}', owner)
     return `Read + Write access${missing ? ` without ${missing}` : ''}, shared by ${owner}`
   }
-  const raw = level === 'R*' && access.toggles?.rawData !== true ? ' without Raw data & files' : ''
+  const raw = level === 'R*' && access.toggles?.rawData !== true ? (translate ? translate('admin.access.withoutRawData') : ' without Raw data & files') : ''
+  if (translate) {
+    if (access.via === 'oversight') return translate('admin.access.readThroughOversight').replace('{raw}', raw).replace('{owner}', owner)
+    if (access.via === 'break_glass') return translate('admin.access.readThroughBreakGlass').replace('{raw}', raw).replace('{owner}', owner)
+    return translate('admin.access.readSharedBy').replace('{raw}', raw).replace('{owner}', owner)
+  }
   if (access.via === 'oversight') return `Read access${raw} through oversight; the project belongs to ${owner}`
   if (access.via === 'break_glass') return `Read access${raw} through break-glass; the project belongs to ${owner}`
   return `Read access${raw}, shared by ${owner}`
 }
 
 /** The notice for `permission` on a project reached through `access`, or null when the level allows it. */
-export function levelRefusalText(access: MyAccess | null | undefined, permission: PermissionId): string | null {
+export function levelRefusalText(access: MyAccess | null | undefined, permission: PermissionId, translate?: (key: any) => string): string | null {
   const level = PERMISSIONS[permission]?.level ?? null
   if (!access || myAccessMeets(access, level)) return null
-  return readAccessNotice(access, level)
+  return readAccessNotice(access, level, translate)
 }
 
 /**
