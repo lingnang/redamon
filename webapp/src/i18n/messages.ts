@@ -561,6 +561,12 @@
     'graph.fs.nothingToUpload': 'Nothing to upload',
     'graph.fs.bulkDeleteTitle': 'Bulk delete',
     'graph.fs.bulkDeleteFailures': '{count} entries failed to delete:\n{details}{more}',
+    'triage.detail.findingLoadFailed': 'The finding could not be loaded.',
+    'triage.detail.evidenceLoadFailed': 'The evidence could not be loaded.',
+    'triage.detail.scannerFindingsLoadFailed': 'The scanner findings could not be loaded.',
+    'triage.detail.noAnswer': 'The findings service did not answer.',
+    'triage.table.boardLoadFailed': 'The Priority Board could not be loaded',
+    'triage.table.verdictSaveFailed': 'The verdict could not be saved.',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4932,6 +4938,13 @@
   },
 
   'zh-CN': {
+    'triage.detail.findingLoadFailed': '加载发现详情失败。',
+    'triage.detail.evidenceLoadFailed': '加载证据失败。',
+    'triage.detail.scannerFindingsLoadFailed': '加载扫描器发现列表失败。',
+    'triage.detail.noAnswer': '发现服务没有响应。',
+    'triage.table.boardLoadFailed': '无法加载优先级面板',
+    'triage.table.verdictSaveFailed': '无法保存人工决定。',
+
     'graph.fs.runningJob': '{message} 正在运行的任务：{job}，可在“任务”标签页查看。',
     'graph.fs.failedToLoad': '加载失败',
     'graph.fs.renameFailed': '重命名失败',
