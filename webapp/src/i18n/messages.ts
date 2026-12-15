@@ -371,6 +371,10 @@
     'triage.table.filterOption.reviewStale': 'Review out of date',
     'triage.table.filterOption.redamonAgent': 'The RedAmon agent',
     'triage.table.filterOption.scanners': 'Scanners',
+    'triage.table.disposition.reportable': 'Reportable',
+    'triage.table.disposition.candidate': 'Candidate',
+    'triage.table.disposition.info': 'Info',
+    'triage.table.disposition.excluded': 'Excluded',
     'graph.fs.files': 'Files',
     'graph.fs.jobs': 'Jobs',
     'graph.fs.backToFiles': 'Back to files',
@@ -4742,6 +4746,11 @@
   },
 
   'zh-CN': {
+    'triage.table.disposition.reportable': '可纳入报告',
+    'triage.table.disposition.candidate': '待确认',
+    'triage.table.disposition.info': '信息',
+    'triage.table.disposition.excluded': '已排除',
+
     'triage.table.filterGroup.decidedBy': '决定者',
     'triage.table.filterGroup.reviewedBy': '审核者',
     'triage.table.filterGroup.review': '审核状态',
