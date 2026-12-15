@@ -347,7 +347,7 @@ export function FileSystemDrawer({
     try {
       const url = `/api/agent/workspace/list?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(path)}`
       const data = await fetchJson<{ entries?: Entry[]; total?: number; truncated?: boolean }>(
-        url, { cache: 'no-store', signal: request.signal }, 'Failed to list workspace')
+        url, { cache: 'no-store', signal: request.signal }, t('graph.fs.failedToLoad'))
       if (!lands()) return
       setEntries(data.entries || [])
       setListingTotal(data.truncated && typeof data.total === 'number' ? data.total : null)
@@ -366,7 +366,7 @@ export function FileSystemDrawer({
         setEntriesLoading(false)
       }
     }
-  }, [projectId])
+  }, [projectId, t])
 
   const fetchJobs = useCallback(async (silent = false) => {
     if (!projectId) return
@@ -552,14 +552,14 @@ export function FileSystemDrawer({
         setOverwritePending({ file, destDir })
         return
       }
-      if (!resp.ok) throw await readApiError(resp, 'upload failed')
+      if (!resp.ok) throw await readApiError(resp, t('graph.fs.uploadFailed'))
       fetchEntries(currentPath)
     } catch (e) {
       alertError(busyAwareMessage(e, t('graph.fs.uploadFailed'), t), t('graph.fs.uploadFailedTitle'))
     } finally {
       setUploadingCount((n) => Math.max(0, n - 1))
     }
-  }, [projectId, currentPath, fetchEntries, alertError])
+  }, [projectId, currentPath, fetchEntries, alertError, t])
 
   // --- Transfers: folders, archives and large files ------------------------
 
@@ -580,7 +580,7 @@ export function FileSystemDrawer({
         const { blob } = buildTarBlob(folder.entries)
         addUpload({ projectId, kind: 'folder', name: folder.name, destDir, blob, entries: folder.entries.length })
       } catch (e) {
-        alertError(errorMessage(e, t('graph.fs.couldNotPackFolder')), 'Upload failed')
+        alertError(errorMessage(e, t('graph.fs.couldNotPackFolder')), t('graph.fs.uploadFailedTitle'))
       }
     }
     for (const file of picked.files) {
@@ -918,7 +918,7 @@ export function FileSystemDrawer({
     } finally {
       setBulkActionLoading(false)
     }
-  }, [projectId, selectedPaths, alertError])
+  }, [projectId, selectedPaths, alertError, t])
 
   // --- Folder download (archive as tar.gz) ---------------------------------
 
