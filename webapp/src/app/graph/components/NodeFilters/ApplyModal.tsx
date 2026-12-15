@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { NodeFilterCatalog } from '@/lib/nodeFilters/catalog'
 import type { NodeFilterDoc, NodeFilterMode } from '@/lib/nodeFilters/model'
 import { fetchPreview, type PreviewResult } from './usePreview'
@@ -73,6 +74,7 @@ export function ApplyModal({
   isOpen, onClose, projectId, catalog, mode, rules, ruleCount, dirty,
   isViewingPastVersion, viewedVersionLabel, onConfirm,
 }: ApplyModalProps) {
+  const { t } = useI18n()
   const [readiness, setReadiness] = useState<Readiness | null>(null)
   const [preview, setPreview] = useState<PreviewResult | null>(null)
   const [previewFailed, setPreviewFailed] = useState(false)
@@ -116,7 +118,7 @@ export function ApplyModal({
   const toMute = preview?.totals?.to_mute ?? 0
   const toUnmute = preview?.totals?.to_unmute ?? 0
   const ge = preview?.partial ? '≥ ' : ''
-  const versionLabel = readiness?.activeVersion?.label ?? 'the active version'
+  const versionLabel = readiness?.activeVersion?.label ?? t('graph.nodeFilters.activeVersion')
 
   const submit = async () => {
     setSubmitting(true)
@@ -150,11 +152,11 @@ export function ApplyModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Apply mute rules"
+      title={t('graph.nodeFilters.applyMuteRules')}
       size="default"
       footer={
         <div className={styles.modalFoot}>
-          <button type="button" className={styles.button} onClick={onClose} disabled={submitting}>Cancel</button>
+          <button type="button" className={styles.button} onClick={onClose} disabled={submitting}>{t('graph.nodeFilters.cancel')}</button>
           <button type="button" className={`${styles.button} ${styles.primary}`} onClick={() => void submit()}
             disabled={submitting || loading}>
             {submitting && <Loader2 size={12} className={styles.spin} />} Apply
@@ -164,23 +166,22 @@ export function ApplyModal({
     >
       <div className={styles.modalBody}>
         <p className={styles.note}>
-          {dirty ? 'Saves the rules' : 'Applies the saved rules'} ({mode}, {ruleCount} rule{ruleCount === 1 ? '' : 's'}) and then:
+          {dirty ? t('graph.nodeFilters.savesRules') : t('graph.nodeFilters.appliesSavedRules')} ({mode === 'denylist' ? t('graph.nodeFilters.denylistShort') : t('graph.nodeFilters.allowlistShort')}, {ruleCount} {t('graph.nodeFilters.rulesCount')}) {t('graph.nodeFilters.andThen')}
         </p>
-        {option('current', `Current graph: ${versionLabel}`,
+        {option('current', `${t('graph.nodeFilters.currentGraph')}: ${versionLabel}`,
           blocker ?? (loading
-            ? 'Counting…'
-            : `Mutes ${ge}${toMute.toLocaleString()} nodes now and unmutes ${ge}${toUnmute.toLocaleString()} rule-muted nodes that no rule matches any more. New scans are not affected.`),
+            ? t('graph.nodeFilters.counting')
+            : t('graph.nodeFilters.currentGraphImpact').replace('{mute}', `${ge}${toMute.toLocaleString()}`).replace('{unmute}', `${ge}${toUnmute.toLocaleString()}`)),
           !!blocker || loading)}
-        {option('scans', 'New scans only: full recon and partial recon',
-          'Each new scan applies the rules to what it writes. Nothing changes now.', false)}
-        {option('both', 'Both', blocker ?? 'The current graph now, and every new scan.', !!blocker || loading)}
+        {option('scans', t('graph.nodeFilters.newScansOnly'),
+          t('graph.nodeFilters.newScansImpact'), false)}
+        {option('both', t('graph.nodeFilters.both'), blocker ?? t('graph.nodeFilters.bothImpact'), !!blocker || loading)}
         {bigKinds.length > 0 && !blocker && (
-          <p className={styles.warnNote}>More than half of {bigKinds.join(', ')} would be muted.</p>
+          <p className={styles.warnNote} >{t('graph.nodeFilters.mostOfKindMuted').replace('{kinds}', bigKinds.join(', '))}</p>
         )}
         {typeof preview?.relatedRemediations === 'number' && preview.relatedRemediations > 0 && !blocker && (
           <p className={styles.note}>
-            {preview.relatedRemediations} open CypherFix remediation{preview.relatedRemediations === 1 ? '' : 's'} may
-            relate to findings this hides.
+            {t('graph.nodeFilters.relatedRemediations').replace('{count}', String(preview.relatedRemediations))}
           </p>
         )}
       </div>
