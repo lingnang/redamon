@@ -21,15 +21,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>('zh-CN')
 
   useEffect(() => {
+    let initialLocale: Locale = 'zh-CN'
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
-      if (isLocale(saved)) {
-        setLocaleState(saved)
-        document.documentElement.lang = saved
-      }
+      if (isLocale(saved)) initialLocale = saved
     } catch {
       // Storage may be unavailable in private or restricted browser contexts.
     }
+    setLocaleState(initialLocale)
+    document.documentElement.lang = initialLocale
   }, [])
 
   const setLocale = useCallback((next: Locale) => {
