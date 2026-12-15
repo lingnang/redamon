@@ -5,12 +5,14 @@ import { Eye, EyeOff, ExternalLink } from 'lucide-react'
 import { credentialField, isSecretField } from '@/lib/credentialFields'
 import { useOptionalAlertModal } from '@/components/ui/AlertModal'
 import { StepUpModal } from '@/components/auth/StepUpModal'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { CredentialKeysApi, SecretReentryPrompt } from '@/hooks/useCredentialKeys'
 import styles from './CredentialShortcut.module.css'
 
 /** The secrets a re-pointed endpoint needs again, typed in the confirm dialog. */
 function ReentryFields({ prompt, onChange }: { prompt: SecretReentryPrompt; onChange: (field: string, value: string) => void }) {
   const baseId = useId()
+  const { t } = useI18n()
   return (
     <div className={styles.reentry}>
       <p>{prompt.message}</p>
@@ -27,7 +29,7 @@ function ReentryFields({ prompt, onChange }: { prompt: SecretReentryPrompt; onCh
           />
         </div>
       ))}
-      <p className={styles.hint}>Leave it empty to clear the stored value: nothing stored is sent to the new address.</p>
+      <p className={styles.hint}>{t('settings.credentialShortcut.leaveEmptyHint')}</p>
     </div>
   )
 }
@@ -66,6 +68,9 @@ export function CredentialShortcut({
   compact = false,
 }: CredentialShortcutProps) {
   const field = credentialField(settingsKey)
+  const { t } = useI18n()
+  const fieldLabel = field ? t(`settings.credentialField.${settingsKey}.label` as Parameters<typeof t>[0]) || field.label : settingsKey
+  const fieldHint = field ? t(`settings.credentialField.${settingsKey}.hint` as Parameters<typeof t>[0]) || field.hint : ''
   const inputId = useId()
   const alerts = useOptionalAlertModal()
   const [draft, setDraft] = useState('')
@@ -87,21 +92,21 @@ export function CredentialShortcut({
     return (
       <div className={`${styles.wrap} ${blocking ? styles.missing : ''}`} data-testid={`owner-key-${settingsKey}`}>
         <div className={styles.head}>
-          <span>{field.label}</span>
-          <span className={`${styles.badge} ${styles.badgeGlobal}`}>Owner&apos;s setting</span>
+          <span>{fieldLabel}</span>
+          <span className={`${styles.badge} ${styles.badgeGlobal}`}>{t('settings.credentialShortcut.ownerSetting')}</span>
           {isSet ? (
-            <span className={`${styles.badge} ${styles.badgeSet}`}>Set</span>
+            <span className={`${styles.badge} ${styles.badgeSet}`}{t('settings.credentialShortcut.set')}</span>
           ) : optional ? (
-            <span className={`${styles.badge} ${styles.badgeOptional}`}>Optional</span>
+            <span className={`${styles.badge} ${styles.badgeOptional}`}{t('settings.credentialShortcut.optional')}</span>
           ) : (
-            <span className={`${styles.badge} ${styles.badgeMissing}`}>Required</span>
+            <span className={`${styles.badge} ${styles.badgeMissing}`}{t('settings.credentialShortcut.required')}</span>
           )}
         </div>
         {keys.loadError && (
           <p className={styles.error} role="alert">{keys.loadError}, so this key may already be set.</p>
         )}
         <p className={styles.hint}>
-          This project runs on its owner&apos;s keys. Only the owner can {isSet ? 'replace' : 'set'} this one, in their Global Settings.
+          {t('settings.credentialShortcut.ownerKeysHint').replace('{action}', isSet ? t('settings.credentialShortcut.replaceAction') : t('settings.credentialShortcut.setAction'))}
         </p>
       </div>
     )
@@ -114,8 +119,8 @@ export function CredentialShortcut({
     const typed: Record<string, string> = Object.fromEntries(prompt.fields.map(f => [f, '']))
     const confirmed = await alerts.confirm(
       <ReentryFields prompt={prompt} onChange={(f, v) => { typed[f] = v }} />,
-      `Save the new ${field.label}`,
-      { confirmLabel: 'Save' },
+      t('settings.credentialShortcut.saveNewTitle').replace('{field}', fieldLabel),
+      { confirmLabel: t('settings.credentialShortcut.confirmSave') },
     )
     return confirmed ? Object.fromEntries(Object.entries(typed).map(([k, v]) => [k, v.trim()])) : null
   }
@@ -155,7 +160,7 @@ export function CredentialShortcut({
           value={draft}
           // The stored secret never reaches the browser, so the masked value can
           // only be shown as a placeholder - it is not editable text.
-          placeholder={isSet ? keys.masked(settingsKey) || 'Stored' : `Paste your ${field.label}`}
+          placeholder={isSet ? keys.masked(settingsKey) || t('settings.credentialShortcut.stored') : t('settings.credentialShortcut.pasteYour').replace('{field}', fieldLabel)}
           autoComplete={secret ? 'new-password' : 'off'}
           spellCheck={false}
           disabled={busy}
@@ -169,7 +174,7 @@ export function CredentialShortcut({
             type="button"
             className={styles.iconButton}
             onClick={() => setVisible(v => !v)}
-            aria-label={visible ? 'Hide the value' : 'Show the value'}
+            aria-label={visible ? t('settings.credentialShortcut.hideValue') : t('settings.credentialShortcut.showValue')}
           >
             {visible ? <EyeOff size={14} /> : <Eye size={14} />}
           </button>
@@ -180,11 +185,11 @@ export function CredentialShortcut({
           disabled={!draft.trim() || busy}
           onClick={() => void commit()}
         >
-          {busy ? 'Saving…' : isSet ? 'Replace' : 'Save'}
+          {busy ? t('settings.credentialShortcut.saving') : isSet ? t('settings.credentialShortcut.replace') : t('settings.credentialShortcut.save')}
         </button>
       </div>
 
-      {justSaved && <p className={styles.saved}>Saved to Global Settings.</p>}
+      {justSaved && <p className={styles.saved}>{t('settings.credentialShortcut.savedGlobal')}</p>}
       {keys.loadError && !isSet && (
         <p className={styles.error} role="alert">{keys.loadError}, so this key may already be set.</p>
       )}
@@ -192,14 +197,14 @@ export function CredentialShortcut({
         <p className={styles.error}>{keys.error}</p>
       )}
 
-      {!compact && <p className={styles.hint}>{field.hint}</p>}
+      {!compact && <p className={styles.hint}>{fieldHint}</p>}
 
       {stepUpAsk && (
         <StepUpModal
           isOpen
           title={`Save the new ${field.label}`}
-          message="What is stored for it, and the requests that use it, will go to a new address. Enter your password to save the change."
-          confirmLabel="Save"
+          message={t('settings.credentialShortcut.newAddressMessage')}
+          confirmLabel={t('settings.credentialShortcut.confirmSave')}
           onConfirm={async password => { stepUpAsk.resolve(password) }}
           onClose={() => { stepUpAsk.resolve(null); setStepUpAsk(null) }}
         />
@@ -208,7 +213,7 @@ export function CredentialShortcut({
       {field.signupUrl && (
         <div className={styles.links}>
           <a href={field.signupUrl} target="_blank" rel="noopener noreferrer">
-            Get a token <ExternalLink size={10} />
+            {t('settings.credentialShortcut.getToken')} <ExternalLink size={10} />
           </a>
         </div>
       )}
