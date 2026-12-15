@@ -1,6 +1,7 @@
 'use client'
 
 import { Crown } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { RootNotice } from '@/providers/AuthProvider'
 import styles from './AdminNotices.module.css'
 
@@ -12,26 +13,25 @@ import styles from './AdminNotices.module.css'
  * host. `undefined` (switch off, or the Root could not be read) and a confirmed Root show nothing.
  */
 export function RootBanner({ root }: { root: RootNotice | null | undefined }) {
+  const { t } = useI18n()
   if (root === undefined || (root && root.confirmed)) return null
   if (root === null) {
     return (
-      <div role="status" aria-label="This instance has no Root" className={`${styles.banner} ${styles.rootNotice}`}>
+      <div role="status" aria-label={t('admin.rootBanner.noRootLabel')} className={`${styles.banner} ${styles.rootNotice}`}>
         <Crown size={14} className={styles.icon} aria-hidden />
         <span>
-          <strong>This instance has no Root.</strong> Admins keep their powers; the Root-only actions wait until the
-          host names one: <code>./redamon.sh set-root &lt;email&gt;</code>.
+          <strong>{t('admin.rootBanner.noRootTitle')}</strong> {t('admin.rootBanner.noRootBody')} <code>./redamon.sh set-root &lt;email&gt;</code>.
         </span>
       </div>
     )
   }
   // The date as recorded (UTC), unambiguous in every locale.
-  const on = root.chosenAt ? ` on ${root.chosenAt.slice(0, 10)}` : ''
+  const on = root.chosenAt ? t('admin.rootBanner.onDate').replace('{date}', root.chosenAt.slice(0, 10)) : ''
   return (
-    <div role="status" aria-label="Root was chosen automatically" className={`${styles.banner} ${styles.rootNotice}`}>
+    <div role="status" aria-label={t('admin.rootBanner.autoChosenLabel')} className={`${styles.banner} ${styles.rootNotice}`}>
       <Crown size={14} className={styles.icon} aria-hidden />
       <span>
-        Root is <strong>{root.email}</strong>, chosen automatically{on}. Root can transfer it once the host confirms
-        it; the host can run <code>./redamon.sh set-root &lt;email&gt;</code>.
+        {t('admin.rootBanner.autoChosenPrefix')}<strong>{root.email}</strong>{t('admin.rootBanner.autoChosenSuffix')}{on}. {t('admin.rootBanner.confirmHint')} <code>./redamon.sh set-root &lt;email&gt;</code>.
       </span>
     </div>
   )
