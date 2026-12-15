@@ -7,6 +7,7 @@ import { RECON_TOTAL_PHASES, type ReconLogEvent, type ReconStatus } from '@/lib/
 import { useStreamBufferView, type StreamBuffer } from '@/lib/streamBuffer'
 import styles from './ReconLogsDrawer.module.css'
 import { PagedLogLines } from '../LogsView/LogLines'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ReconLogsDrawerProps {
   isOpen: boolean
@@ -53,7 +54,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
   onPause,
   onResume,
   onStop,
-  title = 'Reconnaissance Logs',
+  title: titleProp,
   totalPhases = RECON_TOTAL_PHASES,
   errorMessage,
   streamError = null,
@@ -63,11 +64,13 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
   groupNumber = null,
   totalGroups = null,
 }: ReconLogsDrawerProps) {
+  const { t } = useI18n()
+  const title = titleProp ?? t('graph.reconLogs.title')
   // Prefix every status line with the batch's scope group, so a phase counter
   // restarting reads as "next scan root" rather than "the scan went backwards".
   // The orchestrator's marker carries the group's scan root (one token).
   const groupPrefix = groupNumber && totalGroups
-    ? `Scope group ${groupNumber}/${totalGroups}${currentGroup ? ` (scan root ${currentGroup})` : ''} - `
+    ? `${t('graph.reconLogs.scopeGroup').replace('{current}', String(groupNumber)).replace('{total}', String(totalGroups))}${currentGroup ? ` (${t('graph.reconLogs.scanRoot')} ${currentGroup})` : ''} - `
     : ''
   const isLive = status === 'running' || status === 'starting' || status === 'paused'
     || status === 'pausing' || status === 'stopping'
@@ -128,27 +131,27 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
   const getStatusText = () => {
     switch (status) {
       case 'starting':
-        return 'Starting...'
+        return t('graph.reconLogs.starting')
       case 'running':
-        if (!currentPhase) return `${groupPrefix}Running...`
+        if (!currentPhase) return `${groupPrefix}${t('graph.reconLogs.running')}`
         return hidePhaseProgress
-          ? `${groupPrefix}Scanning: ${currentPhase}`
-          : `${groupPrefix}Phase ${currentPhaseNumber}/${totalPhases}: ${currentPhase}`
+          ? `${groupPrefix}${t('graph.reconLogs.scanning')}: ${currentPhase}`
+          : `${groupPrefix}${t('graph.reconLogs.phase')} ${currentPhaseNumber}/${totalPhases}: ${currentPhase}`
       case 'paused':
-        if (!currentPhase) return `${groupPrefix}Paused`
+        if (!currentPhase) return `${groupPrefix}${t('graph.reconLogs.paused')}`
         return hidePhaseProgress
-          ? `${groupPrefix}Paused: ${currentPhase}`
-          : `${groupPrefix}Paused - Phase ${currentPhaseNumber}/${totalPhases}: ${currentPhase}`
+          ? `${groupPrefix}${t('graph.reconLogs.paused')}: ${currentPhase}`
+          : `${groupPrefix}${t('graph.reconLogs.paused')} - ${t('graph.reconLogs.phase')} ${currentPhaseNumber}/${totalPhases}: ${currentPhase}`
       case 'completed':
-        return 'Completed'
+        return t('graph.reconLogs.completed')
       case 'error':
-        return errorMessage ? `Error: ${errorMessage}` : 'Error'
+        return errorMessage ? `${t('graph.reconLogs.error')}: ${errorMessage}` : t('graph.reconLogs.error')
       case 'pausing':
-        return 'Pausing...'
+        return t('graph.reconLogs.pausing')
       case 'stopping':
-        return 'Stopping...'
+        return t('graph.reconLogs.stopping')
       default:
-        return 'Idle'
+        return t('graph.reconLogs.idle')
     }
   }
 
@@ -199,7 +202,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
         <button
           className={styles.closeButton}
           onClick={onClose}
-          aria-label="Close drawer"
+          aria-label={t('graph.reconLogs.closeDrawer')}
         >
           <X size={16} />
         </button>
@@ -217,7 +220,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
               className={`${styles.iconButton} ${status === 'paused' ? styles.iconButtonPaused : ''}`}
               onClick={status === 'paused' ? onResume : onPause}
               disabled={status === 'pausing'}
-              title={status === 'pausing' ? 'Pausing...' : status === 'paused' ? 'Resume pipeline' : 'Pause pipeline'}
+              title={status === 'pausing' ? t('graph.reconLogs.pausing') : status === 'paused' ? t('graph.reconLogs.resumePipeline') : t('graph.reconLogs.pausePipeline')}
             >
               {status === 'pausing'
                 ? <Loader2 size={14} className={styles.spinner} />
@@ -228,7 +231,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
             <button
               className={`${styles.iconButton} ${styles.iconButtonStop}`}
               onClick={onStop}
-              title="Stop pipeline"
+              title={t('graph.reconLogs.stopPipeline')}
             >
               <Square size={14} />
             </button>
@@ -237,14 +240,14 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
             className={styles.iconButton}
             onClick={handleDownloadLogs}
             disabled={logs.length === 0}
-            title="Download logs"
+            title={t('graph.reconLogs.downloadLogs')}
           >
             <Download size={14} />
           </button>
           <button
             className={styles.iconButton}
             onClick={onClearLogs}
-            title="Clear logs"
+            title={t('graph.reconLogs.clearLogs')}
           >
             <Trash2 size={14} />
           </button>
@@ -267,7 +270,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
         {!isOpen ? null : logs.length === 0 ? (
           <div className={styles.emptyLogs}>
             <Terminal size={24} />
-            <p>Waiting for logs...</p>
+            <p>{t('graph.reconLogs.waitingForLogs')}</p>
           </div>
         ) : (
           <>
