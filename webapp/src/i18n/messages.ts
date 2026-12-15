@@ -1713,6 +1713,11 @@
     'settings.skillDescriptionPlaceholder': 'e.g. Quick reference for OWASP Top 10 vulnerability categories',
     'settings.optionalSkillDescription': 'Optional. Helps you remember what this skill covers.',
     'settings.categorizeSkillHint': 'Categorize this skill for easier browsing.',
+    'settings.loadErrorNote': '{error}. Saving is disabled until settings load, so nothing stored is overwritten.',
+    'settings.githubSupplyChainTitle': 'GitHub & Supply Chain',
+    'settings.githubSupplyChainIntro': 'One token per consumer. Secret Hunt and Supply Chain scan different repository sets, so they use separate github.com tokens: scope them differently or revoke one without stopping the other. GitHub Enterprise repositories use the Enterprise token instead; it is never sent to github.com.',
+    'settings.secretMultiscannerTitle': 'Secret Multiscanner',
+    'settings.secretMultiscannerIntro': 'One key per source. A source with a required key cannot start until the key is set; the scan card identifies what is missing. Keys are stored per user and are never included in a project export.'
     'settings.loading': 'Loading...',
     'assistant.replay': "replay",
     'assistant.replaySearchRollouts': "Replay search rollouts",
@@ -5033,6 +5038,12 @@
   },
 
   'zh-CN': {
+    'settings.loadErrorNote': '{error}。设置加载完成前将禁用保存，避免覆盖任何已存储的数据。',
+    'settings.githubSupplyChainTitle': 'GitHub 与供应链',
+    'settings.githubSupplyChainIntro': '每个使用方配置一个令牌。Secret Hunt 和供应链扫描使用不同的仓库集合，因此需要分别配置 github.com 令牌：可以设置不同权限范围，也可以单独撤销其中一个而不影响另一个。GitHub Enterprise 仓库使用 Enterprise 令牌，该令牌绝不会发送到 github.com。',
+    'settings.secretMultiscannerTitle': 'Secret Multiscanner（多源密钥扫描）',
+    'settings.secretMultiscannerIntro': '每个数据源配置一个密钥。必需密钥未设置时，该数据源无法启动；扫描卡片会指出缺少哪个密钥。密钥按用户分别存储，绝不会包含在项目导出文件中。'
+
     'projects.projectNameRequired': '项目名称为必填项',
     'projects.validationErrors': '存在以下验证错误：\n{errors}'
 
