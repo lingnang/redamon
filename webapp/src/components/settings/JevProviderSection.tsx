@@ -7,6 +7,7 @@ import { LlmProviderForm } from './LlmProviderForm'
 import type { ProviderData } from './LlmProviderForm'
 import settingsStyles from './Settings.module.css'
 import styles from './JevProviderSection.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const TYPESAFE = PROVIDER_TYPES.find(p => p.id === 'jev')!
 const OPENROUTER = PROVIDER_TYPES.find(p => p.id === 'jev_openrouter')!
@@ -41,6 +42,7 @@ export function JevProviderSection({
   userId, providers, loading, error, errorText, onRetry, formOpen, editingProvider,
   onOpenForm, onFormDone, onDelete, onDirtyChange, usageChip,
 }: JevProviderSectionProps) {
+  const { t } = useI18n()
   let body: ReactNode
   if (loading) {
     body = (
@@ -51,9 +53,9 @@ export function JevProviderSection({
   } else if (error) {
     body = (
       <div className={styles.error} role="alert">
-        <span>{errorText ?? "Couldn't load your providers"}.</span>
+        <span>{errorText ?? t('settings.providersLoadFailed')}.</span>
         <button type="button" className="secondaryButton" onClick={onRetry}>
-          <RefreshCw size={12} /> Retry
+          <RefreshCw size={12} /> {t('settings.retry')}
         </button>
       </div>
     )
@@ -74,17 +76,17 @@ export function JevProviderSection({
       <div className={styles.list}>
         <div className={styles.actions}>
           <button type="button" className="primaryButton" onClick={() => onOpenForm(null)}>
-            <Plus size={14} /> Add Jev provider
+            <Plus size={14} /> {t('settings.addJevProvider')}
           </button>
           <a className={settingsStyles.apiKeyLink} href={TYPESAFE.apiKeyUrl} target="_blank" rel="noopener noreferrer">
-            Get a TypeSafe API key <ExternalLink size={12} />
+            {t('settings.getTypesafeApiKey')} <ExternalLink size={12} />
           </a>
           <a className={settingsStyles.apiKeyLink} href={OPENROUTER.apiKeyUrl} target="_blank" rel="noopener noreferrer">
-            Get an OpenRouter API key <ExternalLink size={12} />
+            {t('settings.getOpenRouterApiKey')} <ExternalLink size={12} />
           </a>
         </div>
         {providers.length === 0 && (
-          <span>No Jev providers configured. Add a named entry, then explicitly select it in each project.</span>
+          <span>{t('settings.noJevProviders')}</span>
         )}
         {providers.map(provider => {
           const type = PROVIDER_TYPES.find(p => p.id === provider.providerType)!
@@ -103,16 +105,16 @@ export function JevProviderSection({
               <div className={settingsStyles.providerActions}>
                 <button
                   className="iconButton"
-                  title="Edit"
-                  aria-label={`Edit Jev provider ${provider.name}`}
+                  title={t('settings.edit')}
+                  aria-label={t('settings.editJevProvider').replace('{name}', provider.name)}
                   onClick={() => onOpenForm(provider)}
                 >
                   <Pencil size={14} />
                 </button>
                 <button
                   className="iconButton"
-                  title="Delete"
-                  aria-label={`Delete Jev provider ${provider.name}`}
+                  title={t('settings.delete')}
+                  aria-label={t('settings.deleteJevProvider').replace('{name}', provider.name)}
                   onClick={() => provider.id && onDelete(provider.id)}
                 >
                   <Trash2 size={14} />
@@ -127,12 +129,9 @@ export function JevProviderSection({
 
   return (
     <section className={styles.section} aria-labelledby="jev-provider-title">
-      <h3 id="jev-provider-title" className={styles.title}>Jev providers</h3>
+      <h3 id="jev-provider-title" className={styles.title}{t('settings.jevProvidersTitle')}</h3>
       <p className={styles.intro}>
-        Jev answers typed questions for recon hooks; it is not a chat model and never appears in a model picker.
-        Configure multiple named TypeSafe or OpenRouter entries, then explicitly select one per project.
-        There is no automatic selection or failover. Deleting a selected entry clears the affected projects&apos;
-        selection; their Jev hooks use deterministic fallbacks until another entry is selected.
+        {t('settings.jevProvidersIntro')}
       </p>
       {body}
     </section>
