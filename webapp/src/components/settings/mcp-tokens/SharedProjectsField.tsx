@@ -11,6 +11,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './McpTokensTab.module.css'
 
 interface SharedProject {
@@ -46,6 +47,7 @@ function sharedOf(rows: unknown): SharedProject[] {
 }
 
 export default function SharedProjectsField({ idPrefix, include, allowlist, disabled, onChange }: Props) {
+  const { t } = useI18n()
   const [projects, setProjects] = useState<SharedProject[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -59,11 +61,11 @@ export default function SharedProjectsField({ idPrefix, include, allowlist, disa
         const rows = await r.json()
         if (!cancelled) setProjects(sharedOf(rows))
       } catch {
-        if (!cancelled) setError('Could not load the projects shared with you.')
+        if (!cancelled) setError(t('settings.mcpTokens.sharedProjectsLoadFailed'))
       }
     })()
     return () => { cancelled = true }
-  }, [include, projects])
+  }, [include, projects, t])
 
   // An allowlisted id no longer shared stays listed, so unticking it can still narrow the token.
   const listed = projects
@@ -76,7 +78,7 @@ export default function SharedProjectsField({ idPrefix, include, allowlist, disa
 
   return (
     <fieldset className={styles.scopes} disabled={disabled}>
-      <legend className="formLabel">Shared projects</legend>
+      <legend className="formLabel">{t('settings.mcpTokens.sharedProjects')}</legend>
       <label className={`${styles.scopeRow} ${include ? styles.scopeChecked : ''}`}>
         <input
           id={`${idPrefix}SharedInclude`}
@@ -86,30 +88,25 @@ export default function SharedProjectsField({ idPrefix, include, allowlist, disa
           onChange={e => onChange(e.target.checked, e.target.checked ? [...allowlist] : [])}
         />
         <span className={styles.scopeText}>
-          <span className={styles.scopeLabel}>Include projects shared with me</span>
+          <span className={styles.scopeLabel}>{t('settings.mcpTokens.includeSharedProjects')}</span>
           <span className={styles.scopeBlurb}>
-            Off, the token reaches only your own projects. On, it can also read the projects other
-            people shared with you, at the access they gave you: read tools only, never a change,
-            a scan or a question that spends their model key. Turning it on asks for your password.
-            Sandbox commands (kali_exec) run in your own Kali sandbox, which holds every project
-            you may use with the agent, shared ones included, whatever you choose here.
+            {t('settings.mcpTokens.sharedProjectsHint')}
           </span>
         </span>
       </label>
 
       {include && (
-        <div className={styles.scopeList} role="group" aria-label="Limit to these shared projects">
+        <div className={styles.scopeList} role="group" aria-label={t('settings.mcpTokens.limitSharedProjects')}>
           {projects === null && !error && (
-            <span className="formHint"><Loader2 size={12} className={styles.spin} /> Loading the projects shared with you…</span>
+            <span className="formHint"><Loader2 size={12} className={styles.spin} /> {t('settings.mcpTokens.loadingSharedProjects')}</span>
           )}
           {error && <span className="formHint">{error}</span>}
           {projects !== null && listed.length === 0 && (
-            <span className="formHint">No project is shared with you yet. The token will reach the ones shared later.</span>
+            <span className="formHint">{t('settings.mcpTokens.noSharedProjects')}</span>
           )}
           {listed.length > 0 && (
             <span className="formHint">
-              Tick projects to limit the token to them; with none ticked it reaches every project
-              shared with you, now and later.
+              {t('settings.mcpTokens.sharedProjectsLimitHint')}
             </span>
           )}
           {listed.map(p => (
@@ -122,7 +119,7 @@ export default function SharedProjectsField({ idPrefix, include, allowlist, disa
               />
               <span className={styles.scopeText}>
                 <span className={styles.scopeLabel}>{p.name}</span>
-                {p.owner && <span className={styles.scopeBlurb}>Shared by {p.owner}</span>}
+                {p.owner && <span className={styles.scopeBlurb}>{t('settings.mcpTokens.sharedBy').replace('{owner}', p.owner)}</span>}
               </span>
             </label>
           ))}
