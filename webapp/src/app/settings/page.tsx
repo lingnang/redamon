@@ -39,9 +39,6 @@ import { readApiError } from '@/lib/apiError'
 import { markProjectsStale } from '@/lib/projectStale'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { TunnelStatusReadOnly } from '@/components/settings/TunnelStatusReadOnly'
-import {
-  CHISEL_FORWARDS, NGROK_TOKEN_HINT, TUNNEL_ENABLE_HINT,
-} from '@/components/settings/tunnelTexts'
 
 // Each tab's code, and the report dialog, is a chunk loaded when it shows (SET-2): the default tab
 // (LLM Providers) draws without them. LlmProviderForm stays static, JevProviderSection draws it too.
@@ -1583,7 +1580,7 @@ function GlobalSettings() {
           <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
         ) : settingsLoadError ? (
           <div className={styles.emptyState} role="alert">
-            {settingsLoadError}. Saving is off until they load, so nothing stored is overwritten.{' '}
+            {settingsLoadError}. {t('settings.tunnelSaveBlockedUntilLoaded')}{' '}
             <button type="button" className="textButton" onClick={retrySettings}>{t('settings.retry')}</button>
           </div>
         ) : !canManageTunnels ? (
@@ -1601,11 +1598,11 @@ function GlobalSettings() {
                 />
                 <span>{t('settings.enableTunnels')}</span>
               </label>
-              <span className="formHint">{TUNNEL_ENABLE_HINT}</span>
+              <span className="formHint">{t('settings.tunnelEnableHint')}</span>
             </div>
             <SecretField
-              label="ngrok Auth Token"
-              hint={NGROK_TOKEN_HINT}
+              label={t('settings.ngrokAuthTokenLabel')}
+              hint={t('settings.ngrokTokenHint')}
               signupUrl="https://dashboard.ngrok.com/get-started/your-authtoken"
               value={settings.ngrokAuthtoken}
               visible={!!visibleFields.ngrokAuthtoken}
@@ -1622,13 +1619,13 @@ function GlobalSettings() {
                 placeholder={t('settings.chiselServerPlaceholder')}
               />
               <span className="formHint">
-                Your VPS chisel server URL. Run on VPS: <code>chisel server -p 9090 --reverse</code>. {CHISEL_FORWARDS}
+                {t('settings.chiselServerHint')} <code>chisel server -p 9090 --reverse</code>. {t('settings.chiselForwardsHint')}
               </span>
             </div>
             <SecretField
-              label="Chisel Auth"
+              label={t('settings.chiselAuthLabel')}
               inputId={secretFieldId('chiselAuth')}
-              hint="user:pass for chisel server authentication (optional - only if your chisel server requires auth)"
+              hint={t('settings.chiselAuthHint')}
               value={settings.chiselAuth}
               visible={!!visibleFields.chiselAuth}
               onToggle={() => toggleFieldVisibility('chiselAuth')}
