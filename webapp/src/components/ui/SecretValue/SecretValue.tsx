@@ -2,6 +2,7 @@
 
 import { CopyButton } from '../CopyButton'
 import { secretTail } from '@/lib/secrets/secretTail'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './SecretValue.module.css'
 
 interface SecretValueProps {
@@ -19,12 +20,13 @@ interface SecretValueProps {
  * screen shows no more than the four characters.
  */
 export function SecretValue({ value, label, empty = '-' }: SecretValueProps) {
+  const { t } = useI18n()
   const full = typeof value === 'string' ? value : value == null ? '' : String(value)
   if (!full) return <span className={styles.empty}>{empty}</span>
   return (
     <span className={styles.secret} data-secret-length={full.length}>
       {label && <span className={styles.label}>{label}</span>}
-      <code className={styles.tail} title={`${full.length} characters; copy to get the full value`}>
+      <code className={styles.tail} title={t('ui.secretValueLength').replace('{count}', String(full.length))}>
         {secretTail(full)}
       </code>
       <CopyButton text={full} />
