@@ -4,6 +4,9 @@
  * person reads lives here.
  */
 import type { LoopStatusPayload } from '@/lib/websocket-types'
+import type { MessageKey } from '@/i18n/messages'
+
+type Translator = (key: MessageKey) => string
 
 export const LOOP_WIKI_URL = 'https://github.com/samugit83/redamon/wiki/Agent-in-the-Loop'
 export const LOOP_SETTINGS_URL = '/settings?tab=mcp-tokens'
@@ -40,26 +43,26 @@ export function stampLoopStatus(payload: LoopStatusPayload | null | undefined, n
 }
 
 /** "at 14:32" (or "in about 25 min" without an arrival time) for a run with no agent, or null. */
-export function loopEndsAt(status: LoopStatusView): string | null {
+export function loopEndsAt(status: LoopStatusView, t: Translator): string | null {
   const seconds = status.noDriverEndsInSeconds
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return null
   if (typeof status.receivedAtMs === 'number') {
     const clock = new Date(status.receivedAtMs + seconds * 1000)
       .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    return `at ${clock}`
+    return t('assistant.loop.endsAtClock').replace('{time}', clock)
   }
-  return `in about ${Math.max(1, Math.round(seconds / 60))} min`
+  return t('assistant.loop.endsInMinutes').replace('{minutes}', String(Math.max(1, Math.round(seconds / 60))))
 }
 
-const PURPOSE_LABEL: Record<string, string> = {
-  think: 'next action',
-  deep_think: 'deep think',
-  lats_expand: 'exploit-path search',
-  fireteam_member: 'fireteam member',
-  classify: 'request classification',
-  scope_guardrail: 'scope check',
-  cypher: 'graph query',
-  report: 'final report',
+const PURPOSE_KEY: Record<string, MessageKey> = {
+  think: 'assistant.loop.purposeNextAction',
+  deep_think: 'assistant.loop.purposeDeepThink',
+  lats_expand: 'assistant.loop.purposeExploitPathSearch',
+  fireteam_member: 'assistant.loop.purposeFireteamMember',
+  classify: 'assistant.loop.purposeRequestClassification',
+  scope_guardrail: 'assistant.loop.purposeScopeCheck',
+  cypher: 'assistant.loop.purposeGraphQuery',
+  report: 'assistant.loop.purposeFinalReport',
 }
 
 export interface LoopNotice {
@@ -81,19 +84,19 @@ export interface LoopDisplay {
 
 const NONE: LoopDisplay = { statusWord: null, chip: false, unattended: false, notices: [] }
 
-function errorNotice(detail: LoopStatusPayload['detail']): LoopNotice | null {
+function errorNotice(detail: LoopStatusPayload['detail'], t: Translator): LoopNotice | null {
   switch (detail.code) {
     case 'loop_step_declined':
       return {
         tone: 'warning',
         text: detail.reason
-          ? `Your agent declined this step: ${detail.reason}`
-          : 'Your agent declined this step.',
+          ? t('assistant.loop.agentDeclinedReason').replace('{reason}', detail.reason)
+          : t('assistant.loop.agentDeclined'),
       }
     case 'loop_step_not_answered':
-      return { tone: 'error', text: `Your agent did not answer in time, so the run ended. ${LOOP_RESUME_HINT}` }
+      return { tone: 'error', text: t('assistant.loop.agentNoAnswer').replace('{hint}', t('assistant.loop.resumeHint')) }
     case 'loop_no_driver':
-      return { tone: 'error', text: `No agent called RedAmon in time, so the run ended. ${LOOP_RESUME_HINT}` }
+      return { tone: 'error', text: t('assistant.loop.noAgentCalled').replace('{hint}', t('assistant.loop.resumeHint')) }
     default:
       return null
   }
@@ -102,6 +105,7 @@ function errorNotice(detail: LoopStatusPayload['detail']): LoopNotice | null {
 export function loopDisplay(
   status: LoopStatusView | null | undefined,
   opts: { actingAs?: boolean } = {},
+  t: Translator,
 ): LoopDisplay {
   if (!status) return NONE
   // Strictly false: an agent that predates the field sends nothing, and says nothing.
@@ -111,37 +115,38 @@ export function loopDisplay(
   const step = status.step
 
   if (status.state === 'error') {
-    const notice = errorNotice(status.detail ?? {})
+    const notice = errorNotice(status.detail ?? {}, t)
     if (notice) notices.push(notice)
   } else if (status.state === 'finished' || status.state === 'stopped') {
     return { statusWord: null, chip: true, unattended, notices: [] }
   } else if (step?.state === 'claimed') {
-    const purpose = PURPOSE_LABEL[step.purpose] ?? step.purpose
+    const purposeKey = PURPOSE_KEY[step.purpose]
+    const purpose = purposeKey ? t(purposeKey) : step.purpose
     statusWord = step.iteration != null
-      ? `Your agent is answering · ${purpose} · iteration ${step.iteration}`
-      : `Your agent is answering · ${purpose}`
+      ? t('assistant.loop.agentAnsweringIteration').replace('{purpose}', purpose).replace('{iteration}', String(step.iteration))
+      : t('assistant.loop.agentAnswering').replace('{purpose}', purpose)
   } else if (step?.state === 'open') {
-    statusWord = 'Waiting for your agent…'
+    statusWord = t('assistant.loop.waitingForAgent')
     if (status.driver && !status.driver.connected) {
-      const endsAt = loopEndsAt(status)
+      const endsAt = loopEndsAt(status, t)
       if (status.driver.lastSeenSeconds == null) {
-        notices.push({ tone: 'info', text: LOOP_FIRST_USE, links: true })
-        if (endsAt) notices.push({ tone: 'info', text: `Unless an agent connects, this run ends ${endsAt}.` })
+        notices.push({ tone: 'info', text: t('assistant.loop.firstUse'), links: true })
+        if (endsAt) notices.push({ tone: 'info', text: t('assistant.loop.unlessAgentConnects').replace('{endsAt}', endsAt) })
       } else {
         // An agent served this chat and went quiet: an interactive client makes
         // no call while its person talks to it, and the run ends if that lasts.
         notices.push({
           tone: 'warning',
-          text: `Your agent stopped responding. Unless it calls RedAmon again, this run ends ${endsAt ?? 'soon'}.`,
+          text: t('assistant.loop.agentStoppedResponding').replace('{endsAt}', endsAt ?? t('assistant.loop.endsInMinutes').replace('{minutes}', '1')),
         })
       }
     }
   } else if (status.state === 'running_tool' && status.detail?.tool) {
-    statusWord = `RedAmon is running ${status.detail.tool}`
+    statusWord = t('assistant.loop.redamonRunningTool').replace('{tool}', status.detail.tool)
   }
 
   if (opts.actingAs && status.state !== 'error') {
-    notices.push({ tone: 'info', text: LOOP_ACT_AS })
+    notices.push({ tone: 'info', text: t('assistant.loop.actingAs') })
   }
   return { statusWord, chip: true, unattended, notices }
 }
