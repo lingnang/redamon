@@ -46,7 +46,7 @@ export default function RootLayout({
   // AGENT_WS_PUBLIC_URL (or bakes NEXT_PUBLIC_AGENT_WS_URL) and stays same-origin.
   const wsHint = resolveWsHint(process.env)
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
         {wsHint && (
           <script
