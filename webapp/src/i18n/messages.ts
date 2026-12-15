@@ -1912,6 +1912,7 @@
     'settings.mcpTokens.clientPackSupportBody': "Claude Code, Claude Desktop and Codex (from .agents/skills/) load a SKILL.md. Cursor, Windsurf, Cline, Goose, Gemini CLI and clients built on an agent SDK do not. Those clients receive a short version of the same guidance automatically when they connect, so nothing is missing; the download is a document for you to paste or adapt.",
     'settings.mcpTokens.reExportTitle': "Re-export after changes.",
     'settings.mcpTokens.reExportBody': "A downloaded pack is a snapshot. Export again after editing the token, changing its profile, or upgrading RedAmon.",
+    'settings.mcpTokens.loopTokenWarning': 'A token that drives Agent in the Loop must not also hold {scopes}: the loop tools will refuse it. Mint a separate token.',
     'settings.mcpTokens.loadFailed': "Could not load tokens",
     'settings.mcpTokens.saveFailed': "Could not save the token",
     'settings.mcpTokens.createFailed': "Could not create the token",
@@ -5276,6 +5277,8 @@
   },
 
   'zh-CN': {
+    'settings.mcpTokens.loopTokenWarning': '驱动“人在回路中的 Agent”的令牌不能同时持有以下权限：{scopes}，否则循环工具会拒绝该令牌。请单独创建一个令牌。',
+
     'settings.mcpTokens.warningNoRead': "没有 `recon:read` 时，Agent 无法列出项目，也就无法发现可供其他工具使用的项目 ID。该令牌实际上无法发挥作用。",
     'settings.mcpTokens.warningOverwriteWithoutScan': "没有 `recon:scan` 时，`recon:overwrite` 不起作用；它只允许以覆盖模式启动扫描。",
     'settings.mcpTokens.warningWriteWithoutRead': "拥有 `triage:write` 但没有 `triage:read` 时，Agent 可以记录结论，却无法先检查已隐藏的发现。",
