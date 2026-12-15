@@ -74,12 +74,12 @@ function personLabel(p: Person | null | undefined): string {
   return p ? p.name || p.email : '-'
 }
 
-function duration(job: Job): string {
+function duration(job: Job, hourUnit: string, minuteUnit: string): string {
   if (!job.startedAt || !job.finishedAt) return '-'
   const ms = new Date(job.finishedAt).getTime() - new Date(job.startedAt).getTime()
   if (!Number.isFinite(ms) || ms < 0) return '-'
   const mins = Math.floor(ms / 60000)
-  return mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins}m`
+  return mins >= 60 ? `${Math.floor(mins / 60)}${hourUnit} ${mins % 60}${minuteUnit}` : `${mins}${minuteUnit}`
 }
 
 // Both pauses wait for a confirmation, which makes the confirmer the schedule's actor (step 5.5): the
@@ -312,7 +312,7 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
             <select className={styles.input} value={mode} onChange={e => setMode(e.target.value as Schedule['mode'])}>
               <option value="once">{t('scans.once')}</option>
               <option value="interval">{t('scans.everyNMinutes')}</option>
-              <option value="cron">Cron</option>
+              <option value="cron">{t('scans.cronExpression')}</option>
             </select>
           </label>
           {mode === 'once' && (
@@ -500,7 +500,7 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
                 <td className={styles.muted}>{j.version ? `v${j.version.seq}` : '-'}</td>
                 <td className={styles.muted}>{fmt(j.startedAt ?? j.createdAt)}</td>
                 <td className={styles.muted} title={j.startedBy?.email}>{personLabel(j.startedBy)}</td>
-                <td className={styles.muted}>{duration(j)}</td>
+                <td className={styles.muted}>{duration(j, t('scans.hoursShort'), t('scans.minutesShort'))}</td>
                 <td className={styles.num}>{j.nodeCount ?? '-'}</td>
                 <td className={styles.muted}>{j.ramReason ?? '-'}</td>
               </tr>
