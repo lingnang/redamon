@@ -99,6 +99,7 @@ function ProjectInsights({ projectId, project, projects, state, set, base }: {
   set: (p: StatePatch, o?: { replace?: boolean }) => void
   base: string
 }) {
+  const { t } = useI18n()
   const c = useChartColors()
   const refresh = useRefreshInsights()
   const summary = useSummary(projectId)
@@ -149,7 +150,7 @@ function ProjectInsights({ projectId, project, projects, state, set, base }: {
             onProject={id => set({ project: id, view: 'overview', ...drillPatch({}) })} />
           {summary.isError && !s && (
             <div className={cx('callout')} role="alert" style={{ margin: '12px 0 0' }}>
-              <b>Insights could not read this project.</b> {errorMessage(summary.error, 'The summary failed.')}
+              <b>{t('insights.readFailed')}</b> {errorMessage(summary.error, t('insights.summaryFailed'))}
             </div>
           )}
           {s ? (
@@ -158,7 +159,7 @@ function ProjectInsights({ projectId, project, projects, state, set, base }: {
               <DispositionCards s={s} onOpen={d => findings({ disp: d })} />
               <ScopeNote s={s} />
             </>
-          ) : summary.isLoading && <div className={cx('loading')}>Reading the project…</div>}
+          ) : summary.isLoading && <div className={cx('loading')}>{t('insights.readingProject')}</div>}
           {/* The tabs never wait for the summary (the slowest read): CVEs and Chains read on their own,
               the other panels hold their place until it answers. */}
           <InsightsTabs view={state.view} total={s?.total ?? null} onSelect={v => go(v)} />
@@ -168,7 +169,7 @@ function ProjectInsights({ projectId, project, projects, state, set, base }: {
               <ChainsTab projectId={projectId} raw={s?.access.raw} c={c} onOpenFinding={id => set({ finding: id })} />
             )}
             {!s && SUMMARY_VIEWS.has(state.view) && summary.isLoading && (
-              <Card><div className={cx('loading')} aria-busy="true">Loading this view…</div></Card>
+              <Card><div className={cx('loading')} aria-busy="true">{t('insights.loadingView')}</div></Card>
             )}
             {s && state.view === 'overview' && (
               <Overview projectId={projectId} s={s} rows={rows} boardState={boardState} c={c} proofKinds={proofKinds}
