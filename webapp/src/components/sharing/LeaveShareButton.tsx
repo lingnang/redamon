@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { useAlertModal, useToast } from '@/components/ui'
 import { errorMessage, fetchOk } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface LeaveShareButtonProps {
   project: { id: string; name: string }
@@ -22,24 +23,25 @@ interface LeaveShareButtonProps {
 export function LeaveShareButton({ project, onLeft, announce = true, className = 'iconButton' }: LeaveShareButtonProps) {
   const { dangerConfirm, alertError } = useAlertModal()
   const toast = useToast()
+  const { t } = useI18n()
   const [pending, setPending] = useState(false)
 
   const leave = async () => {
     if (pending) return
     const ok = await dangerConfirm(
       `You lose access to "${project.name}" now. Only its owner can share it with you again.`,
-      'Leave project',
-      { confirmLabel: 'Leave' },
+      t('sharing.leaveProject'),
+      { confirmLabel: t('sharing.leaveConfirm') },
     )
     if (!ok) return
     setPending(true)
     try {
       await fetchOk(`/api/projects/${encodeURIComponent(project.id)}/leave`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
-      }, 'Could not leave the project')
+      }, t('sharing.leaveFailed'))
     } catch (err) {
       setPending(false)
-      await alertError(errorMessage(err, 'Could not leave the project'))
+      await alertError(errorMessage(err, t('sharing.leaveFailed')))
       return
     }
     setPending(false)
@@ -51,8 +53,8 @@ export function LeaveShareButton({ project, onLeft, announce = true, className =
     <button
       type="button"
       className={className}
-      title="Leave this project"
-      aria-label={`Leave ${project.name}`}
+      title={t('sharing.leaveTitle')}
+      aria-label={t('sharing.leaveProject') + ' ' + project.name}
       disabled={pending}
       onClick={(e) => {
         e.stopPropagation()
