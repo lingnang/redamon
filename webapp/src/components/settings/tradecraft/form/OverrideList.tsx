@@ -6,6 +6,7 @@ import { OverrideField } from './OverrideField'
 import { FormSection } from './FormSection'
 import { SECTION_KEYS, defsOf, overrideStatus } from './sections'
 import css from './form.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** What every section of the resource form reads and writes. */
 export interface FormContext {
@@ -44,9 +45,13 @@ export function SettingsOnlySection({ ctx, title, section, hide = [], hints, chi
   hints?: Record<string, ReactNode>
   children?: ReactNode
 }) {
+  const { t } = useI18n()
   const defs = defsOf(section).filter(d => !hide.includes(d.key))
+  const rawStatus = overrideStatus(defs.map(d => d.key), ctx.overrides)
+  const status = rawStatus === 'Inherit' ? t('settings.inherit') : rawStatus === '1 override' ? t('settings.overrideCountOne') : t('settings.overrideCountMany').replace('{count}', String(defs.filter(d => Object.hasOwn(ctx.overrides, d.key)).length))
+  const translatedTitle = t(`settings.tradecraft.resourceSection.${section}` as Parameters<typeof t>[0]) || title
   return (
-    <FormSection title={title} status={overrideStatus(defs.map(d => d.key), ctx.overrides)}>
+    <FormSection title={translatedTitle} status={status}>
       {children}
       <OverrideList ctx={ctx} defs={defs} hints={hints} />
     </FormSection>
