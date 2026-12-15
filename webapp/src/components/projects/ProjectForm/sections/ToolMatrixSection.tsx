@@ -13,6 +13,7 @@ import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
 import { invalidateUserSettings, readUserSettings } from '@/hooks/useUserSettings'
 import { serversOf, useMcpServers } from '@/hooks/useMcpServers'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const ALL_PHASES = ['informational', 'exploitation', 'post_exploitation'] as const
 
@@ -101,12 +102,13 @@ const TOOL_KEY_INFO: Record<string, { field: string; label: string; hint: string
 }
 
 function ToolPhaseHeader() {
+  const { t } = useI18n()
   return (
     <div className={styles.toolPhaseHeader}>
-      <span className={styles.toolPhaseHeaderLabel}>Tool</span>
-      <span className={styles.toolPhaseHeaderLabel}>Informational</span>
-      <span className={styles.toolPhaseHeaderLabel}>Exploitation</span>
-      <span className={styles.toolPhaseHeaderLabel}>Post-Exploitation</span>
+      <span className={styles.toolPhaseHeaderLabel}>{t('projects.tool')}</span>
+      <span className={styles.toolPhaseHeaderLabel}>{t('projects.informational')}</span>
+      <span className={styles.toolPhaseHeaderLabel}>{t('projects.exploitation')}</span>
+      <span className={styles.toolPhaseHeaderLabel}>{t('projects.postExploitation')}</span>
     </div>
   )
 }
@@ -117,6 +119,7 @@ interface ToolMatrixSectionProps {
 }
 
 export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const { userId } = useProject()
   // A collaborator's form (step 5.7): the agent runs with the project OWNER's keys, tradecraft and
@@ -238,10 +241,10 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
         await invalidateUserSettings(queryClient, userId)
         fetchKeyStatus()
       } else {
-        setKeyError((await readApiError(resp, 'The key was not saved')).message)
+        setKeyError((await readApiError(resp, t('projects.toolKeySaveFailed'))).message)
       }
     } catch (err) {
-      setKeyError(failureText('The key was not saved', err))
+      setKeyError(failureText(t('projects.toolKeySaveFailed'), err))
     } finally {
       setKeySaving(false)
     }
@@ -254,7 +257,7 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Grid3X3 size={16} />
-          Tool Phase Restrictions
+          {t('projects.toolPhaseRestrictions')}
           <WikiInfoButton target="ToolMatrix" />
         </h2>
         <ChevronDown
@@ -266,11 +269,11 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Controls which tools the agent can use in each phase. Check the phases where each tool should be available.
+            {t('projects.toolPhaseDescription')}
           </p>
           {keyStatusError && (
             <p className={styles.sectionDescription} role="alert">
-              <AlertTriangle size={12} /> {keyStatusError}, so a tool may be shown without its missing-key warning.
+              <AlertTriangle size={12} /> {keyStatusError}，{t('projects.toolKeyStatusWarning')}
             </p>
           )}
           <div className={styles.toolPhaseGrid}>
@@ -331,25 +334,25 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
                     {tool.label}
                     {TOOL_ROW_NOTES[tool.id] && (
                       <span className={styles.sectionDescription} data-testid={`tool-row-note-${tool.id}`} style={{ display: 'block', margin: 0, fontSize: 'var(--text-xs)' }}>
-                        {TOOL_ROW_NOTES[tool.id]}
+                        {t(`projects.toolRowNote.${tool.id}` as never)}
                       </span>
                     )}
                     {needsKey && keyInfo && ownerForm && (
                       <span className={styles.apiKeyMissing} data-testid={`owner-key-missing-${tool.id}`}>
                         <AlertTriangle size={12} />
-                        {tool.id === 'tradecraft_lookup' ? "The owner has no enabled tradecraft resource" : `The owner has no ${keyInfo.label} key`}
+                        {tool.id === 'tradecraft_lookup' ? t('projects.ownerNoTradecraftResource') : t('projects.ownerMissingApiKey').replace('{provider}', keyInfo.label)}
                       </span>
                     )}
                     {needsKey && keyInfo && !ownerForm && (
                       <span
                         className={styles.apiKeyMissing}
-                        title={`Set ${keyInfo.label} API key`}
+                        title={t('projects.setProviderApiKey').replace('{provider}', keyInfo.label)}
                         onClick={(e) => { e.stopPropagation(); openKeyModal(tool.id) }}
                         role="button"
                         tabIndex={0}
                       >
                         <AlertTriangle size={12} />
-                        No {keyInfo.label} key - Add
+                        {t('projects.noProviderApiKey').replace('{provider}', keyInfo.label)}
                       </span>
                     )}
                   </span>
@@ -370,34 +373,34 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
           <div className={styles.subSection}>
             <h3 className={styles.subSectionTitle}>
               <Server size={14} />
-              MCP Tool Plugins
+              {t('projects.mcpToolPlugins')}
             </h3>
             {ownerForm ? (
               <p className={styles.sectionDescription}>
-                The project owner&apos;s MCP Tool Plugins. Only the owner adds or edits them, in their Global Settings.
-                {mcpRefusal && <> Their phases here need Manage.</>}
+                The project owner&apos;s {t('projects.mcpToolPlugins')}. Only the owner adds or edits them, in their Global Settings.
+                {mcpRefusal && <> {t('projects.mcpPhasesNeedManage')}</>}
               </p>
             ) : (
               <p className={styles.sectionDescription}>
-                User-installed MCP Tool Plugins - add or edit in{' '}
+                User-installed {t('projects.mcpToolPlugins')} - add or edit in{' '}
                 <a href="/settings?tab=mcp">
-                  Global Settings → MCP Tool Plugins
+                  Global Settings → {t('projects.mcpToolPlugins')}
                 </a>.
               </p>
             )}
 
             {ownerForm && owner.status === 'loading' ? (
               <p className={styles.itemEmpty}>
-                <Loader2 size={12} className={styles.spinner} /> Loading the project owner&apos;s MCP Tool Plugins…
+                <Loader2 size={12} className={styles.spinner} /> Loading the project owner&apos;s {t('projects.mcpToolPlugins')}…
               </p>
             ) : ownerForm && owner.status === 'error' ? (
               <p className={styles.itemEmpty} role="alert">
                 {owner.error}{' '}
-                <button type="button" className="secondaryButton" onClick={owner.retry}>Retry</button>
+                <button type="button" className="secondaryButton" onClick={owner.retry}>{t('projects.retry')}</button>
               </p>
             ) : userMcpServers.length === 0 ? (
               <p className={styles.itemEmpty}>
-                {ownerForm ? 'The project owner has no MCP Tool Plugins.' : 'No MCP Tool Plugins configured for this user yet.'}
+                {ownerForm ? 'The project owner has no {t('projects.mcpToolPlugins')}.' : 'No {t('projects.mcpToolPlugins')} configured for this user yet.'}
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -406,7 +409,7 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
                     <summary className={styles.disclosureSummary}>
                       {srv.name || srv.id}
                       {srv.description && <span className={styles.disclosureMeta}>- {srv.description}</span>}
-                      {!srv.enabled && <span className={styles.disclosureMeta}>(disabled)</span>}
+                      {!srv.enabled && <span className={styles.disclosureMeta}>({t('projects.disabled')})</span>}
                     </summary>
                     <div className={styles.toolPhaseGrid}>
                       <ToolPhaseHeader />
@@ -461,11 +464,11 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
       <Modal
         isOpen={!!keyModal}
         onClose={closeKeyModal}
-        title={modalInfo ? `${modalInfo.label} API Key` : ''}
+        title={modalInfo ? t('projects.providerApiKeyTitle').replace('{provider}', modalInfo.label) : ''}
         size="small"
         footer={
           <>
-            <button className="secondaryButton" onClick={closeKeyModal}>Cancel</button>
+            <button className="secondaryButton" onClick={closeKeyModal}>{t('projects.cancel')}</button>
             <button
               className="primaryButton"
               disabled={!keyValue.trim() || keySaving}
@@ -479,14 +482,14 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
       >
         {modalInfo && (
           <div className="formGroup">
-            <label className="formLabel">{modalInfo.label} API Key</label>
+            <label className="formLabel">{t('projects.providerApiKeyTitle').replace('{provider}', modalInfo.label)}</label>
             <div className={styles.apiKeyInputWrapper}>
               <input
                 className="textInput"
                 type={keyVisible ? 'text' : 'password'}
                 value={keyValue}
                 onChange={e => setKeyValue(e.target.value)}
-                placeholder={`Enter ${modalInfo.label.toLowerCase()} API key`}
+                placeholder={t('projects.enterProviderApiKey').replace('{provider}', modalInfo.label)}
                 autoFocus
               />
               <button
@@ -501,7 +504,7 @@ export function ToolMatrixSection({ data, updateField }: ToolMatrixSectionProps)
               {modalInfo.hint}
               {' - '}
               <a href={modalInfo.url} target="_blank" rel="noopener noreferrer">
-                Get API key
+                {t('projects.getApiKey')}
               </a>
             </span>
             {keyError && <span className="formHint" role="alert" style={{ color: 'var(--status-error-text)' }}>{keyError}</span>}
