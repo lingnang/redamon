@@ -152,7 +152,7 @@ export function ChainsTab({ projectId, raw, c, onOpenFinding }: { projectId: str
           table={{ cols: [t('insights.findingType'), t('insights.kind'), t('insights.findings')], rows: v.findingTypes.map(row => [row.type.replace(/_/g, ' '), row.proof ? t('insights.proof') : t('insights.observation'), row.count]) }}
           foot={t('insights.agentProofOnlyOnConfirmation')}>
           {v.findingTypes.length ? <HBars c={c} data={v.findingTypes.map(t => ({ ...t, label: t.type.replace(/_/g, ' ') }))} cat="label" val="count"
-            colorOf={t => kindColor(String(t.type))} catWidth={170} name=t('insights.findings') />
+            colorOf={t => kindColor(String(t.type))} catWidth={170} name={t('insights.findings')} />
             : <div className={cx('empty')}>{t('insights.agentNoFinding')}</div>}
         </ChartCard>
         <Card className={cx('span-6')} icon={Lightbulb} title={t('insights.failureLessons')} flush
