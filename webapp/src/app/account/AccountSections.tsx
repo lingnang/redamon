@@ -400,7 +400,7 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
         <>
           <div className={styles.error} role="alert">{state.message}</div>
           <div className={styles.actions}>
-            <button type="button" className="secondaryButton" onClick={() => void load()}>Retry</button>
+            <button type="button" className="secondaryButton" onClick={() => void load()}>{t('account.retry')}</button>
           </div>
         </>
       ))}
