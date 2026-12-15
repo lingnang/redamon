@@ -26,6 +26,7 @@
  */
 import { ShieldAlert, Terminal } from 'lucide-react'
 import { ExternalLink } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { McpScope } from '@/lib/mcpAuth'
 import { MCP_SCOPE_COPY as SCOPE_COPY, SCOPE_GROUPS, type ScopeAccess } from '@/lib/mcp/scopeCopy'
 import { PROFILES, type ProfileId } from '@/lib/mcp/profiles'
@@ -62,10 +63,11 @@ interface Props {
 }
 
 /** An empty list: no permission maps the scope, so nobody can grant it. */
-const needsText = (missing: readonly string[]) =>
-  missing.length > 0 ? missing.join(' and ') : 'a permission no account holds'
-
 export default function ScopeChecklist({ selected, onToggle, disabled = false, profile, loopOff = false, limits }: Props) {
+  const { t } = useI18n()
+  const scopeText = (scope: McpScope, part: 'label' | 'blurb' | 'detail') => t(`settings.mcpTokens.scope.${scope.replace(':', '_')}.${part}` as any)
+  const profileLabel = (id: ProfileId) => t(`settings.mcpTokens.profile.${id}.label` as any)
+  const needsText = (missing: readonly string[]) => missing.length > 0 ? missing.join(' and ') : t('settings.mcpTokens.noAccountPermission')
   const meta = profile ? PROFILES[profile] : null
   const recommended = new Set(meta?.recommendedScopes ?? [])
   const optIn = new Set(meta?.optInScopes ?? [])
@@ -74,13 +76,13 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
     const checked = selected.includes(scope)
     if (!meta) return { checked, tag: null as string | null }
     if (recommended.has(scope)) {
-      return { checked, tag: checked ? 'from profile' : 'removed' }
+      return { checked, tag: checked ? t('settings.mcpTokens.tagFromProfile') : t('settings.mcpTokens.tagRemoved') }
     }
     if (optIn.has(scope)) {
       // Recommended for the job, deliberately not ticked for you.
-      return { checked, tag: checked ? 'added' : 'recommended, tick it yourself' }
+      return { checked, tag: checked ? t('settings.mcpTokens.tagAdded') : t('settings.mcpTokens.tagRecommended') }
     }
-    return { checked, tag: checked ? 'added' : null }
+    return { checked, tag: checked ? t('settings.mcpTokens.tagAdded') : null }
   }
   const offered = (scope: McpScope) => !(loopOff && scope === LOOP_SCOPE && !selected.includes(scope))
   const loopWarning = loopTokenWarning(selected)
@@ -107,30 +109,30 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
         />
         <span className={styles.scopeText}>
           <span className={styles.scopeTitleRow}>
-            <strong className={styles.scopeLabel}>{copy.label}</strong>
+            <strong className={styles.scopeLabel}>{scopeText(scope, 'label')}</strong>
             <span
               className={[
                 styles.scopeAccess,
                 copy.access === 'read' ? styles.scopeAccessRead : styles.scopeAccessWrite,
               ].join(' ')}
             >
-              {ACCESS_TEXT[copy.access]}
+              {t(`settings.mcpTokens.access.${copy.access.replace('-', '')}` as any)}
             </span>
             <code className={styles.scopeCode}>{scope}</code>
             {tag && <span className={styles.scopeTag}>{tag}</span>}
             {loopOff && scope === LOOP_SCOPE && (
-              <span className={styles.scopeTag}>(off on this deployment)</span>
+              <span className={styles.scopeTag}>{t('settings.mcpTokens.loopOff')}</span>
             )}
-            {missing !== undefined && <span className={styles.scopeTag}>limited by your permissions</span>}
+            {missing !== undefined && <span className={styles.scopeTag}>{t('settings.mcpTokens.limitedByPermissions')}</span>}
           </span>
           {missing !== undefined && (
             <span className={styles.scopeLimit}>
               {checked
-                ? `This token cannot use it: it needs ${needsText(missing)}, which your permissions do not include. You can remove it.`
-                : `Needs ${needsText(missing)}, which your permissions do not include.`}
+                ? t('settings.mcpTokens.scopeLimitChecked').replace('{permissions}', needsText(missing))
+                : t('settings.mcpTokens.scopeLimitUnchecked').replace('{permissions}', needsText(missing))}
             </span>
           )}
-          <span className={styles.scopeBlurb}>{tone === 'exec' ? copy.detail ?? copy.blurb : copy.blurb}</span>
+          <span className={styles.scopeBlurb}>{tone === 'exec' ? scopeText(scope, 'detail') : scopeText(scope, 'blurb')}</span>
           {tone === 'exec' && copy.learnMore && (
             <span className={styles.scopeLinks}>
               {copy.learnMore.map(link => (
@@ -147,13 +149,12 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
 
   return (
     <fieldset className={styles.scopes} disabled={disabled}>
-      <legend className="formLabel">Permissions</legend>
+      <legend className="formLabel">{t('settings.mcpTokens.permissions')}</legend>
       {limits && (
         <p className={styles.scopeFootnote}>
           <ShieldAlert size={13} />
           <span>
-            Limited by your permissions: a token only ever uses what your own RedAmon permissions
-            allow, checked on every call. A permission you do not hold cannot be ticked.
+            {t('settings.mcpTokens.permissionsLimitNote')}
           </span>
         </p>
       )}
@@ -161,8 +162,8 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
       {SCOPE_GROUPS.filter(g => g.tone !== 'exec' && g.scopes.some(offered)).map(group => (
         <div key={group.id} className={styles.scopeGroup}>
           <div className={styles.scopeGroupHeader}>
-            <span className={styles.scopeGroupLabel}>{group.label}</span>
-            <span className={styles.scopeGroupHint}>{group.hint}</span>
+            <span className={styles.scopeGroupLabel}>{t(`settings.mcpTokens.group.${group.id}.label` as any)}</span>
+            <span className={styles.scopeGroupHint}>{t(`settings.mcpTokens.group.${group.id}.hint` as any)}</span>
           </div>
           <div className={styles.scopeList}>
             {group.scopes.filter(offered).map(s => renderRow(s, group.tone))}
@@ -193,15 +194,14 @@ export default function ScopeChecklist({ selected, onToggle, disabled = false, p
         <p className={styles.scopeFootnote}>
           <ShieldAlert size={13} />
           <span>
-            <strong>{meta.label}</strong> also suggests{' '}
+            <strong>{profileLabel(profile!)}</strong> {t('settings.mcpTokens.profileSuggests')}{' '}
             {meta.optInScopes.map((s, i) => (
               <span key={s}>
                 {i > 0 && ' and '}
                 <code className={styles.scopeCode}>{s}</code>
               </span>
             ))}
-            , but a profile never ticks those for you. They are deliberate choices, not side effects
-            of picking a job.
+            {t('settings.mcpTokens.profileOptInNote')}
           </span>
         </p>
       )}
