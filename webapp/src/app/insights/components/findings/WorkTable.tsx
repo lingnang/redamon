@@ -29,7 +29,7 @@ export function WorkRowView({ r, onOpen, proofKind, showDisp = true }: {
       {showDisp && (
         <td style={{ whiteSpace: 'nowrap' }}>
           <DispChip d={r.disposition} />
-          <span className={cx('sub')}>{dispositionLine(r, proofKind)}</span>
+          <span className={cx('sub')}>{dispositionLine(r, proofKind, t)}</span>
         </td>
       )}
       <td><LabelTag label={f.label} /><span className={cx('sub')}>{f.source === 'agent' ? t('insights.foundByAgent') : sourceLabel(f.source)}</span></td>
