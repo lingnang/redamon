@@ -12,7 +12,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { markProjectsStale } from '@/lib/projectStale'
-import { presetRemoved, presetsChanged, PRESETS_READ_FAILED, useUserPresets } from '@/hooks/useUserPresets'
+import { presetRemoved, presetsChanged, useUserPresets } from '@/hooks/useUserPresets'
 import { RECON_PRESETS, type ReconPreset } from '@/lib/recon-presets'
 import { IP_PRESETS_RELYING_ON_HOSTNAMES, matchesTargetFilter, type TargetFilter } from '@/lib/recon-presets/targeting'
 import { ipHostnameModeOf } from '@/lib/scopeGroups'
@@ -451,7 +451,7 @@ export function ReconPresetModal({
                 {filterPresetsByName(userPresets, nameFilter).map((preset) => (
                   <div key={preset.id} className={styles.userCard}>
                     <h3 className={styles.userCardName}>{preset.name}</h3>
-                    {mcpEditedLabel(preset) && (
+                    {mcpEditedLabel(preset, t) && (
                       <span className={provenanceStyles.mcpBadge}>{mcpEditedLabel(preset)}</span>
                     )}
                     {preset.description && (
