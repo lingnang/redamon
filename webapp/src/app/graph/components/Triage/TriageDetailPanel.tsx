@@ -324,7 +324,7 @@ export function TriageDetailPanel({
               onDecide={decide}
               refusal={verdictRefusal}
               projectId={projectId}
-              standing={sameAsTarget(view, detail.data.duplicate_of, chosen)}
+              standing={sameAsTarget(view, detail.data.duplicate_of, chosen, t('triage.table.finding'))}
               demonstrated={agentEvidence?.proven === true ||
                 (view as { agent_proven?: unknown }).agent_proven === true}
               sameAs={agentEvidence ? {
@@ -471,8 +471,7 @@ function RulesSection({ row, detector }: { row: TriageFinding; detector: Finding
       )}
       {baseTier && (
         <p className={styles.muted}>
-          Rules score{typeof row.triage_math_score === 'number'
-            ? ` ${row.triage_math_score.toFixed(1)}` : ''} · {tierLabel(baseTier, t)}
+          {t('triage.detail.rulesScoreTier').replace('{score}', typeof row.triage_math_score === 'number' ? row.triage_math_score.toFixed(1) : '-').replace('{tier}', tierLabel(baseTier, t))}
           {row.triage_base_tier_rule ? ` (${row.triage_base_tier_rule})` : ''}
         </p>
       )}
@@ -584,15 +583,15 @@ interface SameAsTarget extends DetailTarget {
  * person just picked comes next; else the row's own id.
  */
 function sameAsTarget(row: TriageFinding, read: DuplicateOfDetail | undefined,
-                      chosen: DuplicateTarget | null): SameAsTarget | null {
+                      chosen: DuplicateTarget | null, fallbackLabel: string): SameAsTarget | null {
   const id = row.triage_duplicate_of
   if (!personDuplicate(row) || !id) return null
   if (read && read.id === id) {
-    return { id, label: read.label || row.triage_duplicate_of_label || 'Vulnerability',
+    return { id, label: read.label || row.triage_duplicate_of_label || fallbackLabel,
              name: read.name, muted: read.muted, gone: read.gone }
   }
   if (chosen && chosen.id === id) return { ...chosen, muted: false, gone: false }
-  return { id, label: row.triage_duplicate_of_label || 'Vulnerability', name: '', muted: false, gone: false }
+  return { id, label: row.triage_duplicate_of_label || fallbackLabel, name: '', muted: false, gone: false }
 }
 
 /** A finding by name: opened in the panel when it can be, else a link to the board. */
@@ -843,7 +842,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
             type="button" className={styles.button}
             onClick={() => { setLoad({ kind: 'loading' }); setAttempt(n => n + 1) }}
           >
-            Retry
+            {t('triage.detail.retry')}
           </button>
         </div>
       )}
