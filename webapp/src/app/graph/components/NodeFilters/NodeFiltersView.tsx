@@ -392,7 +392,7 @@ export function NodeFiltersView({
           <div className={styles.headerRow}>
             {preview.state === 'unavailable' && (
               <span className={styles.changedNote}>
-                {t('graph.nodeFilters.previewUnavailable').replace('{message}', preview.message)}{' '}
+                {t('graph.nodeFilters.previewUnavailable').replace('{message}', preview.message ?? '')}{' '}
                 <button type="button" className={styles.linkButton} onClick={preview.retry}>{t('graph.nodeFilters.retry')}</button>
               </span>
             )}
