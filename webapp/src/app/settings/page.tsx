@@ -40,7 +40,7 @@ import { markProjectsStale } from '@/lib/projectStale'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { TunnelStatusReadOnly } from '@/components/settings/TunnelStatusReadOnly'
 import {
-  CHISEL_FORWARDS, NGROK_TOKEN_HINT, TUNNEL_ENABLE_HINT, TUNNEL_SECTION_HINT_MANAGE, TUNNEL_SECTION_HINT_READ,
+  CHISEL_FORWARDS, NGROK_TOKEN_HINT, TUNNEL_ENABLE_HINT,
 } from '@/components/settings/tunnelTexts'
 
 // Each tab's code, and the report dialog, is a chunk loaded when it shows (SET-2): the default tab
