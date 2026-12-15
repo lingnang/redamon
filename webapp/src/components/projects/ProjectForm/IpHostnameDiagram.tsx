@@ -15,10 +15,29 @@
  * reader reads in full.
  */
 import { NODE_COLORS } from '@/app/graph/config/colors'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { type IpHostnameMode, ipHostnameModeInfo } from './ipHostnameModes'
 import styles from './IpHostnameDiagram.module.css'
 
-const DISCOVER_SOURCES = ['Reverse DNS', 'TLS certificates', 'Passive DNS', 'Redirects']
+const DISCOVER_SOURCE_KEYS: MessageKey[] = [
+  'projects.ipHostname.diagram.source.reverseDns',
+  'projects.ipHostname.diagram.source.tlsCertificates',
+  'projects.ipHostname.diagram.source.passiveDns',
+  'projects.ipHostname.diagram.source.redirects',
+]
+
+const MODE_SUFFIX: Record<IpHostnameMode, string> = {
+  ip_only: 'ipOnly', record_only: 'recordOnly', record_filter: 'recordFilter', scan_all: 'scanAll',
+}
+
+const NODE_LABEL_KEYS: Readonly<Record<string, MessageKey>> = {
+  cert: 'projects.ipHostname.diagram.node.certificate',
+  ip: 'projects.ipHostname.diagram.node.ip',
+  ext: 'projects.ipHostname.diagram.node.externalDomain',
+  sub: 'projects.ipHostname.diagram.node.subdomain',
+  dom: 'projects.ipHostname.diagram.node.domain',
+}
 
 function Arrow() {
   return (
@@ -57,7 +76,7 @@ const GRAPH: Record<'ip' | 'recorded' | 'scanned', { nodes: string[]; edges: Gra
   },
 }
 
-function GraphStrip({ kind }: { kind: 'ip' | 'recorded' | 'scanned' }) {
+function GraphStrip({ kind, t }: { kind: 'ip' | 'recorded' | 'scanned'; t: (key: MessageKey) => string }) {
   const { nodes, edges } = GRAPH[kind]
   return (
     <svg className={styles.graphSvg} viewBox="0 0 420 100" aria-hidden="true" focusable="false">
@@ -83,7 +102,7 @@ function GraphStrip({ kind }: { kind: 'ip' | 'recorded' | 'scanned' }) {
         return (
           <g key={id} data-node={n.type}>
             <circle cx={n.x} cy={n.y} r={9} style={{ fill: NODE_COLORS[n.type] }} className={styles.node} />
-            <text className={styles.nodeLabel} x={n.x} y={n.y + 22} textAnchor="middle">{n.label}</text>
+            <text className={styles.nodeLabel} x={n.x} y={n.y + 22} textAnchor="middle">{t(NODE_LABEL_KEYS[n.id])}</text>
           </g>
         )
       })}
@@ -92,24 +111,28 @@ function GraphStrip({ kind }: { kind: 'ip' | 'recorded' | 'scanned' }) {
 }
 
 export function IpHostnameDiagram({ mode }: { mode: IpHostnameMode }) {
+  const { t } = useI18n()
   const info = ipHostnameModeInfo(mode)
   const d = info.diagram
+  const suffix = MODE_SUFFIX[info.mode]
+  const diagramText = (field: 'ariaLabel' | 'decide' | 'scanNames' | 'graphCaption' | 'traffic') =>
+    t(`projects.ipHostname.diagram.${suffix}.${field}` as MessageKey)
   const off = d.discover === 'off'
   return (
-    <figure className={styles.diagram} role="img" aria-label={d.ariaLabel} data-mode={info.mode}>
+    <figure className={styles.diagram} role="img" aria-label={diagramText("ariaLabel")} data-mode={info.mode}>
       <div className={styles.lanes}>
         <div
           className={`${styles.lane} ${off ? styles.laneOff : ''}`}
           data-element="discover"
           data-state={d.discover}
         >
-          <span className={styles.laneTitle}>Discover</span>
+          <span className={styles.laneTitle}>{t('projects.ipHostname.diagram.discover')}</span>
           <ul className={styles.sources}>
-            {DISCOVER_SOURCES.map(s => <li key={s}>{s}</li>)}
+            {DISCOVER_SOURCE_KEYS.map(k => <li key={k}>{t(k)}</li>)}
           </ul>
-          {off && <span className={styles.offTag}>off</span>}
+          {off && <span className={styles.offTag}>{t('projects.ipHostname.diagram.off')}</span>}
           {d.passiveChip && (
-            <span className={styles.chip} data-element="passive-chip">Passive search of *.filters</span>
+            <span className={styles.chip} data-element="passive-chip">{t('projects.ipHostname.diagram.passiveSearch')}</span>
           )}
         </div>
         <Arrow />
@@ -118,32 +141,32 @@ export function IpHostnameDiagram({ mode }: { mode: IpHostnameMode }) {
           data-element="decide"
           data-state={d.decide.dimmed ? 'off' : 'active'}
         >
-          <span className={styles.laneTitle}>Decide</span>
-          <p className={styles.decideText}>{d.decide.text}</p>
+          <span className={styles.laneTitle}>{t('projects.ipHostname.diagram.decideTitle')}</span>
+          <p className={styles.decideText}>{diagramText('decide')}</p>
           {d.decide.confirmedChip && (
-            <span className={`${styles.chip} ${styles.chipDanger}`} data-element="confirmed-chip">confirmed</span>
+            <span className={`${styles.chip} ${styles.chipDanger}`} data-element="confirmed-chip">{t('projects.ipHostname.diagram.confirmed')}</span>
           )}
         </div>
         <Arrow />
         <div className={`${styles.lane} ${styles.laneScan}`} data-element="scan" data-state="active">
-          <span className={styles.laneTitle}>Scan (packets → your IPs only)</span>
+          <span className={styles.laneTitle}>{t('projects.ipHostname.diagram.scanTitle')}</span>
           <div className={styles.scanBox}>
-            <strong>Your IPs</strong>
-            <span>ports · TLS · HTTP · vulns</span>
+            <strong>{t('projects.ipHostname.diagram.yourIps')}</strong>
+            <span>{t('projects.ipHostname.diagram.ports')}</span>
           </div>
           {d.scanNames && (
-            <div className={`${styles.scanBox} ${styles.namesBox}`} data-element="scan-names">{d.scanNames}</div>
+            <div className={`${styles.scanBox} ${styles.namesBox}`} data-element="scan-names">{diagramText('scanNames')}</div>
           )}
         </div>
       </div>
       <div className={styles.strip} data-element="graph" data-state={d.graph}>
-        <span className={styles.stripTitle}>Graph</span>
-        <GraphStrip kind={d.graph} />
-        <span className={styles.stripCaption}>{d.graphCaption}</span>
+        <span className={styles.stripTitle}>{t('projects.ipHostname.diagram.graph')}</span>
+        <GraphStrip kind={d.graph} t={t} />
+        <span className={styles.stripCaption}>{diagramText('graphCaption')}</span>
       </div>
       <div className={styles.strip} data-element="traffic">
-        <span className={styles.stripTitle}>Traffic</span>
-        <span className={styles.stripCaption}>{d.traffic}</span>
+        <span className={styles.stripTitle}>{t('projects.ipHostname.diagram.traffic')}</span>
+        <span className={styles.stripCaption}>{diagramText('traffic')}</span>
       </div>
     </figure>
   )
