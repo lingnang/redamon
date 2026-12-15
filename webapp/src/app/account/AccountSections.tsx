@@ -252,7 +252,7 @@ const ACT_AS_ENDED: Readonly<Record<string, string>> = {
   refused: 'acting as you is no longer allowed',
 }
 
-function noticeText(n: NoticeItem): string {
+function noticeText(n: NoticeItem, t: ReturnType<typeof useI18n>['t']): string {
   if (n.type === 'email_changed') return `Your sign-in email was changed from ${n.from} to ${n.to}`
   if (n.type === 'break_glass') {
     return `Break-glass access to your project "${n.project?.name ?? ''}" was opened for up to ${n.durationMinutes ?? 0} min${n.reason ? ` (reason: ${n.reason})` : ''}`
@@ -271,7 +271,7 @@ function noticeText(n: NoticeItem): string {
 }
 
 /** What an activity row says. The server sends only the safe fields of each action. */
-export function eventText(e: EventItem): string {
+export function eventText(e: EventItem, t: ReturnType<typeof useI18n>['t']): string {
   const d = e.details
   switch (e.action) {
     case 'user.credentials_reset':
@@ -306,7 +306,7 @@ export function eventText(e: EventItem): string {
 }
 
 const when = (iso: string) => new Date(iso).toLocaleString()
-const byText = (by: { name: string; email: string } | null) => (by ? ` by ${by.name ? `${by.name} (${by.email})` : by.email}` : '')
+const byText = (by: { name: string; email: string } | null, t: ReturnType<typeof useI18n>['t']) => (by ? ` ${t('account.by')} ${by.name ? `${by.name} (${by.email})` : by.email}` : '')
 
 export function ActivitySection() {
   const [state, setState] = useState<
@@ -336,7 +336,7 @@ export function ActivitySection() {
   return (
     <section className={styles.section} aria-labelledby="account-activity-title">
       <h2 id="account-activity-title" className={styles.sectionTitle}><History size={16} /> {t('account.myActivity')}</h2>
-      {state.kind === 'loading' && <p className={styles.state} role="status"{t('account.loadingActivity')}</p>}
+      {state.kind === 'loading' && <p className={styles.state} role="status">{t('account.loadingActivity')}</p>}
       {state.kind === 'error' && (
         <>
           <div className={styles.error} role="alert">{state.message}</div>
@@ -346,7 +346,7 @@ export function ActivitySection() {
         </>
       )}
       {state.kind === 'ready' && state.notices.length === 0 && state.events.length === 0 && (
-        <p className={styles.state}{t('account.nothingToShow')}</p>
+        <p className={styles.state}>{t('account.nothingToShow')}</p>
       )}
       {state.kind === 'ready' && (state.notices.length > 0 || state.events.length > 0) && (
         <ul className={styles.activity}>
@@ -395,7 +395,7 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
   return (
     <section className={styles.section} aria-labelledby="account-permissions-title">
       <h2 id="account-permissions-title" className={styles.sectionTitle}><ShieldCheck size={16} /> {t('account.myPermissions')}</h2>
-      {state.kind === 'loading' && <p className={styles.state} role="status"{t('account.loadingPermissions')}</p>}
+      {state.kind === 'loading' && <p className={styles.state} role="status">{t('account.loadingPermissions')}</p>}
       {state.kind === 'error' && (state.permission ? <ForbiddenNotice permission={state.permission} /> : (
         <>
           <div className={styles.error} role="alert">{state.message}</div>
@@ -408,7 +408,7 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
         <>
           <p className={styles.sectionHint}>
             {state.view.accountType === 'root'
-              ? '{t('account.rootEveryPermission')}'
+              ? t('account.rootEveryPermission')
               : t('account.permissionsInForce').replace('{sets}', state.view.sets.map(setInForceText).join('；') || t('account.nothing'))}
             {' '}{t('account.askAdminForPermission')}
           </p>
@@ -418,7 +418,7 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
                 <li key={o.permission} className={styles.activityItem}>
                   <span>
                     {o.effect === 'grant' ? t('account.granted') : t('account.denied')} <code>{o.permission}</code>
-                    {o.expiresAt ? ` ${t('account.until')} ${when(o.expiresAt)}` : `，${t('account.noExpiry)}`}
+                    {o.expiresAt ? ` ${t('account.until')} ${when(o.expiresAt)}` : `，${t('account.noExpiry')}`}
                     {o.reason ? `: ${o.reason}` : ''}
                   </span>
                 </li>
