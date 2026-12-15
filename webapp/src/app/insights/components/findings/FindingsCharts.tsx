@@ -72,7 +72,7 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
   const blockers = d.blockers ?? []
   return (
     <div className={cx('chart-grid')}>
-      <ChartCard span={4} source={t('insights.chartPriorityBoard')} q={t('insights.chartWhereRankedSit')} id="chart-tier-disposition"
+      <ChartCard span={4} source="Priority Board" q={t('insights.chartWhereRankedSit')} id="chart-tier-disposition"
         sub={t('insights.chartRankedByTier')}
         legend={d.ranked ? disp : undefined}
         table={{ cols: [t('insights.chartTier'), ...disp.map(x => x.label), t('insights.chartTotal')], rows: tierRows.map(r => [r.name, ...DISPOSITIONS.map(k => r[k]), sum(r, DISPOSITIONS)]), onRow: i => filter({ tier: tierRows[i].tier }) }}
@@ -173,7 +173,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
             {d.sources === null ? <Unreadable /> : sources.length ? <HStack c={c} data={sources} cat="name" series={disp} catWidth={112} onClick={(r, key) => filter({ source: String(r.source), disp: key as Disposition })} />
               : <div className={cx('empty')} >{t('insights.chartNoCountedFinding')}</div>}
           </ChartCard>
-          <ChartCard span={4} source={t('insights.chartGraph')} q={t('insights.chartSecretsLive')} sub={t('insights.chartSecretValidation')} id="chart-secrets"
+          <ChartCard span={4} source="Graph" q={t('insights.chartSecretsLive')} sub={t('insights.chartSecretValidation')} id="chart-secrets"
             legend={secKeys}
             table={{ cols: [t('insights.type'), ...secKeys.map(k => k.label)], rows: secretRows.map(r => [r.name, ...SECRET_BUCKETS.map(k => r[k])]), onRow: i => filter({ label: secretRows[i].label }) }}
             foot={t('insights.chartRejectedCredentials')}>
