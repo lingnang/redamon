@@ -7,6 +7,7 @@ import { ForbiddenNotice, forbiddenPermission } from '@/components/auth/Forbidde
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { useOptionalAuth } from '@/providers/AuthProvider'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { ApiError, errorMessage, fetchJson, toApiError } from '@/lib/apiError'
 import type { ShareGrantable, ShareView } from '@/lib/authz/projectShares'
 import { AccessPicker, choiceOf, termsOf, type AccessChoice } from './AccessPicker'
@@ -61,7 +62,7 @@ interface PasswordAsk {
 }
 
 /** The prompt's words: the consent (step 5.6) and the Exploitation step-up (ID-25), one password for both. */
-function passwordAskText(consent: boolean, exploit: boolean, verb: 'share' | 'save', t: (key: string) => string): Pick<PasswordAsk, 'title' | 'message' | 'confirmLabel'> {
+function passwordAskText(consent: boolean, exploit: boolean, verb: 'share' | 'save', t: (key: MessageKey) => string): Pick<PasswordAsk, 'title' | 'message' | 'confirmLabel'> {
   const message = [consent ? t('sharing.warning.consent') : null, exploit ? t('sharing.warning.exploitStepUp') : null, t('sharing.dialog.passwordConfirm')].filter(Boolean).join(' ')
   return consent
     ? { title: t('sharing.dialog.allowCredentials'), message, confirmLabel: verb === 'share' ? t('sharing.dialog.allowAndShare') : t('sharing.dialog.allowAndSave') }
