@@ -131,14 +131,14 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
               <h4>A person&apos;s decision</h4>
               <p className={cx('para')}>
                 <b>{personDuplicate(f) ? `Same as ${duplicateTargetText(f)}`
-                  : f.triage_status === 'confirmed' ? 'Real' : t('findingDrawer.falsePositive')}</b> · via {f.decided_via === 'mcp' ? 'an MCP token' : 'the app'}
+                  : f.triage_status === 'confirmed' ? t('findingDrawer.real') : t('findingDrawer.falsePositive')}</b> · via {f.decided_via === 'mcp' ? t('findingDrawer.mcpToken') : t('findingDrawer.theApp')}
                 {f.triage_reason ? <> — “{f.triage_reason}”</> : null}. A person&apos;s decision outranks every review.
               </p>
             </section>
           )}
           {closed && (
             <section className={cx('drawer-sec')}>
-              <h4>{r.section === 3 ? 'Resolved' : t('findingDrawer.outOfRanking')}</h4>
+              <h4>{r.section === 3 ? t('findingDrawer.resolved') : t('findingDrawer.outOfRanking')}</h4>
               <p className={cx('para')}>
                 Stored rule: <b>{f.triage_tier_rule || dispositionLine(r)}</b>. A finding that is not open has score 0 and tier T4 on the board, which is not a rank
                 {r.section === 2 && r.disposition === 'candidate' ? '; an AI review alone never removes it from a deliverable, so it stays a candidate' : ''}.
@@ -213,7 +213,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             <h4>Signals</h4>
             <Signals list={f.triage_signals} max={8} />
             <p className={cx('para')} style={{ marginTop: 6, fontSize: 11 }}>
-              {f.triage_detector ? <>Detector <span className={cx('mono')}>{f.triage_detector}</span></> : 'No detector recorded'}
+              {f.triage_detector ? <>Detector <span className={cx('mono')}>{f.triage_detector}</span></> : t('findingDrawer.noDetector')}
               {proof?.cves?.length ? <> · cites <span className={cx('mono')}>{proof.cves.join(', ')}</span></> : null}
             </p>
             {f.triage_proof && (
@@ -244,7 +244,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
                 : evidence.data?.evidence ? <pre className={cx('quote')} style={{ whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}>{evidence.data.evidence}</pre>
                   : <p className={cx('para')}>No evidence text recorded.</p>}
             <p className={cx('para')} style={{ marginTop: 4, fontSize: 11 }}>
-              {agentEvidence ? 'The proof the RedAmon agent recorded' : 'Scanner output'}, shown as untrusted text, secrets redacted.
+              {agentEvidence ? t('findingDrawer.agentProof') : t('findingDrawer.scannerOutput')}, shown as untrusted text, secrets redacted.
             </p>
           </section>
           {detail.isError && <p className={cx('para')}>The finding detail could not be read; the row above is the board&apos;s own.</p>}
