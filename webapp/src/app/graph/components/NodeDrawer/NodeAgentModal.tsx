@@ -57,7 +57,7 @@ export function NodeAgentModal({ isOpen, nodeLabel, onClose, onSubmit }: NodeAge
         <>
           <button type="button" className="secondaryButton" onClick={onClose}>{t('graph.nodeAgent.cancel')}</button>
           <button type="button" className="primaryButton" onClick={submit} disabled={!trimmed}>
-            Start session
+            {t('graph.nodeAgent.startSession')}
           </button>
         </>
       }
