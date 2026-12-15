@@ -117,7 +117,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
     try {
       const res = await fetch(mutedQuery(projectId, filters, { offset, limit: PAGE_SIZE }, true))
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(triageBodyErrorText(body, res.status, 'Could not load the muted nodes'))
+      if (!res.ok) throw new Error(triageBodyErrorText(body, res.status, t('graph.mutedNodes.loadFailed')))
       // An older, slower response must not overwrite a newer filter's result.
       if (request !== requestRef.current) return
       const count = Number(body.total ?? 0)
@@ -133,12 +133,12 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
       setSelected(new Set())
     } catch (e) {
       if (request === requestRef.current) {
-        setError(failureMessage(e, 'Could not load the muted nodes'))
+        setError(failureMessage(e, t('graph.mutedNodes.loadFailed')))
       }
     } finally {
       if (request === requestRef.current) setLoading(false)
     }
-  }, [projectId, filters, offset])
+  }, [projectId, filters, offset, t])
 
   useEffect(() => { void load() }, [load])
 
@@ -163,25 +163,25 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
         body: JSON.stringify({ projectId, keys }),
       })
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(triageBodyErrorText(body, res.status, 'The findings could not be unmuted.'))
+      if (!res.ok) throw new Error(triageBodyErrorText(body, res.status, t('graph.mutedNodes.unmuteFailed')))
       const n = Number(body.unmuted ?? 0)
       // The graph and every cached table hide muted nodes: an unmute changes them as a mute does.
       if (n > 0) notifyMuted()
       if (n === 0) {
         // The node was replaced (a rescan or an activation) since this page loaded.
-        toast.warning('Nothing was unmuted: the list was out of date and has been reloaded.')
+        toast.warning(t('graph.mutedNodes.nothingUnmuted'))
       } else if (body.exemptionError) {
         toast.warning(String(body.exemptionError))
       } else {
-        toast.success(n === 1 ? 'Unmuted. It is visible again everywhere.' : `Unmuted ${n} findings.`)
+        toast.success(n === 1 ? t('graph.mutedNodes.unmutedOne') : t('graph.mutedNodes.unmutedMany').replace('{count}', String(n)))
       }
       await load()
     } catch (e) {
-      await alertError(failureMessage(e, 'The findings could not be unmuted.'), 'Unmute')
+      await alertError(failureMessage(e, t('graph.mutedNodes.unmuteFailed')), t('graph.mutedNodes.unmute'))
     } finally {
       setBusy(false)
     }
-  }, [projectId, toast, alertError, load, notifyMuted])
+  }, [projectId, toast, alertError, load, notifyMuted, t])
 
   const runExport = useCallback(async (format: 'csv' | 'json') => {
     if (!projectId) return
@@ -190,7 +190,7 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
     try {
       const res = await fetch(mutedQuery(projectId, filters, { offset: 0, limit: EXPORT_MAX }))
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(triageBodyErrorText(body, res.status, 'The muted nodes could not be exported'))
+      if (!res.ok) throw new Error(triageBodyErrorText(body, res.status, t('graph.mutedNodes.exportFailed')))
       const all: MutedRow[] = body.findings ?? []
       const out = exportRows(all, userId)
       const name = `muted-nodes-${timestampSlug()}`
@@ -202,14 +202,14 @@ export function MutedNodesTable({ projectId, onOpenRule, focus }: MutedNodesTabl
         downloadBlob(JSON.stringify(out, null, 2), `${name}.json`, 'application/json')
       }
       if ((body.total ?? all.length) > all.length) {
-        toast.warning(`Exported the first ${all.length.toLocaleString()} of ${Number(body.total).toLocaleString()} muted nodes.`)
+        toast.warning(t('graph.mutedNodes.exportPartial').replace('{shown}', all.length.toLocaleString()).replace('{total}', Number(body.total).toLocaleString()))
       }
     } catch (e) {
-      await alertError(failureMessage(e, 'The muted nodes could not be exported'), 'Export')
+      await alertError(failureMessage(e, t('graph.mutedNodes.exportFailed')), t('graph.mutedNodes.export'))
     } finally {
       setExporting(false)
     }
-  }, [projectId, filters, userId, toast, alertError])
+  }, [projectId, filters, userId, toast, alertError, t])
 
   const labelOptions = useMemo(
     () => Object.entries(facets?.labels ?? {}).sort((a, b) => b[1] - a[1]), [facets])
