@@ -449,7 +449,7 @@ function GlobalSettings() {
     } finally {
       setChatSkillsLoading(false)
     }
-  }, [userId])
+  }, [userId, t]
 
   // Upload chat skill from .md file
   const handleChatSkillUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -498,7 +498,7 @@ function GlobalSettings() {
     } finally {
       setChatSkillUploading(false)
     }
-  }, [userId, pendingChatSkillName, pendingChatSkillDescription, pendingChatSkillCategory, pendingChatSkillContent, fetchChatSkills])
+  }, [userId, pendingChatSkillName, pendingChatSkillDescription, pendingChatSkillCategory, pendingChatSkillContent, fetchChatSkills, t])
 
   // Download chat skill as .md
   const downloadChatSkill = useCallback(async (skillId: string, skillName: string) => {
@@ -538,7 +538,7 @@ function GlobalSettings() {
       console.error('Failed to delete chat skill:', err)
       toast.error(failureText(t('settings.chatSkillDeleteFailed'), err))
     }
-  }, [userId, fetchChatSkills])
+  }, [userId, fetchChatSkills, t])
 
   // Open chat skill edit description modal
   const openEditChatDescription = useCallback(async (skillId: string) => {
@@ -584,7 +584,7 @@ function GlobalSettings() {
     } finally {
       setEditChatDescSaving(false)
     }
-  }, [userId, editingChatSkillId, editingChatSkillDescription, fetchChatSkills])
+  }, [userId, editingChatSkillId, editingChatSkillDescription, fetchChatSkills, t])
 
   // Import community chat skills
   const importCommunityChatSkills = useCallback(async () => {
@@ -646,7 +646,7 @@ function GlobalSettings() {
       console.error('Failed to delete provider:', err)
       toast.error(failureText(t('settings.deleteProviderFailed'), err))
     }
-  }, [userId, providersChanged])
+  }, [userId, providersChanged, t])
 
   // Save user settings. Resolves true once the PUT succeeded, so a caller (the
   // API usage check's "Save and check") only proceeds on saved keys.
@@ -741,7 +741,7 @@ function GlobalSettings() {
     } finally {
       setSettingsSaving(false)
     }
-  }, [userId, settings, rotationConfigs, settingsLoaded, settingsLoadError, canManageTunnels, tunnelToggled, queryClient])
+  }, [userId, settings, rotationConfigs, settingsLoaded, settingsLoadError, canManageTunnels, tunnelToggled, queryClient, t])
 
   // Turning one's own tunnel off needs no permission (per-user sandboxes): a person who lost the
   // Tunnels permission still stops the tunnel their sandbox runs.
@@ -774,7 +774,7 @@ function GlobalSettings() {
     } finally {
       setTunnelTurningOff(false)
     }
-  }, [userId, toast, queryClient])
+  }, [userId, toast, queryClient, t])
 
   // The person's own tunnel state, with its off control.
   const ownTunnelStatus = (
@@ -880,7 +880,7 @@ function GlobalSettings() {
     a.click()
     URL.revokeObjectURL(url)
     toast.success(t('settings.templateDownloaded'))
-  }, [settings])
+  }, [settings, toast, t])
 
   const handleKeysFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -920,7 +920,7 @@ function GlobalSettings() {
     setSettingsDirty(true)
     setPendingImport(null)
     toast.success(t('settings.keysImported'))
-  }, [pendingImport, canManageTunnels])
+  }, [pendingImport, canManageTunnels, t])
 
   const searchParams = useSearchParams()
   const validTabs = ['providers', 'skills', 'chat-skills', 'tradecraft', 'keys', 'mcp', 'mcp-tokens', 'system']
