@@ -116,7 +116,7 @@ function scanKind(s: OpsScan): string {
   return s.detail ? `${scanKindText(s.kind)} · ${s.detail}` : scanKindText(s.kind)
 }
 
-function personLabel(person: OpsPerson, accountLabel = 'Account'): string {
+function personLabel(person: OpsPerson, accountLabel: string): string {
   return person.name || `${accountLabel} ${person.id}`
 }
 
