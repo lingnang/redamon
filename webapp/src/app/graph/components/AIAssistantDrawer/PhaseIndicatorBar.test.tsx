@@ -14,6 +14,7 @@ vi.mock('@/hooks/usePluginContributions', () => ({ usePluginContributions: () =>
 
 import { PhaseIndicatorBar } from './PhaseIndicatorBar'
 import { PHASE_CONFIG, formatModelDisplay } from './phaseConfig'
+import { messages } from '@/i18n/messages'
 
 type Props = React.ComponentProps<typeof PhaseIndicatorBar>
 
@@ -82,7 +83,7 @@ describe('the gear menu', () => {
 describe('the rest of the bar', () => {
   test('the phase badge names the current phase', () => {
     draw({ currentPhase: 'exploitation' })
-    expect(screen.getByText(PHASE_CONFIG.exploitation.label)).toBeInTheDocument()
+    expect(screen.getByText(messages.en[PHASE_CONFIG.exploitation.labelKey])).toBeInTheDocument()
   })
 
   test('the step count shows only once the agent has iterated', () => {
