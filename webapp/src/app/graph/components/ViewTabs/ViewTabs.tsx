@@ -838,7 +838,7 @@ export const ViewTabs = memo(function ViewTabs({
             />
           </div>
           {onJsReconExportCsv && (
-            <button className={styles.exportBtn} onClick={onJsReconExportCsv} disabled={!!jsReconExporting} aria-label="Export to CSV" title="Export to CSV">
+            <button className={styles.exportBtn} onClick={onJsReconExportCsv} disabled={!!jsReconExporting} aria-label={t('graph.viewTabs.exportCsv')} title={t('graph.viewTabs.exportCsv')}>
               {jsReconExporting === 'csv'
                 ? <Loader2 size={12} className={styles.exportSpinner} />
                 : <Download size={12} />}
@@ -846,7 +846,7 @@ export const ViewTabs = memo(function ViewTabs({
             </button>
           )}
           {onJsReconExportJson && (
-            <button className={styles.exportBtn} onClick={onJsReconExportJson} disabled={!!jsReconExporting} aria-label="Export to JSON" title="Export to JSON">
+            <button className={styles.exportBtn} onClick={onJsReconExportJson} disabled={!!jsReconExporting} aria-label={t('graph.viewTabs.exportJson')} title={t('graph.viewTabs.exportJson')}>
               {jsReconExporting === 'json'
                 ? <Loader2 size={12} className={styles.exportSpinner} />
                 : <Download size={12} />}
@@ -854,7 +854,7 @@ export const ViewTabs = memo(function ViewTabs({
             </button>
           )}
           {onJsReconExportMarkdown && (
-            <button className={styles.exportBtn} onClick={onJsReconExportMarkdown} disabled={!!jsReconExporting} aria-label="Export to Markdown" title="Export to Markdown">
+            <button className={styles.exportBtn} onClick={onJsReconExportMarkdown} disabled={!!jsReconExporting} aria-label={t('graph.viewTabs.exportMarkdown')} title={t('graph.viewTabs.exportMarkdown')}>
               {jsReconExporting === 'md'
                 ? <Loader2 size={12} className={styles.exportSpinner} />
                 : <Download size={12} />}
