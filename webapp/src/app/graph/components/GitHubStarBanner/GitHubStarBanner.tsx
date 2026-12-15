@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Star, X } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './GitHubStarBanner.module.css'
 
 const STORAGE_KEY = 'redamon-github-star-dismissed'
@@ -11,6 +12,7 @@ interface GitHubStarBannerProps {
 }
 
 export function GitHubStarBanner({ hasAttackChain }: GitHubStarBannerProps) {
+  const { t } = useI18n()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -33,9 +35,9 @@ export function GitHubStarBanner({ hasAttackChain }: GitHubStarBannerProps) {
     <div className={styles.banner}>
       <Star size={16} className={styles.icon} />
       <span className={styles.text}>
-        Enjoying RedAmon? A <a href="https://github.com/samugit83/redamon" target="_blank" rel="noopener noreferrer">GitHub star</a> helps others discover the project.
+        {t('graph.githubStarBanner.enjoying')} <a href="https://github.com/samugit83/redamon" target="_blank" rel="noopener noreferrer">{t('graph.githubStarBanner.starLink')}</a> {t('graph.githubStarBanner.helpsDiscover')}
       </span>
-      <button className={styles.close} onClick={handleDismiss} aria-label="Dismiss">
+      <button className={styles.close} onClick={handleDismiss} aria-label={t('graph.githubStarBanner.dismiss')}>
         <X size={14} />
       </button>
     </div>
