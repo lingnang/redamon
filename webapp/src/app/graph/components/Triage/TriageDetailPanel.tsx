@@ -790,7 +790,7 @@ function SameAsPicker({ projectId, possible, demonstrated, busy, onPick, onCance
         const rows = Array.isArray(body.findings) ? body.findings as TriageFinding[] : []
         setLoad({ kind: 'ready', data: rows.filter(f => f.source !== 'agent') })
       } catch (e) {
-        if (live) setLoad({ kind: 'error', message: toApiError(e, NO_ANSWER).message })
+        if (live) setLoad({ kind: 'error', message: toApiError(e, t('triage.detail.scannerFindingsLoadFailed')).message })
       }
     })()
     return () => { live = false }
