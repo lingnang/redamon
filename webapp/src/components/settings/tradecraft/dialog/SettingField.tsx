@@ -47,7 +47,9 @@ export interface SettingFieldProps {
 export function SettingField({ def, value, error, inactiveHint, userId, onChange }: SettingFieldProps) {
   const { t } = useI18n()
   const id = useId()
-  const labels = VALUE_LABELS[def.key]
+  const rawLabels = VALUE_LABELS[def.key]
+  const labels = rawLabels ? Object.fromEntries(Object.entries(rawLabels).map(([value, label]) => [value, t(`settings.tradecraft.enum.${def.key}.${value}` as Parameters<typeof t>[0]) || label])) : undefined
+  const fieldLabel = t(`settings.tradecraft.field.${def.key}.label` as Parameters<typeof t>[0]) || def.label
   const changed = !sameValue(parseDraft(def, value), def.default)
   const allowed = allowedText(def)
   return (
@@ -56,16 +58,16 @@ export function SettingField({ def, value, error, inactiveHint, userId, onChange
         {def.type === 'bool' ? (
           <label className={css.check}>
             <input id={id} type="checkbox" className="checkbox" checked={value === true} onChange={e => onChange(e.target.checked)} />
-            <span>{def.label}</span>
+            <span>{fieldLabel}</span>
           </label>
         ) : (
-          <label htmlFor={id}>{def.label}</label>
+          <label htmlFor={id}>{fieldLabel}</label>
         )}
         {changed && <span className={css.changed} title={t('settings.changedFromDefaults')}>● {t('settings.changed')}</span>}
       </div>
-      {def.type !== 'bool' && <Control id={id} def={def} value={value} labels={labels} userId={userId} onChange={onChange} />}
+      {def.type !== 'bool' && <Control id={id} def={def} value={value} labels={labels} fieldLabel={fieldLabel} userId={userId} onChange={onChange} />}
       <div className={css.fieldMeta}>
-        {def.help} Default: {formatValue(def, def.default, labels)}.{allowed ? ` Allowed: ${allowed}.` : ''}
+        {t(`settings.tradecraft.field.${def.key}.help` as Parameters<typeof t>[0]) || def.help} {t('settings.tradecraft.defaultLabel')}: {formatValue(def, def.default, labels)}.{allowed ? ` ${t('settings.tradecraft.allowedLabel')}: ${allowed}.` : ''}
         {inactiveHint ? ` ${inactiveHint}` : ''}
       </div>
       {error && <div className={css.fieldError} role="alert">{error}</div>}
@@ -74,9 +76,10 @@ export function SettingField({ def, value, error, inactiveHint, userId, onChange
 }
 
 /** The input of one setting by its spec type (the resource form reuses it for an override). */
-export function Control({ id, def, value, labels, userId, onChange }: {
-  id: string; def: SettingDef; value: unknown; labels?: Record<string, string>; userId: string; onChange: (v: unknown) => void
+export function Control({ id, def, value, labels, fieldLabel, userId, onChange }: {
+  id: string; def: SettingDef; value: unknown; labels?: Record<string, string>; fieldLabel?: string; userId: string; onChange: (v: unknown) => void
 }) {
+  const { t } = useI18n()
   if (MODEL_KEYS.has(def.key)) {
     return (
       <ModelPicker
@@ -109,19 +112,19 @@ export function Control({ id, def, value, labels, userId, onChange }: {
         : <input id={id} className="textInput" maxLength={def.maxLength} value={String(value ?? '')} onChange={e => onChange(e.target.value)} />
     case 'list':
       return def.values
-        ? <ChoiceList id={id} def={def} value={value as string[]} labels={labels} onChange={onChange} />
-        : <ListField id={id} def={def} value={value as string[]} onChange={onChange} />
+        ? <ChoiceList id={id} def={def} value={value as string[]} labels={labels} fieldLabel={fieldLabel} onChange={onChange} />
+        : <ListField id={id} def={def} value={value as string[]} fieldLabel={fieldLabel} onChange={onChange} />
     default:
       return null
   }
 }
 
-function ChoiceList({ id, def, value, labels, onChange }: {
-  id: string; def: SettingDef; value: string[]; labels?: Record<string, string>; onChange: (v: unknown) => void
+function ChoiceList({ id, def, value, labels, fieldLabel, onChange }: {
+  id: string; def: SettingDef; value: string[]; labels?: Record<string, string>; fieldLabel?: string; onChange: (v: unknown) => void
 }) {
   const on = new Set(Array.isArray(value) ? value : [])
   return (
-    <div id={id} className={css.choiceRow} role="group" aria-label={def.label}>
+    <div id={id} className={css.choiceRow} role="group" aria-label={fieldLabel ?? def.label}>
       {def.values!.map(v => (
         <label key={v} className={css.check}>
           <input
@@ -136,9 +139,10 @@ function ChoiceList({ id, def, value, labels, onChange }: {
 }
 
 /** An editable list: chips with a remove button, and a box to add one item. */
-export function ListField({ id, def, value, onChange, addLabel }: {
-  id: string; def: SettingDef; value: string[]; onChange: (v: string[]) => void; addLabel?: string
+export function ListField({ id, def, value, onChange, addLabel, fieldLabel }: {
+  id: string; def: SettingDef; value: string[]; onChange: (v: string[]) => void; addLabel?: string; fieldLabel?: string
 }) {
+  const { t } = useI18n()
   const [text, setText] = useState('')
   const items = Array.isArray(value) ? value : []
   const add = () => {
@@ -150,11 +154,11 @@ export function ListField({ id, def, value, onChange, addLabel }: {
   return (
     <div className={css.listField}>
       {items.length > 0 && (
-        <div className={css.chips} aria-label={`${def.label} items`}>
+        <div className={css.chips} aria-label={`${fieldLabel ?? def.label} items`}>
           {items.map(item => (
             <span key={item} className={css.chip}>
               {item}
-              <button type="button" className={css.chipRemove} aria-label={`Remove ${item}`} onClick={() => onChange(items.filter(x => x !== item))}>
+              <button type="button" className={css.chipRemove} aria-label={t('settings.removeItem').replace('{item}', item)} onClick={() => onChange(items.filter(x => x !== item))}>
                 <X size={10} />
               </button>
             </span>
@@ -168,7 +172,7 @@ export function ListField({ id, def, value, onChange, addLabel }: {
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
           placeholder={t('settings.addItem')}
         />
-        <button type="button" className="secondaryButton" aria-label={addLabel ?? `Add to ${def.label}`} onClick={add}><Plus size={12} /></button>
+        <button type="button" className="secondaryButton" aria-label={addLabel ?? t('settings.addToField').replace('{field}', fieldLabel ?? def.label)} onClick={add}><Plus size={12} /></button>
       </div>
     </div>
   )
