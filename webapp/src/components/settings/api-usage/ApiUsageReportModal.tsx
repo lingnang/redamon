@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, CircleAlert, CircleCheck, CircleDashed, CircleHelp, ExternalLink, Loader2, RotateCw } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import type { KeyResult, Meter } from '@/lib/apiUsage/types'
 import type { CollaboratorSpends } from '@/lib/authz/ownerCredentials'
 import type { ApiUsageController, ShownReport } from './useApiUsageReport'
@@ -163,19 +164,19 @@ function ResultRow({ r }: { r: KeyResult }) {
   )
 }
 
-const SPEND_FEATURE_TEXT: Record<string, string> = {
-  report_narratives: 'report narratives',
-  roe_parse: 'RoE parsing',
-  command_whisperer: 'command whisperer',
-  multi_mute: 'multi mute',
-  text_to_cypher: 'text-to-Cypher',
-  scan: 'scans',
-  triage_run: 'triage runs',
-  agent_session: 'agent sessions',
-  codefix_session: 'CodeFix sessions',
-  code_brief: 'white-box code briefs',
-  shell_session: 'Kali terminal sessions',
-  plugin_llm: 'plugin model calls',
+const SPEND_FEATURE_TEXT: Record<string, MessageKey> = {
+  report_narratives: 'settings.apiUsageFeatureReportNarratives',
+  roe_parse: 'settings.apiUsageFeatureRoeParse',
+  command_whisperer: 'settings.apiUsageFeatureCommandWhisperer',
+  multi_mute: 'settings.apiUsageFeatureMultiMute',
+  text_to_cypher: 'settings.apiUsageFeatureTextToCypher',
+  scan: 'settings.apiUsageFeatureScans',
+  triage_run: 'settings.apiUsageFeatureTriageRuns',
+  agent_session: 'settings.apiUsageFeatureAgentSessions',
+  codefix_session: 'settings.apiUsageFeatureCodefixSessions',
+  code_brief: 'settings.apiUsageFeatureCodeBriefs',
+  shell_session: 'settings.apiUsageFeatureKaliSessions',
+  plugin_llm: 'settings.apiUsageFeaturePluginCalls',
 }
 
 /**
@@ -202,7 +203,7 @@ function CollaboratorSpendsSection({ spends }: { spends: CollaboratorSpends }) {
             </div>
             <div className={styles.rowFoot}>
               <span>
-                {Object.entries(p.byFeature).map(([f, n]) => `${SPEND_FEATURE_TEXT[f] ?? f} ${n}`).join(' · ') || t('settings.apiUsageOtherUses')}
+                {Object.entries(p.byFeature).map(([f, n]) => `${SPEND_FEATURE_TEXT[f] ? t(SPEND_FEATURE_TEXT[f]) : f} ${n}`).join(' · ') || t('settings.apiUsageOtherUses')}
               </span>
               <span>
                 {p.projects.map(pr => `${pr.name} (${pr.count})`).join(', ')} · {t('settings.apiUsageLast')} {formatDateTime(p.lastAt, false, locale)}
