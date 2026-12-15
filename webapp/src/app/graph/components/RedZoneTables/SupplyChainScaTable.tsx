@@ -447,7 +447,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
     filtered.length > 0
       ? { rows: sortedRows, sheetName: t(SHEET_LABEL[active]), fileSlug: `supply-chain-sca-${active}`, columns: EXPORT_COLUMNS[active] }
       : undefined,
-    [filtered.length, sortedRows, active])
+    [filtered.length, sortedRows, active, t])
 
   const m = data?.meta
   // The unversioned count is deliberately loud: those packages were inventoried
