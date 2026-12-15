@@ -149,9 +149,9 @@ export function DrawerHeader({
                 {t('assistant.session')}: {sessionId.slice(-8)}
               </span>
               {hasTokenTotal && (
-                <Tooltip content={`Session LLM usage · input ${totalInput.toLocaleString()} · output ${totalOutput.toLocaleString()}`}>
+                <Tooltip content={t('assistant.sessionLlmUsage').replace('{input}', totalInput.toLocaleString()).replace('{output}', totalOutput.toLocaleString())}>
                   <span className={styles.tokenTotal}>
-                    in {formatTokenCount(totalInput)} · out {formatTokenCount(totalOutput)}
+                    {t('assistant.inputShort')} {formatTokenCount(totalInput)} · {t('assistant.outputShort')} {formatTokenCount(totalOutput)}
                   </span>
                 </Tooltip>
               )}
