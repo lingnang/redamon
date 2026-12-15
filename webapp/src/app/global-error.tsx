@@ -18,7 +18,7 @@ import { useEffect } from 'react'
 
 const isChunkLoadError = (error: Error) =>
   error.name === 'ChunkLoadError' ||
-  /Loading chunk [\w/.-]+ failed/i.test(error.message) ||
+  /Loading chunk [\\w/.-]+ failed/i.test(error.message) ||
   /Failed to load chunk/i.test(error.message)
 
 export default function GlobalError({
@@ -38,7 +38,7 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <html lang="en">
+    <html lang="zh-CN">
       <body
         style={{
           margin: 0,
@@ -57,12 +57,10 @@ export default function GlobalError({
         }}
       >
         <h2 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>
-          Something went wrong
+          出现错误
         </h2>
         <p style={{ color: '#9aa7b4', maxWidth: 480, margin: 0, lineHeight: 1.5 }}>
-          The application hit an unexpected error. The backend may be busy
-          (for example while large scans are running). Please try again in a
-          few seconds.
+          应用程序遇到了意外错误。后端可能正忙于处理任务（例如正在运行大型扫描），请稍后重试。
         </p>
         <button
           type="button"
@@ -78,7 +76,7 @@ export default function GlobalError({
             cursor: 'pointer',
           }}
         >
-          Try again
+          重试
         </button>
       </body>
     </html>
