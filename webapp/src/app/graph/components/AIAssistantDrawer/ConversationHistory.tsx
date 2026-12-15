@@ -182,7 +182,7 @@ export function ConversationHistory({
                       </span>
                       {conv.iterationCount > 0 && (
                         <span className={styles.itemTime}>
-                          Step {conv.iterationCount}
+                          {t('assistant.stepLabel')} {conv.iterationCount}
                         </span>
                       )}
                       {conv.agentRunning && <span className={styles.runningDot} title={t('assistant.agentRunning')} />}
