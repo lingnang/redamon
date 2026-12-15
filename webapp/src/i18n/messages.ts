@@ -1480,6 +1480,7 @@
     'graph.nodeFilters.everyNodeOfKind': "Every node of this kind",
     'graph.nodeFilters.condition': "condition",
     'graph.nodeFilters.examples': "Examples",
+    'graph.nodeFilters.applyEllipsis': 'Apply…',
     'graph.filterNotChanged': "Filter not changed",
     'graph.scanVersionsUnavailable': "Scan versions unavailable",
     'graph.supplyChainScanStarted': "Supply-Chain scan started",
@@ -5893,6 +5894,7 @@
   },
 
   'zh-CN': {
+    'graph.nodeFilters.applyEllipsis': '应用…',
     'graph.nodeFilters.presets': "预设",
     'graph.nodeFilters.saveAsPreset': "另存为预设…",
     'graph.nodeFilters.loadPresetEllipsis': "加载预设…",
