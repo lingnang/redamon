@@ -1,1173 +1,213 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { Plus, Pencil, Trash2, Loader2, AlertTriangle, CheckCircle2, XCircle, Server, Terminal, Globe, Zap, Eye, EyeOff } from 'lucide-react'
-import {
-  mcpServerSchema,
-  PHASES,
-  TRANSPORTS,
-  BUILTIN_RESERVED_TOOL_NAMES,
-  SYSTEM_SERVER_IDS,
-  STDIO_ADMIN_ONLY_MESSAGE,
-  type MCPServer,
-  type ToolSpec,
-  type Transport,
-  type Phase,
-} from '@/lib/mcp/schema'
-import { MCP_PRESETS, PRESET_CATEGORY_LABELS, type McpPreset } from '@/lib/mcp/presets'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Plus } from 'lucide-react'
 import { useAlertModal, useToast } from '@/components/ui'
-import { StepUpModal } from '@/components/auth/StepUpModal'
-import { readApiError, toApiError, type ApiError } from '@/lib/apiError'
-import { actionFailedText, failureText, saveWarningLines } from '../failureText'
-import { useDirtyState } from '@/hooks/useDirtyState'
-import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard'
-import { readMcpServersFresh } from '@/hooks/useMcpServers'
-import styles from './McpServersTab.module.css'
+import { actionFailedText, failureText } from '@/components/settings/failureText'
+import { ApiError } from '@/lib/apiError'
+import { JOB_POLL_MS, isRunning, tradecraftClient, type IngestionSettingsView, type JobView, type ResourceView } from '@/lib/tradecraft/client'
+import { postTradecraftCountsChanged } from '@/lib/tradecraft/channels'
+import { ResourceCard } from './ResourceCard'
+import { DeleteConfirm } from './DeleteConfirm'
+import { ResourceFormV2 } from './form/ResourceFormV2'
+import { useLibrarianGate } from './LibrarianModel'
+import css from './tradecraft.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
-/**
- * The secret a save or test was refused for because the URL, or a stdio server's command,
- * changed (HD-24): `auth.token`, `headers.<name>` or `env.<name>`, with the server's sentence.
- */
-function reentryOf(err: ApiError): { field: string; message: string } | null {
-  const field = err.body?.field
-  return err.code === 'secret_reentry_required' && typeof field === 'string' ? { field, message: err.reason } : null
-}
+const LOAD_FAILED = "Couldn't load your tradecraft resources"
 
-interface Props {
+type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; text: string } | { kind: 'denied'; text: string }
+
+/**
+ * The 2.0 resources of the account: cards, the basic form, and the job views read every 3 s while a job runs.
+ * `headerActions` sit left of Add Resource and show exactly when it does (§3.1).
+ */
+export function ResourceListV2({ userId, onDirtyChange, headerActions, toolbarStart, initialEditId = null, onLoaded }: {
   userId: string
-  /** Reports unsaved-changes state to the parent (drives the tab-switch guard). */
-  onDirtyChange?: (dirty: boolean) => void
-}
-
-interface TestResult {
-  ok: boolean
-  elapsed_ms: number
-  discovered_tools: { name: string; description: string; input_schema: unknown }[]
-  error: string | null
-  warnings: { server_id: string; code: string; message: string }[]
-}
-
-/**
- * Render an MCP-server-provided JSON Schema as an LLM-friendly args
- * summary. Surfaces the full strategic info a model needs to call the
- * tool correctly: type · required-or-optional · enum constraints · default
- * value · min/max bounds · format hints · per-property description.
- *
- * Handles the common JSON-Schema shapes: primitive types, type unions,
- * enums, arrays (incl. arrays of objects), `oneOf` / `anyOf`, `const`.
- * Falls back to a placeholder when the schema is missing.
- *
- * Output format (one line per property when descriptions are present,
- * single comma-separated line when they aren't):
- *
- *   "q": <string>                  // Search query (GitHub syntax)
- *   "page": <number, optional, default 1, min 1>
- *   "perPage": <number, optional, default 30, max 100>  // Results per page
- *   "order": <"asc"|"desc", optional>  // Sort direction
- */
-function argsFormatFromSchema(schema: unknown): string {
-  if (!schema || typeof schema !== 'object') return '"...": "..."'
-  const obj = schema as Record<string, unknown>
-  const props = obj.properties as Record<string, Record<string, unknown>> | undefined
-  if (!props || Object.keys(props).length === 0) return '"...": "..."'
-  const required = new Set<string>(Array.isArray(obj.required) ? (obj.required as string[]) : [])
-
-  const fmtType = (v: Record<string, unknown>): string => {
-    if (Array.isArray(v.enum) && v.enum.length > 0) {
-      const opts = (v.enum as unknown[]).slice(0, 4).map(e => JSON.stringify(e))
-      return opts.join('|') + (v.enum.length > 4 ? '|...' : '')
-    }
-    if ('const' in v) return JSON.stringify((v as Record<string, unknown>).const)
-    for (const key of ['oneOf', 'anyOf'] as const) {
-      const branches = (v as Record<string, unknown>)[key]
-      if (Array.isArray(branches) && branches.length > 0) {
-        const sigs = branches.slice(0, 3).map(b => fmtType(b as Record<string, unknown>))
-        return sigs.join('|') + (branches.length > 3 ? '|...' : '')
-      }
-    }
-    const t = v.type
-    if (typeof t === 'string') {
-      if (t === 'array' && v.items && typeof v.items === 'object') {
-        return `array<${fmtType(v.items as Record<string, unknown>)}>`
-      }
-      if (t === 'object') return 'object'
-      return t
-    }
-    if (Array.isArray(t)) return (t as string[]).join('|')
-    return 'any'
-  }
-
-  /** Collect numeric/string/format constraints into a comma-suffix list. */
-  const fmtConstraints = (v: Record<string, unknown>): string[] => {
-    const out: string[] = []
-    if ('default' in v) out.push(`default ${JSON.stringify((v as Record<string, unknown>).default)}`)
-    if (typeof v.minimum === 'number') out.push(`min ${v.minimum}`)
-    if (typeof v.maximum === 'number') out.push(`max ${v.maximum}`)
-    if (typeof v.minLength === 'number') out.push(`minLen ${v.minLength}`)
-    if (typeof v.maxLength === 'number') out.push(`maxLen ${v.maxLength}`)
-    if (typeof v.minItems === 'number') out.push(`minItems ${v.minItems}`)
-    if (typeof v.maxItems === 'number') out.push(`maxItems ${v.maxItems}`)
-    if (typeof v.format === 'string') out.push(`format=${v.format}`)
-    if (typeof v.pattern === 'string') out.push('regex-constrained')
-    return out
-  }
-
-  const fmtDescription = (v: Record<string, unknown>): string => {
-    const d = v.description
-    if (typeof d !== 'string') return ''
-    const trimmed = d.trim().replace(/\s+/g, ' ')
-    if (!trimmed) return ''
-    return trimmed.length > 140 ? trimmed.slice(0, 140) + '…' : trimmed
-  }
-
-  const entries = Object.entries(props)
-  const hasAnyDescription = entries.some(([, v]) => fmtDescription(v) !== '')
-
-  const fmtSig = (k: string, v: Record<string, unknown>): string => {
-    const type = fmtType(v)
-    const tag = required.has(k) ? type : `${type}, optional`
-    const constraints = fmtConstraints(v)
-    const constraintStr = constraints.length ? `, ${constraints.join(', ')}` : ''
-    return `"${k}": <${tag}${constraintStr}>`
-  }
-
-  if (hasAnyDescription) {
-    // Multi-line layout: signature on the left, description after `//`.
-    const lines = entries.slice(0, 12).map(([k, v]) => {
-      const sig = fmtSig(k, v)
-      const desc = fmtDescription(v)
-      return desc ? `${sig}  // ${desc}` : sig
-    })
-    if (entries.length > 12) lines.push('// ... ' + (entries.length - 12) + ' more property/properties')
-    return lines.join('\n')
-  }
-  // Compact one-liner when the schema has no per-property descriptions.
-  const parts = entries.slice(0, 8).map(([k, v]) => fmtSig(k, v))
-  if (entries.length > 8) parts.push('...')
-  return parts.join(', ')
-}
-
-function emptyTool(): ToolSpec {
-  return {
-    name: '',
-    purpose: '',
-    when_to_use: '',
-    args_format: '',
-    description: '',
-    default_phases: undefined,
-  }
-}
-
-function emptyServer(): MCPServer {
-  return {
-    id: '',
-    name: '',
-    description: '',
-    enabled: true,
-    transport: 'streamable_http',
-    default_phases: [...PHASES],
-    tags: [],
-    url: '',
-    headers: {},
-    auth: undefined,
-    connect_timeout: 60,
-    read_timeout: 600,
-    command: '',
-    args: [],
-    env: {},
-    cwd: '',
-    encoding: 'utf-8',
-    tools: [],
-  }
-}
-
-/**
- * A listed server as the table and the editor read it. The list route returns rows as
- * stored and the schema's defaults apply only on save, so a row written by a script or
- * an older version can lack the two lists read here without a guard.
- */
-function withListDefaults(srv: MCPServer): MCPServer {
-  return {
-    ...srv,
-    tools: Array.isArray(srv.tools) ? srv.tools : [],
-    default_phases: Array.isArray(srv.default_phases) ? srv.default_phases : [...PHASES],
-  }
-}
-
-function transportIcon(t: Transport) {
-  if (t === 'stdio') return <Terminal size={14} />
-  return <Globe size={14} />
-}
-
-
-export default function McpServersTab({ userId, onDirtyChange }: Props) {
-  const { t: tr } = useI18n()
-  const [servers, setServers] = useState<MCPServer[]>([])
-  // Whether this account's stdio servers run (an administrator's: NF-14). The server
-  // refuses the rest anyway; until it answers, nothing is greyed out.
-  const [stdioAllowed, setStdioAllowed] = useState(true)
-  const [loading, setLoading] = useState(false)
-  // Never a silent empty list: that reads as "nothing saved" and invites a duplicate.
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [editing, setEditing] = useState<MCPServer | null>(null)
-  const [isNew, setIsNew] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [testResult, setTestResult] = useState<TestResult | null>(null)
-  const [testing, setTesting] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [topLevelError, setTopLevelError] = useState<string | null>(null)
-  const [tokenVisible, setTokenVisible] = useState(false)
-  // Focus target after a re-entry refusal: the token input, the headers box or the env box.
-  const tokenInput = useRef<HTMLInputElement | null>(null)
-  const headersInput = useRef<HTMLTextAreaElement | null>(null)
-  const envInput = useRef<HTMLTextAreaElement | null>(null)
-  const [reentryFocus, setReentryFocus] = useState<{ field: string } | null>(null)
-  useEffect(() => {
-    if (!reentryFocus) return
-    const { field } = reentryFocus
-    const target = field === 'auth.token' ? tokenInput.current
-      : field.startsWith('env.') ? envInput.current : headersInput.current
-    target?.focus()
-  }, [reentryFocus])
-  const { dangerConfirm, alertError } = useAlertModal()
+  onDirtyChange: (dirty: boolean) => void
+  headerActions?: ReactNode
+  /** Shown left of the actions whatever the list's state (the tab's librarian model line). */
+  toolbarStart?: ReactNode
+  /** A resource to open in its Edit form once the list is read (a project's "Edit in Global Settings"). */
+  initialEditId?: string | null
+  /** Each list read: the tab's librarian banner needs to know whether there are resources (Q10). */
+  onLoaded?: (resources: ResourceView[]) => void
+}) {
+  const { t } = useI18n()
+  const { dangerConfirm } = useAlertModal()
   const toast = useToast()
-  const queryClient = useQueryClient()
+  const librarianGate = useLibrarianGate()
+  const [resources, setResources] = useState<ResourceView[]>([])
+  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+  const [busy, setBusy] = useState<Set<string>>(new Set())
+  const [form, setForm] = useState<null | 'new' | ResourceView>(null)
+  // The account's ingestion settings: the form shows them as the inherited values and takes the
+  // default model and storage from them. Unreadable, the form shows the spec's defaults.
+  const [settings, setSettings] = useState<IngestionSettingsView | null>(null)
+  const resourcesRef = useRef(resources)
+  resourcesRef.current = resources
+  const onLoadedRef = useRef(onLoaded)
+  onLoadedRef.current = onLoaded
 
-  // The save is stored even when the agent did not reload it; say so.
-  const warnIfNotReloaded = useCallback((body: unknown) => {
-    const lines = saveWarningLines(body)
-    if (lines.length) toast.warning(lines.join('\n'), tr('settings.savedNotLiveYet'))
-  }, [toast, tr])
-
-  // Dirty tracking only matters in the edit/add view. Baseline is set when
-  // entering that view: an existing server for edit (dirty on any change), or an
-  // empty server for new/preset (so a prefilled preset is dirty and saveable).
-  const { isDirty: editingChanged, setBaseline } = useDirtyState<MCPServer | null>(editing)
-  const dirty = editing != null && editingChanged
-  // Local-only: the parent /settings page owns the global sidebar/beforeunload
-  // guard via onDirtyChange (avoids a duplicate confirm).
-  const { guardedNavigate } = useUnsavedChangesGuard(dirty, { trackGlobal: false })
-  useEffect(() => { onDirtyChange?.(dirty) }, [dirty, onDirtyChange])
-  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
-
-  // Always from the server, on opening and after each write here; the answer also updates the
-  // shared query the tool matrix and the AI drawer read.
   const load = useCallback(async () => {
-    setLoading(true)
     try {
-      const data = await readMcpServersFresh(queryClient, userId)
-      setServers(Array.isArray(data.servers) ? (data.servers as MCPServer[]).map(withListDefaults) : [])
-      setStdioAllowed(data.stdioAllowed !== false)
-      setLoadError(null)
+      const list = await tradecraftClient.list(userId)
+      setResources(list)
+      setStatus({ kind: 'ready' })
+      onLoadedRef.current?.(list)
     } catch (e) {
-      console.error('load mcp servers', e)
-      setLoadError(failureText(tr('settings.mcpServersLoadFailed'), e))
-    } finally {
-      setLoading(false)
+      const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
+      setStatus({ kind: denied ? 'denied' : 'error', text: failureText(LOAD_FAILED, e) })
     }
-  }, [userId, queryClient, tr])
+  }, [userId])
 
+  useEffect(() => { load() }, [load])
+  const editOpened = useRef(false)
   useEffect(() => {
-    if (userId) load()
-  }, [userId, load])
+    if (!initialEditId || editOpened.current || status.kind !== 'ready') return
+    editOpened.current = true
+    const target = resources.find(r => r.id === initialEditId)
+    if (target) setForm(target)
+  }, [initialEditId, status.kind, resources])
+  useEffect(() => {
+    let live = true
+    tradecraftClient.getSettings(userId)
+      .then(s => { if (live) setSettings(s.ingestion ?? null) })
+      .catch(() => { if (live) setSettings(null) })
+    return () => { live = false }
+  }, [userId])
 
-  const startNew = () => {
-    setEditing(emptyServer())
-    setBaseline(emptyServer())
-    setIsNew(true)
-    setErrors({})
-    setTestResult(null)
-    setTopLevelError(null)
-  }
+  const setJob = useCallback((id: string, job: JobView | null) => {
+    setResources(prev => prev.map(r => (r.id === id ? { ...r, job } : r)))
+  }, [])
 
-  const startFromPreset = (preset: McpPreset) => {
-    // Deep-clone the template and append a numeric suffix to id if it would
-    // collide with an existing server (so picking the same preset twice
-    // produces "github" then "github-2", not a save error).
-    const taken = new Set(servers.map(s => s.id))
-    let id = preset.template.id
-    if (taken.has(id)) {
-      let n = 2
-      while (taken.has(`${id}-${n}`)) n++
-      id = `${id}-${n}`
-    }
-    const cloned: MCPServer = JSON.parse(JSON.stringify(preset.template))
-    cloned.id = id
-    setEditing(cloned)
-    // Baseline = empty, so the prefilled preset is immediately dirty/saveable.
-    setBaseline(emptyServer())
-    setIsNew(true)
-    setErrors({})
-    setTestResult(null)
-    setTopLevelError(null)
-  }
-
-  const startEdit = (srv: MCPServer) => {
-    setEditing({ ...srv })
-    setBaseline({ ...srv })
-    setIsNew(false)
-    setErrors({})
-    setTestResult(null)
-    setTopLevelError(null)
-  }
-
-  const cancel = () => {
-    setEditing(null)
-    setErrors({})
-    setTestResult(null)
-    setTopLevelError(null)
-  }
-
-  const validate = (srv: MCPServer): Record<string, string> => {
-    const parsed = mcpServerSchema.safeParse(srv)
-    const out: Record<string, string> = {}
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        out[issue.path.join('.')] = issue.message
-      }
-    }
-    return out
-  }
-
-  const onTest = async () => {
-    if (!editing) return
-    setTesting(true)
-    setTestResult(null)
-    try {
-      // Test is for connection check + tool discovery, NOT strict validation.
-      // Strip incomplete tool rows so the user can click Test before they've
-      // filled in the four strategic fields (purpose / when_to_use /
-      // args_format / description). Strict validation runs on Save.
-      const draft = {
-        ...editing,
-        tools: editing.tools.filter(t =>
-          t.name && t.purpose && t.when_to_use && t.args_format && t.description,
-        ),
-      }
-      const r = await fetch('/api/mcp/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ server: draft, userId }),
-      })
-      if (!r.ok) {
-        const err = await readApiError(r, tr('settings.mcpTestFailed'))
-        const reentry = reentryOf(err)
-        if (reentry) {
-          setErrors({ [reentry.field]: reentry.message })
-          setReentryFocus({ field: reentry.field })
+  const anyRunning = resources.some(r => isRunning(r.job))
+  useEffect(() => {
+    if (!anyRunning) return
+    const timer = setInterval(async () => {
+      const running = resourcesRef.current.filter(r => isRunning(r.job))
+      let ended = false
+      for (const r of running) {
+        try {
+          const { job } = await tradecraftClient.job(userId, r.id)
+          setJob(r.id, job)
+          if (!isRunning(job)) ended = true
+        } catch {
+          // The next tick reads it again; the card keeps its last view meanwhile.
         }
-        throw err
       }
-      const data = await r.json() as Partial<TestResult>
-      setTestResult({
-        ok: data.ok === true,
-        elapsed_ms: typeof data.elapsed_ms === 'number' ? data.elapsed_ms : 0,
-        discovered_tools: Array.isArray(data.discovered_tools) ? data.discovered_tools : [],
-        error: typeof data.error === 'string' ? data.error : null,
-        warnings: Array.isArray(data.warnings) ? data.warnings : [],
-      })
+      // A finished job changed the map, the report and the dates: read the resources again, and
+      // every project's chat badge its pages.
+      if (ended) {
+        load()
+        postTradecraftCountsChanged({ projectId: null })
+      }
+    }, JOB_POLL_MS)
+    return () => clearInterval(timer)
+  }, [anyRunning, userId, setJob, load])
+
+  const withBusy = async (id: string, work: () => Promise<void>) => {
+    setBusy(prev => new Set(prev).add(id))
+    try { await work() } finally {
+      setBusy(prev => { const next = new Set(prev); next.delete(id); return next })
+    }
+  }
+
+  const refresh = (r: ResourceView) => withBusy(r.id, async () => {
+    try {
+      setJob(r.id, (await tradecraftClient.refresh(userId, r.id)).job)
     } catch (e) {
-      setTestResult({
-        ok: false,
-        elapsed_ms: 0,
-        discovered_tools: [],
-        error: toApiError(e, tr('settings.mcpTestFailed')).message,
-        warnings: [],
-      })
-    } finally {
-      setTesting(false)
+      const job = e instanceof ApiError ? (e.body?.job as JobView | undefined) : undefined
+      if (job) setJob(r.id, job)
+      toast.error(actionFailedText('Refresh', e))
     }
-  }
+  })
 
-  // A saved server re-pointed (a new URL, stdio command or transport) asks for the
-  // signed-in person's password (ID-25); the dialog sends it with the same save.
-  const [stepUpOpen, setStepUpOpen] = useState(false)
-  const sendSave = (srv: MCPServer, stepUpPassword?: string) => fetch(
-    isNew ? `/api/users/${userId}/mcp` : `/api/users/${userId}/mcp/${encodeURIComponent(srv.id)}`,
-    {
-      method: isNew ? 'POST' : 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(stepUpPassword ? { ...srv, stepUpPassword } : srv),
-    },
-  )
-  const saved = async (r: Response) => {
-    warnIfNotReloaded(await r.json().catch(() => null))
-    await load()
-    setEditing(null)
-    setErrors({})
-    setTestResult(null)
-  }
-
-  const onSave = async () => {
-    if (!editing) return
-    const localErrors = validate(editing)
-    if (Object.keys(localErrors).length > 0) {
-      setErrors(localErrors)
-      return
-    }
-    setSaving(true)
-    setTopLevelError(null)
+  const cancel = (r: ResourceView) => withBusy(r.id, async () => {
     try {
-      const r = await sendSave(editing)
-      if (!r.ok) {
-        const err = await readApiError(r, isNew ? tr('settings.addMcpPluginFailed') : tr('settings.updateMcpPluginFailed'))
-        if (err.code === 'step_up_required') {
-          setStepUpOpen(true)
-          return
-        }
-        setTopLevelError(err.message)
-        const issues = err.body?.issues
-        if (Array.isArray(issues)) {
-          const issueMap: Record<string, string> = {}
-          for (const i of issues) {
-            issueMap[(i.path || []).join('.')] = i.message
-          }
-          setErrors(issueMap)
-        }
-        const reentry = reentryOf(err)
-        if (reentry) {
-          setErrors({ [reentry.field]: reentry.message })
-          setReentryFocus({ field: reentry.field })
-        }
-        return
-      }
-      await saved(r)
+      setJob(r.id, (await tradecraftClient.cancel(userId, r.id)).job)
     } catch (e) {
-      setTopLevelError(toApiError(e, isNew ? tr('settings.addMcpPluginFailed') : tr('settings.updateMcpPluginFailed')).message)
-    } finally {
-      setSaving(false)
+      toast.error(actionFailedText('Cancel', e))
     }
-  }
+  })
 
-  const confirmStepUp = async (password: string) => {
-    if (!editing) return
-    const r = await sendSave(editing, password)
-    // Thrown, the dialog stays open and shows why (a wrong password, a lockout).
-    if (!r.ok) throw await readApiError(r, tr('settings.updateMcpPluginFailed'))
-    await saved(r)
-  }
-
-  const onDelete = async (serverId: string) => {
-    const confirmed = await dangerConfirm(
-      tr('settings.deleteMcpPluginConfirm').replace('{name}', serverId),
-      tr('settings.mcpToolPlugins'),
-    )
-    if (!confirmed) return
-    try {
-      const r = await fetch(`/api/users/${userId}/mcp/${encodeURIComponent(serverId)}`, {
-        method: 'DELETE',
-      })
-      if (r.ok) {
-        warnIfNotReloaded(await r.json().catch(() => null))
-        await load()
-      } else {
-        await alertError((await readApiError(r, tr('settings.deleteMcpPluginFailed'))).message, tr('settings.mcpToolPlugins'))
+  const remove = async (r: ResourceView) => {
+    const ok = await dangerConfirm(<DeleteConfirm resource={r} />, t('settings.tradecraftDeleteTitle'))
+    if (!ok) return
+    await withBusy(r.id, async () => {
+      try {
+        await tradecraftClient.remove(userId, r.id)
+        toast.success(t('settings.tradecraftDeleted'))
+      } catch (e) {
+        toast.error(actionFailedText('Delete', e))
       }
-    } catch (e) {
-      await alertError(toApiError(e, tr('settings.deleteMcpPluginFailed')).message, tr('settings.mcpToolPlugins'))
-    }
-  }
-
-  const onToggleEnabled = async (srv: MCPServer) => {
-    const updated = { ...srv, enabled: !srv.enabled }
-    try {
-      const r = await fetch(`/api/users/${userId}/mcp/${encodeURIComponent(srv.id)}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated),
-      })
-      if (!r.ok) throw await readApiError(r, tr('settings.mcpPluginUpdateFailed'))
-      warnIfNotReloaded(await r.json().catch(() => null))
       await load()
+    })
+  }
+
+  const toggleEnabled = async (r: ResourceView, next: boolean) => {
+    setResources(prev => prev.map(x => (x.id === r.id ? { ...x, enabled: next } : x)))
+    try {
+      await tradecraftClient.update(userId, r.id, { enabled: next }, librarianGate)
     } catch (e) {
-      console.error('toggle enabled', e)
-      toast.error(actionFailedText(tr(updated.enabled ? 'settings.enable' : 'settings.disable'), e))
+      toast.error(actionFailedText('Toggle', e))
+      load()
     }
   }
-
-  const updateField = <K extends keyof MCPServer>(key: K, value: MCPServer[K]) => {
-    if (!editing) return
-    setEditing({ ...editing, [key]: value })
-  }
-
-  const updateTool = (idx: number, partial: Partial<ToolSpec>) => {
-    if (!editing) return
-    const tools = editing.tools.map((t, i) => (i === idx ? { ...t, ...partial } : t))
-    setEditing({ ...editing, tools })
-  }
-
-  const addTool = () => {
-    if (!editing) return
-    setEditing({ ...editing, tools: [...editing.tools, emptyTool()] })
-  }
-
-  const removeTool = (idx: number) => {
-    if (!editing) return
-    setEditing({ ...editing, tools: editing.tools.filter((_, i) => i !== idx) })
-  }
-
-  const buildToolFromDiscovery = (
-    name: string,
-    description: string,
-    inputSchema: unknown,
-  ): ToolSpec => {
-    const desc = description || '(filled from MCP server - please refine)'
-    return {
-      name,
-      description: desc,
-      // First line of the MCP description is usually a one-line summary -
-      // good enough as a default purpose. User can refine.
-      purpose: desc.split('\n')[0].slice(0, 120) || name,
-      // when_to_use is the only field the user genuinely has to think
-      // about (it's the LLM's tool-selection signal). Seed it with the
-      // description so save isn't blocked, but flag for refinement.
-      when_to_use: desc.split('\n')[0].slice(0, 200) || `Use ${name} when relevant.`,
-      args_format: argsFormatFromSchema(inputSchema),
-    }
-  }
-
-  const importDiscoveredTool = (
-    name: string,
-    description: string,
-    inputSchema: unknown,
-  ) => {
-    if (BUILTIN_RESERVED_TOOL_NAMES.has(name)) return
-    setEditing(prev => {
-      if (!prev) return prev
-      if (prev.tools.some(t => t.name === name)) return prev
-      return {
-        ...prev,
-        tools: [...prev.tools, buildToolFromDiscovery(name, description, inputSchema)],
-      }
-    })
-  }
-
-  const importAllDiscoveredTools = (
-    discovered: Array<{ name: string; description: string; input_schema: unknown }>,
-  ) => {
-    setEditing(prev => {
-      if (!prev) return prev
-      const existing = new Set(prev.tools.map(t => t.name))
-      const additions: ToolSpec[] = []
-      for (const d of discovered) {
-        if (existing.has(d.name)) continue
-        if (BUILTIN_RESERVED_TOOL_NAMES.has(d.name)) continue
-        additions.push(buildToolFromDiscovery(d.name, d.description, d.input_schema))
-        existing.add(d.name)
-      }
-      return additions.length === 0 ? prev : { ...prev, tools: [...prev.tools, ...additions] }
-    })
-  }
-
-  // ===== List View =====
-  if (!editing) {
-    return (
-      <div className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <div>
-            <h2 className={styles.sectionTitle}>
-              <Server size={18} /> {tr('settings.mcpPluginsTitle')}
-            </h2>
-            <p className={styles.sectionDescription}>
-              {tr('settings.mcpPluginsDescription')}
-            </p>
-          </div>
-          <button className={styles.primaryBtn} onClick={startNew}>
-            <Plus size={14} /> {tr('settings.addMcp')}
-          </button>
-        </div>
-
-        {loading && <p className={styles.muted}><Loader2 className={styles.spin} size={14} /> {tr('settings.loading')}</p>}
-
-        {!loading && loadError && (
-          <div className={styles.errorBanner} role="alert">
-            <AlertTriangle size={14} /> {loadError}.{' '}
-            <button type="button" className="textButton" onClick={load}>{tr('settings.retry')}</button>
-          </div>
-        )}
-
-        {/* Quick-Add presets - 10 publicly-available MCPs vetted for pentest workflow */}
-        {!loading && (
-          <div className={styles.presetsBlock}>
-            <div className={styles.presetsHeader}>
-              <strong>{tr('settings.quickAdd')}</strong>
-              <span className={styles.muted} style={{ fontSize: '11px', marginLeft: 'var(--space-2)' }}>
-                {tr('settings.quickAddHint')}
-              </span>
-            </div>
-            <div className={styles.presetsGrid}>
-              {MCP_PRESETS.map(preset => {
-                const alreadyAdded = servers.some(s => s.id === preset.template.id)
-                const stdioRefused = !stdioAllowed && preset.template.transport === 'stdio'
-                return (
-                  <button
-                    key={preset.key}
-                    className={styles.presetCard}
-                    onClick={() => startFromPreset(preset)}
-                    disabled={stdioRefused}
-                    title={stdioRefused ? STDIO_ADMIN_ONLY_MESSAGE : preset.whyForRedamon}
-                  >
-                    <div className={styles.presetCardTop}>
-                      <span className={styles.presetCardLabel}>{preset.label}</span>
-                      <span className={styles.presetCategoryTag}>{PRESET_CATEGORY_LABELS[preset.category]}</span>
-                    </div>
-                    <div className={styles.presetCardBlurb}>{preset.blurb}</div>
-                    <div className={styles.presetCardFooter}>
-                      <span className={styles.presetTransportTag}>{preset.template.transport}</span>
-                      {preset.authRequired && (
-                        <span className={styles.presetAuthTag}>{tr('settings.auth')}</span>
-                      )}
-                      {alreadyAdded && (
-                        <span className={styles.presetAddedTag}>{tr('settings.alreadyAdded')}</span>
-                      )}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-        {!loading && !loadError && servers.length === 0 && (
-          <p className={styles.muted}>{tr('settings.noMcpPlugins')}</p>
-        )}
-
-        {!loading && servers.length > 0 && (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>{tr('settings.mcpName')}</th>
-                <th>{tr('settings.transport')}</th>
-                <th>{tr('settings.tools')}</th>
-                <th>{tr('settings.enabled')}</th>
-                <th>{tr('settings.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {servers.map(srv => {
-                // Kept in the member's settings, never run: the agent is shared (NF-14).
-                const notRun = !stdioAllowed && srv.transport === 'stdio'
-                return (
-                <tr key={srv.id}>
-                  <td>
-                    <div className={styles.cellTitle}>{srv.name || srv.id}</div>
-                    <div className={styles.cellSub}>{srv.id}{srv.description ? ` - ${srv.description}` : ''}</div>
-                  </td>
-                  <td>
-                    <span className={styles.transportPill}>
-                      {transportIcon(srv.transport)} {srv.transport}
-                    </span>
-                    {notRun && <div className={styles.cellSub} role="note">{STDIO_ADMIN_ONLY_MESSAGE}</div>}
-                  </td>
-                  <td>{srv.tools.length}</td>
-                  <td>
-                    <label className={styles.switch} title={notRun ? STDIO_ADMIN_ONLY_MESSAGE : undefined}>
-                      <input
-                        type="checkbox"
-                        checked={srv.enabled && !notRun}
-                        disabled={notRun}
-                        onChange={() => onToggleEnabled(srv)}
-                      />
-                      <span></span>
-                    </label>
-                  </td>
-                  <td>
-                    <button className={styles.iconBtn} onClick={() => startEdit(srv)} title={tr('settings.edit')}>
-                      <Pencil size={14} />
-                    </button>
-                    <button className={styles.iconBtn} onClick={() => onDelete(srv.id)} title={tr('settings.delete')}>
-                      <Trash2 size={14} />
-                    </button>
-                  </td>
-                </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
-    )
-  }
-
-  // ===== Edit / Add View =====
-  const isHttp = editing.transport === 'sse' || editing.transport === 'streamable_http'
-  const errOf = (k: string) => errors[k]
-  const idLocked = !isNew  // never let users change a server id once saved
 
   return (
-    <div className={styles.section}>
-      <div className={`${styles.sectionHeader} ${styles.stickyHeader}`}>
-        <h2 className={styles.sectionTitle}>
-          <Server size={18} /> {isNew ? tr('settings.addMcpTitle') : tr('settings.editMcpTitle').replace('{id}', editing.id)}
-        </h2>
-        <div className={styles.headerActions}>
-          <button className={styles.discoverBtn} onClick={onTest} disabled={testing}>
-            {testing
-              ? <><Loader2 className={styles.spin} size={14} /> {tr('settings.discovering')}</>
-              : <><Zap size={14} /> {tr('settings.discoverTools')}</>}
-          </button>
-          <button className={styles.secondaryBtn} onClick={() => guardedNavigate(cancel)} disabled={saving}>{tr('settings.cancel')}</button>
-          <button className={styles.primaryBtn} onClick={onSave} disabled={saving || !dirty}>
-            {saving ? <><Loader2 className={styles.spin} size={14} /> {tr('settings.saving')}</> : tr('settings.save')}
-          </button>
-        </div>
-      </div>
-
-      {topLevelError && (
-        <div className={styles.errorBanner}>
-          <AlertTriangle size={14} /> {topLevelError}
-        </div>
-      )}
-
-      {testResult && (
-        <div className={testResult.ok ? styles.testOk : styles.testFail}>
-          {testResult.ok ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
-          {testResult.ok
-            ? <span><strong>{tr('settings.ok')}</strong> - {testResult.discovered_tools.length} tool(s) discovered in {testResult.elapsed_ms}ms.</span>
-            : <span><strong>{tr('settings.failed')}</strong> - {testResult.error}</span>}
-          {testResult.warnings.length > 0 && (
-            <ul className={styles.warnList}>
-              {testResult.warnings.map((w, i) => (
-                <li key={i}><AlertTriangle size={12} /> [{w.code}] {w.message}</li>
-              ))}
-            </ul>
-          )}
-          {testResult.ok && testResult.discovered_tools.length > 0 && (
-            <div className={styles.discoveredToolsBlock}>
-              <div className={styles.discoveredHeader}>
-                <strong>{tr('settings.discoveredTools').replace('{count}', String(testResult.discovered_tools.length))}</strong>
-                <button
-                  className={styles.primaryBtn}
-                  onClick={() => importAllDiscoveredTools(testResult.discovered_tools)}
-                  style={{ padding: '4px 10px', fontSize: '12px' }}
-                >
-                  <Plus size={12} /> {tr('settings.addAll')}
-                </button>
-              </div>
-              <div className={styles.discoveredTableWrap}>
-                <table className={styles.discoveredTable}>
-                  <thead>
-                    <tr>
-                      <th>{tr('settings.tool')}</th>
-                      <th>{tr('settings.description')}</th>
-                      <th style={{ width: '160px', textAlign: 'right' }}>{tr('settings.action')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {testResult.discovered_tools.map(t => {
-                      const alreadyAdded = editing.tools.some(x => x.name === t.name)
-                      const reserved = BUILTIN_RESERVED_TOOL_NAMES.has(t.name)
-                      const desc = t.description || '(no description)'
-                      return (
-                        <tr key={t.name}>
-                          <td><code>{t.name}</code></td>
-                          <td className={styles.discoveredDescCell}>
-                            {desc.length > 160 ? desc.slice(0, 160) + '…' : desc}
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            {!alreadyAdded && !reserved && (
-                              <button
-                                className={styles.secondaryBtn}
-                                onClick={() => importDiscoveredTool(t.name, t.description, t.input_schema)}
-                                style={{ padding: '3px 8px', fontSize: '11px' }}
-                              >
-                                <Plus size={11} /> {tr('settings.add')}
-                              </button>
-                            )}
-                            {alreadyAdded && <span className={styles.tag}>{tr('settings.alreadyAdded')}</span>}
-                            {reserved && <span className={styles.tagWarn}>{tr('settings.reserved')}</span>}
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className={styles.formGrid}>
-        <label className={styles.field}>
-          <span>{tr('settings.mcpId')}</span>
-          <input
-            type="text"
-            value={editing.id}
-            onChange={e => updateField('id', e.target.value)}
-            disabled={idLocked}
-            placeholder={tr('settings.mcpIdPlaceholder')}
-          />
-          {errOf('id') && <span className={styles.fieldErr}>{errOf('id')}</span>}
-          {idLocked && <span className={styles.muted}>{tr('settings.mcpIdImmutable')}</span>}
-        </label>
-
-        <label className={styles.field}>
-          <span>{tr('settings.mcpName')}</span>
-          <input
-            type="text"
-            value={editing.name}
-            onChange={e => updateField('name', e.target.value)}
-            placeholder={tr('settings.mcpNamePlaceholder')}
-          />
-          {errOf('name') && <span className={styles.fieldErr}>{errOf('name')}</span>}
-        </label>
-
-        <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{tr('settings.mcpDescription')}</span>
-          <input
-            type="text"
-            value={editing.description}
-            onChange={e => updateField('description', e.target.value)}
-            placeholder={tr('settings.mcpDescriptionPlaceholder')}
-          />
-        </label>
-
-        <label className={styles.field}>
-          <span>{tr('settings.mcpTransport')}</span>
-          <select value={editing.transport} onChange={e => updateField('transport', e.target.value as Transport)}>
-            {TRANSPORTS.map(t => (
-              <option key={t} value={t} disabled={t === 'stdio' && !stdioAllowed && editing.transport !== 'stdio'}>{t}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className={styles.field}>
-          <span>{tr('settings.mcpEnabled')}</span>
-          <select value={editing.enabled ? '1' : '0'} onChange={e => updateField('enabled', e.target.value === '1')}>
-            <option value="1">{tr('settings.mcpYes')}</option>
-            <option value="0">{tr('settings.mcpNo')}</option>
-          </select>
-        </label>
-
-        <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{tr('settings.mcpDefaultPhases')}</span>
-          <div className={styles.phasesRow}>
-            {PHASES.map(p => (
-              <label key={p} className={styles.checkInline}>
-                <input
-                  type="checkbox"
-                  checked={editing.default_phases.includes(p)}
-                  onChange={e => updateField('default_phases',
-                    e.target.checked
-                      ? [...editing.default_phases, p]
-                      : editing.default_phases.filter(x => x !== p) as Phase[],
-                  )}
-                />
-                {p}
-              </label>
-            ))}
+    <div>
+      <div className={css.toolbar}>
+        {toolbarStart}
+        {status.kind === 'ready' && !form && (
+          <div className={css.toolbarActions}>
+            {headerActions}
+            <button type="button" className="primaryButton" onClick={() => setForm('new')}><Plus size={14} /> {t('settings.addResource')}</button>
           </div>
-        </label>
-
-        <label className={`${styles.field} ${styles.fieldWide}`}>
-          <span>{tr('settings.mcpTagsOptional')}</span>
-          <input
-            type="text"
-            value={(editing.tags || []).join(', ')}
-            onChange={e => updateField('tags',
-              e.target.value.split(',').map(s => s.trim()).filter(s => s !== ''),
-            )}
-            placeholder={tr('settings.mcpTagsPlaceholder')}
-          />
-          <span className={styles.muted} style={{ fontSize: '11px' }}>
-            {tr('settings.mcpTagsHint')}
-          </span>
-        </label>
-
-        {isHttp && (
-          <>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpUrl')}</span>
-              <input
-                type="text"
-                value={editing.url || ''}
-                onChange={e => updateField('url', e.target.value)}
-                placeholder={tr('settings.mcpUrlPlaceholder')}
-              />
-              {errOf('url') && <span className={styles.fieldErr}>{errOf('url')}</span>}
-            </label>
-            <label className={styles.field}>
-              <span>{tr('settings.mcpConnectTimeout')}</span>
-              <input
-                type="number"
-                value={editing.connect_timeout}
-                onChange={e => updateField('connect_timeout', parseInt(e.target.value, 10) || 60)}
-              />
-            </label>
-            <label className={styles.field}>
-              <span>{tr('settings.mcpReadTimeout')}</span>
-              <input
-                type="number"
-                value={editing.read_timeout}
-                onChange={e => updateField('read_timeout', parseInt(e.target.value, 10) || 600)}
-              />
-            </label>
-            <div className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpAuthOptional')}</span>
-              <div className={styles.tokenInputRow}>
-                <input
-                  ref={tokenInput}
-                  aria-label={tr('settings.mcpBearerToken')}
-                  type={tokenVisible ? 'text' : 'password'}
-                  value={editing.auth?.token || ''}
-                  onChange={e => updateField('auth', e.target.value
-                    ? { type: 'bearer', token: e.target.value }
-                    : undefined)}
-                  placeholder={tr('settings.mcpPasteToken')}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <button
-                  type="button"
-                  className={styles.iconBtn}
-                  onClick={() => setTokenVisible(v => !v)}
-                  title={tokenVisible ? tr('settings.mcpHideToken') : tr('settings.mcpShowToken')}
-                >
-                  {tokenVisible ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
-              </div>
-              <span className={styles.muted} style={{ fontSize: '11px' }}>
-                 {tr('settings.mcpBearerSent')}
-              </span>
-              {errOf('auth.token') && <span className={styles.fieldErr} role="alert">{errOf('auth.token')}</span>}
-            </div>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpCustomHeaders')} (<code>Header-Name: value</code>)</span>
-              <textarea
-                ref={headersInput}
-                rows={3}
-                value={Object.entries(editing.headers || {}).map(([k, v]) => `${k}: ${v}`).join('\n')}
-                onChange={e => {
-                  const next: Record<string, string> = {}
-                  for (const line of e.target.value.split('\n')) {
-                    const trimmed = line.trim()
-                    if (!trimmed) continue
-                    const colonIdx = trimmed.indexOf(':')
-                    if (colonIdx <= 0) continue
-                    const k = trimmed.slice(0, colonIdx).trim()
-                    const v = trimmed.slice(colonIdx + 1).trim()
-                    if (k) next[k] = v
-                  }
-                  updateField('headers', next)
-                }}
-                placeholder={tr('settings.mcpHeaderExample')}
-              />
-              <span className={styles.muted} style={{ fontSize: '11px' }}>
-                {tr('settings.mcpHeadersSent')}
-              </span>
-              {Object.keys(errors).filter(k => k.startsWith('headers.')).map(k => (
-                <span key={k} className={styles.fieldErr} role="alert">{errors[k]}</span>
-              ))}
-            </label>
-          </>
-        )}
-
-        {!isHttp && (
-          <>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpCommand')}</span>
-              <input
-                type="text"
-                value={editing.command || ''}
-                onChange={e => updateField('command', e.target.value)}
-                placeholder={tr('settings.mcpCommandPlaceholder')}
-              />
-              {errOf('command') && <span className={styles.fieldErr}>{errOf('command')}</span>}
-            </label>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpArgs')}</span>
-              <textarea
-                rows={3}
-                value={(editing.args || []).join('\n')}
-                onChange={e => updateField('args', e.target.value.split('\n').map(s => s).filter(s => s !== ''))}
-                placeholder={tr('settings.mcpArgsPlaceholder')}
-              />
-            </label>
-            <label className={styles.field}>
-              <span>{tr('settings.mcpCwd')}</span>
-              <input
-                type="text"
-                value={editing.cwd || ''}
-                onChange={e => updateField('cwd', e.target.value)}
-                placeholder={tr('settings.mcpCwdPlaceholder')}
-              />
-            </label>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpEnvVars')}</span>
-              <textarea
-                ref={envInput}
-                rows={4}
-                value={Object.entries(editing.env || {}).map(([k, v]) => `${k}=${v}`).join('\n')}
-                onChange={e => {
-                  const next: Record<string, string> = {}
-                  for (const line of e.target.value.split('\n')) {
-                    const trimmed = line.trim()
-                    if (!trimmed || trimmed.startsWith('#')) continue
-                    const eqIdx = trimmed.indexOf('=')
-                    if (eqIdx <= 0) continue
-                    const k = trimmed.slice(0, eqIdx).trim()
-                    const v = trimmed.slice(eqIdx + 1)
-                    if (k) next[k] = v
-                  }
-                  updateField('env', next)
-                }}
-                placeholder={tr('settings.mcpEnvPlaceholder')}
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <span className={styles.muted} style={{ fontSize: '11px' }}>
-                {tr('settings.mcpEnvHint')}
-              </span>
-              {Object.keys(errors).filter(k => k.startsWith('env.')).map(k => (
-                <span key={k} className={styles.fieldErr} role="alert">{errors[k]}</span>
-              ))}
-            </label>
-          </>
         )}
       </div>
-
-      <h3 className={styles.subTitle}>
-        {tr('settings.mcpToolCount')} <span className={styles.muted}>({editing.tools.length})</span>
-        <button
-          className={styles.secondaryBtn}
-          onClick={addTool}
-          style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: '12px' }}
-        >
-          <Plus size={12} /> {tr('settings.addToolManually')}
-        </button>
-      </h3>
-      <p className={styles.sectionDescription}>
-        {tr('settings.mcpToolStrategicFields')}
-      </p>
-
-      {editing.tools.length === 0 && (
-        <p className={styles.muted}>{tr('settings.noToolsYet')}</p>
-      )}
-
-      {editing.tools.map((t, i) => (
-        <div key={i} className={styles.toolBlock}>
-          <div className={styles.toolHeader}>
-            <strong>Tool #{i + 1}</strong>
-            <button className={styles.iconBtn} onClick={() => removeTool(i)} title={tr('settings.removeTool')}>
-              <Trash2 size={14} />
-            </button>
-          </div>
-          <div className={styles.formGrid}>
-            <label className={styles.field}>
-              <span>
-                {tr('settings.mcpToolName')}
-                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedBadge')}>
-                  {tr('settings.mcpInjectedBadge')}
-                </span>
-              </span>
-              <input
-                type="text"
-                value={t.name}
-                onChange={e => updateTool(i, { name: e.target.value })}
-                placeholder={tr('settings.mcpToolNamePlaceholder')}
-              />
-              {errOf(`tools.${i}.name`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.name`)}</span>}
-            </label>
-            <label className={styles.field}>
-              <span>
-                {tr('settings.mcpToolPurpose')}
-                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedPrompt')}>
-                  {tr('settings.mcpInjectedInPrompt')}
-                </span>
-              </span>
-              <input
-                type="text"
-                value={t.purpose}
-                onChange={e => updateTool(i, { purpose: e.target.value })}
-                placeholder={tr('settings.mcpToolPurposePlaceholder')}
-              />
-              {errOf(`tools.${i}.purpose`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.purpose`)}</span>}
-            </label>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>
-                {tr('settings.mcpToolWhen')}
-                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedPrompt')}>
-                  → injected in LLM prompt
-                </span>
-              </span>
-              <input
-                type="text"
-                value={t.when_to_use}
-                onChange={e => updateTool(i, { when_to_use: e.target.value })}
-                placeholder={tr('settings.mcpToolWhenPlaceholder')}
-              />
-              {errOf(`tools.${i}.when_to_use`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.when_to_use`)}</span>}
-            </label>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>
-                {tr('settings.mcpToolArgsFormat')}
-                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedArgs')}>
-                  → injected in LLM prompt
-                </span>
-              </span>
-              <textarea
-                rows={4}
-                value={t.args_format}
-                onChange={e => updateTool(i, { args_format: e.target.value })}
-                placeholder={tr('settings.mcpToolArgsPlaceholder')}
-              />
-              {errOf(`tools.${i}.args_format`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.args_format`)}</span>}
-            </label>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>
-                {tr('settings.mcpToolDescription')}
-                <span className={styles.injectedBadge} title={tr('settings.mcpInjectedDescription')}>
-                  → injected in LLM prompt
-                </span>
-              </span>
-              <textarea
-                rows={4}
-                value={t.description}
-                onChange={e => updateTool(i, { description: e.target.value })}
-                placeholder={tr('settings.mcpToolDescriptionPlaceholder')}
-              />
-              {errOf(`tools.${i}.description`) && <span className={styles.fieldErr}>{errOf(`tools.${i}.description`)}</span>}
-            </label>
-            <label className={`${styles.field} ${styles.fieldWide}`}>
-              <span>{tr('settings.mcpToolDefaultPhases')}</span>
-              <div className={styles.phasesRow}>
-                {PHASES.map(p => (
-                  <label key={p} className={styles.checkInline}>
-                    <input
-                      type="checkbox"
-                      checked={(t.default_phases ?? editing.default_phases).includes(p)}
-                      onChange={e => {
-                        const current = t.default_phases ?? editing.default_phases
-                        const next = e.target.checked
-                          ? [...current, p]
-                          : current.filter(x => x !== p) as Phase[]
-                        updateTool(i, { default_phases: next })
-                      }}
-                    />
-                    {p}
-                  </label>
-                ))}
-              </div>
-            </label>
-          </div>
-        </div>
-      ))}
-      {stepUpOpen && (
-        <StepUpModal
-          isOpen
-          title={tr('settings.providerConfirmEndpoint')}
-          message={tr('settings.mcpConfirmEndpointMessage')}
-          confirmLabel={tr('settings.save')}
-          onConfirm={confirmStepUp}
-          onClose={() => setStepUpOpen(false)}
+      {form && (
+        <ResourceFormV2
+          userId={userId}
+          resource={form === 'new' ? null : form}
+          settings={settings}
+          onDirtyChange={onDirtyChange}
+          onCancel={() => setForm(null)}
+          onSaved={saved => {
+            setForm(null)
+            if (saved.jobError) toast.error(`Saved, but the ingestion did not start (${saved.jobError})`)
+            else toast.success(saved.job ? 'Saved: ingestion started' : 'Saved')
+            load()
+          }}
         />
+      )}
+      {status.kind === 'loading' && <div className={css.state}}>{t('settings.loading')}</div>}
+      {status.kind === 'denied' && <div className={css.state} role="alert">{t('settings.cannotUseResources')} {status.text}.</div>}
+      {status.kind === 'error' && (
+        <div className={css.state} role="alert">
+          {status.text}.{' '}<button type="button" className="textButton" onClick={load}>{t('settings.retry')}</button>
+        </div>
+      )}
+      {status.kind === 'ready' && resources.length === 0 && (
+        <div className={css.state}>{t('settings.noTradecraftResources')}</div>
+      )}
+      {status.kind === 'ready' && resources.length > 0 && (
+        <div className={css.list}>
+          {resources.map(r => (
+            <ResourceCard
+              key={r.id}
+              userId={userId}
+              resource={r}
+              busy={busy.has(r.id)}
+              onRefresh={refresh}
+              onCancel={cancel}
+              onEdit={x => setForm(x)}
+              onDelete={remove}
+              onToggleEnabled={toggleEnabled}
+            />
+          ))}
+        </div>
       )}
     </div>
   )
 }
-
-// Suppress unused-import warning for SYSTEM_SERVER_IDS (used by zod schema)
-void SYSTEM_SERVER_IDS
