@@ -23,7 +23,6 @@ describe('locale message catalogs', () => {
       ).toEqual(placeholders(messages.en[key]))
     }
   })
-})
 
   it('does not contain unresolved translation placeholders', () => {
     for (const [key, value] of Object.entries(messages['zh-CN'])) {
