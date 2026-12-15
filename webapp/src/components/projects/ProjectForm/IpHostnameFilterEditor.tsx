@@ -13,8 +13,10 @@
 import { useId, useMemo, useState } from 'react'
 import { AlertTriangle, ShieldAlert } from 'lucide-react'
 import { firstHardBlocked } from '@/lib/hard-guardrail'
-import { INVALID_REASON_TEXT, type InvalidEntry } from '@/lib/domainBatch'
+import type { InvalidEntry, InvalidReason } from '@/lib/domainBatch'
 import { parseEntries } from '@/lib/ipHostnameFilter'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { IP_HOSTNAME_MAX_ENTRIES } from '@/lib/scopeGroups'
 import { FileImportButton } from './FileImportButton'
 import formStyles from './ProjectForm.module.css'
@@ -28,10 +30,19 @@ export function parseFilterText(text: string): string[] {
 
 /** An address in a filter is the one refusal whose batch wording ("use IP mode")
  *  would mislead here: the project already is in IP mode. */
-function reasonText(i: InvalidEntry): string {
-  return i.reason === 'ip_literal'
-    ? 'an IP address: filters name hostnames, and your IPs are the targets above'
-    : INVALID_REASON_TEXT[i.reason]
+const INVALID_REASON_KEYS: Readonly<Record<InvalidReason, MessageKey>> = {
+  not_hostname: 'projects.ipHostname.filter.reason.notHostname',
+  too_long: 'projects.ipHostname.filter.reason.tooLong',
+  ip_literal: 'projects.ipHostname.filter.reason.ipLiteral',
+  public_suffix: 'projects.ipHostname.filter.reason.publicSuffix',
+  wildcard_on_suffix: 'projects.ipHostname.filter.reason.wildcardOnSuffix',
+  malformed_wildcard: 'projects.ipHostname.filter.reason.malformedWildcard',
+  nested_wildcard_disabled: 'projects.ipHostname.filter.reason.nestedWildcardDisabled',
+  invalid_prefix: 'projects.ipHostname.filter.reason.invalidPrefix',
+}
+
+function reasonText(i: InvalidEntry, t: (key: MessageKey) => string): string {
+  return t(INVALID_REASON_KEYS[i.reason])
 }
 
 export interface IpHostnameFilterEditorProps {
@@ -55,13 +66,14 @@ interface ListProps {
 }
 
 function FilterList({ label, entries, placeholder, onChange, disabled, invalid, tooMany }: ListProps) {
+  const { t } = useI18n()
   const id = useId()
   const [draft, setDraft] = useState<string | null>(null)
   const errorId = `${id}-errors`
   const hasError = invalid.length > 0 || tooMany
   return (
     <div className={styles.list}>
-      <label className={formStyles.fieldLabel} htmlFor={id}>{label} (one per line)</label>
+      <label className={formStyles.fieldLabel} htmlFor={id}>{label} {t('projects.ipHostname.filter.onePerLine')}</label>
       <div className={styles.inputRow}>
         <textarea
           id={id}
@@ -82,7 +94,7 @@ function FilterList({ label, entries, placeholder, onChange, disabled, invalid, 
           <span className={styles.importWrap}>
             <FileImportButton
               variant="textarea"
-              fieldName={`${label.toLowerCase()} filters`}
+              fieldName={label === t('projects.ipHostname.filter.include') ? t('projects.ipHostname.filter.includeField') : t('projects.ipHostname.filter.excludeField')}
               onImport={values => { setDraft(null); onChange(values) }}
             />
           </span>
@@ -92,14 +104,14 @@ function FilterList({ label, entries, placeholder, onChange, disabled, invalid, 
         <div id={errorId} className={`${formStyles.callout} ${formStyles.calloutDanger}`} role="alert">
           <AlertTriangle size={16} aria-hidden="true" />
           <span>
-            {tooMany && <>At most {IP_HOSTNAME_MAX_ENTRIES} entries. </>}
+            {tooMany && <>{t('projects.ipHostname.filter.tooMany').replace('{count}', String(IP_HOSTNAME_MAX_ENTRIES))}</>}
             {invalid.length > 0 && (
               <>
-                <strong>Not accepted:</strong>
+                <strong>{t('projects.ipHostname.filter.notAccepted')}</strong>
                 <ul className={styles.invalidList}>
-                  {invalid.map(i => <li key={i.entry}><code>{i.entry}</code>: {reasonText(i)}</li>)}
+                  {invalid.map(i => <li key={i.entry}><code>{i.entry}</code>: {reasonText(i, t)}</li>)}
                 </ul>
-                Remove or correct {invalid.length === 1 ? 'it' : 'them'} to save.
+                {t(invalid.length === 1 ? 'projects.ipHostname.filter.removeOne' : 'projects.ipHostname.filter.removeMany')}
               </>
             )}
           </span>
@@ -112,6 +124,7 @@ function FilterList({ label, entries, placeholder, onChange, disabled, invalid, 
 export function IpHostnameFilterEditor({
   include, exclude, passiveExpand, onIncludeChange, onExcludeChange, onPassiveExpandChange, disabled = false,
 }: IpHostnameFilterEditorProps) {
+  const { t } = useI18n()
   const inc = useMemo(() => parseEntries(include), [include])
   const exc = useMemo(() => parseEntries(exclude), [exclude])
   // The guardrail is judged on each include entry's base name, as the save does.
@@ -123,7 +136,7 @@ export function IpHostnameFilterEditor({
     <div className={styles.editor}>
       <div className={styles.lists}>
         <FilterList
-          label="Include"
+          label={t('projects.ipHostname.filter.include')}
           entries={include}
           placeholder={'*.example.com\n*.example.de\nshop.example.fr'}
           onChange={onIncludeChange}
@@ -132,7 +145,7 @@ export function IpHostnameFilterEditor({
           tooMany={include.length > IP_HOSTNAME_MAX_ENTRIES}
         />
         <FilterList
-          label="Exclude"
+          label={t('projects.ipHostname.filter.exclude')}
           entries={exclude}
           placeholder="old.example.com"
           onChange={onExcludeChange}
@@ -141,16 +154,13 @@ export function IpHostnameFilterEditor({
           tooMany={exclude.length > IP_HOSTNAME_MAX_ENTRIES}
         />
       </div>
-      <p className={formStyles.fieldHint}>
-        <code>*.name</code> = every name under it · <code>name</code> = exactly that host · exclude wins
-      </p>
+      <p className={formStyles.fieldHint}>{t('projects.ipHostname.filter.patternHint')}</p>
 
       {noInclude && (
         <div className={`${formStyles.callout} ${formStyles.calloutWarning}`} role="status">
           <AlertTriangle size={16} aria-hidden="true" />
           <span>
-            <strong>Add at least one include entry</strong> (for example <code>*.example.com</code>): with none,
-            no hostname can be scanned and the save is refused.
+            <strong>{t('projects.ipHostname.filter.addInclude')}</strong> {t('projects.ipHostname.filter.addIncludeExample')}
           </span>
         </div>
       )}
@@ -159,9 +169,7 @@ export function IpHostnameFilterEditor({
         <div className={`${formStyles.callout} ${formStyles.calloutDanger}`} role="alert">
           <ShieldAlert size={16} aria-hidden="true" />
           <span>
-            <strong>Target permanently blocked: {blocked.name}.</strong> Government, military, educational and
-            international organization domains are always blocked and cannot be scanned, regardless of guardrail
-            settings. Remove that entry to continue.
+            <strong>{t('projects.ipHostname.filter.targetBlocked').replace('{name}', blocked.name)}</strong> {t('projects.ipHostname.filter.blockedExplanation')}
           </span>
         </div>
       )}
@@ -175,11 +183,11 @@ export function IpHostnameFilterEditor({
           onChange={e => onPassiveExpandChange(e.target.checked)}
         />
         <span>
-          Also search subdomains of the filter domains (passive: public sources only)
+          {t('projects.ipHostname.filter.searchSubdomains')} {t('projects.ipHostname.filter.passiveOnly')}
           <span className={styles.expandHint}>
             {wildcardCount > 0
-              ? ` · ${wildcardCount} *. entr${wildcardCount === 1 ? 'y' : 'ies'} searched`
-              : ' · only *. entries are searched'}
+              ? t(wildcardCount === 1 ? 'projects.ipHostname.filter.wildcardCountOne' : 'projects.ipHostname.filter.wildcardCountMany').replace('{count}', String(wildcardCount))
+              : t('projects.ipHostname.filter.onlyWildcardEntries')}
           </span>
         </span>
       </label>
