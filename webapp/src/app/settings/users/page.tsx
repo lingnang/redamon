@@ -381,12 +381,12 @@ export default function UsersPage() {
               <UserPlus size={14} /> {t('users.inviteUser')}
             </button>
             <button className="secondaryButton" onClick={() => openModal({ type: 'create' })}>
-              <KeyRound size={14} /> Create with a temporary password
+              <KeyRound size={14} /> {t('users.createWithTemporaryPassword')}
             </button>
           </div>
         ) : (
           <button className="primaryButton" onClick={() => openModal({ type: 'create' })}>
-            <UserPlus size={14} /> Create User
+            <UserPlus size={14} /> {t('users.createUser')}
           </button>
         )}
       </div>
@@ -411,7 +411,7 @@ export default function UsersPage() {
         <div className={styles.tableCard}>
           <div className={styles.toolbar}>
             <h2 className={styles.toolbarTitle}>
-              Accounts <span className={styles.count}>{users.length}</span>
+              {t('users.accounts')} <span className={styles.count}>{users.length}</span>
             </h2>
             <div className={styles.search}>
               <Search size={14} className={styles.searchIcon} />
@@ -443,7 +443,7 @@ export default function UsersPage() {
               <tbody>
                 {shown.length === 0 && (
                   <tr>
-                    <td colSpan={8} className={styles.noMatch}>No account matches &ldquo;{query.trim()}&rdquo;.</td>
+                    <td colSpan={8} className={styles.noMatch}>{t('users.noAccountMatches').replace('{query}', query.trim())}</td>
                   </tr>
                 )}
                 {shown.map(user => {
