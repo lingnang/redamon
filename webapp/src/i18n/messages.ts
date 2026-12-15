@@ -2531,6 +2531,12 @@
     'plugins.rollbackPlatform': 'Version {version} needs a different RedAmon (platform {platform}).',
     'plugins.noPreviousVersion': 'No previous version on disk to roll back to.',
     'plugins.exportData': 'Export data',
+    'plugins.logReadFailed': 'The log could not be read',
+    'plugins.dataRows': '{used} of {maximum} rows',
+    'plugins.dormantVersions': '{count} approved skill version(s), not applied while the plugin is {state}.',
+    'plugins.rollbackNoDownMigration': 'Version {version} moved the data and ships no way back{missing}.',
+    'plugins.rollbackPlatformIncompatible': 'Version {version} needs a different RedAmon (platform {platform}).',
+    'plugins.platformRange': 'range'
     'plugins.logLastLines': 'Log (last {count} lines)',
     'plugins.refreshLog': 'Refresh the log',
     'plugins.runnerLogUnavailable': 'The plugin runner is unavailable, so its log cannot be read: {message}',
@@ -4975,6 +4981,13 @@
   },
 
   'zh-CN': {
+    'plugins.logReadFailed': '无法读取日志',
+    'plugins.dataRows': '共 {maximum} 行，当前 {used} 行',
+    'plugins.dormantVersions': '有 {count} 个已批准的技能版本；插件处于「{state}」状态时不会应用。',
+    'plugins.rollbackNoDownMigration': '版本 {version} 修改过数据，但未提供回退迁移{missing}。',
+    'plugins.rollbackPlatformIncompatible': '版本 {version} 需要不同的 RedAmon 平台版本（平台范围：{platform}）。',
+    'plugins.platformRange': '版本范围'
+
     'graph.fs.resyncConfirmTitle': '确定重新同步已导入的文件夹吗？',
     'graph.fs.resyncConfirmBody': '重新同步会从来源获取一份新副本并替换 {name} 的全部内容。文件夹内的修改都会丢失，包括重新同步期间由 Kali Shell 命令写入的文件；操作完成前，文件抽屉和 Agent 文件工具将被锁定。'
 
