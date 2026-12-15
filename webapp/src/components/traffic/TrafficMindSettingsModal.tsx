@@ -369,7 +369,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                       </span>
                       <select className="select" style={{ maxWidth: 110 }} value={current}
                         onChange={(e) => setField('captureProxyBodyRules', { ...s.captureProxyBodyRules, [fam.key]: e.target.value })}
-                        aria-label={`${t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary' } as const)[fam.key])} ${t('traffic.storagePolicy')}`}>
+                        aria-label={`${t(({ text: 'traffic.familyText', json: 'traffic.familyJson', script: 'traffic.familyScript', image: 'traffic.familyImage', font: 'traffic.familyFont', video: 'traffic.familyVideo', audio: 'traffic.familyAudio', document: 'traffic.familyDocument', archive: 'traffic.familyArchive', binary: 'traffic.familyBinary', other: 'traffic.familyOther' } as const)[fam.key])} ${t('traffic.storagePolicy')}`}>
                         {BODY_POLICIES.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </div>
