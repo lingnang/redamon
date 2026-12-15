@@ -248,19 +248,6 @@ const STATUS_CLASS: Record<PkgStatus, string> = {
   clean: rowStyles.sevLow,
 }
 
-const STATUS_TITLE: Record<PkgStatus, string> = {
-  malicious: 'An OSV MAL- advisory matched this package',
-  vulnerable: 'One or more CVE/GHSA advisories match this version',
-  // Tool-neutral on purpose: the packages sheet rolls up findings from several
-  // tools, so naming GuardDog here mislabelled every non-GuardDog finding. The
-  // per-tool wording lives on the verdict chip, where the tool is known.
-  suspicious: 'Flagged as suspicious, not a terminal verdict (see the Verdicts sheet for which tool)',
-  'not analysed': 'The behavioural pass never produced a verdict for this package',
-  unverdictable:
-    'No version was ever resolved, so osv-scanner could not match a version-specific advisory. This package was never actually checked.',
-  clean: 'Verdicted with a version and nothing matched',
-}
-
 export function packageStatus(r: Pick<PackageRow, 'maliciousCount' | 'advisoryCount' | 'suspiciousCount' | 'notAnalysedCount' | 'version'>): PkgStatus {
   if (r.maliciousCount > 0) return 'malicious'
   if (r.advisoryCount > 0) return 'vulnerable'
