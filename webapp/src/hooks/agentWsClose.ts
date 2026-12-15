@@ -7,14 +7,16 @@
  * handshake, or that never reached it, closes with a bare 1006.
  */
 
+import type { MessageKey } from '@/i18n/messages'
+
 const REASON_MAX = 123
 
 /** "close 1013: Server busy (low memory) - retry shortly". */
-export function describeWsClose(code: number, reason: string | undefined | null): string {
+export function describeWsClose(code: number, reason: string | undefined | null, t: (key: MessageKey) => string): string {
   const clean = (reason ?? '').replace(/\s+/g, ' ').trim().slice(0, REASON_MAX)
-  if (clean) return `close ${code}: ${clean}`
-  if (code === 1006) return 'close 1006: no answer from the agent (down, restarting, or the handshake was refused)'
-  return `close ${code}`
+  if (clean) return t('assistant.connectionCloseWithReason').replace('{code}', String(code)).replace('{reason}', clean)
+  if (code === 1006) return t('assistant.connectionCloseNoAnswer')
+  return t('assistant.connectionCloseCode').replace('{code}', String(code))
 }
 
 /** The socket URL as it may be shown: scheme, host and path, never the query (it can hold a ticket). */
