@@ -138,7 +138,7 @@ export default function ReportsPage() {
           <h2 className={styles.title}>{t('reports.title')}</h2>
           {/* Only the loaded pages are counted, so a list with more to load says so. */}
           <span className={styles.count}>{reports.length}{hasNextPage ? '+' : ''}</span>
-          <WikiInfoButton target="reports" title="Open Pentest Reports wiki page" />
+          <WikiInfoButton target="reports" title={t('reports.openWiki')} />
         </div>
 
         <div className={styles.generateSection}>
