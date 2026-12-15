@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import { errorMessage } from '@/lib/apiError'
 import { usePluginsStatus, type PluginsStatus } from '@/hooks/usePluginsStatus'
 
@@ -29,14 +30,15 @@ function unreachableText(runner: PluginsStatus['runner']): string {
  * (D-21). A status that could not be read is said too: no banner would read as a working runner.
  */
 export function RunnerStatusBanner() {
+  const { t } = useI18n()
   const { data, error } = usePluginsStatus()
   const runner = data?.runner
   if (!runner && error) {
     return (
       <div className="alert alertWarning" role="alert" data-testid="runner-banner">
         <div className="alertContent">
-          <div className="alertTitle">{errorMessage(error, 'Runner status unknown')}</div>
-          <div className="alertMessage">Whether plugin actions can run is not known; approved skill versions keep applying.</div>
+          <div className="alertTitle">{errorMessage(error, t('plugins.runnerUnknown'))}</div>
+          <div className="alertMessage">{t('plugins.runnerStatusUnknown')}</div>
         </div>
       </div>
     )
@@ -44,12 +46,12 @@ export function RunnerStatusBanner() {
   if (!runner) return null
   if (runner.reachable && runner.state !== 'out_of_date') return null
   const reason = runner.reachable
-    ? 'The plugin runner is out of date for this RedAmon: rebuild it with ./redamon.sh up.'
+    ? '{t('plugins.runnerOutdated')}'
     : unreachableText(runner)
   return (
     <div className="alert alertWarning" role="alert" data-testid="runner-banner">
       <div className="alertContent">
-        <div className="alertTitle">Plugin actions are unavailable; approved skill versions keep applying.</div>
+        <div className="alertTitle">{t('plugins.runnerUnavailable')}</div>
         <div className="alertMessage">{reason}</div>
       </div>
     </div>
