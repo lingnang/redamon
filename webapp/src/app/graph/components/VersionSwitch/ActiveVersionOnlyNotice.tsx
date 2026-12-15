@@ -38,8 +38,8 @@ export function ActiveVersionOnlyNotice({
             <button className={styles.link} onClick={onOpenManager}>
               {t('graph.versions.activateThisVersion')}
             </button>
-          ) : 'Activate this version'}{' '}
-          to analyze it.
+           ) : t('graph.versions.activateThisVersion')}{' '}
+          {t('graph.versions.toAnalyzeIt')}
         </p>
       </div>
     </div>
