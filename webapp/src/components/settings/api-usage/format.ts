@@ -135,24 +135,31 @@ export function meterShare(m: Meter): number | null {
   return Math.max(0, Math.min(1, remaining / m.limit))
 }
 
-export function formatDateTime(iso: string | null | undefined, withSeconds = false): string {
+export function formatDateTime(iso: string | null | undefined, withSeconds = false, locale = 'en'): string {
   if (!iso) return '—'
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return '—'
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(locale === 'en' ? undefined : locale, {
     weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     ...(withSeconds ? { second: '2-digit' } : {}),
   })
 }
 
 /** "2 hours ago", "in 3 d", "just now". */
-export function formatRelative(iso: string | null | undefined, now = Date.now()): string {
+export function formatRelative(iso: string | null | undefined, now = Date.now(), locale = 'en'): string {
   if (!iso) return ''
   const t = new Date(iso).getTime()
   if (Number.isNaN(t)) return ''
   const diff = t - now
   const abs = Math.abs(diff)
   const past = diff < 0
+  if (locale !== 'en') {
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' })
+    if (abs < 45_000) return relative.format(past ? 0 : 1, 'second')
+    if (abs < 3_600_000) return relative.format(Math.round(diff / 60_000), 'minute')
+    if (abs < 48 * 3_600_000) return relative.format(Math.round(diff / 3_600_000), 'hour')
+    return relative.format(Math.round(diff / 86_400_000), 'day')
+  }
   const fmt = (n: number, unit: string, short: string) => {
     const v = Math.round(n)
     const text = abs < 48 * 3_600_000 ? `${v} ${unit}${v === 1 ? '' : 's'}` : `${v} ${short}`
