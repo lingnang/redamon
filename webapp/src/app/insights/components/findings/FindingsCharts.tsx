@@ -4,7 +4,7 @@ import type { ChartColors } from '@/app/insights/utils/chartTheme'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { FindingsCharts } from '@/lib/insights/types'
 import {
-  DISPOSITION_TITLE, DISPOSITIONS, LABEL_SHORT, SECRET_BUCKETS, TIER_NAME, TIERS, sourceLabel, type DecidedBy, type Tier,
+  DISPOSITIONS, LABEL_SHORT, SECRET_BUCKETS, TIERS, sourceLabel, type DecidedBy, type Tier,
 } from '@/lib/insights/vocab'
 import type { Disposition } from '@/lib/triage/disposition'
 import { Legend, SegBar, dispColor, tierColor } from '../../ui/primitives'
@@ -53,7 +53,7 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
   const query = useFindingsCharts(projectId)
   const d = query.data
   const { disp } = series(c, t)
-  if (!d) return <div className={cx('chart-grid')}><div className={cx('card', 'span-12')}><State q="finding charts" isLoading={query.isLoading} isError={query.isError} /></div></div>
+  if (!d) return <div className={cx('chart-grid')}><div className={cx('card', 'span-12')}><State q={t('insights.chartFindingCharts')} isLoading={query.isLoading} isError={query.isError} /></div></div>
   const dec = d.decidedBy ?? { rules: 0, review: 0, person: 0 }
   const ai = d.ai ?? { real: 0, doubtful: 0, unclear: 0, false_positive: 0 }
   const decParts = [
@@ -68,7 +68,7 @@ export function FindingsStrip({ projectId, c, filter }: { projectId: string; c: 
     { label: t('insights.chartFalsePositive'), value: ai.false_positive, color: c['chart-cat-4'] },
   ]
   const reviewed = aiParts.reduce((n, p) => n + p.value, 0)
-  const tierRows = (d.tierDisp ?? []).map(r => ({ ...r, name: `${r.tier} · ${TIER_NAME[r.tier]}` }))
+  const tierRows = (d.tierDisp ?? []).map(r => ({ ...r, name: `${r.tier} · ${t(({ T1: 'insights.actNow', T2: 'insights.actSoon', T3: 'insights.plan', T4: 'insights.track' } as const)[r.tier])}` }))
   const blockers = d.blockers ?? []
   return (
     <div className={cx('chart-grid')}>
@@ -114,7 +114,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
   const { t } = useI18n()
   const query = useFindingsCharts(projectId)
   const d: FindingsCharts | undefined = query.data
-  const { disp, open: openDisp, tiers } = series(c)
+  const { disp, open: openDisp, tiers } = series(c, t)
   if (!d) return null
   const secKeys: Series[] = SECRET_BUCKETS.map(k => ({ key: k, label: t(SECRET_NAME[k][0] as import('@/i18n/messages').MessageKey), color: c[SECRET_NAME[k][1]] }))
   const byLabel = (d.byLabel ?? []).map(r => ({ ...r, name: LABEL_SHORT[r.label] ?? r.label }))
