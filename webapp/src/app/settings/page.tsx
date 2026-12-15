@@ -38,7 +38,7 @@ import { actionFailedText, failureText, saveWarningLines } from '@/components/se
 import { readApiError } from '@/lib/apiError'
 import { markProjectsStale } from '@/lib/projectStale'
 import { StepUpModal } from '@/components/auth/StepUpModal'
-import { TUNNEL_ACTING_AS_HINT, TunnelStatusReadOnly } from '@/components/settings/TunnelStatusReadOnly'
+import { TunnelStatusReadOnly } from '@/components/settings/TunnelStatusReadOnly'
 import {
   CHISEL_FORWARDS, NGROK_TOKEN_HINT, TUNNEL_ENABLE_HINT, TUNNEL_SECTION_HINT_MANAGE, TUNNEL_SECTION_HINT_READ,
 } from '@/components/settings/tunnelTexts'
@@ -1577,7 +1577,7 @@ function GlobalSettings() {
           </h2>
         </div>
         <p className={styles.sectionHint}>
-          {tunnelActingAs ? TUNNEL_ACTING_AS_HINT : canManageTunnels ? TUNNEL_SECTION_HINT_MANAGE : TUNNEL_SECTION_HINT_READ}
+          {tunnelActingAs ? t('settings.tunnelActingAsHint') : canManageTunnels ? t('settings.tunnelManageHint') : t('settings.tunnelReadHint')}
         </p>
         {settingsLoading ? (
           <div className={styles.emptyState}><Loader2 size={16} className={styles.spin} /> {t('settings.loading')}</div>
