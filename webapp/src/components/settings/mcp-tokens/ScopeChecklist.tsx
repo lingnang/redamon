@@ -34,12 +34,6 @@ import { LOOP_SCOPE, loopTokenWarning } from '@/lib/mcp/loopScopes'
 import styles from './McpTokensTab.module.css'
 
 /** Read and write share one chip each; the point is only what changes. */
-const ACCESS_TEXT: Record<ScopeAccess, string> = {
-  read: 'read',
-  write: 'write',
-  'read-write': 'read + write',
-}
-
 interface Props {
   selected: McpScope[]
   onToggle: (scope: McpScope) => void
