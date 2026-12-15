@@ -223,7 +223,7 @@ function FocusBody({ userId, focus, onChange, alwaysSkip, maxContentChecks, entr
             <div className={fcss.choices}>
               {STRICTNESS.map(([value, label, hint]) => (
                 <label key={value} className={fcss.choice}>
-                  <input type="radio" className="radio" name={`${id}-strictness`} value={value} checked={focus.strictness === value} aria-label={label}
+                  <input type="radio" className="radio" name={`${id}-strictness`} value={value} checked={focus.strictness === value} aria-label={t(value === 'loose' ? 'settings.strictnessLoose' : value === 'balanced' ? 'settings.strictnessBalanced' : 'settings.strictnessStrict')}
                     onChange={() => change({ ...focus, strictness: value })} />
                   <span className={fcss.choiceBody}>
                     <span className={fcss.choiceTitle}>{t(value === 'loose' ? 'settings.strictnessLoose' : value === 'balanced' ? 'settings.strictnessBalanced' : 'settings.strictnessStrict')}</span>
