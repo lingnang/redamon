@@ -526,7 +526,7 @@ export function LlmProviderForm({ userId, provider, existingProviderTypes = [], 
                 placeholder={t('settings.providerBedrockKeyPlaceholder')}
               />
               {reentryHint('awsBearerToken')}
-              <span className="formHint">Generate in AWS Bedrock console: API keys -&gt; Long-term API keys.</span>
+              <span className="formHint">{t('settings.providerBedrockKeyGenerationHint')}</span>
             </div>
           )}
         </>
