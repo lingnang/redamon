@@ -8430,7 +8430,7 @@ export const messages = {
     'auth.notice.breakGlass.activity': "此次操作已记录在项目的“活动”页面。",
     'auth.notice.schedulePaused.unknownPerson': "原计划运行所使用的账户",
     'auth.notice.schedulePaused.unnamed': "扫描计划",
-    'auth.notice.schedulePaused.body': "你的项目“{project}”中的扫描计划“{schedule}”已于 {when} 暂停：原计划运行所使用的账户已失去项目访问权限。你或共同所有者需要在“扫描”标签页确认后，计划才会恢复，并改为由确认者的账户运行。",
+    'auth.notice.schedulePaused.body': "你的项目“{project}”中的扫描计划“{schedule}”已于 {when} 暂停：{who} 已失去项目访问权限，而该计划原本以此账户运行。你或共同所有者需要在“扫描”标签页确认后，计划才会恢复，并改为由确认者的账户运行。",
     'auth.notice.projectTransfer.given': "你已于 {when} 将项目“{project}”转交给 {who}。",
     'auth.notice.projectTransfer.coOwner': "你仍保留该项目的共同所有者身份。",
     'auth.notice.projectTransfer.left': "你已不再拥有该项目的访问权限。",
