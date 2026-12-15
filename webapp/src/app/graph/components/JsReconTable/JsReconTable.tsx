@@ -4,6 +4,8 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, memo } from 'rea
 import { useQuery } from '@tanstack/react-query'
 import { Loader2, AlertTriangle } from 'lucide-react'
 import { ExternalLink, SecretValue } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { ApiError, fetchJson } from '@/lib/apiError'
 import { projectKeys, queryClass } from '@/lib/queryKeys'
 import styles from './JsReconTable.module.css'
@@ -201,15 +203,14 @@ interface JsReconData {
 /** A row of one of the four sub-tabs that have a single row shape. */
 type JsReconTabRow = JsReconSecret | JsReconEndpoint | JsReconDependency | JsReconSourceMap
 
-const SUB_TABS = [
-  { id: 'secrets', label: 'Secrets' },
-  { id: 'endpoints', label: 'Endpoints' },
-  { id: 'dependencies', label: 'Dependencies' },
-  { id: 'sourcemaps', label: 'Source Maps' },
-  { id: 'security', label: 'Security' },
-  { id: 'surface', label: 'Attack Surface' },
-] as const
-
+const SUB_TABS: { id: string; label: MessageKey }[] = [
+  { id: 'secrets', label: 'graph.jsRecon.tabs.secrets' },
+  { id: 'endpoints', label: 'graph.jsRecon.tabs.endpoints' },
+  { id: 'dependencies', label: 'graph.jsRecon.tabs.dependencies' },
+  { id: 'sourcemaps', label: 'graph.jsRecon.tabs.sourceMaps' },
+  { id: 'security', label: 'graph.jsRecon.tabs.security' },
+  { id: 'surface', label: 'graph.jsRecon.tabs.attackSurface' },
+]
 const PAGE_SIZE = 50
 
 /**
@@ -452,6 +453,7 @@ const NO_DATA = 'No JS Recon data. Run a recon scan with JS Recon enabled.'
 export const JsReconTable = memo(function JsReconTable({
   projectId, search, onDataLoaded,
 }: JsReconTableProps) {
+  const { t } = useI18n()
   // Cached per project like the RedZone sheets, and asked again behind the cached rows on every
   // mount; the page invalidates it on a mute or a scan's writes. null is the route's 404: this
   // project has no JS Recon data.
@@ -474,7 +476,7 @@ export const JsReconTable = memo(function JsReconTable({
     ...TABLE_READ,
   })
   const isLoading = query.isLoading
-  const error = query.error ? query.error.message : query.data === null ? NO_DATA : null
+  const error = query.error ? query.error.message : query.data === null ? t('graph.jsRecon.noData') : null
   const data = projectId && !query.error ? query.data ?? null : null
   const [activeTab, setActiveTab] = useState<string>('secrets')
   // "Load more" counts for one sub-tab and search; another one starts at the first page.
@@ -517,10 +519,10 @@ export const JsReconTable = memo(function JsReconTable({
     accessor: (row, columnId) => getCol(row, columnId),
   })
 
-  if (!projectId) return <div className={styles.stateContainer}>Select a project.</div>
-  if (isLoading) return <div className={styles.stateContainer}><Loader2 size={24} className={styles.spinner} /> Loading JS Recon data...</div>
+  if (!projectId) return <div className={styles.stateContainer}>{t('graph.jsRecon.selectProject')}</div>
+  if (isLoading) return <div className={styles.stateContainer}><Loader2 size={24} className={styles.spinner} /> {t('graph.jsRecon.loading')}</div>
   if (error) return <div className={styles.stateContainer}><AlertTriangle size={20} />{error}</div>
-  if (!data) return <div className={styles.stateContainer}>No data loaded.</div>
+  if (!data) return <div className={styles.stateContainer}>{t('graph.jsRecon.noDataLoaded')}</div>
 
   return (
     <div className={styles.container}>
@@ -533,7 +535,7 @@ export const JsReconTable = memo(function JsReconTable({
             className={activeTab === tab.id ? styles.subTabActive : styles.subTab}
             onClick={() => setActiveTab(tab.id)}
           >
-            {tab.label}
+            {t(tab.label)}
             {tabCounts[tab.id] > 0 && <span className={styles.subTabBadge}>{tabCounts[tab.id]}</span>}
           </button>
         ))}
@@ -583,7 +585,7 @@ export const JsReconTable = memo(function JsReconTable({
         if (limit < totalForTab) return (
           <div className={styles.pagination}>
             <button className={styles.loadMoreBtn} onClick={() => setPaging({ scope: pageScope, limit: limit + PAGE_SIZE })}>
-              Showing {Math.min(limit, totalForTab)} of {totalForTab} -- Load more
+              {t('graph.jsRecon.showingRows').replace('{shown}', String(Math.min(limit, totalForTab))).replace('{total}', String(totalForTab))} — {t('graph.jsRecon.loadMore')}
             </button>
           </div>
         )
@@ -627,11 +629,12 @@ interface SubTableProps<T> {
 }
 
 function SecretsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps<JsReconSecret>) {
+  const { t } = useI18n()
   const filtered = sortByUpdatedAt(sortSecrets(filterRows(rows, search)), sortDir).slice(0, limit)
-  if (!filtered.length) return <div className={styles.stateContainer}>No secrets found.</div>
+  if (!filtered.length) return <div className={styles.stateContainer}>{t('graph.jsRecon.empty.secrets')}</div>
   return (
     <table className={styles.table}>
-      <thead><tr><NodeIdTh /><th>Severity</th><th>Type</th><th>Secret</th><th>Source</th><th>Line</th><th>Detection</th><th>Validation</th><th>Confidence</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+      <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.severity')}</th><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.secret')}</th><th>{t('graph.jsRecon.source')}</th><th>{t('graph.jsRecon.line')}</th><th>{t('graph.jsRecon.detection')}</th><th>{t('graph.jsRecon.validation')}</th><th>{t('graph.jsRecon.confidence')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
       <tbody>
         {filtered.map((s, i) => (
           <tr key={s.id || i}>
@@ -640,7 +643,7 @@ function SecretsTable({ rows, search, limit, sortDir, onToggleSort }: SubTablePr
             <td>
               {s.name}
               {Array.isArray(s.alternate_names) && s.alternate_names.length > 0 && (
-                <span className={styles.alsoNames}>also: {s.alternate_names.map(alternateNameLabel).join(', ')}</span>
+                <span className={styles.alsoNames}>{t('graph.jsRecon.also')}: {s.alternate_names.map(alternateNameLabel).join(', ')}</span>
               )}
             </td>
             <td>
@@ -655,7 +658,7 @@ function SecretsTable({ rows, search, limit, sortDir, onToggleSort }: SubTablePr
             <td>{valBadge(s.validation?.status)}</td>
             <td>{s.confidence}</td>
             <td><UpdatedAtCell value={s.updatedAt} /></td>
-            <td><MuteNodeButton name={s.name} graphId={s.nodeId} nodeId={s.id} label="Secret" /></td>
+            <td><MuteNodeButton name={s.name} graphId={s.nodeId} nodeId={s.id} label={t('graph.jsRecon.secret')} /></td>
           </tr>
         ))}
       </tbody>
@@ -664,11 +667,12 @@ function SecretsTable({ rows, search, limit, sortDir, onToggleSort }: SubTablePr
 }
 
 function EndpointsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps<JsReconEndpoint>) {
+  const { t } = useI18n()
   const filtered = filterRows(rows, search).slice(0, limit)
-  if (!filtered.length) return <div className={styles.stateContainer}>No endpoints extracted.</div>
+  if (!filtered.length) return <div className={styles.stateContainer}>{t('graph.jsRecon.empty.endpoints')}</div>
   return (
     <table className={styles.table}>
-      <thead><tr><NodeIdTh /><th>Severity</th><th>Method</th><th>Path</th><th>Type</th><th>Category</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+      <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.severity')}</th><th>{t('graph.jsRecon.method')}</th><th>{t('graph.jsRecon.path')}</th><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.category')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
       <tbody>
         {filtered.map((ep, i) => (
           <tr key={ep.id || i}>
@@ -680,7 +684,7 @@ function EndpointsTable({ rows, search, limit, sortDir, onToggleSort }: SubTable
             <td>{ep.category}</td>
             <td className={styles.truncate} title={ep.source_js}><ExternalLink href={ep.source_js}>{ep.source_js}</ExternalLink></td>
             <td><UpdatedAtCell value={ep.updatedAt} /></td>
-            <td><MuteNodeButton name={ep.path} graphId={ep.nodeId} label="Endpoint" /></td>
+            <td><MuteNodeButton name={ep.path} graphId={ep.nodeId} label={t('graph.jsRecon.endpoint')} /></td>
           </tr>
         ))}
       </tbody>
@@ -689,11 +693,12 @@ function EndpointsTable({ rows, search, limit, sortDir, onToggleSort }: SubTable
 }
 
 function DepsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps<JsReconDependency>) {
+  const { t } = useI18n()
   const filtered = filterRows(rows, search).slice(0, limit)
-  if (!filtered.length) return <div className={styles.stateContainer}>No dependency confusion findings.</div>
+  if (!filtered.length) return <div className={styles.stateContainer}>{t('graph.jsRecon.empty.dependencies')}</div>
   return (
     <table className={styles.table}>
-      <thead><tr><NodeIdTh /><th>Severity</th><th>Package</th><th>Scope</th><th>On npm?</th><th>Detail</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+      <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.severity')}</th><th>{t('graph.jsRecon.package')}</th><th>{t('graph.jsRecon.scope')}</th><th>{t('graph.jsRecon.onNpm')}</th><th>{t('graph.jsRecon.detail')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
       <tbody>
         {filtered.map((d, i) => (
           <tr key={d.id || i}>
@@ -703,7 +708,7 @@ function DepsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps
             <td>{d.scope}</td>
             {/* Absent npm_exists is a lookup that never answered (or a node
                 written before the field): unknown, not "No". */}
-            <td>{d.npm_exists === true ? 'Yes' : d.npm_exists === false ? 'No' : '-'}</td>
+            <td>{d.npm_exists === true ? t('graph.jsRecon.yes') : d.npm_exists === false ? t('graph.jsRecon.no') : '-'}</td>
             <td className={styles.truncate} title={d.detail}>{d.title}</td>
             <td><UpdatedAtCell value={d.updatedAt} /></td>
             <td><MuteNodeButton name={d.package_name} graphId={d.nodeId} nodeId={d.id} label="JsReconFinding" /></td>
@@ -715,18 +720,19 @@ function DepsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps
 }
 
 function SourceMapsTable({ rows, search, limit, sortDir, onToggleSort }: SubTableProps<JsReconSourceMap>) {
+  const { t } = useI18n()
   const filtered = filterRows(rows, search).slice(0, limit)
-  if (!filtered.length) return <div className={styles.stateContainer}>No source maps discovered.</div>
+  if (!filtered.length) return <div className={styles.stateContainer}>{t('graph.jsRecon.empty.sourceMaps')}</div>
   return (
     <table className={styles.table}>
-      <thead><tr><NodeIdTh /><th>JS File</th><th>Map URL</th><th>Accessible</th><th>Files</th><th>Secrets</th><th>Discovery</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+      <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.jsFile')}</th><th>{t('graph.jsRecon.mapUrl')}</th><th>{t('graph.jsRecon.accessible')}</th><th>{t('graph.jsRecon.files')}</th><th>{t('graph.jsRecon.secrets')}</th><th>{t('graph.jsRecon.discovery')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
       <tbody>
         {filtered.map((sm, i) => (
           <tr key={sm.id || i}>
             <td><NodeIdCell value={sm.nodeId} /></td>
             <td className={styles.truncate} title={sm.js_url}><code className={styles.mono}><ExternalLink href={sm.js_url}>{sm.js_url}</ExternalLink></code></td>
             <td className={styles.truncate} title={sm.map_url}><code className={styles.mono}><ExternalLink href={sm.map_url}>{sm.map_url}</ExternalLink></code></td>
-            <td>{sm.accessible ? 'Yes' : 'No'}</td>
+            <td>{sm.accessible ? t('graph.jsRecon.yes') : t('graph.jsRecon.no')}</td>
             <td>{sm.files_count || 0}</td>
             <td>{sm.secrets_in_source || 0}</td>
             <td>{sm.discovery_method}</td>
@@ -740,13 +746,14 @@ function SourceMapsTable({ rows, search, limit, sortDir, onToggleSort }: SubTabl
 }
 
 function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: JsReconData; search: string; limit: number; sortDir: SortDir; onToggleSort: () => void }) {
+  const { t } = useI18n()
   const frameworks = sortByUpdatedAt(filterRows(data.frameworks || [], search), sortDir)
   const sinks = sortByUpdatedAt(filterRows(data.dom_sinks || [], search), sortDir)
   const comments = sortByUpdatedAt(filterRows(data.dev_comments || [], search), sortDir)
   const refs = sortByUpdatedAt(filterRows(data.object_references || [], search), sortDir)
 
   if (!frameworks.length && !sinks.length && !comments.length && !refs.length)
-    return <div className={styles.stateContainer}>No security pattern findings.</div>
+    return <div className={styles.stateContainer}>{t('graph.jsRecon.empty.security')}</div>
 
   // Calculate per-section limits upfront (not during render)
   let budget = limit
@@ -759,9 +766,9 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
     <>
       {frameworks.length > 0 && (
         <>
-          <div className={styles.sectionTitle}>Frameworks ({frameworks.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.frameworks')} ({frameworks.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Framework</th><th>Version</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.framework')}</th><th>{t('graph.jsRecon.version')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{frameworks.slice(0, fwLimit).map((f, i) => (
               <tr key={f.id || i}><td><NodeIdCell value={f.nodeId} /></td><td>{f.name}</td><td>{f.version || '-'}</td><td className={styles.truncate} title={f.source_url}><ExternalLink href={f.source_url}>{f.source_url}</ExternalLink></td><td><UpdatedAtCell value={f.updatedAt} /></td><td><MuteNodeButton name={f.name} graphId={f.nodeId} nodeId={f.id} label="JsReconFinding" /></td></tr>
             ))}</tbody>
@@ -770,9 +777,9 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
       )}
       {sinks.length > 0 && sinkLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>DOM Sinks ({sinks.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.domSinks')} ({sinks.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Severity</th><th>Type</th><th>Pattern</th><th>Source</th><th>Line</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.severity')}</th><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.pattern')}</th><th>{t('graph.jsRecon.source')}</th><th>{t('graph.jsRecon.line')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{sinks.slice(0, sinkLimit).map((s, i) => (
               <tr key={s.id || i}>
                 <td><NodeIdCell value={s.nodeId} /></td>
@@ -790,9 +797,9 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
       )}
       {comments.length > 0 && cmtLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>Developer Comments ({comments.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.developerComments')} ({comments.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Severity</th><th>Type</th><th>Content</th><th>Source</th><th>Line</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.severity')}</th><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.content')}</th><th>{t('graph.jsRecon.source')}</th><th>{t('graph.jsRecon.line')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{comments.slice(0, cmtLimit).map((c, i) => (
               <tr key={c.id || i}>
                 <td><NodeIdCell value={c.nodeId} /></td>
@@ -810,9 +817,9 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
       )}
       {refs.length > 0 && refLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>Object References / IDOR ({refs.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.objectReferencesIdor')} ({refs.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Type</th><th>Value</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.value')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{refs.slice(0, refLimit).map((r, i) => (
               <tr key={i}><td><NodeIdCell value={r.nodeId} /></td><td>{r.type}</td><td><code className={styles.mono}>{r.value}</code></td><td className={styles.truncate} title={r.source_url}><ExternalLink href={r.source_url}>{r.source_url}</ExternalLink></td><td><UpdatedAtCell value={r.updatedAt} /></td><td><MuteNodeButton name={r.value} graphId={r.nodeId} label="JsReconFinding" /></td></tr>
             ))}</tbody>
@@ -824,6 +831,7 @@ function SecurityTable({ data, search, limit, sortDir, onToggleSort }: { data: J
 }
 
 function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: JsReconData; search: string; limit: number; sortDir: SortDir; onToggleSort: () => void }) {
+  const { t } = useI18n()
   const subs = (data.discovered_subdomains || []).filter(s => !search || s.toLowerCase().includes(search.toLowerCase()))
   const cloud = sortByUpdatedAt(filterRows(data.cloud_assets || [], search), sortDir)
   const emails = sortByUpdatedAt(filterRows(data.emails || [], search), sortDir)
@@ -832,7 +840,7 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
   const extDomains = sortByUpdatedAt(filterRows(data.external_domains || [], search), sortDir)
 
   if (!subs.length && !cloud.length && !emails.length && !ips.length && !devRefs.length && !extDomains.length)
-    return <div className={styles.stateContainer}>No attack surface data found.</div>
+    return <div className={styles.stateContainer}>{t('graph.jsRecon.empty.attackSurface')}</div>
 
   // Calculate per-section limits upfront
   let budget = limit
@@ -847,9 +855,9 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
     <>
       {subs.length > 0 && (
         <>
-          <div className={styles.sectionTitle}>New Subdomains ({subs.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.newSubdomains')} ({subs.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Subdomain</th><th>Updated</th></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.subdomain')}</th><th>Updated</th></tr></thead>
             <tbody>{subs.slice(0, subsLimit).map(s => (
               <tr key={s}><td><NodeIdCell value={undefined} /></td><td><code className={styles.mono}>{s}</code></td><td><UpdatedAtCell value={undefined} /></td></tr>
             ))}</tbody>
@@ -858,9 +866,9 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
       )}
       {cloud.length > 0 && cloudLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>Cloud Assets ({cloud.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.cloudAssets')} ({cloud.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Provider</th><th>Type</th><th>URL</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.provider')}</th><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.url')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{cloud.slice(0, cloudLimit).map((a, i) => (
               <tr key={i}><td><NodeIdCell value={a.nodeId} /></td><td>{a.provider}</td><td>{a.type}</td><td className={styles.truncate} title={a.url}><code className={styles.mono}><ExternalLink href={a.url}>{a.url}</ExternalLink></code></td><td className={styles.truncate} title={a.source_url}><ExternalLink href={a.source_url}>{a.source_url}</ExternalLink></td><td><UpdatedAtCell value={a.updatedAt} /></td><td><MuteNodeButton name={a.url} graphId={a.nodeId} label="JsReconFinding" /></td></tr>
             ))}</tbody>
@@ -869,9 +877,9 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
       )}
       {emails.length > 0 && emailsLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>Email Addresses ({emails.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.emailAddresses')} ({emails.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Email</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.email')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{emails.slice(0, emailsLimit).map((e, i) => (
               <tr key={i}><td><NodeIdCell value={e.nodeId} /></td><td>{e.email}</td><td className={styles.truncate} title={e.source_url}><ExternalLink href={e.source_url}>{e.source_url}</ExternalLink></td><td><UpdatedAtCell value={e.updatedAt} /></td><td><MuteNodeButton name={e.email} graphId={e.nodeId} label="JsReconFinding" /></td></tr>
             ))}</tbody>
@@ -880,9 +888,9 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
       )}
       {ips.length > 0 && ipsLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>Internal IPs ({ips.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.internalIps')} ({ips.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>IP</th><th>Type</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.ip')}</th><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{ips.slice(0, ipsLimit).map((ip, i) => (
               <tr key={i}><td><NodeIdCell value={ip.nodeId} /></td><td><code className={styles.mono}>{ip.ip}</code></td><td>{ip.type}</td><td className={styles.truncate} title={ip.source_url}><ExternalLink href={ip.source_url}>{ip.source_url}</ExternalLink></td><td><UpdatedAtCell value={ip.updatedAt} /></td><td><MuteNodeButton name={ip.ip} graphId={ip.nodeId} label="JsReconFinding" /></td></tr>
             ))}</tbody>
@@ -891,9 +899,9 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
       )}
       {devRefs.length > 0 && devRefsLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>Developer References ({devRefs.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.developerReferences')} ({devRefs.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Type</th><th>Value</th><th>Source</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.type')}</th><th>{t('graph.jsRecon.value')}</th><th>{t('graph.jsRecon.source')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{devRefs.slice(0, devRefsLimit).map((r, i) => (
               <tr key={i}><td><NodeIdCell value={r.nodeId} /></td><td>{r.type}</td><td className={styles.truncate} title={r.context || r.value}><code className={styles.mono}>{r.value}</code></td><td className={styles.truncate} title={r.source_url}><ExternalLink href={r.source_url}>{r.source_url}</ExternalLink></td><td><UpdatedAtCell value={r.updatedAt} /></td><td><MuteNodeButton name={r.value} graphId={r.nodeId} label="JsReconFinding" /></td></tr>
             ))}</tbody>
@@ -902,9 +910,9 @@ function SurfaceTable({ data, search, limit, sortDir, onToggleSort }: { data: Js
       )}
       {extDomains.length > 0 && extLimit > 0 && (
         <>
-          <div className={styles.sectionTitle}>External Domains ({extDomains.length})</div>
+          <div className={styles.sectionTitle}>{t('graph.jsRecon.externalDomains')} ({extDomains.length})</div>
           <table className={styles.table}>
-            <thead><tr><NodeIdTh /><th>Domain</th><th>Times Seen</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
+            <thead><tr><NodeIdTh /><th>{t('graph.jsRecon.domain')}</th><th>{t('graph.jsRecon.timesSeen')}</th><UpdatedAtTh dir={sortDir} onToggle={onToggleSort} /><th /></tr></thead>
             <tbody>{extDomains.slice(0, extLimit).map((d, i) => (
               <tr key={i}><td><NodeIdCell value={d.nodeId} /></td><td><code className={styles.mono}>{d.domain}</code></td><td>{d.times_seen}</td><td><UpdatedAtCell value={d.updatedAt} /></td><td><MuteNodeButton name={d.domain} graphId={d.nodeId} label="JsReconFinding" /></td></tr>
             ))}</tbody>
