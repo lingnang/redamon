@@ -6,6 +6,7 @@ import { selectFeatureModels, useUserSettings } from '@/hooks/useUserSettings'
 import { toApiError } from '@/lib/apiError'
 import { modelAllowedForFeature } from '@/lib/llmFeatures'
 import tc from './tradecraft.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export const LIBRARIAN_FEATURE = 'tradecraft_librarian' as const
 /** Q10: the gate and the banner offer first the model the person saved for the 1.x section picker
@@ -57,13 +58,14 @@ export function useLibrarianModel(userId: string, { checkUsable = false }: { che
 
 /** "Librarian model: <name> (change)", the line above the resource list and in Configure search. */
 export function LibrarianModelLine({ state, onChoose }: { state: LibrarianModelState; onChoose: () => void }) {
-  const shown = state.kind === 'loading' ? '…' : state.kind === 'error' ? 'unknown'
-    : !state.model ? 'not set' : state.usable === false ? `${state.model} (not available: its provider is gone)` : state.model
+  const { t } = useI18n()
+  const shown = state.kind === 'loading' ? '…' : state.kind === 'error' ? t('settings.librarianUnknown')
+    : !state.model ? t('settings.librarianNotSet') : state.usable === false ? `${state.model} (${t('settings.librarianUnavailable')})` : state.model
   return (
     <div className={tc.modelLine} data-testid="librarian-model-line" title={state.kind === 'error' ? state.text : undefined}>
-      Librarian model: <strong>{shown}</strong>{' '}
+      {t('settings.librarianModel')}: <strong>{shown}</strong>{' '}
       <button type="button" className={tc.linkButton} onClick={onChoose}>
-        ({state.kind === 'ready' && state.model && state.usable !== false ? 'change' : 'choose'})
+        ({state.kind === 'ready' && state.model && state.usable !== false ? t('settings.change') : t('settings.choose')})
       </button>
     </div>
   )
@@ -71,10 +73,11 @@ export function LibrarianModelLine({ state, onChoose }: { state: LibrarianModelS
 
 /** Q10: Settings → Tradecraft with resources but no librarian model (after the upgrade, or its provider was deleted). */
 export function NoLibrarianBanner({ onChoose }: { onChoose: () => void }) {
+  const { t } = useI18n()
   return (
     <div className={`${tc.banner} ${tc.bannerWarn}`} role="alert" data-testid="no-librarian-banner">
-      <span className={tc.bannerText}>{NO_LIBRARIAN_TEXT}</span>
-      <button type="button" className="secondaryButton" onClick={onChoose}>Choose a model</button>
+      <span className={tc.bannerText}>{t('settings.noLibrarianModel')}</span>
+      <button type="button" className="secondaryButton" onClick={onChoose}>{t('settings.chooseModel')}</button>
     </div>
   )
 }
