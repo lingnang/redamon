@@ -50,18 +50,18 @@ export function HighSignalTargets({ targets, c, onHost }: { targets: Target[]; c
       actions={<span className={cx('count-pill')}>{targets.length} {t('insights.hosts')}</span>}>
       {targets.length ? (
         <div className={cx('targets')}>
-          {targets.map(t => (
-            <div key={t.host} className={cx('target')} role="button" tabIndex={0}
-              style={{ '--c': t.T1 ? c['chart-tier-1'] : c['chart-tier-2'] } as CSSProperties}
-              onClick={() => onHost(t.host)} onKeyDown={activate(() => onHost(t.host))} aria-label={`${t.host}: open its findings`}>
-              <div className={cx('target-host')}><span>{t.host}</span><ArrowRight size={13} /></div>
+          {targets.map(target => (
+            <div key={target.host} className={cx('target')} role="button" tabIndex={0}
+              style={{ '--c': target.T1 ? c['chart-tier-1'] : c['chart-tier-2'] } as CSSProperties}
+              onClick={() => onHost(target.host)} onKeyDown={activate(() => onHost(target.host))} aria-label={`${target.host}: open its findings`}>
+              <div className={cx('target-host')}><span>{target.host}</span><ArrowRight size={13} /></div>
               <div className={cx('target-meta')}>
-                {t.reportable > 0 && <span className={cx('chip', 'reportable', 'sm')}>{t.reportable} {t('insights.reportable').toLowerCase()}</span>}
-                {t.T1 > 0 && <span className={cx('chip', 'T1', 'sm')}>{t.T1} T1</span>}
-                {t.T2 > 0 && <span className={cx('chip', 'T2', 'sm')}>{t.T2} T2</span>}
-                <span className={cx('chip', 'ghost', 'sm')}>{t.labels.map(l => LABEL_SHORT[l] ?? l).join(' · ')}</span>
+                {target.reportable > 0 && <span className={cx('chip', 'reportable', 'sm')}>{target.reportable} {t('insights.reportable').toLowerCase()}</span>}
+                {target.T1 > 0 && <span className={cx('chip', 'T1', 'sm')}>{target.T1} T1</span>}
+                {target.T2 > 0 && <span className={cx('chip', 'T2', 'sm')}>{target.T2} T2</span>}
+                <span className={cx('chip', 'ghost', 'sm')}>{target.labels.map(l => LABEL_SHORT[l] ?? l).join(' · ')}</span>
               </div>
-              <div className={cx('target-top')}>{t.top.f.name || t.top.f.id}</div>
+              <div className={cx('target-top')}>{target.top.f.name || target.top.f.id}</div>
             </div>
           ))}
         </div>
