@@ -1,3 +1,4 @@
+export const messages = {
   en: {
     'redzone.filterRowsByColumn': 'Filter rows by column',
     'redzone.filters': 'Filters',
@@ -12878,4 +12879,5 @@
   },
 } as const
 
+export type Locale = keyof typeof messages
 export type MessageKey = keyof typeof messages.en
