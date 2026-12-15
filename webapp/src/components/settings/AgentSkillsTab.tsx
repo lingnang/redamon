@@ -446,7 +446,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
             maxLength={NAME_MAX_CHARS}
             autoFocus
           />
-          <span className="formHint" role={editError || nameCheckMessage(editCheck) ? 'alert' : undefined}>
+          <span className="formHint" role={editError || nameCheckMessage(editCheck, t) ? 'alert' : undefined}>
             {editError || nameCheckMessage(editCheck) || t('settings.skillNameUniqueHint')}
           </span>
         </div>
