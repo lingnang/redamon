@@ -213,7 +213,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
   const load = useCallback(async () => {
     if (!base) return
     try {
-      const s = await fetchJson<SourceCodeStatus>(base, { cache: 'no-store' }, "Couldn't read the project's source code")
+      const s = await fetchJson<SourceCodeStatus>(base, { cache: 'no-store' }, tr('projects.sourceCode.loadFailed'))
       setStatus(s)
       setLoadError(null)
       if (s.source && !loadedSource.current) {
@@ -329,7 +329,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
       const routes = (b.index?.routes ?? []).slice(0, 60).map((r) => `- ${r.id} -> ${r.file}:${r.line} [${r.auth}]`).join('\n')
       setBrief(b.markdown || `(${tr('projects.sourceCode.briefNotBuilt')})\n\n## ${tr('projects.sourceCode.routesFromIndex')}\n${routes}`)
     } catch (e) {
-      await alertError(e instanceof Error ? e.message : String(e), "Couldn't read the brief")
+      await alertError(e instanceof Error ? e.message : String(e), tr('projects.sourceCode.readBriefFailed'))
     }
   }
 
