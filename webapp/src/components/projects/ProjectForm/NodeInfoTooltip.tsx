@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { Tooltip } from '@/components/ui'
 import { SECTION_NODE_MAP, SECTION_INPUT_MAP, SECTION_ENRICH_MAP } from './nodeMapping'
 import { INPUT_LOGIC_TOOLTIPS } from './WorkflowView/inputLogicTooltips'
+import { INPUT_LOGIC_TOOLTIPS_ZH } from './WorkflowView/inputLogicTooltips.zh'
 import styles from './ProjectForm.module.css'
 
 interface NodeInfoTooltipProps {
@@ -12,11 +13,13 @@ interface NodeInfoTooltipProps {
 }
 
 export function NodeInfoTooltip({ section }: NodeInfoTooltipProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const inputNodes = SECTION_INPUT_MAP[section] ?? []
   const outputNodes = SECTION_NODE_MAP[section] ?? []
   const enrichNodes = SECTION_ENRICH_MAP[section] ?? []
-  const inputLogic = INPUT_LOGIC_TOOLTIPS[section]
+  const inputLogic = locale === 'zh-CN'
+    ? INPUT_LOGIC_TOOLTIPS_ZH[section] ?? INPUT_LOGIC_TOOLTIPS[section]
+    : INPUT_LOGIC_TOOLTIPS[section]
 
   if (!inputNodes.length && !outputNodes.length && !enrichNodes.length && !inputLogic) return null
 
