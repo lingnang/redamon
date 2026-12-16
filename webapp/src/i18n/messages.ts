@@ -3394,7 +3394,7 @@ export const messages = {
     'projects.agentBehaviour.payload.ownTunnelNeeded': 'Needs your own tunnel turned on in Global Settings → Tunneling, with your own credentials, as well as this project setting.',
     'projects.agentBehaviour.payload.ngrokTunnelHint': 'Tunnels port 4444 of your sandbox only (the handler). Stageless payloads required. Web delivery / HTA not supported.',
     'projects.agentBehaviour.payload.chiselTunnelHint': 'Requires a chisel server running on your VPS. Tunnels port 4444 of your sandbox only (the handler): no web delivery or HTA. Stageless payloads required.',
-    'projects.agentBehaviour.payload.noTunnelHint': 'No tunnel: a reverse shell reaches your Kali sandbox only through a port of the port pool your operator configured (KALI_SANDBOX_PORT_POOL), and the agent then uses your sandbox's own port as LPORT. Without a pool, use a tunnel or a bind payload.',
+    'projects.agentBehaviour.payload.noTunnelHint': 'No tunnel: a reverse shell reaches your Kali sandbox only through a port of the port pool your operator configured (KALI_SANDBOX_PORT_POOL), and the agent then uses your sandbox\'s own port as LPORT. Without a pool, use a tunnel or a bind payload.',
     'projects.agentBehaviour.payload.detectedHostIp': 'Detected (default route): {ip}',
     'projects.agentBehaviour.payload.useThis': 'Use this',
     'assistant.toolMatrix': 'Tool Matrix',
