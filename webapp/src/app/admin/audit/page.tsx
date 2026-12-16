@@ -11,7 +11,7 @@ import { AuditDetails } from './AuditDetails'
 import { AuditRows } from './AuditRows'
 import { RetentionStatus } from './RetentionStatus'
 import {
-  GROUP_OPTIONS, TABS, TAB_FILTERS, downloadName, hasFilters, queryOf, viewFrom, type FilterKey, type Filters, type ViewState,
+  GROUP_OPTIONS, GROUP_LABEL_KEYS, TABS, TAB_FILTERS, downloadName, hasFilters, queryOf, viewFrom, type FilterKey, type Filters, type ViewState,
 } from './auditView'
 import { ConsoleHeader } from '../ConsoleHeader'
 import { replaceFilters, useAddressDraft, useAddressFilters } from '../consoleAddress'
@@ -172,7 +172,7 @@ export default function AdminAuditPage() {
               {f.kind === 'group' ? (
                 <select id={`${uid}-${f.key}`} className={pageStyles.select} value={draft[f.key] ?? ''} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}>
                   <option value="">{t('admin.anyKind')}</option>
-                  {GROUP_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  {GROUP_OPTIONS.map((id) => <option key={id} value={id}>{t(GROUP_LABEL_KEYS[id])}</option>)}
                 </select>
               ) : (
                 <input
