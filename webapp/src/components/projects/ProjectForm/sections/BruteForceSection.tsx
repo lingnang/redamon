@@ -1,6 +1,8 @@
 'use client'
 
 import type { Project } from '@prisma/client'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import styles from '../ProjectForm.module.css'
@@ -14,12 +16,13 @@ interface HydraSectionProps {
 
 // Hydra's -e flags, stored concatenated in hydraExtraChecks.
 const EXTRA_CHECKS = [
-  { flag: 'n', label: 'Null/empty password (n)' },
-  { flag: 's', label: 'Username as password (s)' },
-  { flag: 'r', label: 'Reversed username (r)' },
+  { flag: 'n', label: 'projects.hydra.extraCheck.nullPassword' as MessageKey },
+  { flag: 's', label: 'projects.hydra.extraCheck.usernamePassword' as MessageKey },
+  { flag: 'r', label: 'projects.hydra.extraCheck.reversedUsername' as MessageKey },
 ]
 
 export function HydraSection({ data, updateField }: HydraSectionProps) {
+  const { t } = useI18n()
   const extraChecks = (data.hydraExtraChecks ?? 'nsr') as string
 
   const toggleExtraCheck = (flag: string) => {
@@ -36,16 +39,15 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Configure THC Hydra credential testing settings. Hydra supports 50+ protocols
-          including SSH, FTP, RDP, SMB, HTTP forms, databases, and more.
+          {t('projects.hydra.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Project-Settings-Reference#hydra-credential-testing" title="Open Hydra wiki section" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Project-Settings-Reference#hydra-credential-testing" title={t('projects.hydra.wikiTitle')} />
       </div>
 
       {/* Threads + Wait Between Connections */}
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Threads (-t)</label>
+          <label className={styles.fieldLabel}>{t('projects.hydra.threads')}</label>
           <input
             type="number"
             className="textInput"
@@ -55,11 +57,11 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
             max={64}
           />
           <span className={styles.fieldHint}>
-            Parallel connections per target. SSH max 4, RDP max 1. Default: 16.
+            {t('projects.hydra.threadsHint')}
           </span>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Wait Between Connections (-W)</label>
+          <label className={styles.fieldLabel}>{t('projects.hydra.waitBetweenConnections')}</label>
           <input
             type="number"
             className="textInput"
@@ -69,7 +71,7 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
             max={300}
           />
           <span className={styles.fieldHint}>
-            Seconds between each connection per task. 0 = no delay.
+            {t('projects.hydra.waitBetweenConnectionsHint')}
           </span>
         </div>
       </div>
@@ -77,7 +79,7 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
       {/* Connection Timeout + Max Wordlist Attempts */}
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Connection Timeout (-w)</label>
+          <label className={styles.fieldLabel}>{t('projects.hydra.connectionTimeout')}</label>
           <input
             type="number"
             className="textInput"
@@ -87,11 +89,11 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
             max={120}
           />
           <span className={styles.fieldHint}>
-            Max seconds to wait for a response from the target. Default: 32.
+            {t('projects.hydra.connectionTimeoutHint')}
           </span>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Max Wordlist Attempts</label>
+          <label className={styles.fieldLabel}>{t('projects.hydra.maxWordlistAttempts')}</label>
           <input
             type="number"
             className="textInput"
@@ -101,7 +103,7 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
             max={10}
           />
           <span className={styles.fieldHint}>
-            How many wordlist strategies to try before giving up.
+            {t('projects.hydra.maxWordlistAttemptsHint')}
           </span>
         </div>
       </div>
@@ -109,35 +111,35 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Stop On First Found (-f)</span>
+            <span className={styles.toggleLabel}>{t('projects.hydra.stopOnFirstFound')}</span>
             <p className={styles.toggleDescription}>
-              Stop immediately when valid credentials are found.
+              {t('projects.hydra.stopOnFirstFoundHint')}
             </p>
           </div>
           <Toggle
             checked={data.hydraStopOnFirstFound ?? true}
             onChange={(checked) => updateField('hydraStopOnFirstFound', checked)}
-            aria-label="Stop On First Found (-f)"
+            aria-label={t('projects.hydra.stopOnFirstFound')}
           />
         </div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Verbose Output (-V)</span>
+            <span className={styles.toggleLabel}>{t('projects.hydra.verboseOutput')}</span>
             <p className={styles.toggleDescription}>
-              Show each login attempt in output for progress tracking.
+              {t('projects.hydra.verboseOutputHint')}
             </p>
           </div>
           <Toggle
             checked={data.hydraVerbose ?? true}
             onChange={(checked) => updateField('hydraVerbose', checked)}
-            aria-label="Verbose Output (-V)"
+            aria-label={t('projects.hydra.verboseOutput')}
           />
         </div>
       </div>
 
       <div className={styles.fieldGroup}>
-        <span className={styles.fieldLabel}>Extra Password Checks (-e)</span>
-        <div className={styles.chipGroup} role="group" aria-label="Extra Password Checks (-e)">
+        <span className={styles.fieldLabel}>{t('projects.hydra.extraPasswordChecks')}</span>
+        <div className={styles.chipGroup} role="group" aria-label={t('projects.hydra.extraPasswordChecks')}>
           {EXTRA_CHECKS.map(check => {
             const on = extraChecks.includes(check.flag)
             return (
@@ -148,13 +150,13 @@ export function HydraSection({ data, updateField }: HydraSectionProps) {
                 className={`${styles.chip} ${on ? styles.chipOn : ''}`}
                 onClick={() => toggleExtraCheck(check.flag)}
               >
-                {check.label}
+                {t(check.label)}
               </button>
             )
           })}
         </div>
         <span className={styles.fieldHint}>
-          Additional password variations tried before the wordlist. Common quick wins.
+          {t('projects.hydra.extraPasswordChecksHint')}
         </span>
       </div>
     </div>
