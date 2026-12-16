@@ -106,7 +106,6 @@ function activeBodyPreset(rules: Record<string, string> | undefined): string | n
   return hit ? hit.name : null
 }
 
-const LOAD_FAILED = "Couldn't load the TrafficMind settings"
 const INSTANCE_SETTINGS_URL = '/api/admin/instance-settings'
 
 const label13 = { display: 'flex', flexDirection: 'column' as const, gap: 4, color: 'var(--text-secondary)', fontSize: 13 }
@@ -136,7 +135,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
     try {
       const userUrl = `/api/users/${userId}/settings`
       let resp = await fetch(userUrl)
-      if (!resp.ok) throw await readApiError(resp, LOAD_FAILED)
+      if (!resp.ok) throw await readApiError(resp, t('traffic.loadSettingsFailed'))
       let body = await resp.json()
       endpoint.current = userUrl
       if (body?.sharedSettingsAt === 'instance') {
@@ -151,9 +150,9 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
       setLoaded(true)
       setLoadError(null)
     } catch (e) {
-      setLoadError(failureText(LOAD_FAILED, e))
+      setLoadError(failureText(t('traffic.loadSettingsFailed'), e))
     }
-  }, [userId])
+  }, [userId, t])
 
   // Re-sync from the server every time the dialog opens, discarding any stale
   // unsaved edits from a previous open.
@@ -179,7 +178,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
       const resp = await fetch(endpoint.current, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch),
       })
-      if (!resp.ok) throw await readApiError(resp, 'the server gave no reason')
+      if (!resp.ok) throw await readApiError(resp, t('traffic.serverNoReason'))
       const body = await resp.json()
       const canonical = pickCapture(body)
       saved.current = canonical
@@ -197,7 +196,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
     } finally {
       setSaving(false)
     }
-  }, [userId, loaded, s, toast])
+  }, [userId, loaded, s, toast, t])
 
   // Revert every pending edit back to server truth.
   const revert = useCallback(() => setS(saved.current), [])
@@ -206,11 +205,11 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
   const requestClose = useCallback(async () => {
     if (isCaptureDirty(saved.current, s)) {
       const ok = await alerts.confirm(
-        'You have unsaved TrafficMind changes. Discard them and close?', 'Discard changes?')
+        t('traffic.discardUnsavedBody'), t('traffic.discardUnsavedTitle'))
       if (!ok) return
     }
     onClose()
-  }, [s, alerts, onClose])
+  }, [s, alerts, onClose, t])
 
   return (
     <Modal isOpen={isOpen} onClose={requestClose} size="large" title={t('traffic.settingsTitle')}>
@@ -248,7 +247,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
               <label style={label13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   {t('traffic.inlineBodyCap')}
-                  <Tooltip content="{t('traffic.inlineBodyCapHint')}" position="top" maxWidth={460}>
+                  <Tooltip content={t('traffic.inlineBodyCapHint')} position="top" maxWidth={460}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
@@ -258,7 +257,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
               <label style={label13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   {t('traffic.maxStore')}
-                  <Tooltip content="{t('traffic.maxStoreHint')}" position="top" maxWidth={460}>
+                  <Tooltip content={t('traffic.maxStoreHint')} position="top" maxWidth={460}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
@@ -274,7 +273,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   {t('traffic.ignoreIncidentHosts')}
                   <Tooltip
-                    content="{t('traffic.ignoreIncidentHostsHint')}"
+                    content={t('traffic.ignoreIncidentHostsHint')}
                     position="top" maxWidth={460}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
@@ -286,7 +285,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
               <div style={row13}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   {t('traffic.storeBodies')}
-                  <Tooltip content="{t('traffic.storeBodiesHint')}" position="top" maxWidth={420}>
+                  <Tooltip content={t('traffic.storeBodiesHint')} position="top" maxWidth={420}>
                     <Info size={13} style={{ color: 'var(--text-tertiary)', cursor: 'help' }} />
                   </Tooltip>
                 </span>
