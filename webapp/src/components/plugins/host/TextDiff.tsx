@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ChevronDown, Columns2, Rows3 } from 'lucide-react'
 import { diffLines, toSplitRows, type DiffOp, type SplitCell } from '@/lib/plugins/textDiff'
 import styles from './TextDiff.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export interface TextDiffProps {
   before: string
@@ -33,7 +34,10 @@ function Cell({ cell }: { cell: SplitCell | null }) {
  * Before | after of two texts, line by line. Plugin text is only ever a React text child,
  * so markup in it is shown, never interpreted.
  */
-export function TextDiff({ before, after, beforeLabel = 'Before', afterLabel = 'After', showPlaceholderLegend }: TextDiffProps) {
+export function TextDiff({ before, after, beforeLabel, afterLabel, showPlaceholderLegend }: TextDiffProps) {
+  const { t } = useI18n()
+  const beforeTitle = beforeLabel ?? t('plugins.hostTextDiff.before')
+  const afterTitle = afterLabel ?? t('plugins.hostTextDiff.after')
   const [unified, setUnified] = useState(false)
   const [current, setCurrent] = useState(-1)
   const rowRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -54,11 +58,11 @@ export function TextDiff({ before, after, beforeLabel = 'Before', afterLabel = '
   const starts = unified ? lineStarts : rowStarts
 
   const legend = showPlaceholderLegend && (
-    <p className={styles.legend}>Text in braces is filled from project settings when the agent runs (for example {'{target}'}).</p>
+    <p className={styles.legend}>{t('plugins.hostTextDiff.placeholderLegend')}</p>
   )
 
   if (before === '' && after === '') {
-    return <div className={styles.empty}>No text</div>
+    return <div className={styles.empty}>{t('plugins.hostTextDiff.noText')}</div>
   }
 
   if (!diff.ok) {
@@ -66,18 +70,18 @@ export function TextDiff({ before, after, beforeLabel = 'Before', afterLabel = '
       <div className={styles.root}>
         <p className={styles.note}>
           {diff.reason === 'too_large'
-            ? 'This text is too large to compare line by line; both versions are shown in full.'
-            : 'These versions differ almost everywhere; both are shown in full.'}
+            ? t('plugins.hostTextDiff.tooLarge')
+            : t('plugins.hostTextDiff.differEverywhere')}
         </p>
         {legend}
         <div className={styles.split}>
           <div className={styles.pane}>
-            <div className={styles.paneHeader}>{beforeLabel}</div>
+            <div className={styles.paneHeader}>{beforeTitle}</div>
             <pre className={styles.plain} data-testid="textdiff-plain-before">{before}</pre>
           </div>
           <div className={styles.divider} />
           <div className={styles.pane}>
-            <div className={styles.paneHeader}>{afterLabel}</div>
+            <div className={styles.paneHeader}>{afterTitle}</div>
             <pre className={styles.plain} data-testid="textdiff-plain-after">{after}</pre>
           </div>
         </div>
@@ -98,17 +102,17 @@ export function TextDiff({ before, after, beforeLabel = 'Before', afterLabel = '
       <div className={styles.toolbar}>
         <span className={styles.count}>
           {starts.length === 0
-            ? 'No changes'
+            ? t('plugins.hostTextDiff.noChanges')
             : current >= 0
-              ? `Change ${current + 1} of ${starts.length}`
-              : `${starts.length} ${starts.length === 1 ? 'change' : 'changes'}`}
+              ? t('plugins.hostTextDiff.changeOf').replace('{current}', String(current + 1)).replace('{total}', String(starts.length))
+              : t(starts.length === 1 ? 'plugins.hostTextDiff.changeCount' : 'plugins.hostTextDiff.changesCount').replace('{count}', String(starts.length))}
         </span>
         <button type="button" className="secondaryButton" onClick={goNext} disabled={starts.length === 0}>
           <ChevronDown size={12} aria-hidden /> Next change
         </button>
         <button type="button" className="secondaryButton" onClick={() => setUnified((u) => !u)}>
           {unified ? <Columns2 size={12} aria-hidden /> : <Rows3 size={12} aria-hidden />}
-          {unified ? 'Side by side' : 'Unified'}
+          {unified ? t('plugins.hostTextDiff.sideBySide') : t('plugins.hostTextDiff.unified')}
         </button>
       </div>
       {legend}
