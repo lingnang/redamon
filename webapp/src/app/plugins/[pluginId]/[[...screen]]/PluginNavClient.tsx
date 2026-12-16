@@ -11,12 +11,14 @@ import type { Params, ScreenHost } from '@/components/plugins/host/hostContext'
 import { ScreenRenderer } from '@/components/plugins/host/ScreenRenderer'
 import { stashInputs, useHandoffInputs } from '@/components/plugins/host/screenHandoff'
 import { Loading } from '@/components/plugins/host/StatusLine'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useFeatureModelGate } from '@/components/shared/FeatureModelGate'
 import { screenUrl } from '@/lib/plugins/navPaths'
 import type { NavScreen } from '@/lib/plugins/navScreens'
 import styles from './page.module.css'
 
 export function PluginNavClient({ nav, handoffKey }: { nav: NavScreen; handoffKey: string | null }) {
+  const { t } = useI18n()
   const router = useRouter()
   // Only the stable function: the gate's context value changes with `savedVersion` whenever a
   // model is saved (often in the gate this screen's own action opened), and a new `runAction`
@@ -52,7 +54,7 @@ export function PluginNavClient({ nav, handoffKey }: { nav: NavScreen; handoffKe
       </header>
       {nav.kind === 'unreadable' ? (
         <div className={styles.error} role="alert">
-          <AlertTriangle size={16} aria-hidden /> The plugin {displayName} has a screen RedAmon cannot read: {nav.reason}.
+          <AlertTriangle size={16} aria-hidden /> {t('plugins.unreadableScreen').replace('{name}', displayName).replace('{reason}', nav.reason)}
         </div>
       ) : inputs === null ? (
         <Loading />
