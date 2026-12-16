@@ -31,7 +31,7 @@ export const EvidenceSection = memo(function EvidenceSection({ remediation }: Ev
           <h5 className={styles.subsectionTitle}>
             <Link size={12} />
             {total > assets.length
-              ? `${t('cypherfix.affectedAssets')} (${total})，${t('cypherfix.showing')} ${assets.length}`
+              ? t('cypherfix.affectedAssetsShowing').replace('{total}', String(total)).replace('{count}', String(assets.length))
               : `${t('cypherfix.affectedAssets')} (${total})`}
           </h5>
           <div className={styles.assetList}>
