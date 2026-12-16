@@ -330,33 +330,32 @@ export function RoeReviewModal({
         )}
         {previews?.schedulesToPause && previews.schedulesToPause.length > 0 && (
           <div className={styles.notice}>
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />{previews.schedulesToPause.length} scheduled scan{previews.schedulesToPause.length === 1 ? '' : 's'} will be paused</div>
+            <div className={styles.noticeTitle}><AlertTriangle size={16} />{previews.schedulesToPause.length === 1 ? t('roe.review.schedulesOne') : t('roe.review.schedulesMany').replace('{count}', String(previews.schedulesToPause.length))}</div>
             <ul className={styles.noticeList}>
               {previews.schedulesToPause.map(s => <li key={s.id}><strong>{s.label}</strong>: {s.why}</li>)}
             </ul>
-            Re-enable them in the project&apos;s scan schedules once you have checked them.
+            {t('roe.review.reenableSchedules')}
           </div>
         )}
         {(previews?.queuedJobsToReconfirm ?? 0) > 0 && (
           <div className={styles.notice}>
-            {previews!.queuedJobsToReconfirm} queued scan{previews!.queuedJobsToReconfirm === 1 ? '' : 's'} will wait for you to
-            re-confirm it in the scan queue, because the settings it was queued with change.
+            {previews!.queuedJobsToReconfirm === 1 ? t('roe.review.queuedOne') : t('roe.review.queuedMany').replace('{count}', String(previews!.queuedJobsToReconfirm))}
           </div>
         )}
         {conflicts.length > 0 && (
           <div className={styles.notice} role="status">
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />You have unsaved edits this would replace</div>
-            <code>{conflicts.join(', ')}</code>. Confirming saves the document&apos;s values instead; your other unsaved edits stay.
+            <div className={styles.noticeTitle} ><AlertTriangle size={16} />{t('roe.review.unsavedEdits')}</div>
+            <code>{conflicts.join(', ')}</code>. {t('roe.review.conflictBody')}
           </div>
         )}
         {warnings.map(w => (
           <div key={w} className={styles.notice}>
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />Warning</div>
+            <div className={styles.noticeTitle} ><AlertTriangle size={16} />{t('roe.review.warning')}</div>
             {w}
           </div>
         ))}
         {widening && (
-          <p className={styles.meta}>Rows marked <span className={styles.badge}>Widens</span> loosen the engagement.</p>
+          <p className={styles.meta}>{t('roe.review.widensRows')} <span className={styles.badge}>{t('roe.review.widens').replace(': {value}', '').replace('Widens', '')}</span> {t('roe.review.widensSuffix')}</p>
         )}
 
         {changes.length === 0 && kept.length === 0 && (
@@ -364,8 +363,8 @@ export function RoeReviewModal({
             <CheckCircle size={18} />
             <span>
               {target === 'create'
-                ? 'The document proposes nothing this project does not already have set.'
-                : 'No setting changes. Confirming still records this document as the project’s RoE.'}
+                ? t('roe.review.noChangesCreate')
+                : t('roe.review.noChangesExisting')}
             </span>
           </div>
         )}
