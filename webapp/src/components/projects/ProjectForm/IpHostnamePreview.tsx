@@ -12,9 +12,10 @@
  * run time, not here.
  */
 import { useEffect, useId, useMemo, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { AlertTriangle, Check, Info, X } from 'lucide-react'
 import { ApiError, fetchJson } from '@/lib/apiError'
-import { REASON_TEXT } from '@/lib/ipHostnameFilter'
 import type { IpHostnamePreview as PreviewBody, PreviewName } from '@/lib/ipHostnamePreview'
 import type { IpHostnameMode } from './ipHostnameModes'
 import formStyles from './ProjectForm.module.css'
@@ -35,8 +36,8 @@ const LAST_RUN_RESULTS: ReadonlySet<string> = new Set([
 
 const RECORDING_RUN: ReadonlySet<string> = new Set(['record_only', 'record_filter', 'scan_all'])
 
-function reasonWords(code: string): string {
-  return (REASON_TEXT as Record<string, string>)[code] ?? 'not scanned'
+function reasonWords(code: string, t: (key: MessageKey) => string): string {
+  return t(`ipHostname.reason.${code}` as MessageKey) || t('ipHostname.preview.notScanned')
 }
 
 /** Source codes as the operator knows them: cert, ptr, otx, shodan... */
@@ -54,18 +55,19 @@ function sourcesText(sources: readonly string[]): string {
 }
 
 function ResultCell({ row }: { row: PreviewName }) {
+  const { t } = useI18n()
   if (row.result === 'scanned') {
     return (
       <span className={styles.scan}>
-        <Check size={13} aria-hidden="true" /> scan <span className={styles.muted}>(DNS checked at run time)</span>
+        <Check size={13} aria-hidden="true" / > {t('ipHostname.preview.scan')} <span className={styles.muted}>{t('ipHostname.preview.dnsAtRun')}</span>
       </span>
     )
   }
-  if (!row.result) return <span className={styles.muted}>not looked up</span>
+  if (!row.result) return <span className={styles.muted}>{t('ipHostname.preview.notLookedUp')}</span>
   const lastRun = LAST_RUN_RESULTS.has(row.result) && row.result === row.reason
   return (
     <span className={styles.refused}>
-      <X size={13} aria-hidden="true" /> {lastRun ? 'last run: ' : ''}{reasonWords(row.result)}
+      <X size={13} aria-hidden="true" /> {lastRun ? t('ipHostname.preview.lastRun') : ''}{reasonWords(row.result, t)}
     </span>
   )
 }
@@ -85,6 +87,7 @@ type Load =
   | { state: 'ready'; body: PreviewBody }
 
 export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanned }: IpHostnamePreviewProps) {
+  const { t, locale } = useI18n()
   const headingId = useId()
   const searchId = useId()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
@@ -133,13 +136,13 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
     const timer = setTimeout(() => {
       setBusy(true)
       setLoad(prev => (prev.state === 'ready' ? prev : { state: 'loading' }))
-      fetchJson<PreviewBody>(url, undefined, "Couldn't load the names found last run")
+      fetchJson<PreviewBody>(url, undefined, t('ipHostname.preview.loadFailed'))
         .then(body => {
           if (!alive) return
           // A body without totals is not this route's answer (a proxy page, an
           // older server): say so rather than render half a table.
           if (!body || typeof body !== 'object' || typeof body.totals?.found !== 'number') {
-            setLoad({ state: 'error', notFound: false, message: 'unexpected answer' })
+            setLoad({ state: 'error', notFound: false, message: t('ipHostname.preview.unexpectedResponse') })
           } else {
             setLoad({ state: 'ready', body })
           }
@@ -152,20 +155,20 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
         .finally(() => { if (alive) setBusy(false) })
     }, DEBOUNCE_MS)
     return () => { alive = false; clearTimeout(timer) }
-  }, [url, reload])
+  }, [url, reload, t])
 
   // A filter change starts the list over, from its first page.
   const restart = () => setCursors([null])
 
   const heading = (
-    <span id={headingId} className={formStyles.fieldLabel}>Preview (names found by the last run on these IPs)</span>
+    <span id={headingId} className={formStyles.fieldLabel}>{t('ipHostname.preview.title')}</span>
   )
 
   if (!projectId) {
     return (
       <div className={styles.preview} aria-labelledby={headingId} role="region">
         {heading}
-        <p className={styles.message}><Info size={14} aria-hidden="true" /> Available after the first scan in a recording mode.</p>
+        <p className={styles.message}><Info size={14} aria-hidden="true" /> {t('ipHostname.preview.available')}</p>
       </div>
     )
   }
@@ -174,7 +177,7 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
     return (
       <div className={styles.preview} aria-labelledby={headingId} role="region" aria-busy="true">
         {heading}
-        <p className={styles.message} role="status">Loading names found last run…</p>
+        <p className={styles.message} role="status">{t('ipHostname.preview.loading')}</p>
         <div className={styles.skeleton} data-testid="ip-hostname-preview-skeleton" aria-hidden="true">
           <span /><span /><span />
         </div>
@@ -187,17 +190,17 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
       <div className={styles.preview} aria-labelledby={headingId} role="region">
         {heading}
         {load.notFound ? (
-          <p className={styles.message} role="alert">Couldn&apos;t find this project&apos;s names. Reload the page.</p>
+          <p className={styles.message} role="alert">{t('ipHostname.preview.projectMissing')}</p>
         ) : (
           <div className={`${formStyles.callout} ${formStyles.calloutWarning}`} role="alert">
             <AlertTriangle size={16} aria-hidden="true" />
             <span>
-              Couldn&apos;t load the names found last run. The filters still apply at run time.{' '}
+              {t('ipHostname.preview.loadFailed')}{' '}
               <span className={styles.muted}>({load.message})</span>{' '}
               <button type="button" className="textButton" onClick={() => {
                 setLoad({ state: 'loading' })
                 setReload(n => n + 1)
-              }}>Retry</button>
+              }} >{t('ipHostname.preview.retry')}</button>
             </span>
           </div>
         )}
@@ -211,10 +214,10 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
 
   if (t.found === 0) {
     const text = body.legacy
-      ? "This project's graph predates hostname recording. Run a full scan to see names here."
+      ? t('ipHostname.preview.legacy')
       : body.lastRunMode && RECORDING_RUN.has(body.lastRunMode)
-        ? 'No hostname was found on these IPs.'
-        : 'No names recorded yet. Run once in Record hostnames (or higher) to fill this list.'
+        ? t('ipHostname.preview.noneFound')
+        : t('ipHostname.preview.noneRecorded')
     return (
       <div className={styles.preview} aria-labelledby={headingId} role="region">
         {heading}
@@ -233,16 +236,16 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
       <div className={styles.head}>
         {heading}
         <span className={styles.count} data-testid="ip-hostname-preview-count" aria-live="polite">
-          would scan {t.wouldScan.toLocaleString('en-US')} of {t.found.toLocaleString('en-US')}
+          {t('ipHostname.preview.wouldScanOf').replace('{wouldScan}', t.wouldScan.toLocaleString(locale)).replace('{found}', t.found.toLocaleString(locale))}
         </span>
       </div>
       {savedFilters && (
-        <p className={styles.note}>The lists are too long to judge unsaved: these counts use the saved filters.</p>
+        <p className={styles.note}>{t('ipHostname.preview.savedFilters')}</p>
       )}
 
       {paged && (
         <div className={styles.tools}>
-          <div className={styles.chips} role="group" aria-label="Show names by result">
+          <div className={styles.chips} role="group" aria-label={t('ipHostname.preview.showByResult')}>
             <button
               type="button"
               className={`${styles.chip} ${reason === null ? styles.chipOn : ''}`}
@@ -259,17 +262,17 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
                 aria-pressed={reason === code}
                 onClick={() => { setReason(code); restart() }}
               >
-                {code === 'scanned' ? 'would scan' : reasonWords(code)} ({n.toLocaleString('en-US')})
+                {code === 'scanned' ? t('ipHostname.preview.wouldScan') : reasonWords(code, t)} ({n.toLocaleString('en-US')})
               </button>
             ))}
           </div>
           <label className={styles.search} htmlFor={searchId}>
-            <span className={styles.srOnly}>Search names</span>
+            <span className={styles.srOnly}>{t('ipHostname.preview.search')}</span>
             <input
               id={searchId}
               type="search"
               className="textInput"
-              placeholder="Search names"
+              placeholder={t('ipHostname.preview.search')}
               value={q}
               onChange={e => { setQ(e.target.value); restart() }}
             />
@@ -281,10 +284,10 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
         <table className={styles.table} aria-labelledby={headingId}>
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col" className={styles.wideOnly}>Seen on</th>
-              <th scope="col" className={styles.wideOnly}>Sources</th>
-              <th scope="col">Result</th>
+              <th scope="col">{t('ipHostname.preview.name')}</th>
+              <th scope="col" className={styles.wideOnly}>{t('ipHostname.preview.seenOn')}</th>
+              <th scope="col" className={styles.wideOnly}>{t('ipHostname.preview.sources')}</th>
+              <th scope="col">{t('ipHostname.preview.result')}</th>
             </tr>
           </thead>
           <tbody>
@@ -293,10 +296,10 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
                 <td>
                   <span className={styles.name}>{row.name}</span>
                   <details className={styles.rowDetail}>
-                    <summary>Details</summary>
+                    <summary>{t('ipHostname.preview.details')}</summary>
                     <dl>
-                      <dt>Seen on</dt><dd>{row.ips.join(', ') || '–'}</dd>
-                      <dt>Sources</dt><dd>{sourcesText(row.sources)}</dd>
+                      <dt>{t('ipHostname.preview.seenOn')}</dt><dd>{row.ips.join(', ') || '–'}</dd>
+                      <dt>{t('ipHostname.preview.sources')}</dt><dd>{sourcesText(row.sources)}</dd>
                     </dl>
                   </details>
                 </td>
@@ -313,8 +316,8 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
         <div className={styles.pager}>
           <span>
             {body.recorded.length === 0
-              ? `No name matches (of ${t.found.toLocaleString('en-US')})`
-              : `Showing ${from.toLocaleString('en-US')}-${to.toLocaleString('en-US')} of ${t.matching.toLocaleString('en-US')}`}
+              ? t('ipHostname.preview.noMatches').replace('{count}', t.found.toLocaleString(locale))
+              : t('ipHostname.preview.showing').replace('{from}', from.toLocaleString(locale)).replace('{to}', to.toLocaleString(locale)).replace('{count}', t.matching.toLocaleString(locale))}
           </span>
           <button
             type="button"
