@@ -124,12 +124,12 @@ export function ProjectTransferBanners() {
               type="button"
               className={styles.action}
               disabled={busy}
-              onClick={() => void act(`${base(o.project.id)}/cancel`, 'Could not cancel the transfer', {
-                message: `Cancel the offer of "${o.project.name}" to ${personName(o.to)}? You stay its owner.`,
-                title: 'Cancel the transfer', label: 'Cancel the offer',
+              onClick={() => void act(`${base(o.project.id)}/cancel`, t('projectTransfer.cancelError'), {
+                message: t('projectTransfer.cancelConfirm').replace('{project}', o.project.name).replace('{to}', personName(o.to, t)),
+                title: t('projectTransfer.cancelTitle'), label: t('projectTransfer.cancelLabel'),
               })}
             >
-              Cancel the offer
+              {t('projectTransfer.cancelLabel')}
             </button>
           )}
         </div>
