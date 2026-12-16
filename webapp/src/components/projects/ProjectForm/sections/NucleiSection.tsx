@@ -369,7 +369,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                   placeholder={t('projects.nuclei.excludeTemplatePathsPlaceholder')}
                 />
                 <FileImportButton
-                  fieldName={t('projects.nuclei.customTemplatePaths')}
+                  fieldName={t('projects.nuclei.excludeTemplatePaths')}
                   onImport={(values) => updateField('nucleiExcludeTemplates', values)}
                 />
               </div>
