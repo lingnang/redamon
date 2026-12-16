@@ -255,7 +255,7 @@ function LogGroupRow({ label, keys: [enabledKey, levelKey, retentionKey], hints,
             {level === 'normal' ? hints.normal : level === 'verbose' ? hints.verbose : `${hints.verbose} ${hints.debug}`}
           </span>
           {level === 'debug' && (
-            <span className={styles.fieldHintWarning} role="note">{t('projects.logging.debugSaves').replace('{note}', t('projects.logging.debugNote'))}.</span>
+            <span className={styles.fieldHintWarning} role="note">{t('projects.logging.debugSaves').replace('{note}', t('projects.logging.debugNote'))}</span>
           )}
         </div>
         <div className={styles.fieldGroup}>
