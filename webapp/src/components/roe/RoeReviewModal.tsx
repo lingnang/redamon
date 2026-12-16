@@ -270,8 +270,8 @@ export function RoeReviewModal({
         {mode !== 'remove' && (
           <p className={styles.meta}>
             {typeof review.documentName === 'string' && <><strong>{review.documentName}</strong>{' · '}</>}
-            {typeof review.pages === 'number' && review.pages > 0 && <>{review.pages} page{review.pages === 1 ? '' : 's'}{' · '}</>}
-            {t('roe.review.readBy').replace('{model}', model ?? t('roe.upload.modelOwner')).replace('{provider}', providerOfModel(model))}
+            {typeof review.pages === 'number' && review.pages > 0 && <>{review.pages === 1 ? t('roe.review.pageOne') : t('roe.review.pagesMany').replace('{count}', String(review.pages))}{' · '}</>}
+            {t('roe.review.readBy').replace('{model}', model ?? t('roe.review.defaultModel')).replace('{provider}', providerOfModel(model))}
           </p>
         )}
         {currentDocument && (
@@ -355,7 +355,7 @@ export function RoeReviewModal({
           </div>
         ))}
         {widening && (
-          <p className={styles.meta}>{t('roe.review.widensRows')} <span className={styles.badge}>{t('roe.review.widens').replace(': {value}', '').replace('Widens', '')}</span> {t('roe.review.widensSuffix')}</p>
+          <p className={styles.meta}>{t('roe.review.widensRows')} <span className={styles.badge}>{t('roe.review.widensBadge')}</span> {t('roe.review.widensSuffix')}</p>
         )}
 
         {changes.length === 0 && kept.length === 0 && (
