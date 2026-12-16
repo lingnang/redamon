@@ -306,7 +306,7 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                             onChange={(e) => updateField('gauMethodDetectRateLimit', parseInt(e.target.value) || 50)}
                             min={1}
                           />
-                          <span className={styles.fieldHint}>Requests/second</span>
+                          <span className={styles.fieldHint}>{t('projects.gau.requestsPerSecond')}</span>
                         </div>
                         <div className={styles.fieldGroup}>
                           <label className={styles.fieldLabel}>{t('projects.gau.methodDetectThreads')}</label>
