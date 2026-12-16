@@ -17,6 +17,8 @@ import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import { fetchJson, readApiError } from '@/lib/apiError'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -73,12 +75,12 @@ const BRIEF_TONE: Record<string, Tone> = {
   none: 'muted', building: 'info', ready: 'success', failed: 'danger', loop_deferred: 'muted',
 }
 
-function snapshotStats(s: SnapshotView): string {
+function snapshotStats(s: SnapshotView, t: (key: MessageKey) => string): string {
   const st = s.stats ?? {}
   const parts: string[] = []
-  if (typeof st.files === 'number') parts.push(`${st.files} files`)
+  if (typeof st.files === 'number') parts.push(t('projects.sourceCode.filesCount').replace('{count}', String(st.files)))
   if (st.frameworks?.length) parts.push(st.frameworks.slice(0, 4).join(', '))
-  if (typeof st.routes === 'number') parts.push(`${st.routes} routes`)
+  if (typeof st.routes === 'number') parts.push(t('projects.sourceCode.routesCount').replace('{count}', String(st.routes)))
   return parts.join(' · ')
 }
 
@@ -96,14 +98,9 @@ export function activeSnapshot(status: SourceCodeStatus | null): SnapshotView | 
   return [status.latest, status.current, ...status.older].find((s): s is SnapshotView => Boolean(s) && isWorking(s!)) ?? null
 }
 
-const STEPS = ['Queued', 'Copying', 'Indexing', 'Brief']
-const STEP_TITLE = ['Queued', 'Copying the code', 'Indexing the code', 'Writing the brief']
-const STEP_DETAIL = [
-  'Waiting for the agent to pick up the job.',
-  'Copying the code into a snapshot outside the project folder.',
-  'Mapping files, routes, frameworks and dependencies.',
-  "The project's model reads the code and writes the brief (up to ~41 model calls).",
-]
+const STEPS: MessageKey[] = ['projects.sourceCode.stepQueued', 'projects.sourceCode.stepCopying', 'projects.sourceCode.stepIndexing', 'projects.sourceCode.stepBrief']
+const STEP_TITLE: MessageKey[] = ['projects.sourceCode.titleQueued', 'projects.sourceCode.titleCopying', 'projects.sourceCode.titleIndexing', 'projects.sourceCode.titleBrief']
+const STEP_DETAIL: MessageKey[] = ['projects.sourceCode.detailQueued', 'projects.sourceCode.detailCopying', 'projects.sourceCode.detailIndexing', 'projects.sourceCode.detailBrief']
 
 function stepOf(s: SnapshotView): number {
   const i = ['pending', 'materializing', 'indexing'].indexOf(s.status)
@@ -121,6 +118,7 @@ function elapsedSince(iso: string, now: number): string {
  * coming back shows the same job at the step it reached.
  */
 function BuildProgress({ snap }: { snap: SnapshotView }) {
+  const { t } = useI18n()
   const step = stepOf(snap)
   // A rebuilt brief runs on an old snapshot, whose createdAt says nothing about the brief.
   const timed = step < 3
@@ -136,7 +134,7 @@ function BuildProgress({ snap }: { snap: SnapshotView }) {
     <div className={styles.buildProgress} role="status" aria-live="polite" data-testid="sc-progress">
       <div className={styles.buildProgressHead}>
         <Loader2 size={14} className={styles.spinner} />
-        <span className={styles.buildProgressTitle}>{STEP_TITLE[step]}</span>
+        <span className={styles.buildProgressTitle}>{t(STEP_TITLE[step])}</span>
         <span className={styles.snapshotName}>{snap.label}@{sha7(snap) || '…'}</span>
         {since && <span className={styles.buildProgressTime}>{since}</span>}
       </div>
@@ -145,11 +143,11 @@ function BuildProgress({ snap }: { snap: SnapshotView }) {
         {STEPS.map((label, i) => (
           <li key={label} className={styles.buildStep} data-state={i < step ? 'done' : i === step ? 'active' : 'todo'}>
             <span className={styles.buildStepDot}>{i < step && <Check size={9} strokeWidth={3.5} />}</span>
-            <span className={styles.buildStepLabel}>{label}</span>
+            <span className={styles.buildStepLabel}>{t(label)}</span>
           </li>
         ))}
       </ol>
-      <span className={styles.snapshotMeta}>{STEP_DETAIL[step]} It keeps running if you leave this page.</span>
+      <span className={styles.snapshotMeta}>{t(STEP_DETAIL[step])} {t('projects.sourceCode.keepsRunning')}</span>
     </div>
   )
 }
@@ -161,7 +159,8 @@ function SnapshotCard({ heading, snap, showBrief = false, testId, children }: {
   testId: string
   children?: ReactNode
 }) {
-  const stats = snapshotStats(snap)
+  const { t } = useI18n()
+  const stats = snapshotStats(snap, t)
   return (
     <div className={styles.snapshotCard} data-testid={testId}>
       <div className={styles.snapshotHead}>
@@ -169,12 +168,12 @@ function SnapshotCard({ heading, snap, showBrief = false, testId, children }: {
         <span className={styles.snapshotName}>{snap.label}@{sha7(snap) || '…'}</span>
         <span className={styles.snapshotBadge} data-tone={STATUS_TONE[snap.status] ?? 'muted'}>
           {IN_PROGRESS.has(snap.status) && <Loader2 size={10} className={styles.spinner} />}
-          {STATUS_TEXT[snap.status] ?? snap.status}
+          {t((({ pending: 'projects.sourceCode.statusQueued', materializing: 'projects.sourceCode.statusCopying', indexing: 'projects.sourceCode.statusIndexing', ready: 'projects.sourceCode.statusReady', failed: 'projects.sourceCode.statusFailed' } as Record<string, MessageKey>)[snap.status] ?? 'projects.sourceCode.statusUnknown'))}
         </span>
         {showBrief && (
           <span className={styles.snapshotBadge} data-tone={BRIEF_TONE[snap.briefStatus] ?? 'muted'}>
             {snap.briefStatus === 'building' && <Loader2 size={10} className={styles.spinner} />}
-            {BRIEF_TEXT[snap.briefStatus] ?? snap.briefStatus}
+            {t((({ none: 'projects.sourceCode.briefNone', building: 'projects.sourceCode.briefBuilding', ready: 'projects.sourceCode.briefReady', failed: 'projects.sourceCode.briefFailed', loop_deferred: 'projects.sourceCode.briefDeferred' } as Record<string, MessageKey>)[snap.briefStatus] ?? 'projects.sourceCode.statusUnknown'))}
           </span>
         )}
       </div>
@@ -191,6 +190,7 @@ interface Props {
 }
 
 export function SourceCodeSection({ data, projectId, readOnly = false }: Props) {
+  const { t: tr } = useI18n()
   const { confirm, dangerConfirm, alertError } = useAlertModal()
   const keys = useCredentialKeys()
   const [isOpen, setIsOpen] = useState(true)
@@ -338,7 +338,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
   const active = activeSnapshot(status)
   // A failed download the token can fix carries the token field itself; the Source panel then
   // leaves its own out, so the page never shows two boxes for one key.
-  const tokenFix = latest && latest !== active ? githubTokenFix(latest.error) : null
+  const tokenFix = latest && latest !== active ? githubTokenFix(latest.error, tr) : null
   const canAttach = kind === 'workspace' ? Boolean(path.trim()) : Boolean(repo.trim())
 
   return (
@@ -346,12 +346,12 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Code2 size={16} />
-          Source Code (white-box)
+          {tr('projects.sourceCode.title')}
           <WikiInfoButton target="SourceCode" />
           {active && (
             <span className={styles.headerBusy} data-testid="sc-header-busy">
               <span className={styles.headerBusyDot} />
-              {STEP_TITLE[stepOf(active)]}
+              {tr(STEP_TITLE[stepOf(active)])}
             </span>
           )}
         </h2>
@@ -364,11 +364,11 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
             be switched to <strong>White-box</strong>: the agent reads this code with its code tools while it tests the live
             target. Black-box conversations never see it.
           </p>
-          {!projectId && <p className={styles.sectionRequirement}>Save the project first, then attach its source code.</p>}
+          {!projectId && <p className={styles.sectionRequirement}>{tr('projects.sourceCode.saveFirst')}</p>}
           {status && !status.enabled && (
             <div className={`${styles.callout} ${styles.calloutWarning}`} role="alert">
               <AlertTriangle size={14} />
-              <span>White-box mode is turned off on this deployment (<code>WHITE_BOX_ENABLED</code>).</span>
+              <span>{tr('projects.sourceCode.disabledNoticePrefix')}<code>WHITE_BOX_ENABLED</code>).</span>
             </div>
           )}
           {loadError && (
@@ -382,31 +382,31 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
           {projectId && status?.enabled !== false && (
             <>
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Source</h3>
-                <div className={styles.inputSourceToggle} role="radiogroup" aria-label="Where the code comes from">
+                <h3 className={styles.subSectionTitle}>{tr('projects.sourceCode.source')}</h3>
+                <div className={styles.inputSourceToggle} role="radiogroup" aria-label={tr('projects.sourceCode.sourceAria')}>
                   <button type="button" role="radio" aria-checked={kind === 'workspace'} disabled={readOnly}
                           className={`${styles.inputSourceOption} ${kind === 'workspace' ? styles.inputSourceOptionActive : ''}`}
                           onClick={() => setKind('workspace')} data-testid="sc-kind-workspace">
                     <FolderOpen size={13} />
-                    <span>Workspace folder</span>
+                    <span>{tr('projects.sourceCode.workspaceFolder')}</span>
                   </button>
                   <button type="button" role="radio" aria-checked={kind === 'github'} disabled={readOnly}
                           className={`${styles.inputSourceOption} ${kind === 'github' ? styles.inputSourceOptionActive : ''}`}
                           onClick={() => setKind('github')} data-testid="sc-kind-github">
                     <Github size={13} />
-                    <span>GitHub repository</span>
+                    <span>{tr('projects.sourceCode.githubRepo')}</span>
                   </button>
                 </div>
 
                 {kind === 'workspace' ? (
                   <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel} htmlFor="sc-path">Folder in the project&apos;s workspace</label>
+                      <label className={styles.fieldLabel} htmlFor="sc-path">{tr('projects.sourceCode.workspacePath')}</label>
                       <input id="sc-path" className="textInput" list="sc-folders" value={path} disabled={readOnly}
-                             placeholder="app-src" onChange={(e) => setPath(e.target.value)} data-testid="sc-path" />
-                      <span className={styles.fieldHint}>An imported or uploaded folder (Workspace drawer). Links inside it are never followed.</span>
+                             placeholder={tr('projects.sourceCode.workspacePlaceholder')} onChange={(e) => setPath(e.target.value)} data-testid="sc-path" />
+                      <span className={styles.fieldHint}>{tr('projects.sourceCode.workspaceHint')}</span>
                       {folders.length > 0 && !readOnly && (
-                        <div className={styles.chipGroup} aria-label="Folders in the workspace">
+                        <div className={styles.chipGroup} aria-label={tr('projects.sourceCode.foldersAria')}>
                           {folders.map((f) => (
                             <button key={f} type="button" className={`${styles.chip} ${path === f ? styles.chipOn : ''}`}
                                     onClick={() => setPath(f)}>
@@ -422,27 +422,27 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                   <>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor="sc-repo">Repository</label>
-                        <input id="sc-repo" className="textInput" value={repo} disabled={readOnly} placeholder="owner/repo"
+                        <label className={styles.fieldLabel} htmlFor="sc-repo">{tr('projects.sourceCode.repository')}</label>
+                        <input id="sc-repo" className="textInput" value={repo} disabled={readOnly} placeholder={tr('projects.sourceCode.repoPlaceholder')}
                                onChange={(e) => setRepo(e.target.value)} data-testid="sc-repo" />
                         {cypherfixRepo && !readOnly && repo !== cypherfixRepo && (
                           <div className={styles.suggestionRow}>
-                            <span>CypherFix repository:</span>
+                            <span>{tr('projects.sourceCode.cypherfixRepository')}</span>
                             <button type="button" className={styles.suggestionButton}
                                     onClick={() => { setRepo(cypherfixRepo); setRef(data.cypherfixDefaultBranch ?? '') }}>
-                              Use {cypherfixRepo}
+                              {tr('projects.sourceCode.useCypherfixRepo').replace('{repo}', cypherfixRepo)}
                             </button>
                           </div>
                         )}
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor="sc-ref">Branch, tag or commit</label>
-                        <input id="sc-ref" className="textInput" value={ref} disabled={readOnly} placeholder="default branch"
+                        <label className={styles.fieldLabel} htmlFor="sc-ref">{tr('projects.sourceCode.branchTagCommit')}</label>
+                        <input id="sc-ref" className="textInput" value={ref} disabled={readOnly} placeholder={tr('projects.sourceCode.branchPlaceholder')}
                                onChange={(e) => setRef(e.target.value)} />
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel} htmlFor="sc-subpath">Subfolder (optional)</label>
-                        <input id="sc-subpath" className="textInput" value={subpath} disabled={readOnly} placeholder="whole repository"
+                        <label className={styles.fieldLabel} htmlFor="sc-subpath">{tr('projects.sourceCode.subfolder')}</label>
+                        <input id="sc-subpath" className="textInput" value={subpath} disabled={readOnly} placeholder={tr('projects.sourceCode.subfolderPlaceholder')}
                                onChange={(e) => setSubpath(e.target.value)} />
                       </div>
                     </div>
@@ -459,44 +459,44 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                 )}
 
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel} htmlFor="sc-excludes">Exclude (globs, one per line)</label>
+                  <label className={styles.fieldLabel} htmlFor="sc-excludes">{tr('projects.sourceCode.exclude')}</label>
                   <textarea id="sc-excludes" className="textarea" rows={3} value={excludes} disabled={readOnly}
                             placeholder={'tests/**\ndocs/**'} onChange={(e) => setExcludes(e.target.value)} />
-                  <span className={styles.fieldHint}>.git, dependency folders, build output and binaries are never copied.</span>
+                  <span className={styles.fieldHint}>{tr('projects.sourceCode.excludeHint')}</span>
                 </div>
 
                 <div className={`${styles.callout} ${styles.calloutInfo}`} data-testid="sc-consent">
                   <Info size={14} />
                   <span>
-                    In white-box conversations this code is sent to the project&apos;s agent model: <strong>{model || '(none set)'}</strong>.
+                    {tr('projects.sourceCode.modelDisclosure')} <strong>{model || '(none set)'}</strong>.
                   </span>
                 </div>
                 {!readOnly && (
                   <button type="button" className={`${styles.actionButton} ${styles.actionButtonSuccess}`}
                           disabled={working || !canAttach || active !== null} onClick={() => void attach()} data-testid="sc-attach">
                     {working ? <Loader2 size={14} className={styles.spinner} /> : <Paperclip size={14} />}
-                    {status?.source ? 'Replace and snapshot' : 'Attach'}
+                    {status?.source ? tr('projects.sourceCode.replaceSnapshot') : tr('projects.sourceCode.attach')}
                   </button>
                 )}
               </div>
 
               {(current || latest) && (
                 <div className={styles.subSection}>
-                  <h3 className={styles.subSectionTitle}>Snapshots</h3>
+                  <h3 className={styles.subSectionTitle}>{tr('projects.sourceCode.snapshots')}</h3>
                   {active && <BuildProgress snap={active} />}
                   {current && (
-                    <SnapshotCard heading="Current" snap={current} showBrief testId="sc-current">
+                    <SnapshotCard heading={tr('projects.sourceCode.current')} snap={current} showBrief testId="sc-current">
                       {(current.briefModel || current.pinnedBy > 0) && (
                         <span className={styles.snapshotMeta}>
                           {[
-                            current.briefModel && `brief built with ${current.briefModel}`,
-                            current.pinnedBy > 0 && `in use by ${current.pinnedBy} conversation(s)`,
+                            current.briefModel && tr('projects.sourceCode.briefBuiltWith').replace('{model}', current.briefModel),
+                            current.pinnedBy > 0 && tr('projects.sourceCode.inUseBy').replace('{count}', String(current.pinnedBy)),
                           ].filter(Boolean).join(' · ')}
                         </span>
                       )}
                       {current.briefStatus === 'loop_deferred' && (
                         <span className={styles.snapshotMeta}>
-                          The brief waits for a provider model: the project uses Agent in the Loop.
+                          {tr('projects.sourceCode.briefWaitsForModel')}
                         </span>
                       )}
                       {current.error && current.briefStatus === 'failed' && (
@@ -505,7 +505,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                     </SnapshotCard>
                   )}
                   {latest && latest !== active && (
-                    <SnapshotCard heading="Latest" snap={latest} testId="sc-latest">
+                    <SnapshotCard heading={tr('projects.sourceCode.latest')} snap={latest} testId="sc-latest">
                       {latest.error && <span className={styles.inlineError}>{latest.error}</span>}
                       {tokenFix && (
                         <div className={styles.tokenFix} data-testid="sc-token-fix">
@@ -515,14 +515,14 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                               {tokenFix}{' '}
                               {keys.readOnly
                                 ? 'Only the project owner can replace it.'
-                                : <>Save a token that can read it here, then press <strong>Refresh</strong>.</>}
+                                : <>Save a token that can read it here, then press <strong>{tr('projects.sourceCode.refresh')}</strong>.</>}
                             </span>
                           </div>
                           <CredentialShortcut settingsKey="githubAccessToken" keys={keys} optional compact />
                           {!readOnly && status?.source && (
                             <button type="button" className={styles.actionButton} disabled={working || busy(status)}
                                     onClick={() => void refresh()} data-testid="sc-token-fix-refresh">
-                              <RefreshCw size={14} /> Refresh with the saved token
+                              <RefreshCw size={14} /> {tr('projects.sourceCode.refreshSavedToken')}
                             </button>
                           )}
                         </div>
@@ -531,10 +531,10 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                   )}
                   {older.length > 0 && (
                     <div className={styles.snapshotOlder}>
-                      <span className={styles.snapshotHeading}>Older</span>
+                      <span className={styles.snapshotHeading}>{tr('projects.sourceCode.older')}</span>
                       {older.map((s) => (
                         <span key={s.id} className={styles.metaBadge}>
-                          {sha7(s) || s.id.slice(0, 7)}{s.pinnedBy ? ` · in use by ${s.pinnedBy}` : ''}
+                          {sha7(s) || s.id.slice(0, 7)}{s.pinnedBy ? ` · ${tr('projects.sourceCode.inUseBy').replace('{count}', String(s.pinnedBy))}` : ''}
                         </span>
                       ))}
                     </div>
@@ -543,24 +543,24 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                     {!readOnly && status?.source && (
                       <button type="button" className={styles.actionButton} disabled={working || busy(status)}
                               onClick={() => void refresh()} data-testid="sc-refresh">
-                        <RefreshCw size={14} /> Refresh
+                        <RefreshCw size={14} /> {tr('projects.sourceCode.refresh')}
                       </button>
                     )}
                     {current && (
                       <button type="button" className={styles.actionButton} onClick={() => void viewBrief()} data-testid="sc-view-brief">
-                        <FileText size={14} /> {brief !== null ? 'Hide brief' : 'View brief'}
+                        <FileText size={14} /> {brief !== null ? tr('projects.sourceCode.hideBrief') : tr('projects.sourceCode.viewBrief')}
                       </button>
                     )}
                     {!readOnly && current && (
                       <button type="button" className={styles.actionButton} disabled={working || busy(status)}
                               onClick={() => void rebuild()} data-testid="sc-rebuild">
-                        <Sparkles size={14} /> Rebuild brief
+                        <Sparkles size={14} /> {tr('projects.sourceCode.rebuildBrief')}
                       </button>
                     )}
                     {!readOnly && status?.source && (
                       <button type="button" className={`${styles.actionButton} ${styles.actionButtonDanger} ${styles.controlRowEnd}`}
                               disabled={working} onClick={() => void remove()} data-testid="sc-remove">
-                        <Trash2 size={14} /> Remove
+                        <Trash2 size={14} /> {tr('projects.sourceCode.remove')}
                       </button>
                     )}
                   </div>
