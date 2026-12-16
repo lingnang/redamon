@@ -24,6 +24,7 @@ import { publicDocumentUrl, type OpenApiSourceRow } from '@/lib/openapiSourceSta
 import { SECTION_INPUT_MAP, SECTION_NODE_MAP, SECTION_ENRICH_MAP } from '../nodeMapping'
 import { WORKFLOW_TOOLS } from './workflowDefinition'
 import { INPUT_LOGIC_TOOLTIPS } from './inputLogicTooltips'
+import { INPUT_LOGIC_TOOLTIPS_ZH } from './inputLogicTooltips.zh'
 
 interface PartialReconModalProps {
   isOpen: boolean
@@ -461,7 +462,7 @@ function OpenPartialReconModal({
   openapiSources,
   ipTargets,
 }: PartialReconModalProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [graphInputs, setGraphInputs] = useState<GraphInputs | null>(null)
   // The SAVED project's row, which the settings page holds current (every write reaches it): no
   // request when it is fresh. Unread or unreadable, both reads below are null.
@@ -580,14 +581,14 @@ function OpenPartialReconModal({
         if (signal.aborted) return
         setGraphInputs(data || fallback)
         if (data?.degraded === 'graph_unavailable') {
-          setGraphReadError(formatApiError({ reason: 'Could not read the graph', code: data.code, status: 0 }))
+          setGraphReadError(formatApiError({ reason: t('projects.partialRecon.graphReadFailed'), code: data.code, status: 0 }))
         }
         setLoadingInputs(false)
       })
       .catch((err) => {
         if (signal.aborted) return
         setGraphInputs(fallback)
-        setGraphReadError(errorMessage(err, 'Could not read the graph'))
+        setGraphReadError(errorMessage(err, t('projects.partialRecon.graphReadFailed')))
         setLoadingInputs(false)
       })
     // Fetch existing uploaded JS files for JsRecon
@@ -618,7 +619,7 @@ function OpenPartialReconModal({
       formData.append('file', file)
       const res = await fetch(`/api/js-recon/${projectId}/upload`, { method: 'POST', body: formData })
       if (!res.ok) {
-        setUploadError((await readApiError(res, 'Upload failed')).message)
+        setUploadError((await readApiError(res, t('projects.jsRecon.uploadFailed'))).message)
         return
       }
       announceProjectWrite(projectId, (await res.json()).projectUpdatedAt)
@@ -628,7 +629,7 @@ function OpenPartialReconModal({
         setUploadedJsFiles(data.files || [])
       }
     } catch (err) {
-      setUploadError(toApiError(err, 'Upload failed').message)
+      setUploadError(toApiError(err, t('projects.jsRecon.uploadFailed')).message)
     } finally {
       setIsUploading(false)
       if (jsFileInputRef.current) jsFileInputRef.current.value = ''
@@ -641,14 +642,14 @@ function OpenPartialReconModal({
     try {
       const res = await fetch(`/api/js-recon/${projectId}/upload?name=${encodeURIComponent(filename)}`, { method: 'DELETE' })
       if (res.ok) announceProjectWrite(projectId, (await res.json()).projectUpdatedAt)
-      else setUploadError((await readApiError(res, 'Could not delete the file')).message)
+      else setUploadError((await readApiError(res, t('projects.jsRecon.deleteFileFailed'))).message)
       const listRes = await fetch(`/api/js-recon/${projectId}/upload`)
       if (listRes.ok) {
         const data = await listRes.json()
         setUploadedJsFiles(data.files || [])
       }
     } catch (err) {
-      setUploadError(toApiError(err, 'Could not delete the file').message)
+      setUploadError(toApiError(err, t('projects.jsRecon.deleteFileFailed')).message)
     }
   }, [projectId])
 
@@ -984,8 +985,8 @@ function OpenPartialReconModal({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3b82f6', marginBottom: '8px' }}>
               Input
-              {INPUT_LOGIC_TOOLTIPS[toolId] && (
-                <Tooltip content={INPUT_LOGIC_TOOLTIPS[toolId]} position="bottom" delay={150} maxWidth={900}>
+              {(locale === 'zh-CN' ? INPUT_LOGIC_TOOLTIPS_ZH[toolId] : INPUT_LOGIC_TOOLTIPS[toolId]) && (
+                <Tooltip content={(locale === 'zh-CN' ? INPUT_LOGIC_TOOLTIPS_ZH[toolId] : INPUT_LOGIC_TOOLTIPS[toolId])} position="bottom" delay={150} maxWidth={900}>
                   <Info size={16} style={{ cursor: 'help', color: '#22c55e', transform: 'translateY(-1px)' }} />
                 </Tooltip>
               )}
