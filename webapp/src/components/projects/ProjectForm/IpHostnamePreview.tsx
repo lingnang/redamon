@@ -59,7 +59,7 @@ function ResultCell({ row }: { row: PreviewName }) {
   if (row.result === 'scanned') {
     return (
       <span className={styles.scan}>
-        <Check size={13} aria-hidden="true" / > {t('ipHostname.preview.scan')} <span className={styles.muted}>{t('ipHostname.preview.dnsAtRun')}</span>
+        <Check size={13} aria-hidden="true" /> {t('ipHostname.preview.scan')} <span className={styles.muted}>{t('ipHostname.preview.dnsAtRun')}</span>
       </span>
     )
   }
@@ -209,10 +209,10 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
   }
 
   const { body } = load
-  const t = body.totals
+  const totals = body.totals
   const filtering = reason !== null || q.trim() !== ''
 
-  if (t.found === 0) {
+  if (totals.found === 0) {
     const text = body.legacy
       ? t('ipHostname.preview.legacy')
       : body.lastRunMode && RECORDING_RUN.has(body.lastRunMode)
@@ -229,14 +229,14 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
   const page = cursors.length - 1
   const from = page * PAGE + 1
   const to = page * PAGE + body.recorded.length
-  const paged = t.found > PAGE || filtering
+  const paged = totals.found > PAGE || filtering
 
   return (
     <div className={styles.preview} aria-labelledby={headingId} role="region" aria-busy={busy || undefined}>
       <div className={styles.head}>
         {heading}
         <span className={styles.count} data-testid="ip-hostname-preview-count" aria-live="polite">
-          {t('ipHostname.preview.wouldScanOf').replace('{wouldScan}', t.wouldScan.toLocaleString(locale)).replace('{found}', t.found.toLocaleString(locale))}
+          {t('ipHostname.preview.wouldScanOf').replace('{wouldScan}', totals.wouldScan.toLocaleString(locale)).replace('{found}', totals.found.toLocaleString(locale))}
         </span>
       </div>
       {savedFilters && (
@@ -252,9 +252,9 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
               aria-pressed={reason === null}
               onClick={() => { setReason(null); restart() }}
             >
-              All
+              {t('ipHostname.preview.all')}
             </button>
-            {Object.entries(t.byReason).sort((a, b) => b[1] - a[1]).map(([code, n]) => (
+            {Object.entries(totals.byReason).sort((a, b) => b[1] - a[1]).map(([code, n]) => (
               <button
                 key={code}
                 type="button"
@@ -262,7 +262,7 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
                 aria-pressed={reason === code}
                 onClick={() => { setReason(code); restart() }}
               >
-                {code === 'scanned' ? t('ipHostname.preview.wouldScan') : reasonWords(code, t)} ({n.toLocaleString('en-US')})
+                {code === 'scanned' ? t('ipHostname.preview.wouldScan') : reasonWords(code, t)} ({n.toLocaleString(locale)})
               </button>
             ))}
           </div>
@@ -316,8 +316,8 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
         <div className={styles.pager}>
           <span>
             {body.recorded.length === 0
-              ? t('ipHostname.preview.noMatches').replace('{count}', t.found.toLocaleString(locale))
-              : t('ipHostname.preview.showing').replace('{from}', from.toLocaleString(locale)).replace('{to}', to.toLocaleString(locale)).replace('{count}', t.matching.toLocaleString(locale))}
+              ? t('ipHostname.preview.noMatches').replace('{count}', totals.found.toLocaleString(locale))
+              : t('ipHostname.preview.showing').replace('{from}', from.toLocaleString(locale)).replace('{to}', to.toLocaleString(locale)).replace('{count}', totals.matching.toLocaleString(locale))}
           </span>
           <button
             type="button"
@@ -325,7 +325,7 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
             disabled={page === 0}
             onClick={() => setCursors(c => c.slice(0, -1))}
           >
-            Previous
+            {t('ipHostname.preview.previous')}
           </button>
           <button
             type="button"
@@ -333,7 +333,7 @@ export function IpHostnamePreview({ projectId, mode, include, exclude, maxScanne
             disabled={!body.nextCursor}
             onClick={() => body.nextCursor && setCursors(c => [...c, body.nextCursor])}
           >
-            Next
+            {t('ipHostname.preview.next')}
           </button>
         </div>
       )}
