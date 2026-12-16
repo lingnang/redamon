@@ -5023,7 +5023,7 @@ export const messages = {
     'plugins.job.elapsed': 'Elapsed',
     'plugins.job.finished': 'Finished.',
     'plugins.job.cancelled': 'Cancelled.',
-    'plugins.job.actionFailed': 'The action failed.'
+    'plugins.job.actionFailed': 'The action failed.',
     'plugins.job.skill': 'Skill: {name}',
     'plugins.job.working': 'Working',
     'plugins.job.timedOut': 'The action timed out.',
@@ -15463,7 +15463,7 @@ export const messages = {
     'plugins.job.elapsed': '已耗时',
     'plugins.job.finished': '已完成。',
     'plugins.job.cancelled': '已取消。',
-    'plugins.job.actionFailed': '操作失败。'
+    'plugins.job.actionFailed': '操作失败。',
     'plugins.job.skill': '技能：{name}',
     'plugins.job.working': '正在执行',
     'plugins.job.timedOut': '操作已超时。',
