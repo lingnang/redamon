@@ -26,16 +26,16 @@ function ending(completionStatus: string) {
 describe('the ending of a run', () => {
   test.each(['incomplete', 'error'])('%s shows a warning, not the success check', (status) => {
     const entry = ending(status)
-    expect(entry).toHaveTextContent(`CodeFix ${status}`)
+    expect(entry).toHaveTextContent(`CodeFix · ${status}`)
     expect(entry).toHaveClass('unfinishedEntry')
     expect(entry).not.toHaveClass('completeEntry')
     expect(screen.getByLabelText('not finished')).toBeInTheDocument()
   })
 
   test.each([
-    ['completed', 'CodeFix completed successfully'],
-    ['pr_created', 'CodeFix pr_created'],
-    ['no_fix', 'CodeFix no_fix'],
+    ['completed', 'CodeFix · completed successfully'],
+    ['pr_created', 'CodeFix · pull request created'],
+    ['no_fix', 'CodeFix · no fix available'],
   ])('%s keeps the success check', (status, text) => {
     const entry = ending(status)
     expect(entry).toHaveTextContent(text)
