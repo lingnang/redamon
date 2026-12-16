@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react'
 import { Users } from 'lucide-react'
 import { IdentityLabel } from '@/components/auth/IdentityLabel'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useProjectAccess } from '@/hooks/useRefusal'
 import type { OtherWritersView, WriterPerson } from '@/lib/authz/projectWriters'
 import styles from './ProjectWriters.module.css'
@@ -22,11 +23,13 @@ import styles from './ProjectWriters.module.css'
 export const WRITERS_POLL_MS = 30_000
 
 function Person({ person }: { person: WriterPerson }) {
-  if (person.deleted || !person.email) return <span className={styles.deleted}>a deleted account</span>
+  const { t } = useI18n()
+  if (person.deleted || !person.email) return <span className={styles.deleted}>{t('projectWriters.deletedAccount')}</span>
   return <IdentityLabel name={person.name} email={person.email} accountType={person.accountType ?? undefined} />
 }
 
 export function ProjectWriters({ projectId }: { projectId: string | null }) {
+  const { t } = useI18n()
   const access = useProjectAccess(projectId)
   const asks = !!projectId && (access?.level === 'owner' || access?.level === 'write')
   const [view, setView] = useState<OtherWritersView | null>(null)
@@ -69,14 +72,14 @@ export function ProjectWriters({ projectId }: { projectId: string | null }) {
       <div className={styles.text}>
         {view.writers.map((w, i) => (
           <p key={`${i}|${w.kind}`} className={styles.line}>
-            <Person person={w.person} /> is running {w.phrase} on this project.
+            <Person person={w.person} /> {t('projectWriters.runningSuffix').replace('{phrase}', w.phrase)}
           </p>
         ))}
         <span className={styles.hint}>
           {view.startsRefused
-            ? 'You can start a scan or an agent run here once they finish.'
-            : 'Your scans and agent runs write the same graph alongside theirs.'}
-          {view.unverified ? ' Some writers could not be checked just now.' : ''}
+            ? t('projectWriters.canStartAfter')
+            : t('projectWriters.writesAlongside')}
+          {view.unverified ? ` ${t('projectWriters.unverified')}` : ''}
         </span>
       </div>
     </div>
