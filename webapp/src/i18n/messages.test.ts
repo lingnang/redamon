@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { messages } from './messages'
 
 describe('locale message catalogs', () => {
   it('does not define duplicate keys in either source catalog', () => {
-    const source = readFileSync(new URL('./messages.ts', import.meta.url), 'utf8')
+    const source = readFileSync(path.join(process.cwd(), 'src/i18n/messages.ts'), 'utf8')
     const chineseStart = source.indexOf("  'zh-CN': {")
     const chineseEnd = source.lastIndexOf('\n  },\n} as const')
     expect(chineseStart).toBeGreaterThan(0)
