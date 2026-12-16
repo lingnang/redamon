@@ -39,9 +39,9 @@ export function pick(row: Params, fields: readonly string[]): Params {
 }
 
 /** A refusal or failure the plugin platform named is shown as is; anything else by its class only. */
-export function errorMessage(e: unknown): string {
+export function errorMessage(e: unknown, fallback = 'Something went wrong while running the plugin action'): string {
   if (e instanceof PluginActionError) return e.message
-  return toApiError(e, 'Something went wrong while running the plugin action').message
+  return toApiError(e, fallback).message
 }
 
 export function resultMessage(result: Params, fallback: string): string {
