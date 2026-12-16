@@ -1,9 +1,11 @@
 'use client'
 
 import { Loader2 } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './host.module.css'
 
-export function Loading({ label = 'Loading…' }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
+  const { t } = useI18n()
   return (
     <div className={styles.loading}>
       <Loader2 size={14} className={styles.spin} aria-hidden /> {label}
