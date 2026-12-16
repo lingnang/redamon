@@ -3,6 +3,7 @@
 import { Component, useMemo, type ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { parseScreen } from '@/lib/plugins/schemas/screen'
+import { useI18n } from '@/i18n/I18nProvider'
 import { HostContext, type HostScope, type Params, type ScreenHost } from './hostContext'
 import { ScreenNodeView } from './ScreenNodeView'
 import styles from './host.module.css'
@@ -10,11 +11,12 @@ import styles from './host.module.css'
 const SHOWN_PROBLEMS = 3
 
 function ScreenError({ displayName, details }: { displayName: string; details?: string[] }) {
+  const { t } = useI18n()
   return (
     <div className={styles.screenError} role="alert">
       <AlertTriangle size={16} aria-hidden />
       <div>
-        <div>The plugin {displayName} sent a screen this version of RedAmon cannot draw.</div>
+        <div>{t('plugins.screenCannotRender').replace('{name}', displayName)}</div>
         {details && details.length > 0 && (
           <ul className={styles.problems}>
             {details.slice(0, SHOWN_PROBLEMS).map((d, i) => (
