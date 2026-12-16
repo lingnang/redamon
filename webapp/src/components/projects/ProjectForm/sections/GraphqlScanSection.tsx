@@ -285,28 +285,24 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
           size={14}
           style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 150ms' }}
         />
-        graphql-cop External Scanner
-        <span className={styles.badgeActive} style={{ fontSize: '9px' }}>Active</span>
-        <span className={styles.metaBadge}>12 checks</span>
+        {t('projects.graphqlCop.title')}
+        <span className={styles.badgeActive} style={{ fontSize: '9px' }}>{t('projects.toolStatus.active')}</span>
+        <span className={styles.metaBadge}>{t('projects.graphqlCop.checksCount')}</span>
         {copEnabled && (
-          <span className={styles.stateBadge}>ENABLED</span>
+          <span className={styles.stateBadge}>{t('projects.graphqlCop.enabled')}</span>
         )}
       </h3>
 
       {expanded && (
         <>
           <p className={styles.sectionDescription} style={{ marginTop: '8px' }}>
-            External Docker-based misconfig scanner (<code>dolevf/graphql-cop:1.14</code>).
-            Runs 12 checks per endpoint including alias/batch/directive DoS probes, GraphiQL
-            detection, trace/debug disclosure, GET-method CSRF, unhandled errors, and field
-            suggestions. Traffic is <strong>active</strong> - DoS probes auto-disable in
-            stealth mode. Introspection test is off by default to dedupe with the native scanner above.
+            {t('projects.graphqlCop.description')}
           </p>
 
           <div className={styles.toggleRow}>
             <div>
-              <span className={styles.toggleLabel}>Enable graphql-cop</span>
-              <p className={styles.toggleDescription}>Docker-in-Docker invocation per endpoint. Default: off (opt-in).</p>
+              <span className={styles.toggleLabel}>{t('projects.graphqlCop.enable')}</span>
+              <p className={styles.toggleDescription}>{t('projects.graphqlCop.enableHint')}</p>
             </div>
             <Toggle
               checked={copEnabled}
@@ -318,7 +314,7 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.graphqlCop.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -327,14 +323,14 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
                     min={10}
                     max={600}
                   />
-                  <span className={styles.fieldHint}>Per-endpoint timeout</span>
+                  <span className={styles.fieldHint}>{t('projects.graphqlCop.timeoutHint')}</span>
                 </div>
               </div>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Force Scan</span>
-                  <p className={styles.toggleDescription}>Run checks even if endpoint doesn&apos;t look GraphQL-like (graphql-cop&apos;s <code>-f</code> flag).</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.forceScan')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.forceScanHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopForceScan ?? false}
@@ -343,8 +339,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Debug Mode</span>
-                  <p className={styles.toggleDescription}>Add <code>X-GraphQL-Cop-Test</code> header per request (graphql-cop&apos;s <code>-d</code> flag).</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.debugMode')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.debugModeHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopDebug ?? false}
@@ -353,20 +349,17 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
 
               <h4 className={styles.subSectionTitle} style={{ marginTop: '16px', fontSize: '12px' }}>
-                Checks to Run
+                {t('projects.graphqlCop.checksToRun')}
               </h4>
               <p className={styles.fieldHint} style={{ marginBottom: '8px' }}>
-                Each toggle maps to one graphql-cop test.{' '}
-                <strong>Filters findings from the report only - DoS traffic still fires</strong>{' '}
-                until graphql-cop ships <code>-e</code> support on DockerHub (patched in git main v1.15, unreleased).
-                To fully suppress a test&apos;s traffic, disable the master <em>Enable graphql-cop</em> toggle above.
+                {t('projects.graphqlCop.checksHint')}
               </p>
 
               {/* Info-leak + CSRF checks (low-noise) */}
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Field Suggestions (LOW - info leak)</span>
-                  <p className={styles.toggleDescription}>&quot;Did you mean X?&quot; errors leak schema fields even with introspection off.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.fieldSuggestions')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.fieldSuggestionsHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestFieldSuggestions ?? true}
@@ -375,8 +368,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Introspection (HIGH - info leak)</span>
-                  <p className={styles.toggleDescription}>Off by default - native scanner above already tests this. Enable for dedup validation.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.introspection')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.introspectionHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestIntrospection ?? false}
@@ -385,8 +378,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>GraphQL IDE / Playground (LOW)</span>
-                  <p className={styles.toggleDescription}>Detect exposed GraphiQL/Playground UI.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.graphiql')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.graphiqlHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestGraphiql ?? true}
@@ -395,8 +388,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>GET Method Query Support (MEDIUM - CSRF)</span>
-                  <p className={styles.toggleDescription}>Queries allowed via GET enable CSRF attacks.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.getQuery')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.getQueryHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestGetMethod ?? true}
@@ -405,8 +398,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>GET-based Mutations (MEDIUM - CSRF)</span>
-                  <p className={styles.toggleDescription}>Mutations executable via GET requests.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.getMutation')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.getMutationHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestGetMutation ?? true}
@@ -415,8 +408,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>POST url-encoded CSRF (MEDIUM)</span>
-                  <p className={styles.toggleDescription}>GraphQL accepts <code>application/x-www-form-urlencoded</code> POSTs.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.postCsrf')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.postCsrfHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestPostCsrf ?? true}
@@ -425,8 +418,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Trace Mode (INFO - info leak)</span>
-                  <p className={styles.toggleDescription}>Apollo tracing extension disclosure.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.traceMode')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.traceModeHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestTraceMode ?? true}
@@ -435,8 +428,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Unhandled Errors (INFO - info leak)</span>
-                  <p className={styles.toggleDescription}>Exception stack traces returned to client.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.unhandledErrors')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.unhandledErrorsHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestUnhandledError ?? true}
@@ -447,15 +440,14 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               <div className={`${styles.callout} ${styles.calloutDanger}`} style={{ marginTop: '12px' }}>
                 <AlertTriangle size={16} />
                 <span>
-                  <strong>DoS probes below - noisy traffic.</strong> Toggling these off hides their findings
-                  but the packets still fly (see note above). Auto-disabled only in stealth mode.
+                  <strong>{t('projects.graphqlCop.dosWarningTitle')}</strong> {t('projects.graphqlCop.dosWarningHint')}
                 </span>
               </div>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Alias Overloading (HIGH - DoS)</span>
-                  <p className={styles.toggleDescription}>Sends 101 aliases in one query to bypass rate limits.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.aliasOverloading')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.aliasOverloadingHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestAliasOverloading ?? true}
@@ -464,8 +456,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Array-based Query Batching (HIGH - DoS)</span>
-                  <p className={styles.toggleDescription}>Sends 10+ queries batched in one POST.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.arrayBatching')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.arrayBatchingHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestBatchQuery ?? true}
@@ -474,8 +466,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Directive Overloading (HIGH - DoS)</span>
-                  <p className={styles.toggleDescription}>Sends 10+ repeated directives to exhaust parsing.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.directiveOverloading')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.directiveOverloadingHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestDirectiveOverloading ?? true}
@@ -484,8 +476,8 @@ function GraphqlCopSubSection({ data, updateField }: GraphqlCopSubSectionProps) 
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Introspection-based Circular Query (HIGH - DoS)</span>
-                  <p className={styles.toggleDescription}>Deeply nested introspection to trigger recursion DoS.</p>
+                  <span className={styles.toggleLabel}>{t('projects.graphqlCop.circularQuery')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.graphqlCop.circularQueryHint')}</p>
                 </div>
                 <Toggle
                   checked={data.graphqlCopTestCircularIntrospection ?? true}
