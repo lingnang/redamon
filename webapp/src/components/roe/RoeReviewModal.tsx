@@ -16,6 +16,7 @@
  * would write has changed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { AlertTriangle, CheckCircle, Clock, Info } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { confirmRoe, confirmedChanges, providerOfModel, rediffRoe, type RoeApiError } from './roeClient'
@@ -64,18 +65,19 @@ export interface RoeReviewModalProps {
 
 const PREVIEW_CHARS = 160
 
-function render(value: unknown): string {
+function render(value: unknown, emptyLabel: string): string {
   if (value === null || value === undefined) return '—'
-  if (Array.isArray(value)) return value.length === 0 ? '(empty)' : value.map(v => String(v)).join(', ')
+  if (Array.isArray(value)) return value.length === 0 ? emptyLabel : value.map(v => String(v)).join(', ')
   if (typeof value === 'object') return JSON.stringify(value, null, 1)
   const text = String(value)
-  return text === '' ? '(empty)' : text
+  return text === '' ? emptyLabel : text
 }
 
 /** A value shown whole, folded behind a toggle only when it is long. Never cut silently. */
 function Value({ value, className, label }: { value: unknown; className?: string; label: string }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const text = render(value)
+  const text = render(value, t('roe.review.emptyValue'))
   const long = text.length > PREVIEW_CHARS
   return (
     <div className={`${styles.value} ${className ?? ''}`}>
@@ -83,7 +85,7 @@ function Value({ value, className, label }: { value: unknown; className?: string
       {long && !open ? `${text.slice(0, PREVIEW_CHARS)}…` : text}
       {long && (
         <button type="button" className={styles.expand} onClick={() => setOpen(o => !o)}>
-          {open ? 'Show less' : `Show all (${text.length} characters)`}
+          {open ? t('roe.review.showLess') : t('roe.review.showAll').replace('{count}', String(text.length))}
         </button>
       )}
     </div>
@@ -91,6 +93,7 @@ function Value({ value, className, label }: { value: unknown; className?: string
 }
 
 function Rows({ rows }: { rows: Row[] }) {
+  const { t } = useI18n()
   return (
     <div className={styles.rows}>
       {rows.map(r => (
@@ -98,10 +101,10 @@ function Rows({ rows }: { rows: Row[] }) {
           <div className={styles.rowKey} title={r.meaning}>
             <span className={styles.keyName}>{r.key}</span>
             {r.section && <span className={styles.section}>{r.section}</span>}
-            {r.widening && <span className={styles.badge} title={r.widening}>Widens: {r.widening}</span>}
+            {r.widening && <span className={styles.badge} title={r.widening}>{t('roe.review.widens').replace('{value}', r.widening)}</span>}
           </div>
-          <Value value={r.before} className={styles.before} label="Now" />
-          <Value value={r.after} className={styles.after} label="Becomes" />
+          <Value value={r.before} className={styles.before} label={t('roe.review.now')} />
+          <Value value={r.after} className={styles.after} label={t('roe.review.becomes')} />
         </div>
       ))}
     </div>
@@ -218,10 +221,10 @@ export function RoeReviewModal({
     await save(current)
   }, [target, projectId, file, onApplyToForm, onApplied, onReviewChanged])
 
-  const title = mode === 'remove' ? 'Review removing the Rules of Engagement' : 'Review what this document would change'
+  const title = mode === 'remove' ? t('roe.review.titleRemove') : t('roe.review.titleChange')
   const confirmLabel = target === 'create'
-    ? `Apply ${changes.length} change${changes.length === 1 ? '' : 's'}`
-    : mode === 'remove' ? 'Remove RoE and save' : 'Replace RoE and save'
+    ? changes.length === 1 ? t('roe.review.applyOne') : t('roe.review.applyMany').replace('{count}', String(changes.length))
+    : mode === 'remove' ? t('roe.review.removeSave') : t('roe.review.replaceSave')
 
   return (
     <Modal
