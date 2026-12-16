@@ -94,43 +94,40 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
           <button type="button" className={styles.linkButton} onClick={() => { setState({ kind: 'loading' }); void load() }} >{t('projectTransfer.retry')}</button>
         </div>
       ) : state.offer ? (
-        <div className={styles.callout} role="status" aria-label="Ownership transfer offered">
+        <div className={styles.callout} role="status" aria-label={t('projectTransfer.offeredAria')}>
           <p>
-            {`Offered to ${personName(state.offer.to)} until ${untilDate(state.offer.expiresAt)}: the project moves when they accept; you then ${state.offer.oldOwnerRole === 'co-owner' ? 'stay on as a co-owner' : 'leave the project'}.`}
-            {state.offer.status === 'failed' && ` The last attempt did not complete (${state.offer.error ?? 'failed'}); they can accept again.`}
-            {state.offer.status === 'in_progress' && ' The transfer is in progress.'}
-            {state.offer.graphMayBeSplit && ` ${SPLIT_NOTE('cancel')}`}
+            {t('projectTransfer.offeredTo').replace('{to}', personName(state.offer.to, t)).replace('{date}', untilDate(state.offer.expiresAt, locale)).replace('{role}', ownRoleText(state.offer.oldOwnerRole, t))}
+            {state.offer.status === 'failed' && ` ${t('projectTransfer.lastAttemptAgain').replace('{error}', state.offer.error ?? t('projectTransfer.failed'))}`}
+            {state.offer.status === 'in_progress' && ` ${t('projectTransfer.inProgress')}`}
+            {state.offer.graphMayBeSplit && ` ${splitNote('cancel', t)}`}
           </p>
           {!readOnly && state.offer.status !== 'in_progress' && (
-            <button type="button" className={styles.linkButton} disabled={busy} onClick={() => void cancel(state.offer!)}>Cancel the offer</button>
+            <button type="button" className={styles.linkButton} disabled={busy} onClick={() => void cancel(state.offer!)}>{t('projectTransfer.cancelLabel')}</button>
           )}
         </div>
       ) : candidates.length === 0 ? (
-        <p className={styles.hint}>Share the project with a person first: it can only go to one of its active collaborators.</p>
+        <p className={styles.hint}>{t('projectTransfer.noCandidates')}</p>
       ) : (
         <div className={styles.form}>
           <p className={styles.hint}>
-            Give the project to one of its collaborators. They accept or decline from their banner within 7 days; until then
-            nothing changes. On acceptance the project, its graph, findings and captured traffic become theirs and spend their
-            keys; settings that use your own LLM providers, Nuclei templates or GitHub token are cleared for them, and your
-            schedules on it pause until confirmed.
+            {t('projectTransfer.intro')}
           </p>
           <div className={styles.row}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor={ids.to}>New owner</label>
+              <label className={styles.label} htmlFor={ids.to}>{t('projectTransfer.newOwner')}</label>
               <select id={ids.to} className={styles.input} value={toUserId} onChange={(e) => setToUserId(e.target.value)} disabled={readOnly || busy}>
-                <option value="">Pick a collaborator</option>
+                <option value="">{t('projectTransfer.pickCollaborator')}</option>
                 {candidates.map((s) => (
                   <option key={s.user.id} value={s.user.id}>{personName({ id: s.user.id, name: s.user.name, email: s.user.email })}</option>
                 ))}
               </select>
             </div>
             <fieldset className={styles.field} aria-labelledby={ids.role}>
-              <span id={ids.role} className={styles.label}>Then you</span>
+              <span id={ids.role} className={styles.label}>{t('projectTransfer.thenYou')}</span>
               {(['co-owner', 'leave'] as const).map((r) => (
                 <label key={r} className={styles.choice}>
                   <input type="radio" name={ids.role} value={r} checked={role === r} onChange={() => setRole(r)} disabled={readOnly || busy} />
-                  <span>{r === 'co-owner' ? 'Stay as a co-owner' : 'Leave the project'}</span>
+                  <span>{r === 'co-owner' ? t(r === 'co-owner' ? 'projectTransfer.stayCoOwner' : 'projectTransfer.leaveProject')}</span>
                 </label>
               ))}
             </fieldset>
