@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, Github } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
@@ -21,6 +22,7 @@ interface GithubSectionProps {
 }
 
 export function GithubSection({ data, updateField, hasGithubToken = false, actions }: GithubSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const keys = useCredentialKeys()
 
@@ -36,10 +38,10 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Github size={16} />
-          GitHub Secret Hunting
+          {t('projects.github.title')}
           <NodeInfoTooltip section="Github" />
           <WikiInfoButton target="Github" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.toolStatus.passive')}</span>
         </h2>
         {actions}
         <ChevronDown
@@ -51,14 +53,11 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Search GitHub repositories for exposed secrets, API keys, and credentials related to your target domain. Identifies leaked sensitive data that could enable unauthorized access to systems and services.
+            {t('projects.github.description')}
           </p>
 
           <p className={styles.sectionRequirement}>
-            Requires the GitHub Access Token below. Mandatory even for public repositories: without one GitHub allows 60 requests
-            per hour, which this scan exhausts immediately. Private repositories additionally
-            need a token with repo scope, and only an organization you belong to exposes them
-            (a personal account is read through its public profile).
+            {t('projects.github.requirement')}
           </p>
 
           {/* Set the token here rather than losing a half-filled form to a trip
@@ -70,7 +69,7 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Target Organization</label>
+              <label className={styles.fieldLabel}>{t('projects.github.targetOrganization')}</label>
               <input
                 type="text"
                 className="textInput"
@@ -82,7 +81,7 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
             </div>
 
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Target Repositories</label>
+              <label className={styles.fieldLabel}>{t('projects.github.targetRepositories')}</label>
               <input
                 type="text"
                 className="textInput"
@@ -92,18 +91,18 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
                 disabled={!tokenSet}
               />
               <span className={styles.fieldHint}>
-                Comma-separated list. Leave empty to scan all repositories.
+                {t('projects.github.targetRepositoriesHint')}
               </span>
             </div>
           </div>
 
           {tokenSet && (
             <div className={styles.subSection}>
-              <h3 className={styles.subSectionTitle}>Scan Options</h3>
+              <h3 className={styles.subSectionTitle}>{t('projects.github.scanOptions')}</h3>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Scan Member Repositories</span>
-                  <p className={styles.toggleDescription}>Include repositories of organization members</p>
+                  <span className={styles.toggleLabel}>{t('projects.github.scanMemberRepositories')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.github.scanMemberRepositoriesHint')}</p>
                 </div>
                 <Toggle
                   checked={data.githubScanMembers}
@@ -112,8 +111,8 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Scan Gists</span>
-                  <p className={styles.toggleDescription}>Search for secrets in gists</p>
+                  <span className={styles.toggleLabel}>{t('projects.github.scanGists')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.github.scanGistsHint')}</p>
                 </div>
                 <Toggle
                   checked={data.githubScanGists}
@@ -122,9 +121,9 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Scan Commits</span>
-                  <p className={styles.toggleDescription}>Search commit history for secrets</p>
-                  <TimeEstimate estimate="Most expensive operation - disabling saves 50%+ time" />
+                  <span className={styles.toggleLabel}>{t('projects.github.scanCommits')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.github.scanCommitsHint')}</p>
+                  <TimeEstimate estimate={t('projects.github.scanCommitsEstimate')} />
                 </div>
                 <Toggle
                   checked={data.githubScanCommits}
@@ -135,7 +134,7 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
               {data.githubScanCommits && (
                 <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Max Commits to Scan</label>
+                    <label className={styles.fieldLabel}>{t('projects.github.maxCommits')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -144,16 +143,16 @@ export function GithubSection({ data, updateField, hasGithubToken = false, actio
                       min={1}
                       max={1000}
                     />
-                    <span className={styles.fieldHint}>Number of commits to scan per repository</span>
-                    <TimeEstimate estimate="Scales linearly: 100 = default, 1000 = ~10x slower" />
+                    <span className={styles.fieldHint}>{t('projects.github.maxCommitsHint')}</span>
+                    <TimeEstimate estimate={t('projects.github.maxCommitsEstimate')} />
                   </div>
                 </div>
               )}
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Output as JSON</span>
-                  <p className={styles.toggleDescription}>Save results in JSON format</p>
+                  <span className={styles.toggleLabel}>{t('projects.github.outputJson')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.github.outputJsonHint')}</p>
                 </div>
                 <Toggle
                   checked={data.githubOutputJson}
