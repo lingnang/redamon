@@ -110,6 +110,7 @@ export default function AdminUsersPage() {
         icon={SECTION_ICONS.users}
         title={t('admin.usersTitle')}
         wiki="adminUsers"
+        wikiTitle={t('admin.usersWikiTitle')}
         lead={t('admin.usersLead')}
         actions={(confirmedRoot && me) || canInvite ? (
           <>
@@ -187,7 +188,9 @@ export default function AdminUsersPage() {
         ) : (
           <>
             <p className={styles.count} aria-live="polite">
-              {t('admin.showingAccounts')} {shown.rows.length}/{shown.last.total}
+              {t(shown.last.total === 1 ? 'admin.showingOneAccount' : 'admin.showingAccounts')
+                .replace('{shown}', String(shown.rows.length))
+                .replace('{total}', String(shown.last.total))}
             </p>
             <div className={styles.tableWrap}>
               <table className={pageStyles.table} aria-label={t('admin.accounts')}>

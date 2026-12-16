@@ -309,9 +309,13 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
     },
     onUploaded: () => { fetchUserSkills() },
   })
+  const loadErrorDetails = loadError?.trim()
+  const loadErrorNotice = loadError !== null
+    ? `${t('projects.attackSkills.loadFailed')}${loadErrorDetails ? ` ${loadErrorDetails}` : ''}. ${t('projects.attackSkills.loadErrorSuffix')}`
+    : null
   const uploadTitle = loading
     ? t('projects.attackSkills.loading')
-    : loadError !== null ? `${t('projects.attackSkills.loadFailed')}: ${loadError}. ${t('projects.attackSkills.loadErrorSuffix')}`
+    : loadError !== null ? `${t('projects.attackSkills.loadFailed')}${loadErrorDetails ? ` ${loadErrorDetails}` : ''}. ${t('projects.attackSkills.uploadLoadErrorSuffix')}`
       : loadedFor.current !== userId ? t('projects.attackSkills.loading')
         : userSkills.length >= MAX_SKILLS_PER_USER ? t('projects.attackSkills.userSkillLimit').replace('{max}', String(MAX_SKILLS_PER_USER)) : undefined
   const uploadDisabled = !userId || !!uploadTitle
@@ -630,7 +634,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
               <div className={styles.skillListNote}>{t('projects.attackSkills.ownerHasNoSkills')}</div>
             ) : userSkills.length === 0 && loadError !== null ? (
               <div className={styles.skillListNote} role="alert">
-                {t('projects.attackSkills.loadFailed')}: {loadError}. {t('projects.attackSkills.loadErrorSuffix')}
+                {loadErrorNotice}
               </div>
             ) : userSkills.length === 0 ? (
               <div className={styles.skillEmptyState}>

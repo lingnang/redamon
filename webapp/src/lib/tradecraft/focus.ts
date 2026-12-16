@@ -175,7 +175,7 @@ export function focusCostText({ triageCalls, contentChecks }: FocusCost, transla
     if (triageCalls === 0 && contentChecks === 0) return translate('settings.focus.costNone')
     const triage = triageCalls === null
       ? translate('settings.focus.costTriagePerPages').replace('{pages}', String(SETTINGS_CONSTANTS.titleTriageBatch))
-      : translate('settings.focus.costTriageCalls').replace('{count}', String(triageCalls))
+      : translate(triageCalls === 1 ? 'settings.focus.costTriageCall' : 'settings.focus.costTriageCalls').replace('{count}', String(triageCalls))
     const checks = contentChecks > 0 ? translate('settings.focus.costContentChecks').replace('{count}', String(contentChecks)) : ''
     return translate('settings.focus.costEstimated').replace('{triage}', triage).replace('{checks}', checks)
   }

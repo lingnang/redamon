@@ -1480,7 +1480,7 @@ export function FileSystemDrawer({
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div className={styles.modalHeader}>
               <AlertTriangle size={18} />
-              <span>{t('graph.fs.deleteEntries').replace('{count}', String(bulkDeletePending.length))}</span>
+              <span>{(bulkDeletePending.length === 1 ? t('graph.fs.deleteEntry') : t('graph.fs.deleteEntries')).replace('{count}', String(bulkDeletePending.length))}</span>
             </div>
             <div className={styles.modalBody}>
               {bulkDeletePending.some(e => e.isDir) && (

@@ -5,7 +5,7 @@ import { messages } from './messages'
 
 describe('locale message catalogs', () => {
   it('does not define duplicate keys in either source catalog', () => {
-    const source = readFileSync(path.join(process.cwd(), 'src/i18n/messages.ts'), 'utf8')
+    const source = readFileSync(path.join(process.cwd(), 'src/i18n/messages.ts'), 'utf8').replace(/\r\n/g, '\n')
     const chineseStart = source.indexOf("  'zh-CN': {")
     const chineseEnd = source.lastIndexOf('\n  },\n} as const')
     expect(chineseStart).toBeGreaterThan(0)

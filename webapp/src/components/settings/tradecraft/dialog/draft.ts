@@ -22,7 +22,10 @@ export function parseDraft(def: SettingDef, raw: unknown): unknown {
 export function draftError(def: SettingDef, raw: unknown, translate?: (key: MessageKey) => string): string {
   if (isValidValue(def, parseDraft(def, raw))) return ''
   if (!translate) return `Must be ${describeRange(def)}`
-  if (def.type === 'int' || def.type === 'number') return translate('settings.tradecraft.mustBeRange').replace('{min}', String(def.min)).replace('{max}', String(def.max)).replace('{unit}', def.unit ? ` ${def.unit}` : '')
+  if (def.type === 'int' || def.type === 'number') {
+    const key = def.type === 'int' ? 'settings.tradecraft.mustBeIntegerRange' : 'settings.tradecraft.mustBeNumberRange'
+    return translate(key).replace('{min}', String(def.min)).replace('{max}', String(def.max))
+  }
   if (def.type === 'string') return translate('settings.tradecraft.maxCharacters').replace('{count}', String(def.maxLength))
   if (def.type === 'list') return translate('settings.tradecraft.maxItems').replace('{count}', String(def.maxItems))
   return translate('settings.tradecraft.invalidValue')

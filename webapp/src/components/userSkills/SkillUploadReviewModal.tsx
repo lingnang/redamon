@@ -59,10 +59,10 @@ const tooLargeText = (bytes: number, t: ReturnType<typeof useI18n>['t']) =>
 
 function blockingTitle(reasons: BlockingReason[], t: ReturnType<typeof useI18n>['t']): string | null {
   const count = (r: BlockingReason) => reasons.filter((x) => x === r).length
-  if (count('name_missing')) return t('settings.skillUpload.nameMissing').replace('{count}', String(count('name_missing')))
-  if (count('name_taken')) return t('settings.skillUpload.nameTaken').replace('{count}', String(count('name_taken')))
-  if (count('name_duplicate')) return t('settings.skillUpload.nameDuplicate').replace('{count}', String(count('name_duplicate')))
-  if (count('name_invalid')) return t('settings.skillUpload.nameInvalid').replace('{count}', String(count('name_invalid')))
+  if (count('name_missing')) return t(count('name_missing') === 1 ? 'settings.skillUpload.nameMissingOne' : 'settings.skillUpload.nameMissing').replace('{count}', String(count('name_missing')))
+  if (count('name_taken')) return t(count('name_taken') === 1 ? 'settings.skillUpload.nameTakenOne' : 'settings.skillUpload.nameTaken').replace('{count}', String(count('name_taken')))
+  if (count('name_duplicate')) return t(count('name_duplicate') === 1 ? 'settings.skillUpload.nameDuplicateOne' : 'settings.skillUpload.nameDuplicate').replace('{count}', String(count('name_duplicate')))
+  if (count('name_invalid')) return t(count('name_invalid') === 1 ? 'settings.skillUpload.nameInvalidOne' : 'settings.skillUpload.nameInvalid').replace('{count}', String(count('name_invalid')))
   if (count('name_checking')) return t('settings.skillUpload.checkingNames')
   return null
 }
@@ -167,7 +167,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     if (!committed && touched) {
       const n = rowsRef.current.length
       const ok = await confirm(
-        t('settings.skillUpload.discardConfirm').replace('{count}', String(n)),
+        t(n === 1 ? 'settings.skillUpload.discardOneConfirm' : 'settings.skillUpload.discardConfirm').replace('{count}', String(n)),
         t('settings.skillUpload.discardTitle'),
         { confirmLabel: t('settings.skillUpload.discard') },
       )
@@ -255,11 +255,11 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
 
   const summaryToasts = useCallback((result: UploadResult) => {
     const n = result.created.length
-    const head = single && n === 1 ? t('settings.skillUpload.skillUploaded') : t('settings.skillUpload.skillsUploaded').replace('{count}', String(n))
+    const head = n === 1 ? t('settings.skillUpload.skillUploaded') : t('settings.skillUpload.skillsUploaded').replace('{count}', String(n))
     if (project && enableInProject && project.id) {
       toast.success(result.enabled.length ? t('settings.skillUpload.uploadedAndEnabled').replace('{head}', head).replace('{count}', String(result.enabled.length)) : `${head}.`)
       if (result.leftOff.length) {
-        toast.warning(t('settings.skillUpload.leftOffLimit').replace('{count}', String(result.leftOff.length)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)))
+        toast.warning(t(result.leftOff.length === 1 ? 'settings.skillUpload.oneLeftOffLimit' : 'settings.skillUpload.leftOffLimit').replace('{count}', String(result.leftOff.length)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)))
       }
       if (result.enableSkipped) {
         toast.warning(t('settings.skillUpload.enableSkipped'))
@@ -270,7 +270,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
       const local = project.enableLocally(result.created.map((s) => s.id))
       toast.success(local.enabled ? t('settings.skillUpload.uploadedWillEnableOnCreate').replace('{head}', head).replace('{count}', String(local.enabled)) : `${head}.`)
       if (local.leftOff) {
-        toast.warning(t('settings.skillUpload.leftOffLimit').replace('{count}', String(local.leftOff)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)))
+        toast.warning(t(local.leftOff === 1 ? 'settings.skillUpload.oneLeftOffLimit' : 'settings.skillUpload.leftOffLimit').replace('{count}', String(local.leftOff)).replace('{limit}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)))
       }
       return
     }
@@ -348,7 +348,7 @@ export function SkillUploadReviewModal({ mode, userId, existingCount, files, cut
     }))
   }, [uploadBlocked, project, enableInProject, userId, checkNow, toast, summaryToasts, onUploaded, onClose, alertError, t])
 
-  const title = single ? t('settings.skillUpload.titleSingle') : t('settings.skillUpload.titleBatch').replace('{count}', String(rows.length))
+  const title = single ? t('settings.skillUpload.titleSingle') : t(rows.length === 1 ? 'settings.skillUpload.titleBatchOne' : 'settings.skillUpload.titleBatch').replace('{count}', String(rows.length))
 
   const footer = committed ? (
     <button type="button" className="primaryButton" onClick={onClose}>{t('settings.close')}</button>

@@ -202,7 +202,7 @@ export function UserSkillReview({
             {flagged.length > 0 && (
               <label className={own.check}>
                 <input type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
-                {t('userSkillReview.readFlaggedLines').replace('{count}', String(flagged.length))}
+                {t(flagged.length === 1 ? 'userSkillReview.readFlaggedLine' : 'userSkillReview.readFlaggedLines').replace('{count}', String(flagged.length))}
               </label>
             )}
             <div className="formGroup">

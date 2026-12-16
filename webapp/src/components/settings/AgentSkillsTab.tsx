@@ -129,7 +129,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
     if (!userId) return
     const waiting = skill.pendingChangeSetIds?.length ?? 0
     const message = waiting
-      ? t('settings.deleteSkillWithProposalsConfirm').replace('{count}', String(waiting))
+      ? t(waiting === 1 ? 'settings.deleteSkillWithProposalConfirm' : 'settings.deleteSkillWithProposalsConfirm').replace('{count}', String(waiting))
       : t('settings.deleteSkillConfirm')
     if (!(await showConfirm(message))) return
     try {
@@ -300,7 +300,7 @@ export function AgentSkillsTab({ userId }: { userId: string | null | undefined }
   const upload = useSkillUpload({ userId, existingCount: skills.length })
   const uploadTitle = loading
     ? t('settings.loadingYourSkills')
-    : loadError !== null ? `${t('settings.agentSkillsLoadFailed')}${loadError}. ${t('settings.reloadPageToUpload')}` : atLimit ? t('settings.userSkillLimit') : undefined
+    : loadError !== null ? `${t('settings.agentSkillsLoadFailed')}${loadError}. ${t('settings.reloadPageToUpload')}` : atLimit ? t('settings.userSkillLimit').replace('{max}', String(MAX_SKILLS_PER_USER)) : undefined
   const uploadDisabled = !userId || loading || loadError !== null || atLimit
   const editEmptyField = !!edit && (!edit.name.trim() || !edit.description.trim())
 

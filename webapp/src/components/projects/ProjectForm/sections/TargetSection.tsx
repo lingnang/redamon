@@ -497,7 +497,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 ) : singleGroup && (
                   <span className={styles.fieldHint}>
                     {tr(GRAPH_DOMAIN_IS_ORG ? 'projects.graphDomain' : 'projects.registrableDomain')}: {singleGroup.orgDomain}
-                    {' '}&middot; {tr('projects.scanRoot')}: {singleGroup.scanRoot}
+                    {' '}&middot; {tr('projects.scanRootInline')}: {singleGroup.scanRoot}
                   </span>
                 )}
               </div>
@@ -827,7 +827,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               <AlertTriangle size={16} />
               <span>
                 <strong>
-                  {tr('projects.widenedScopeScheduleWarning').replace('{count}', String(enabledSchedules))}
+                  {tr(enabledSchedules === 1 ? 'projects.widenedScopeScheduleWarningOne' : 'projects.widenedScopeScheduleWarning').replace('{count}', String(enabledSchedules))}
                 </strong>{' '}
                 {ipMode
                   ? tr('projects.widenedIpScopeWarning').replace('{hosts}', hostnameWidenings.join('; '))

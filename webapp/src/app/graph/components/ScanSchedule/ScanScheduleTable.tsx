@@ -279,7 +279,7 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
         body: JSON.stringify({ ids: Array.from(selected) }),
       }, t('scans.clearRunHistoryFailed'))
       const deleted = body.deleted ?? n
-      toast.info(t('scans.runHistoryDeleted').replace('{count}', String(deleted)))
+      toast.info(t(deleted === 1 ? 'scans.runHistoryDeletedOne' : 'scans.runHistoryDeleted').replace('{count}', String(deleted)))
       load()
     } catch (err) {
       alertError(toApiError(err, t('scans.clearRunHistoryFailed')).message, t('scans.runHistory'))
@@ -389,9 +389,9 @@ export function ScanScheduleTable({ projectId }: ScanScheduleTableProps) {
                   )}
                   {scopeProblem && (
                     <span className={styles.scopeBadge} title={scopeProblem.message}>
-                      {s.enabled ? t('scans.nextRunRefused') : t('scans.paused')}：{t('scans.savedScopeInvalid')}
+                      {s.enabled ? t('scans.nextRunRefused') : t('scans.paused')}{t('scans.scopeStatusSeparator')}{t('scans.savedScopeInvalid')}
                       {scopeProblem.invalid.length > 0 && ` (${scopeProblem.invalid.map(i => i.entry).join(', ')})`}
-                      ；{t('scans.editTargetList')}{s.enabled ? '' : ` ${t('scans.andReenable')}`}
+                      {t('scans.scopeActionsSeparator')}{t('scans.editTargetList')}{s.enabled ? '' : ` ${t('scans.andReenable')}`}
                     </span>
                   )}
                 </td>

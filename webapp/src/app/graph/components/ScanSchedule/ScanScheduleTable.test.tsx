@@ -76,7 +76,7 @@ describe('ScanScheduleTable', () => {
     render(<ScanScheduleTable projectId="p1" />)
     await waitFor(() => expect(screen.getByText('nightly')).toBeTruthy())
     expect(screen.getByText(/cron 0 3 \* \* \* \(UTC\)/)).toBeTruthy()
-    expect(screen.getByText('deferred_ram')).toBeTruthy()
+    expect(screen.getByText('deferred (resources)')).toBeTruthy()
     expect(screen.getByText(/graph busy/)).toBeTruthy()
   })
 
@@ -252,13 +252,13 @@ describe('ScanScheduleTable', () => {
 
   test('no "Delete selected" button until a run is checked', async () => {
     render(<ScanScheduleTable projectId="p1" />)
-    await waitFor(() => expect(screen.getByText('deferred_ram')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('deferred (resources)')).toBeTruthy())
     expect(screen.queryByText(/Delete selected/)).toBeNull()
   })
 
   test('select-all checks every run and reveals the delete button', async () => {
     render(<ScanScheduleTable projectId="p1" />)
-    await waitFor(() => expect(screen.getByText('deferred_ram')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('deferred (resources)')).toBeTruthy())
     fireEvent.click(screen.getByLabelText('Select all runs'))
     expect(screen.getByText(/Delete selected \(1\)/)).toBeTruthy()
   })
@@ -266,7 +266,7 @@ describe('ScanScheduleTable', () => {
   test('deleting selected runs posts the ids to the history endpoint', async () => {
     dangerConfirm.mockResolvedValue(true)
     render(<ScanScheduleTable projectId="p1" />)
-    await waitFor(() => expect(screen.getByText('deferred_ram')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('deferred (resources)')).toBeTruthy())
     fireEvent.click(screen.getByLabelText('Select run j1'))
     fetchMock.mockResolvedValueOnce(ok({ ok: true, deleted: 1 }))
     fireEvent.click(screen.getByText(/Delete selected \(1\)/))
@@ -282,7 +282,7 @@ describe('ScanScheduleTable', () => {
   test('a checked run is NOT deleted if the confirm is declined', async () => {
     dangerConfirm.mockResolvedValue(false)
     render(<ScanScheduleTable projectId="p1" />)
-    await waitFor(() => expect(screen.getByText('deferred_ram')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('deferred (resources)')).toBeTruthy())
     fireEvent.click(screen.getByLabelText('Select run j1'))
     fireEvent.click(screen.getByText(/Delete selected \(1\)/))
     await waitFor(() => expect(dangerConfirm).toHaveBeenCalled())

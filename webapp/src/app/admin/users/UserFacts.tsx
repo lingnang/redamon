@@ -61,13 +61,13 @@ function setName(s: SetRef, fallback: string): string {
 export function SetsCell({ row }: { row: Pick<DirectoryRow, 'accountType' | 'sets' | 'profile'> }) {
   const { t } = useI18n()
   if (row.accountType === 'root') return <span className={styles.muted}>{t('admin.everyPermission')}</span>
-  if (row.profile) return <span title={t('admin.adminProfile')}>{setName(row.profile, t('admin.deletedSet'))}</span>
+  if (row.profile) return <span title={t('admin.adminProfile')}>{setName(row.profile, t('admin.deletedSetLabel'))}</span>
   if (!row.sets || row.sets.length === 0) {
     return <span className={styles.muted} title={t('admin.noSetAssigned')}>{t('admin.defaultSet')}</span>
   }
   return (
     <ul className={styles.setList} aria-label={t('admin.permissionSets')}>
-      {row.sets.map((s) => <li key={s.id} className={s.name ? undefined : styles.muted}>{setName(s, t('admin.deletedSet'))}</li>)}
+      {row.sets.map((s) => <li key={s.id} className={s.name ? undefined : styles.muted}>{setName(s, t('admin.deletedSetLabel'))}</li>)}
     </ul>
   )
 }

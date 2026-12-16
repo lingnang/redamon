@@ -245,7 +245,7 @@ export default function AdminOperationsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: box.person.id }),
       }, t('admin.stopSandboxFailed'))
-      setNotice(stopped > 0 ? `${t('admin.stoppedSandboxFor')} ${who}.` : `${t('admin.sandboxAlreadyStoppedFor')} ${who}.`)
+      setNotice((stopped > 0 ? t('admin.stoppedSandboxFor') : t('admin.sandboxAlreadyStoppedFor')).replace('{who}', who))
     } catch (err) {
       await alerts.alertError(toApiError(err, t('admin.stopSandboxFailed')).message, t('admin.stopSandboxFailed'))
     } finally {
@@ -270,7 +270,7 @@ export default function AdminOperationsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: run.actor.id, projectId: run.project.id, sessionId: run.sessionId }),
       }, t('admin.stopAgentRunFailed'))
-      setNotice(stopped ? `${t('admin.stoppedAgentRunFor')} ${who}，${where}。` : `${who} ${t('admin.runAlreadyEnded')} ${where}。`)
+      setNotice((stopped ? t('admin.stoppedAgentRunFor') : t('admin.runAlreadyEnded')).replace('{who}', who).replace('{where}', where))
     } catch (err) {
       await alerts.alertError(toApiError(err, t('admin.stopAgentRunFailed')).message, t('admin.stopRunFailed'))
     } finally {

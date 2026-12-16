@@ -441,7 +441,7 @@ export function NodeDrawer({
               <div className={styles.propertyRow} data-testid="ip-hostname-org">
                 <span className={styles.propertyKey}>{t('graph.nodeDrawer.hostnames')}</span>
                 <span className={`${styles.propertyValue} ${styles.proseValue}`}>
-                  {ipHostname.scanned} {t('graph.nodeDrawer.hostnamesScannedOnIps').replace('{count}', String(ipHostname.scanned))}
+                  {t(ipHostname.scanned === 1 ? 'graph.nodeDrawer.hostnameScannedOnIps' : 'graph.nodeDrawer.hostnamesScannedOnIps').replace('{count}', String(ipHostname.scanned))}
                 </span>
               </div>
             )}
@@ -452,7 +452,7 @@ export function NodeDrawer({
                     <span className={styles.propertyKey}>{t('graph.nodeDrawer.hostnamePolicy')}</span>
                     <span className={`${styles.propertyValue} ${styles.proseValue}`}>
                       {t('graph.nodeDrawer.noLongerInPolicy')}
-                      {ipHostname.outOfPolicySince ? `（${t('graph.nodeDrawer.since')} ${ipHostname.outOfPolicySince}）` : ''}
+                      {ipHostname.outOfPolicySince ? t('graph.nodeDrawer.policySinceDate').replace('{date}', ipHostname.outOfPolicySince) : ''}
                     </span>
                   </div>
                 )}

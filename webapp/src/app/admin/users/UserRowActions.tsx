@@ -94,7 +94,7 @@ export function UserRowActions({ row, policy, permissionsLink, onChanged, onDele
         </Link>
       )}
       {can.has('reset_credentials') && (
-        <button type="button" className={pageStyles.actionButton} aria-label={`${t('admin.resetCredentials')} ${t('admin.of')} ${row.name}`} onClick={() => setResetting(true)}>
+        <button type="button" className={pageStyles.actionButton} aria-label={t('admin.resetCredentialsFor').replace('{name}', row.name)} onClick={() => setResetting(true)}>
           {t('admin.resetCredentials')}
         </button>
       )}

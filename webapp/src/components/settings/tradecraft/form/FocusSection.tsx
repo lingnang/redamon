@@ -32,12 +32,14 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 /** The section header's one-line status (§6.2). */
 export function focusStatus(f: Focus, translate?: (key: MessageKey) => string): string {
   if (f.mode === 'everything') return translate ? translate('settings.focusModeEverything') : MODE_LABELS.everything
+  const modeKey = f.mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly'
   const parts = [
-    ...(f.topics.length ? [translate ? translate('settings.focus.statusTopics').replace('{count}', String(f.topics.length)) : plural(f.topics.length, 'topic')] : []),
-    ...(f.kinds.length ? [translate ? translate('settings.focus.statusKinds').replace('{count}', String(f.kinds.length)) : plural(f.kinds.length, 'content type')] : []),
+    ...(f.topics.length ? [translate ? translate(f.topics.length === 1 ? 'settings.focus.statusTopic' : 'settings.focus.statusTopics').replace('{count}', String(f.topics.length)) : plural(f.topics.length, 'topic')] : []),
+    ...(f.kinds.length ? [translate ? translate(f.kinds.length === 1 ? 'settings.focus.statusKind' : 'settings.focus.statusKinds').replace('{count}', String(f.kinds.length)) : plural(f.kinds.length, 'content type')] : []),
   ]
   if (!translate) return parts.length ? `${MODE_LABELS[f.mode]}: ${parts.join(', ')}` : MODE_LABELS[f.mode]
-  return parts.length ? translate('settings.focus.statusSummary').replace('{mode}', translate(f.mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly')).replace('{parts}', parts.join(translate('settings.listSeparator'))) : translate(f.mode === 'focused' ? 'settings.focusModeFocused' : 'settings.focusModeTagOnly')
+  const mode = translate(modeKey)
+  return parts.length ? translate('settings.focus.statusSummary').replace('{mode}', mode).replace('{parts}', parts.join(translate('settings.focus.statusSeparator'))) : mode
 }
 
 interface FocusSectionProps {

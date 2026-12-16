@@ -914,7 +914,7 @@ export function TriageTable({ projectId, onViewMuted, deepLink, onDeepLinkApplie
             {agentUntriaged === 1
               ? t('triage.table.oneAgentFindingArrived')
               : t('triage.table.agentFindingsArrived').replace('{count}', String(agentUntriaged))}{' '}
-            {t('triage.table.runTriageToRankThem')}
+            {t(agentUntriaged === 1 ? 'triage.table.runTriageToRankOne' : 'triage.table.runTriageToRankThem')}
           </div>
         )}
 

@@ -80,9 +80,9 @@ export function MultiMuteModal({
       notifyMuted()
       if (summary.seedMuted) options.onSeedMuted?.()
       options.onMuted?.(summary.muted)
-      let message = t('graph.multiMute.mutedSummary').replace('{count}', String(summary.muted.length))
+      let message = t(summary.muted.length === 1 ? 'graph.multiMute.mutedSummaryOne' : 'graph.multiMute.mutedSummary').replace('{count}', String(summary.muted.length))
       if (summary.workItems > 0) {
-        message += ` ${t('graph.multiMute.cypherFixUpdate').replace('{count}', String(summary.workItems))} ` +
+        message += ` ${t(summary.workItems === 1 ? 'graph.multiMute.cypherFixUpdateOne' : 'graph.multiMute.cypherFixUpdate').replace('{count}', String(summary.workItems))} ` +
           `${summary.triageRunLive ? t('graph.multiMute.afterCurrentRun') : t('graph.multiMute.atNextTriageRun')}.`
       }
       const focus: MutedNodesFocus = summary.batches.length === 1
@@ -507,7 +507,7 @@ function Footer({ mm, onClose }: { mm: MultiMuteState; onClose: () => void }) {
       </div>
       <div className={styles.footerActions}>
         <span className={styles.selectionCount}>
-          {t('graph.multiMute.selectedInGroups').replace('{count}', mm.allSelection.length.toLocaleString()).replace('{groups}', String(mm.groupsWithSelection))}
+          {t(mm.groupsWithSelection === 1 ? 'graph.multiMute.selectedInOneGroup' : 'graph.multiMute.selectedInGroups').replace('{count}', mm.allSelection.length.toLocaleString()).replace('{groups}', String(mm.groupsWithSelection))}
         </span>
         <button type="button" className="secondaryButton" onClick={onClose} disabled={mm.busy}>{t('graph.multiMute.close')}</button>
         <button

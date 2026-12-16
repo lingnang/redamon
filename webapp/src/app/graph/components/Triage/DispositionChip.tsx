@@ -11,7 +11,7 @@ import type { MessageKey } from '@/i18n/messages'
 import { CircleCheck, CircleHelp, CircleMinus, Info, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
 import {
-  type Disposition, type DispositionResult,
+  BLOCKER_NOT_TRIAGED, type Disposition, type DispositionResult,
 } from '@/lib/triage/disposition'
 import styles from './DispositionChip.module.css'
 
@@ -43,7 +43,12 @@ function meaningFor(value: Disposition, t: (key: MessageKey) => string): string 
 function tooltip(r: DispositionResult, t: (key: MessageKey) => string): string {
   const label = labelFor(r.disposition, t)
   if (r.disposition !== 'candidate' || !r.blocker) return `${label}: ${meaningFor(r.disposition, t)}`
-  return `${label}: ${r.blocker}`
+  return `${label}${candidateBlocker(r.blocker, t)}`
+}
+
+function candidateBlocker(blocker: string, t: (key: MessageKey) => string): string {
+  if (blocker === BLOCKER_NOT_TRIAGED) return t('triage.disposition.notTriagedYet')
+  return t('triage.disposition.blockedBy').replace('{blocker}', blocker)
 }
 
 export function DispositionChip({ result }: { result: DispositionResult | null }) {
@@ -69,7 +74,7 @@ export function DispositionLine({ result, className }: { result: DispositionResu
   if (!result) return null
   return (
     <p className={className} data-testid="disposition-line" data-disposition={result.disposition}>
-      {t('triage.table.disposition')}: {labelFor(result.disposition, t)}{result.disposition === 'candidate' && result.blocker ? ` · ${result.blocker}` : ''}
+      {t('triage.table.disposition')}: {labelFor(result.disposition, t)}{result.disposition === 'candidate' && result.blocker ? candidateBlocker(result.blocker, t) : ''}
     </p>
   )
 }
