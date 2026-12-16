@@ -123,7 +123,7 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
       <div className={styles.sectionHeader} onClick={() => setOpen(o => !o)}>
         <h2 className={styles.sectionTitle}>
           <BookOpen size={16} />
-          Tradecraft Resources
+          {t('projects.tradecraft.title')}
           {view && <span className={styles.badgeActive} data-testid="tradecraft-active-count">{t('projects.tradecraft.activeCount').replace('{active}', String(active)).replace('{total}', String(resources.length))}</span>}
           {view && <LibrarianHeader view={view} />}
         </h2>
