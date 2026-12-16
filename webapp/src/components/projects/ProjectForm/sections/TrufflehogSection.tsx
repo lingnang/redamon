@@ -749,6 +749,7 @@ function ProfileEditor({
   const missing = (profile.missingCredentials ?? []).filter(m => !keys.isSet(m.settingsKey))
   const sourceLabel = t(`projects.trufflehog.source.${profile.source}.label` as MessageKey)
   const sourceDescription = t(`projects.trufflehog.source.${profile.source}.description` as MessageKey)
+  const credentialLabels = missing.map(m => t(`projects.trufflehog.credential.${m.settingsKey}` as MessageKey)).join(', ')
   const sweepMode = String(config.mode ?? 'assets') === 'sweep'
 
   const update = (key: string, value: unknown) => {
@@ -782,7 +783,7 @@ function ProfileEditor({
           )}
           {missing.length > 0 && (
             <span className={styles.inlineError}>
-              {t('projects.trufflehog.missingCredentials').replace('{labels}', missing.map(m => m.label).join(', '))}
+              {t('projects.trufflehog.missingCredentials').replace('{labels}', credentialLabels)}
             </span>
           )}
         </div>
