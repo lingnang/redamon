@@ -3788,6 +3788,8 @@ export const messages = {
     'assistant.hoursAgo': '{count}h ago',
     'assistant.daysAgo': '{count}d ago',
     'assistant.justNow': 'just now',
+    'navigator.statusReadFailed': 'Could not read the AI Navigator status',
+    'navigator.statusReadFailed': '无法读取 AI 导航器状态',
     'navigator.newConversation': 'New conversation',
     'navigator.panelTitle': 'AI Navigator',
     'navigator.actingAsNoModel': 'The account you are acting as hasn\'t chosen an AI Navigator model.',
