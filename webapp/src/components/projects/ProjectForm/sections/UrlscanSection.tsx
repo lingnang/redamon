@@ -8,6 +8,7 @@ import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -40,6 +41,7 @@ function UrlscanToggle({ checked, onChange, label, description, hint }: {
 
 export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps) {
   const [isOpen, setIsOpen] = useState(true)
+  const { t } = useI18n()
   // In a collaborator's form these are the project owner's keys, whose scans these are (step 5.7).
   const keys = useCredentialKeys()
   const hasApiKey = keys.isSet('urlscanApiKey')
@@ -49,10 +51,10 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Globe size={16} />
-          URLScan.io Enrichment
+          {t('projects.urlscan.title')}
           <NodeInfoTooltip section="Urlscan" />
           <WikiInfoButton target="Urlscan" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.urlscan.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.urlscanEnabled && (
@@ -60,9 +62,9 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run URLScan"
+              title={t('projects.urlscan.title')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.urlscan.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -81,17 +83,14 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Passive OSINT enrichment using URLScan.io historical scan data. Discovers subdomains,
-            IPs, ASN info, TLS certificates, server technologies and screenshots, and checks the
-            visits it downloads for leaks, exposed files and problem pages - all without touching
-            the target directly.
+            {t('projects.urlscan.description')}
           </p>
 
           <div className={`${styles.callout} ${styles.calloutInfo}`}>
             <Info size={16} />
             {hasApiKey
-              ? 'URLScan API key configured. How far back you can see depends on your urlscan plan.'
-              : "No API key: urlscan returns only the last 30 days of visits, 100 per search, without urlscan's verdicts; RedAmon reads at most 1,000. Add your key below to reach older visits, where the rare leaks are."}
+              ? t('projects.urlscan.keyConfigured')
+              : t('projects.urlscan.noKey')}
           </div>
           <CredentialShortcut settingsKey="urlscanApiKey" keys={keys} optional />
 
@@ -99,7 +98,7 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Results</label>
+                  <label className={styles.fieldLabel}>{t('projects.urlscan.maxResults')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -109,12 +108,11 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
                     max={50000}
                   />
                   <span className={styles.fieldHint}>
-                    Maximum scan results to fetch from URLScan API. Values above 10,000 are capped;
-                    without a key RedAmon reads at most 1,000.
+                    {t('projects.urlscan.maxResultsHint')}
                   </span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max urlscan searches per scan</label>
+                  <label className={styles.fieldLabel}>{t('projects.urlscan.maxSearches')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -124,16 +122,14 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
                     max={1000}
                   />
                   <span className={styles.fieldHint}>
-                    The most searches one scan may send to urlscan, across every domain of the
-                    project. Without a key urlscan allows 30 a minute; the free plan allows 1,000 a
-                    day, shared by every scan, scheduled ones included.
+                    {t('projects.urlscan.maxSearchesHint')}
                   </span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Scan names seen in the last (days)</label>
+                  <label className={styles.fieldLabel}>{t('projects.urlscan.scanNamesAge')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -143,12 +139,11 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
                     max={3650}
                   />
                   <span className={styles.fieldHint}>
-                    Host names urlscan saw this recently join the scan like discovered subdomains:
-                    resolved, port-scanned and probed. Only where subdomain discovery runs.
+                    {t('projects.urlscan.scanNamesAgeHint')}
                   </span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max urlscan names added per scan</label>
+                  <label className={styles.fieldLabel}>{t('projects.urlscan.maxInjectedHosts')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -161,7 +156,7 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
                     max={5000}
                   />
                   <span className={styles.fieldHint}>
-                    Newest first. 0 adds none: urlscan names then stay in the graph as history only.
+                    {t('projects.urlscan.maxInjectedHostsHint')}
                   </span>
                 </div>
               </div>
@@ -169,66 +164,66 @@ export function UrlscanSection({ data, updateField, onRun }: UrlscanSectionProps
               <UrlscanToggle
                 checked={data.urlscanRedirectSearch ?? false}
                 onChange={(checked) => updateField('urlscanRedirectSearch', checked)}
-                label="Outbound Redirects"
-                description="One extra urlscan search per domain. Finds visits that started on the target and were redirected to another site: open redirects, leaked reset or invite links, and sign-in flows on the target's own URLs. The other sites are only recorded as External Domains, never scanned."
-                hint="+1 urlscan search per domain"
+                label={t('projects.urlscan.outboundRedirects')}
+                description={t('projects.urlscan.outboundRedirectsDescription')}
+                hint={t('projects.urlscan.oneSearchPerDomain')}
               />
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Leak Detection</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.urlscan.leakDetection')}</h3>
                 <div className={`${styles.callout} ${styles.calloutInfo}`}>
                   <ShieldCheck size={16} />
-                  Links containing tokens or passwords are never opened by RedAmon.
+                  {t('projects.urlscan.neverOpenLinks')}
                 </div>
                 <UrlscanToggle
                   checked={data.urlscanLeakedLinks ?? true}
                   onChange={(checked) => updateField('urlscanLeakedLinks', checked)}
-                  label="Leaked One-Time Links"
-                  description="Checks the URLs urlscan already returned for the target's password-reset, account-setup, invitation, payment and login links. Each one becomes a finding. RedAmon never opens them. No extra searches."
+                  label={t('projects.urlscan.oneTimeLinks')}
+                  description={t('projects.urlscan.oneTimeLinksDescription')}
                 />
                 <UrlscanToggle
                   checked={data.urlscanSecretsInUrls ?? true}
                   onChange={(checked) => updateField('urlscanSecretsInUrls', checked)}
-                  label="Secrets in URLs"
-                  description="Checks the URLs urlscan already returned for passwords, API keys, tokens and JWTs written in the address. Each one becomes a Secret: the Secrets table shows its last four characters with a copy button, and its link opens the full URL. RedAmon never opens the URL itself. No extra searches."
+                  label={t('projects.urlscan.secretsInUrls')}
+                  description={t('projects.urlscan.secretsInUrlsDescription')}
                 />
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Exposed Files</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.urlscan.exposedFiles')}</h3>
                 <UrlscanToggle
                   checked={data.urlscanSensitiveFiles ?? true}
                   onChange={(checked) => updateField('urlscanSensitiveFiles', checked)}
-                  label="Sensitive Files and Pages"
-                  description={'Checks the URLs urlscan already returned for files and pages that should never be public: .env, .git, database dumps, backups, private keys, logs, phpinfo, debug pages, leftover installers, web shells, file managers, debug consoles and memory dumps. Each one becomes a finding marked "seen on urlscan". Turn on Route Exposure to check whether they are still online. No extra searches.'}
+                  label={t('projects.urlscan.sensitiveFiles')}
+                  description={t('projects.urlscan.sensitiveFilesDescription')}
                   hint={data.routeExposureEnabled
-                    ? 'Route Exposure will check whether they are still online.'
-                    : 'Turn on Route Exposure to check whether they are still online.'}
+                    ? t('projects.urlscan.routeExposureOnline')
+                    : t('projects.urlscan.enableRouteExposure')}
                 />
                 <UrlscanToggle
                   checked={data.urlscanDocumentLinks ?? true}
                   onChange={(checked) => updateField('urlscanDocumentLinks', checked)}
-                  label="Documents Opened by Direct Link"
-                  description="Marks the URLs urlscan already returned that are documents or data rather than web pages: PDF, Word, Excel, CSV, ZIP, JSON and raw text. They are listed for review on their endpoints, not reported as findings. No extra searches."
+                  label={t('projects.urlscan.documentLinks')}
+                  description={t('projects.urlscan.documentLinksDescription')}
                 />
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Problem Pages</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.urlscan.problemPages')}</h3>
                 <UrlscanToggle
                   checked={data.urlscanTakeoverPages ?? true}
                   onChange={(checked) => updateField('urlscanTakeoverPages', checked)}
-                  label="Takeover Pages"
-                  description="Checks the page titles urlscan already returned for the error pages a cloud provider shows when a subdomain points to a deleted service (Surge, Ghost, GitHub Pages, Heroku, Azure, S3…). Each host is then checked against this scan's DNS and live pages: only hosts that still point to a missing service are reported. When Subdomain Takeover is on, these hosts are added to its list. No extra searches."
+                  label={t('projects.urlscan.takeoverPages')}
+                  description={t('projects.urlscan.takeoverPagesDescription')}
                   hint={data.subdomainTakeoverEnabled
-                    ? "These hosts are added to Subdomain Takeover's list."
-                    : 'Subdomain Takeover is off: these hosts get only the DNS and live-page check.'}
+                    ? t('projects.urlscan.takeoverOn')
+                    : t('projects.urlscan.takeoverOff')}
                 />
                 <UrlscanToggle
                   checked={data.urlscanProblemPages ?? true}
                   onChange={(checked) => updateField('urlscanProblemPages', checked)}
-                  label="Problem Pages from Titles and Certificates"
-                  description={'Checks the titles, server names and certificates urlscan already returned for consoles open without login (Jupyter, Jenkins, Spark, Airflow…), debug pages, unfinished installers, development servers, folder listings, defaced pages and test or default certificates. Each one becomes a finding marked "seen on urlscan". No extra searches.'}
+                  label={t('projects.urlscan.problemPagesTitles')}
+                  description={t('projects.urlscan.problemPagesDescription')}
                 />
               </div>
             </>
