@@ -321,7 +321,7 @@ export function NavigatorPanel({
           value={draft}
           maxLength={4000}
           rows={2}
-          placeholder={!projectId ? 'Select a project first' : 'Ask about RedAmon or this project…'}
+          placeholder={!projectId ? t('navigator.placeholder.selectProjectFirst') : t('navigator.placeholder.ask')}
           disabled={inputDisabled}
           aria-label={t('navigator.messageInput')}
           onChange={(e) => setDraft(e.target.value)}
