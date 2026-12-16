@@ -1,13 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ArrowRightLeft, ListChecks } from 'lucide-react'
 import { useOptionalAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { useAuth } from '@/providers/AuthProvider'
 import { fetchJson, toApiError } from '@/lib/apiError'
 import type { ClearedView, TransferView } from '@/lib/authz/ownershipTransfer'
-import { FINDING_IDS_NOTE, PROJECT_TRANSFER_CHANGED_EVENT, ROLE_TEXT, SPLIT_NOTE, clearedLine, personName, untilDate } from './transferText'
+import { PROJECT_TRANSFER_CHANGED_EVENT, clearedLine, findingIdsNote, ownRoleText, personName, roleText, splitNote, untilDate } from './transferText'
 import styles from './OwnershipTransfer.module.css'
 
 interface Feed {
@@ -30,6 +31,7 @@ const base = (projectId: string) => `/api/projects/${encodeURIComponent(projectI
  * refuse it). A failed read shows nothing: a banner never blocks the page.
  */
 export function ProjectTransferBanners() {
+  const { t, locale } = useI18n()
   // The header renders it, inside the auth provider (which the header itself needs).
   const { user } = useAuth()
   const alerts = useOptionalAlertModal()
