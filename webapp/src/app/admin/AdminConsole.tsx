@@ -159,7 +159,7 @@ export function AdminConsole({ children }: { children: ReactNode }) {
       <div className={styles.console}>
         {sections.length > 0 && (
           <nav className={styles.nav} aria-label={t('admin.navLabel')}>
-            <p className={styles.navTitle} aria-hidden="true">IAM</p>
+            <p className={styles.navTitle} aria-hidden="true">{t('admin.navLabel')}</p>
             <ul className={styles.navList}>
               {sections.map((s) => navItem(s.href, sectionLabel(s.id, s.label), current?.id === s.id, SECTION_ICONS[s.id]))}
             </ul>
