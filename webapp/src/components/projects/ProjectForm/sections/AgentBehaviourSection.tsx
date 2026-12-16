@@ -711,10 +711,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
 
           {/* Agent Limits */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Agent Limits</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.limits.title')}</h3>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Max Iterations</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.limits.maxIterations')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -722,10 +722,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                   onChange={(e) => updateField('agentMaxIterations', parseInt(e.target.value) || 100)}
                   min={1}
                 />
-                <span className={styles.fieldHint}>LLM reasoning iterations limit</span>
+                <span className={styles.fieldHint}>{t('projects.agentBehaviour.limits.maxIterationsHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Trace Memory Steps</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.limits.traceMemorySteps')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -733,10 +733,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                   onChange={(e) => updateField('agentExecutionTraceMemorySteps', parseInt(e.target.value) || 100)}
                   min={1}
                 />
-                <span className={styles.fieldHint}>Past steps kept in context</span>
+                <span className={styles.fieldHint}>{t('projects.agentBehaviour.limits.traceMemoryStepsHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Tool Output Max Chars</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.limits.toolOutputMaxChars')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -744,10 +744,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                   onChange={(e) => updateField('agentToolOutputMaxChars', parseInt(e.target.value) || numericDefault('agentToolOutputMaxChars'))}
                   min={1000}
                 />
-                <span className={styles.fieldHint}>Truncation limit for tool output</span>
+                <span className={styles.fieldHint}>{t('projects.agentBehaviour.limits.toolOutputMaxCharsHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Plan Max Parallel Tools</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.limits.planMaxParallelTools')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -756,7 +756,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                   min={1}
                   max={50}
                 />
-                <span className={styles.fieldHint}>Concurrent tools per plan wave (root + fireteam); extras queue</span>
+                <span className={styles.fieldHint}>{t('projects.agentBehaviour.limits.planMaxParallelToolsHint')}</span>
               </div>
             </div>
           </div>
@@ -764,15 +764,12 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
           {/* The agent's own findings. Defaults to on, as the column does, so a
               project saved before the column existed shows what the agent does. */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Agent Findings</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.findings.title')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>{AGENT_VULN_PROMOTION_LABEL}</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.findings.promotionLabel')}</span>
                 <p className={styles.toggleDescription}>
-                  A weakness the agent confirms or exploits in a chat, on a host recon already has,
-                  also becomes a finding on the Priority Board, ranked and reported beside the
-                  scanners&apos; findings and marked as found by the agent. Off keeps chat findings in
-                  the session only; the ones already on the board stay.
+                  {t('projects.agentBehaviour.findings.promotionHint')}
                 </p>
               </div>
               <Toggle
@@ -785,25 +782,21 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
 
           {/* Approval Gates */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Approval Gates</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.approval.title')}</h3>
 
             {(!data.agentRequireApprovalForExploitation || !data.agentRequireApprovalForPostExploitation || !(data.agentGuardrailEnabled ?? true) || !(data.agentRequireToolConfirmation ?? true)) && (
               <div className={`${styles.callout} ${styles.calloutDanger}`}>
                 <AlertTriangle size={14} />
                 <span>
-                  <strong>Autonomous operation risk:</strong> One or more safety gates are disabled.
-                  The AI agent may perform exploitation, post-exploitation, dangerous tool executions, or out-of-scope actions without human approval.
-                  This significantly increases the risk of unintended damage to target systems.
-                  You assume full responsibility for all autonomous agent actions.
-                  See <a href="https://github.com/samugit83/redamon/blob/master/DISCLAIMER.md" target="_blank" rel="noopener noreferrer">DISCLAIMER.md</a> for details.
+                  <strong>{t('projects.agentBehaviour.approval.riskTitle')}</strong> {t('projects.agentBehaviour.approval.riskBody')} <a href="https://github.com/samugit83/redamon/blob/master/DISCLAIMER.md" target="_blank" rel="noopener noreferrer">{t('projects.agentBehaviour.approval.disclaimer')}</a>。
                 </span>
               </div>
             )}
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Require Approval for Exploitation</span>
-                <p className={styles.toggleDescription}>User confirmation before transitioning to exploitation phase.</p>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.approval.exploitation')}</span>
+                <p className={styles.toggleDescription}>{t('projects.agentBehaviour.approval.exploitationHint')}</p>
               </div>
               <Toggle
                 checked={data.agentRequireApprovalForExploitation}
@@ -812,8 +805,8 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Require Approval for Post-Exploitation</span>
-                <p className={styles.toggleDescription}>User confirmation before transitioning to post-exploitation phase.</p>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.approval.postExpl')}</span>
+                <p className={styles.toggleDescription}>{t('projects.agentBehaviour.approval.postExplHint')}</p>
               </div>
               <Toggle
                 checked={data.agentRequireApprovalForPostExploitation}
@@ -822,10 +815,9 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Require Tool Confirmation</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.approval.toolConfirmation')}</span>
                 <p className={styles.toggleDescription}>
-                  Manual confirmation before executing dangerous tools
-                  (nmap, nuclei, metasploit, hydra, kali shell, etc.).
+                  {t('projects.agentBehaviour.approval.toolConfirmationHint')}
                 </p>
               </div>
               <Toggle
@@ -835,13 +827,9 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Agent Guardrail</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.approval.guardrail')}</span>
                 <p className={styles.toggleDescription}>
-                  Verify target authorization on session start and enforce scope restrictions
-                  in the agent&apos;s prompt. Blocks the agent from operating against well-known
-                  public targets and prevents out-of-scope actions.
-                  Government, military, educational, and international organization domains
-                  (.gov, .mil, .edu, .int) are always blocked regardless of this setting.
+                  {t('projects.agentBehaviour.approval.guardrailHint')}
                 </p>
               </div>
               <Toggle
