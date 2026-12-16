@@ -289,7 +289,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
             logsEndRef.current?.scrollIntoView({ behavior: 'smooth' })
           }}
         >
-          Scroll to bottom
+          {t('graph.reconLogs.scrollToBottom')}
         </button>
       )}
     </div>
