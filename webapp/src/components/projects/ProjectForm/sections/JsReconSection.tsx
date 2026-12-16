@@ -386,13 +386,13 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
       formData.append('file', file)
       const res = await fetch(`/api/js-recon/${projectId}/upload`, { method: 'POST', body: formData })
       if (!res.ok) {
-        setJsFileError(`${file.name}: ${(await readApiError(res, 'Upload failed')).message}`)
+        setJsFileError(`${file.name}: ${(await readApiError(res, t('projects.jsRecon.uploadFailed'))).message}`)
         return
       }
       announceProjectWrite(projectId, (await res.json()).projectUpdatedAt)
       await fetchUploadedFiles()
     } catch (err) {
-      setJsFileError(`${file.name}: ${toApiError(err, 'Upload failed').message}`)
+      setJsFileError(`${file.name}: ${toApiError(err, t('projects.jsRecon.uploadFailed')).message}`)
     } finally {
       setIsUploading(false)
       if (jsFileRef.current) jsFileRef.current.value = ''
@@ -405,10 +405,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
     try {
       const res = await fetch(`/api/js-recon/${projectId}/upload?name=${encodeURIComponent(filename)}`, { method: 'DELETE' })
       if (res.ok) announceProjectWrite(projectId, (await res.json()).projectUpdatedAt)
-      else setJsFileError((await readApiError(res, `Could not delete ${filename}`)).message)
+      else setJsFileError((await readApiError(res, t('projects.jsRecon.deleteFileFailed'))).message)
       await fetchUploadedFiles()
     } catch (err) {
-      setJsFileError(toApiError(err, `Could not delete ${filename}`).message)
+      setJsFileError(toApiError(err, t('projects.jsRecon.deleteFileFailed')).message)
     }
   }
 
@@ -428,7 +428,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
           return
         }
       } catch {
-        setValidationError(`${fileTypeConfig.label}: Could not read file`)
+        setValidationError(`${fileTypeConfig.label}: ${t('projects.jsRecon.couldNotReadFile')}`)
         const ref = customFileRefs.current[fileType]
         if (ref) ref.value = ''
         return
@@ -443,13 +443,13 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
       formData.append('type', fileType)
       const res = await fetch(`/api/js-recon/${projectId}/custom-files`, { method: 'POST', body: formData })
       if (!res.ok) {
-        setUploadError((await readApiError(res, 'Upload failed')).message)
+        setUploadError((await readApiError(res, t('projects.jsRecon.uploadFailed'))).message)
         return
       }
       announceProjectWrite(projectId, (await res.json()).projectUpdatedAt)
       await fetchCustomFiles()
     } catch (err) {
-      setUploadError(toApiError(err, 'Upload failed').message)
+      setUploadError(toApiError(err, t('projects.jsRecon.uploadFailed')).message)
     } finally {
       setIsUploading(false)
       const ref = customFileRefs.current[fileType]
@@ -463,10 +463,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
     try {
       const res = await fetch(`/api/js-recon/${projectId}/custom-files?type=${fileType}`, { method: 'DELETE' })
       if (res.ok) announceProjectWrite(projectId, (await res.json()).projectUpdatedAt)
-      else setUploadError((await readApiError(res, 'Could not delete the file')).message)
+      else setUploadError((await readApiError(res, t('projects.jsRecon.deleteFileFailed'))).message)
       await fetchCustomFiles()
     } catch (err) {
-      setUploadError(toApiError(err, 'Could not delete the file').message)
+      setUploadError(toApiError(err, t('projects.jsRecon.deleteFileFailed')).message)
     }
   }
 
