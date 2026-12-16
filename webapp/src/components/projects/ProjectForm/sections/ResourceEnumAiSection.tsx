@@ -9,6 +9,7 @@ import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { AiToggleLabel } from '../AiToggleLabel'
 import { JevEngineControl } from '../JevEngineControl'
 import { useHasJevProvider } from '@/hooks/useHasJevProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -19,6 +20,7 @@ interface ResourceEnumAiSectionProps {
 }
 
 export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnumAiSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const masterOn = data.resourceEnumAiClassifierEnabled ?? true
   const jevStatus = useHasJevProvider()
@@ -28,10 +30,10 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Brain size={16} />
-          Endpoint AI Classifier
+          {t('projects.resourceEnumAi.title')}
           <NodeInfoTooltip section="EndpointAiClassifier" />
           <WikiInfoButton target="EndpointAiClassifier" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.resourceEnumAi.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && masterOn && (
@@ -39,9 +41,9 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Endpoint AI Classifier"
+              title={t('projects.resourceEnumAi.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.resourceEnumAi.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -60,21 +62,21 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Classifies every Endpoint and Parameter discovered by Katana / Hakrawler / GAU / FFuf / ParamSpider / Arjun / Kiterunner / jsluice, or declared in an OpenAPI document, against an AI-shape catalogue. Tags chat / completion / embedding / tool-call / SSE / MCP / GraphQL endpoints, flags RAG ingestion paths, and marks parameters likely to carry prompt-injection vectors. Pure regex over data already in the graph; no extra traffic is sent to the target.
+            {t('projects.resourceEnumAi.description')}
           </p>
 
           {masterOn && (
             <div className={styles.subSection}>
-              <h3 className={styles.subSectionTitle}>AI Surface Classifiers</h3>
+              <h3 className={styles.subSectionTitle}>{t('projects.resourceEnumAi.classifiers')}</h3>
               <p className={styles.fieldHint}>
-                All sub-classifiers default on. Master toggle above gates the whole pass. Each sub-classifier can be flipped independently when a specific annotation produces too much noise on a given target.
+                {t('projects.resourceEnumAi.classifierHint')}
               </p>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>AI Path Classifier</span>
+                  <span className={styles.toggleLabel}>{t('projects.resourceEnumAi.pathClassifier')}</span>
                   <p className={styles.toggleDescription}>
-                    Matches the URL path against the LLM / completion / embedding / tool-call / SSE / MCP / GraphQL catalogue (OpenAI /v1/chat/completions, Anthropic /v1/messages, Ollama /api/chat, Gemini :generateContent, Cohere /v2/chat, MCP /mcp, LangServe /stream, ...) and stamps Endpoint.ai_interface_type.
+                    {t('projects.resourceEnumAi.pathDescription')}
                   </p>
                 </div>
                 <Toggle
@@ -85,9 +87,9 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>AI RAG Path Flag</span>
+                  <span className={styles.toggleLabel}>{t('projects.resourceEnumAi.ragFlag')}</span>
                   <p className={styles.toggleDescription}>
-                    Flags endpoints that look like RAG ingestion or retrieval (OpenAI Vector Stores, Pinecone /vectors/upsert, Weaviate /v1/objects, Qdrant /collections/.../points). Ambiguous paths (/upload, /search, /query) only fire when the parent host is already AI-tagged, to avoid flagging every e-commerce search bar.
+                    {t('projects.resourceEnumAi.ragDescription')}
                   </p>
                 </div>
                 <Toggle
@@ -98,9 +100,9 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>AI Prompt-Injectable Param Flag</span>
+                  <span className={styles.toggleLabel}>{t('projects.resourceEnumAi.paramFlag')}</span>
                   <p className={styles.toggleDescription}>
-                    Marks Parameter nodes whose name is a known prompt-injection field (prompt, messages, system, contents, inputs, arguments, ...) when the parent Endpoint is AI-classified. Sets Parameter.is_ai_prompt_injectable=true.
+                    {t('projects.resourceEnumAi.paramDescription')}
                   </p>
                 </div>
                 <Toggle
@@ -113,13 +115,13 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
 
           {/* Not part of the classifier above, so outside its master toggle. */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Tool Health (Jev)</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.resourceEnumAi.toolHealth')}</h3>
             <p className={styles.fieldHint}>
-              Every empty result from a crawler or collector is checked from its exit code and error output, and one that looks like a failure is recorded as a coverage gap. That check always runs.
+              {t('projects.resourceEnumAi.toolHealthDescription')}
             </p>
             <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-2)' }}>
               <AiToggleLabel
-                label="Read unexplained tool errors with Jev"
+                label={t('projects.resourceEnumAi.readToolErrors')}
                 tooltip={
                   'When an empty result\'s error output fits neither a routine line nor a known ' +
                   'failure, Jev is asked whether it describes a transient failure a second run could ' +
@@ -134,7 +136,7 @@ export function ResourceEnumAiSection({ data, updateField, onRun }: ResourceEnum
                 value={data.resourceEnumJevToolHealth}
                 enabled={data.aiInPipeline}
                 jevStatus={jevStatus}
-                disabledHint='Enable "AI in Pipeline" in the Target tab to turn this on.'
+                disabledHint={t('projects.resourceEnumAi.aiInPipelineHint')}
                 onSelect={(on) => updateField('resourceEnumJevToolHealth', on)}
               />
             </div>
