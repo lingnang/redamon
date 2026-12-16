@@ -253,7 +253,7 @@ export function RouteExposureSection({ data, updateField, onRun, onOpenAuth, onO
                 <p className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
                   {t('projects.routeExposure.authProfileHint')}
                   <TabLink onOpen={onOpenAuth}>{t('projects.routeExposure.authTabLink')}</TabLink>
-                  . {t('projects.routeExposure.authProfileHintTail')}
+                  {t('projects.routeExposure.authProfileHintSeparator')}{t('projects.routeExposure.authProfileHintTail')}
                 </p>
               </div>
 
