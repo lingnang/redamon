@@ -1279,9 +1279,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   onChange={(e) => updateField('roeGlobalMaxRps', parseInt(e.target.value) || 0)}
                 />
                 <span className={styles.fieldHint}>
-                  Caps every tool&apos;s rate at scan start, including the ones whose own value
-                  means &ldquo;unlimited&rdquo;. <strong>0 means NO ceiling</strong>, not a slow
-                  one.
+                  {tr('projects.target.maxRequestsPerSecondHint')}
                 </span>
               </div>
             </div>
@@ -1289,9 +1287,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
             <div className={styles.fieldGroup}>
               <label className={styles.fieldLabel}>{tr('projects.neverTouchHosts')}</label>
               <span className={styles.fieldHint}>
-                IPs or domains that must NEVER be scanned, even though they fall inside the
-                target scope. Dropped from expanded IPs, from discovered subdomains, and from
-                the target domain itself.
+                {tr('projects.target.excludedHostsHint')}
               </span>
               {(data.roeExcludedHosts || []).map((host, i) => (
                 <div key={i} className={styles.excludedHostRow}>
@@ -1300,24 +1296,24 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     value={host}
                     onChange={(e) => updateExcludedHost(i, e.target.value)}
                     placeholder={tr('projects.ipOrDomain')}
-                    aria-label={`Excluded host ${i + 1}`}
+                    aria-label={tr('projects.target.excludedHost').replace('{index}', String(i + 1))}
                   />
                   <input
                     className="textInput"
                     value={(data.roeExcludedHostReasons || [])[i] || ''}
                     onChange={(e) => updateExcludedReason(i, e.target.value)}
                     placeholder={tr('projects.whyExcluded')}
-                    aria-label={`Exclusion reason ${i + 1}`}
+                    aria-label={tr('projects.target.exclusionReason').replace('{index}', String(i + 1))}
                   />
                   <button type="button" className="secondaryButton" onClick={() => removeExcludedHost(i)}
-                    aria-label={`Remove excluded host ${i + 1}`}>
+                    aria-label={tr('projects.target.removeExcludedHost').replace('{index}', String(i + 1))}>
                     <Minus size={14} />
                   </button>
                 </div>
               ))}
               <button type="button" className="secondaryButton" onClick={addExcludedHost}
                 style={{ width: 'fit-content', marginTop: 'var(--space-2)' }}>
-                <Plus size={14} /> Add excluded host
+                <Plus size={14} /> {tr('projects.target.addExcludedHost')}
               </button>
             </div>
 
@@ -1325,8 +1321,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <span className={styles.toggleLabel}>{tr('projects.restrictScanningTimeWindow')}</span>
                 <p className={styles.toggleDescription}>
-                  Outside the window the orchestrator refuses a scan start outright, so a
-                  nightly job scheduled outside it will not run.
+                  {tr('projects.target.timeWindowHint')}
                 </p>
               </div>
               <Toggle
@@ -1340,7 +1335,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 <div className={styles.fieldRow}>
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="engagement-window-tz">
-                      Timezone
+                      {tr('projects.target.timezone')}
                     </label>
                     <input id="engagement-window-tz" className="textInput"
                       value={data.roeTimeWindowTimezone}
@@ -1349,7 +1344,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   </div>
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="engagement-window-start">
-                      Start time
+                      {tr('projects.target.startTime')}
                     </label>
                     <input id="engagement-window-start" className="textInput" type="time"
                       value={data.roeTimeWindowStartTime}
@@ -1357,7 +1352,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   </div>
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="engagement-window-end">
-                      End time
+                      {tr('projects.target.endTime')}
                     </label>
                     <input id="engagement-window-end" className="textInput" type="time"
                       value={data.roeTimeWindowEndTime}
@@ -1372,7 +1367,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                       return (
                         <label key={day} className={`${styles.dayChip} ${on ? styles.dayChipOn : ''}`}>
                           <input type="checkbox" checked={on} onChange={() => toggleDay(day)} />
-                          {day.charAt(0).toUpperCase() + day.slice(1, 3)}
+                          {tr(`projects.weekday.${day}` as never)}
                         </label>
                       )
                     })}
@@ -1388,11 +1383,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <span className={styles.toggleLabel}>{tr('projects.enableStealthMode')}</span>
                 <p className={styles.toggleDescription}>
-                  Force the entire pipeline to use only passive and low-noise techniques.
-                  Active scanners (Kiterunner, banner grabbing, OpenAPI import) are disabled. Port scanning
-                  switches to passive mode. Nuclei disables DAST and interactsh. The AI agent
-                  uses only stealthy methods and will stop if stealth is impossible for a
-                  requested action.
+                  {tr('projects.target.stealthModeHint')}
                 </p>
               </div>
               <Toggle
@@ -1409,11 +1400,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <span className={styles.toggleLabel}>{tr('projects.enableTargetGuardrail')}</span>
                 <p className={styles.toggleDescription}>
-                  Block well-known public targets (major tech companies,
-                  cloud providers, financial institutions, etc.) when saving the project.
-                  Prevents accidental scanning of unauthorized domains.
-                  Government, military, educational, and international organization domains
-                  (.gov, .mil, .edu, .int) are always blocked regardless of this setting.
+                  {tr('projects.target.targetGuardrailHint')}
                 </p>
               </div>
               <Toggle
