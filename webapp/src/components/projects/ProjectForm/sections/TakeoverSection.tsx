@@ -10,6 +10,7 @@ import { AiToggleLabel } from '../AiToggleLabel'
 import { JevEngineControl } from '../JevEngineControl'
 import { useHasJevProvider } from '@/hooks/useHasJevProvider'
 import { RegistryFields } from '../RegistryFields'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -51,6 +52,7 @@ const BADDNS_MODULE_DESCRIPTIONS: Record<string, string> = {
 }
 
 export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionProps) {
+  const { t } = useI18n()
   const jevStatus = useHasJevProvider()
   const [isOpen, setIsOpen] = useState(true)
 
@@ -68,10 +70,10 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <ShieldAlert size={16} />
-          Subdomain Takeover
+          {t('projects.takeover.title')}
           <NodeInfoTooltip section="SubdomainTakeover" />
           <WikiInfoButton target="SubdomainTakeover" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.takeover.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.subdomainTakeoverEnabled && (
@@ -79,9 +81,9 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Subdomain Takeover"
+              title={t('projects.takeover.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.takeover.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -100,22 +102,18 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Layered subdomain takeover detection. <strong>Subjack</strong> (DNS-first, high precision)
-            validates candidates by resolving CNAME/NS/MX records; <strong>Nuclei takeover templates</strong>
-            (<code>http/takeovers/</code> + <code>dns/</code>) add HTTP fingerprint coverage against alive URLs.
-            Findings are deduplicated across tools, scored, and written as <code>Vulnerability</code> nodes
-            with <code>source=&quot;takeover_scan&quot;</code>.
+            {t('projects.takeover.description')}
           </p>
 
           {data.subdomainTakeoverEnabled && (
             <>
               {/* Scanner toggles */}
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Scanners</label>
+                <label className={styles.fieldLabel}>{t('projects.takeover.scanners')}</label>
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>Subjack (DNS-first)</div>
+                    <div className={styles.toggleLabel}>{t('projects.takeover.subjack')}</div>
                     <div className={styles.toggleDescription}>
                       Resolves CNAME chains, checks service fingerprints. Apache-2.0 Go binary baked into the recon image.
                     </div>
@@ -128,7 +126,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>Nuclei takeover templates</div>
+                    <div className={styles.toggleLabel}>{t('projects.takeover.nucleiTemplates')}</div>
                     <div className={styles.toggleDescription}>
                       Runs <code>-t http/takeovers/ -t dns/</code> against alive URLs from httpx. Reuses the existing Nuclei Docker image.
                     </div>
@@ -141,7 +139,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>BadDNS</div>
+                    <div className={styles.toggleLabel}>{t('projects.takeover.badDns')}</div>
                     <div className={styles.toggleDescription}>
                       Deep DNS analysis across CNAME / NS / MX / TXT / SPF / DMARC / wildcard / NSEC / zone-transfer modules. Runs in its own isolated Docker image (<code>redamon-baddns:latest</code>). Build once with <code>docker compose --profile tools build baddns-scanner</code>.
                     </div>
@@ -187,7 +185,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
               {data.baddnsEnabled && (
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>BadDNS modules</label>
+                  <label className={styles.fieldLabel}>{t('projects.takeover.badDnsModules')}</label>
                   <div className={styles.chipGroup}>
                     {BADDNS_MODULE_OPTIONS.map(mod => {
                       const active = (data.baddnsModules ?? []).includes(mod)
@@ -220,7 +218,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
               {/* Subjack extras */}
               {data.subjackEnabled && (
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Subjack checks</label>
+                  <label className={styles.fieldLabel}>{t('projects.takeover.subjackChecks')}</label>
 
                   <div className={styles.toggleRow}>
                     <div>
@@ -266,7 +264,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
               {/* Severity + scoring */}
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Severity filter (Nuclei takeover templates)</label>
+                <label className={styles.fieldLabel}>{t('projects.takeover.severityFilter')}</label>
                 <div className={styles.chipGroup}>
                   {SEVERITY_OPTIONS.map(sev => {
                     const active = (data.takeoverSeverity ?? []).includes(sev)
@@ -288,7 +286,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel}>
-                  Confidence threshold ({data.takeoverConfidenceThreshold ?? 60})
+                  {t('projects.takeover.confidenceThreshold').replace('{value}', String(data.takeoverConfidenceThreshold ?? 60))}
                 </label>
                 <input
                   type="range"
@@ -308,7 +306,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Nuclei rate limit (req/s)</label>
+                  <label className={styles.fieldLabel}>{t('projects.takeover.nucleiRate')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -320,7 +318,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
                   <span className={styles.fieldHint}>Cap for Nuclei takeover pass. Actual peak can burst ~15% above (token-bucket).</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Subjack threads</label>
+                  <label className={styles.fieldLabel}>{t('projects.takeover.subjackThreads')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -335,7 +333,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
 
               <div className={styles.toggleRow}>
                 <div>
-                  <div className={styles.toggleLabel}>Auto-publish manual-review findings</div>
+                  <div className={styles.toggleLabel}>{t('projects.takeover.autoPublish')}</div>
                   <div className={styles.toggleDescription}>
                     Publish <code>manual_review</code> findings to the main findings table (default: kept in a separate review queue with <code>severity=&quot;info&quot;</code>).
                   </div>
@@ -352,7 +350,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
             keys={['baddnsNameservers', 'baddnsRunTimeout', 'subjackRunTimeout', 'subjackTimeout', 'takeoverCertValidationEnabled']}
             data={data}
             updateField={updateField}
-            title="Advanced"
+            title={t('projects.takeover.advanced')}
             description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
           />
         </div>
