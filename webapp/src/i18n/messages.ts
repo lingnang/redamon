@@ -928,6 +928,8 @@ export const messages = {
     'graph.logsSettings.close': 'Close',
     'graph.logsSettings.retry': 'Retry',
     'graph.logsSettings.loading': 'Loading the logging settings…',
+    'graph.logsSettings.loadFailed': 'Could not load the logging settings',
+    'graph.logsSettings.saveFailed': 'Could not save the logging settings',
     'graph.logsTable.selectEveryLog': 'Select every log shown',
     'graph.sessions.killSessionFailed': 'Failed to kill session {id}',
     'graph.sessions.killNotConfirmed': 'Kill not confirmed',
@@ -11320,6 +11322,8 @@ export const messages = {
     'graph.logsSettings.close': '关闭',
     'graph.logsSettings.retry': '重试',
     'graph.logsSettings.loading': '正在加载日志设置…',
+    'graph.logsSettings.loadFailed': '无法加载日志设置',
+    'graph.logsSettings.saveFailed': '无法保存日志设置',
 
     'graph.logViewer.following': '正在跟踪',
     'graph.logViewer.downloadThisLog': '下载此日志',
