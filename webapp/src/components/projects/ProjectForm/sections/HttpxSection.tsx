@@ -514,7 +514,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                   placeholder={t('projects.httpx.filterCodesPlaceholder')}
                 />
                 <FileImportButton
-                  fieldName="status codes"
+                  fieldName={t('projects.httpx.statusCodeFilters')}
                   validator={(t) => /^\d+$/.test(t)}
                   onImport={(values) => updateField('httpxFilterCodes', values)}
                 />
@@ -612,7 +612,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             {data.bannerGrabEnabled && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.httpx.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -623,7 +623,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                   <span className={styles.fieldHint}>{t('projects.httpx.bannerTimeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Threads</label>
+                  <label className={styles.fieldLabel}>{t('projects.httpx.threads')}</label>
                   <input
                     type="number"
                     className="textInput"
