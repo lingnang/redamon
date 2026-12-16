@@ -5,9 +5,10 @@ import { X, Loader2, AlertCircle } from 'lucide-react'
 import { AgentBehaviourSection } from '@/components/projects/ProjectForm/sections/AgentBehaviourSection'
 import { AttackSkillsSection } from '@/components/projects/ProjectForm/sections/AttackSkillsSection'
 import { ToolMatrixSection } from '@/components/projects/ProjectForm/sections/ToolMatrixSection'
-import { TAB_LABEL_V2, useTradecraftV2 } from '@/components/projects/ProjectForm/sections/TradecraftResourcesAccordion'
+import { useTradecraftV2 } from '@/components/projects/ProjectForm/sections/TradecraftResourcesAccordion'
 import type { ProjectFormData } from './hooks/useSettingsModal'
 import { useDetectedHostIp } from '@/hooks/useDetectedHostIp'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './AIAssistantDrawer.module.css'
 
 interface SettingsModalProps {
@@ -29,6 +30,7 @@ export function SettingsModal({
   projectId,
   loadError,
 }: SettingsModalProps) {
+  const { t } = useI18n()
   // Suggested LHOST for the Agent Behaviour form (issue #180). Fetch only while the
   // agent modal is open; refetches each open so it tracks the last `redamon.sh up`.
   const detectedHostIp = useDetectedHostIp(settingsModal === 'agent')
@@ -41,9 +43,9 @@ export function SettingsModal({
       <div className={styles.settingsModal} onClick={e => e.stopPropagation()}>
         <div className={styles.settingsModalHeader}>
           <h2 className={styles.settingsModalTitle}>
-            {settingsModal === 'agent' ? 'Agent Behaviour' : settingsModal === 'toolmatrix' ? 'Tool Matrix' : tradecraftV2 ? TAB_LABEL_V2 : 'Agent Skills'}
+            {settingsModal === 'agent' ? t('assistant.agentBehaviour') : settingsModal === 'toolmatrix' ? t('assistant.toolMatrix') : tradecraftV2 ? t('assistant.agentSkillsTradecraft') : t('assistant.agentSkills')}
           </h2>
-          <button className={styles.settingsModalClose} onClick={() => setSettingsModal(null)}>
+          <button className={styles.settingsModalClose} onClick={() => setSettingsModal(null)} aria-label={t('assistant.close')} title={t('assistant.close')}>
             <X size={16} />
           </button>
         </div>
