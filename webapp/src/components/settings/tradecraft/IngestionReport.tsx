@@ -98,7 +98,7 @@ export function IngestionReport({ report, testId, short = false }: { report: Par
         <dt>{t('settings.reportSkipped')}</dt><dd>{skips.length ? skips.join(', ') : t('settings.reportNone')}</dd>
         <dt>{t('settings.reportStopReason')}</dt><dd>{report.stopReason ? stopText(report.stopReason, t) : t('settings.reportNone')}</dd>
         <dt>{t('settings.reportModelCalls')}</dt><dd>{n(num(report.llmCalls) ?? 0, locale)}</dd>
-        <dt>{t('settings.reportDuration')}</dt><dd>{Math.round(num(report.durationSec) ?? 0)} s</dd>
+        <dt>{t('settings.reportDuration')}</dt><dd>{t('settings.reportSummary.seconds').replace('{count}', String(Math.round(num(report.durationSec) ?? 0)))}</dd>
         <dt>{t('settings.reportStoredCopy')}</dt>
         <dd>
           {stored && (num(stored.pages) ?? 0) > 0 ? `${n(stored.pages, locale)} ${t('settings.reportPages')}, ${bytesText(num(stored.bytes) ?? 0)}` : t('settings.reportNoPageStored')}
