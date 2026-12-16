@@ -9264,6 +9264,11 @@ export const messages = {
     'tradecraft.map.readTruncated': ' The text was cut at the read limit.',
     'tradecraft.map.readFailedCode': ' The read failed: {code}.',
     'tradecraft.map.loading': 'Loading the map…',
+    'tradecraft.map.from': 'from',
+    'tradecraft.map.blockedEntry': 'Blocked: {entry}',
+    'tradecraft.map.unblocked': 'Unblocked {pages}: back in the map at the next refresh',
+    'tradecraft.map.restoredAndPinned': 'Restored and pinned: {entry}',
+    'tradecraft.map.droppedReason': 'dropped: {reason}',
   },
 
   'zh-CN': {
@@ -18656,6 +18661,11 @@ export const messages = {
     'tradecraft.map.readTruncated': '文本已按读取长度上限截断。',
     'tradecraft.map.readFailedCode': '读取失败：{code}。',
     'tradecraft.map.loading': '正在加载页面地图…',
+    'tradecraft.map.from': '来源',
+    'tradecraft.map.blockedEntry': '已屏蔽：{entry}',
+    'tradecraft.map.unblocked': '已取消屏蔽 {pages}：将在下次刷新时重新出现在地图中',
+    'tradecraft.map.restoredAndPinned': '已恢复并固定：{entry}',
+    'tradecraft.map.droppedReason': '已移除：{reason}',
   },
 } as const
 
