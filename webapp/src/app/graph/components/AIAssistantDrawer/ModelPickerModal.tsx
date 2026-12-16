@@ -82,7 +82,7 @@ export function ModelPickerModal({
               </div>
             ) : Object.keys(filteredModels).length === 0 ? (
               <div className={styles.modelListEmpty}>
-                {modelSearch ? `No models matching "${modelSearch}"` : t('assistant.noProviders')}
+                {modelSearch ? `${t('assistant.noMatchingModels')} "${modelSearch}"` : t('assistant.noProviders')}
               </div>
             ) : (
               Object.entries(filteredModels).map(([provider, models]) => (
