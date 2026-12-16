@@ -8743,7 +8743,7 @@ export const messages = {
     'projects.tradecraft.on': 'on',
     'projects.tradecraft.off': 'off',
     'projects.tradecraft.none': 'none',
-    'projects.tradecraft.changed': 'changed'
+    'projects.tradecraft.changed': 'changed',
     'projects.tradecraft.title': 'Tradecraft Resources',
     'projects.tradecraft.activeCount': '{active} of {total} active in this project',
     'projects.tradecraft.managedIn': 'Managed in',
@@ -19127,7 +19127,7 @@ export const messages = {
     'projects.tradecraft.on': '开启',
     'projects.tradecraft.off': '关闭',
     'projects.tradecraft.none': '无',
-    'projects.tradecraft.changed': '已更改'
+    'projects.tradecraft.changed': '已更改',
     'projects.tradecraft.title': '知识资源',
     'projects.tradecraft.activeCount': '当前项目已启用 {active}/{total} 项',
     'projects.tradecraft.managedIn': '资源统一管理位置：',
