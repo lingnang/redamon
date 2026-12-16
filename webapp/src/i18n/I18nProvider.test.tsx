@@ -1,8 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { I18nProvider, useI18n } from './I18nProvider'
 
-function wrapper({ children }: { children: React.ReactNode }) {
+function wrapper({ children }: { children: ReactNode }) {
   return <I18nProvider>{children}</I18nProvider>
 }
 
