@@ -237,15 +237,15 @@ export function RoeReviewModal({
         <div className={styles.footer}>
           <span className={styles.footerNote}>
             {target === 'create'
-              ? 'Applying fills the form; the project is saved when you create it.'
-              : 'Confirming saves now. Running scans keep their settings; the next scan uses these.'}
+              ? t('roe.review.footerCreate')
+              : t('roe.review.footerExisting')}
           </span>
           <button type="button" className="secondaryButton" onClick={onClose} disabled={busySaving}>
-            {target === 'create' ? 'Discard' : 'Cancel'}
+            {target === 'create' ? t('roe.review.discard') : t('roe.review.cancel')}
           </button>
           {error && error.status !== 400 && !deleted && error.code !== 'roe_busy' && (
             <button type="button" className="secondaryButton" onClick={() => confirm(review)} disabled={busySaving}>
-              Retry
+              {t('roe.review.retry')}
             </button>
           )}
           <button
@@ -254,7 +254,7 @@ export function RoeReviewModal({
             onClick={() => confirm(review)}
             disabled={busySaving || blocked}
           >
-            {busySaving ? 'Saving…' : confirmLabel}
+            {busySaving ? t('roe.review.saving') : confirmLabel}
           </button>
         </div>
       }
@@ -262,23 +262,23 @@ export function RoeReviewModal({
       <div className={styles.body}>
         <p className={styles.meta}>
           {mode === 'remove'
-            ? 'Removing the document undoes what it changed: the engagement record returns to its defaults and every setting the document set goes back to its value from before it, unless someone changed it since.'
+            ? t('roe.review.metaRemove')
             : target === 'create'
-              ? 'Nothing has been applied yet. Each value was checked against the same bounds the API enforces.'
-              : 'Nothing has been applied yet. The new document replaces the current one: what the old document changed is undone, then the new values apply.'}
+              ? t('roe.review.metaCreate')
+              : t('roe.review.metaReplace')}
         </p>
         {mode !== 'remove' && (
           <p className={styles.meta}>
             {typeof review.documentName === 'string' && <><strong>{review.documentName}</strong>{' · '}</>}
             {typeof review.pages === 'number' && review.pages > 0 && <>{review.pages} page{review.pages === 1 ? '' : 's'}{' · '}</>}
-            Read by <code>{model ?? 'the RoE parsing model'}</code>; the document text was sent to <strong>{providerOfModel(model)}</strong>.
+            {t('roe.review.readBy').replace('{model}', model ?? t('roe.upload.modelOwner')).replace('{provider}', providerOfModel(model))}
           </p>
         )}
         {currentDocument && (
           <p className={styles.meta}>
-            Current document: <strong>{currentDocument.name}</strong>
-            {currentDocument.appliedAt && `, applied ${new Date(currentDocument.appliedAt).toLocaleString()}`}
-            . It is kept in the project&apos;s RoE history.
+            {t('roe.review.currentDocument').replace('{name}', currentDocument.name)}
+            {currentDocument.appliedAt && ` ${t('roe.document.appliedAt').replace('{date}', new Date(currentDocument.appliedAt).toLocaleString(locale))}`}
+            . {t('roe.review.keptInHistory')}
           </p>
         )}
 
