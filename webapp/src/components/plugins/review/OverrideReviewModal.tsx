@@ -45,7 +45,7 @@ function warnings(m: ReviewModel, t: (key: MessageKey) => string): { tone: 'warn
       tone: 'block',
       text: m.registryError === 'agent_outdated'
         ? t('pluginReview.agentOutdated')
-        : m.registryErrorText ? `${m.registryErrorText}; this cannot be approved now.` : t('pluginReview.agentUnreachable'),
+        : m.registryErrorText ? `${m.registryErrorText}; ${t('pluginReview.cannotApproveNow')}` : t('pluginReview.agentUnreachable'),
     })
   }
   if (m.dormantReason) out.push({ tone: 'warn', text: t('pluginReview.dormant').replace('{reason}', dormantCopy(m.dormantReason)) })
@@ -237,7 +237,7 @@ function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; s
             onClick={() => setTab(i)}
           >
             {p.partId}
-            {p.revertsToFactory && <span className={styles.revert}> · reverts to factory</span>}
+            {p.revertsToFactory && <span className={styles.revert}> · {t('pluginReview.revertsToFactory')}</span>}
             {p.riskFlags.length > 0 && <AlertTriangle size={11} className={styles.tabFlag} aria-label={t('pluginReview.riskFlagsAria')} />}
           </button>
         ))}
@@ -248,8 +248,8 @@ function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; s
           key={part.partId}
           before={part.before}
           after={part.after}
-          beforeLabel={`v${model.activeRevision} (active)`}
-          afterLabel={`${model.proposedLabel} (proposed)`}
+          beforeLabel={`v${model.activeRevision} (${t('pluginReview.activeVersion')})`}
+          afterLabel={`${model.proposedLabel} (${t('pluginReview.proposedVersion')})`}
           showPlaceholderLegend
         />
       )}
