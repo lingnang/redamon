@@ -46,13 +46,6 @@ export interface SourceCodeStatus {
 }
 
 const IN_PROGRESS = new Set(['pending', 'materializing', 'indexing'])
-const STATUS_TEXT: Record<string, string> = {
-  pending: 'queued', materializing: 'copying the code', indexing: 'indexing', ready: 'ready', failed: 'failed',
-}
-const BRIEF_TEXT: Record<string, string> = {
-  none: 'no brief yet', building: 'building the brief', ready: 'brief ready', failed: 'brief failed',
-  loop_deferred: 'brief deferred',
-}
 
 /** The GitHub failures the person's own token can fix, by the code the agent's error carries
  *  (`GitHub: auth_failed`, `GitHub download: rate_limited`; agentic/code_intel/materialize.py). */
@@ -62,9 +55,17 @@ const GITHUB_TOKEN_FIXES: Record<string, string> = {
   rate_limited: "GitHub's hourly limit for requests without a token is used up. A GitHub Access Token lifts it.",
 }
 
-export function githubTokenFix(error: string): string | null {
+const GITHUB_TOKEN_FIX_KEYS: Record<string, MessageKey> = {
+  auth_failed: 'projects.sourceCode.githubAuthFailed',
+  not_found: 'projects.sourceCode.githubNotFound',
+  rate_limited: 'projects.sourceCode.githubRateLimited',
+}
+
+export function githubTokenFix(error: string, translate?: (key: MessageKey) => string): string | null {
   const code = /^GitHub(?: download| archive)?: ([a-z_]+)/.exec((error ?? '').trim())?.[1]
-  return (code && GITHUB_TOKEN_FIXES[code]) || null
+  if (!code) return null
+  const key = GITHUB_TOKEN_FIX_KEYS[code]
+  return (translate && key ? translate(key) : GITHUB_TOKEN_FIXES[code]) || null
 }
 
 type Tone = 'success' | 'danger' | 'info' | 'muted'
@@ -286,36 +287,36 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
     const ok = await confirm(
       <span>
         The code is copied into a snapshot outside the project folder, indexed, and summarised once by the project&apos;s
-        agent model <b>{model || '(none set)'}</b>. White-box conversations send it to that model while they read it.
+        agent model <b>{model || tr('projects.sourceCode.noneSet')}</b>. White-box conversations send it to that model while they read it.
       </span>,
-      status?.source ? 'Replace the source code?' : 'Attach the source code?',
-      { confirmLabel: status?.source ? 'Replace and snapshot' : 'Attach and snapshot' },
+      status?.source ? tr('projects.sourceCode.replaceTitle') : tr('projects.sourceCode.attachTitle'),
+      { confirmLabel: status?.source ? tr('projects.sourceCode.replaceSnapshot') : tr('projects.sourceCode.attachSnapshot') },
     )
     if (!ok) return
     await call(base, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
-      "Couldn't attach the source code")
+      tr('projects.sourceCode.attachFailed'))
   }
 
   async function refresh() {
     if (!base) return
-    await call(`${base}/refresh`, { method: 'POST' }, "Couldn't refresh the source code")
+    await call(`${base}/refresh`, { method: 'POST' }, tr('projects.sourceCode.refreshFailed'))
   }
 
   async function rebuild() {
     if (!base) return
-    const ok = await confirm(`Rebuild the brief with ${model || "the project's model"}? It makes up to ~41 model calls.`, 'Rebuild the brief?')
-    if (ok) await call(`${base}/brief`, { method: 'POST' }, "Couldn't rebuild the brief")
+    const ok = await confirm(tr('projects.sourceCode.rebuildConfirmBody').replace('{model}', model || tr('projects.sourceCode.projectModel')), tr('projects.sourceCode.rebuildConfirmTitle'))
+    if (ok) await call(`${base}/brief`, { method: 'POST' }, tr('projects.sourceCode.rebuildFailed'))
   }
 
   async function remove() {
     if (!base) return
     const pinned = (status?.current?.pinnedBy ?? 0) + (status?.older ?? []).reduce((n, s) => n + s.pinnedBy, 0)
     const ok = await dangerConfirm(
-      `Remove the source code and every snapshot?${pinned ? ` ${pinned} white-box conversation(s) lose their code tools at their next message.` : ''}`,
-      'Remove the source code?', { confirmLabel: 'Remove' })
+      tr('projects.sourceCode.removeConfirmBody').replace('{count}', String(pinned)),
+      tr('projects.sourceCode.removeConfirmTitle'), { confirmLabel: tr('projects.sourceCode.remove') })
     if (ok) {
       loadedSource.current = false
-      await call(base, { method: 'DELETE' }, "Couldn't remove the source code")
+      await call(base, { method: 'DELETE' }, tr('projects.sourceCode.removeFailed'))
     }
   }
 
@@ -324,9 +325,9 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
     if (brief !== null) { setBrief(null); return }
     try {
       const b = await fetchJson<{ markdown: string; index: { routes: Array<{ id: string; file: string; line: number; auth: string }> } }>(
-        `${base}/brief`, { cache: 'no-store' }, "Couldn't read the brief")
+        `${base}/brief`, { cache: 'no-store' }, tr('projects.sourceCode.readBriefFailed'))
       const routes = (b.index?.routes ?? []).slice(0, 60).map((r) => `- ${r.id} -> ${r.file}:${r.line} [${r.auth}]`).join('\n')
-      setBrief(b.markdown || `(The model-written brief is not built yet.)\n\n## Routes from the index\n${routes}`)
+      setBrief(b.markdown || `(${tr('projects.sourceCode.briefNotBuilt')})\n\n## ${tr('projects.sourceCode.routesFromIndex')}\n${routes}`)
     } catch (e) {
       await alertError(e instanceof Error ? e.message : String(e), "Couldn't read the brief")
     }
@@ -368,7 +369,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
           {status && !status.enabled && (
             <div className={`${styles.callout} ${styles.calloutWarning}`} role="alert">
               <AlertTriangle size={14} />
-              <span>{tr('projects.sourceCode.disabledNoticePrefix')}<code>WHITE_BOX_ENABLED</code>).</span>
+              <span>{tr('projects.sourceCode.disabledNoticePrefix')} <code>WHITE_BOX_ENABLED</code>{tr('projects.sourceCode.disabledNoticeSuffix')}</span>
             </div>
           )}
           {loadError && (
@@ -450,8 +451,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                       <div className={styles.fieldGroup} data-testid="sc-token">
                         <CredentialShortcut settingsKey="githubAccessToken" keys={keys} optional compact />
                         <span className={styles.fieldHint}>
-                          A public repository downloads without it (60 requests an hour); a private one needs it. Sent once for
-                          the download, never stored with the snapshot.
+                          {tr('projects.sourceCode.githubTokenHint')}
                         </span>
                       </div>
                     )}
@@ -514,8 +514,8 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
                             <span>
                               {tokenFix}{' '}
                               {keys.readOnly
-                                ? 'Only the project owner can replace it.'
-                                : <>Save a token that can read it here, then press <strong>{tr('projects.sourceCode.refresh')}</strong>.</>}
+                                ? tr('projects.sourceCode.onlyOwnerCanReplace')
+                                : <>{tr('projects.sourceCode.saveReadableToken')} <strong>{tr('projects.sourceCode.refresh')}</strong>.</>}
                             </span>
                           </div>
                           <CredentialShortcut settingsKey="githubAccessToken" keys={keys} optional compact />
