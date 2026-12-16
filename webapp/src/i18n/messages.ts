@@ -747,6 +747,8 @@ export const messages = {
     'graph.confirm.overwriteVersion': 'Overwrite current version',
     'graph.confirm.noExistingData': 'No existing data found. Ready to start reconnaissance.',
     'graph.confirm.more': '{count} more',
+    'graph.confirm.include': 'include',
+    'graph.confirm.exclude': 'exclude',
     'graph.confirm.scopeGroups': '{count} scope groups: ',
     'graph.confirm.enumeratedGroups': '{count} enumerated groups (may take hours)',
     'graph.confirm.reconAuthorization': 'Reconnaissance actively scans and probes the target system. This operation may trigger security alerts and can be considered intrusive. By proceeding, you confirm that you own the target or have explicit written permission from the owner to perform this scan. Unauthorized scanning is illegal and may result in criminal penalties.',
@@ -12058,6 +12060,8 @@ export const messages = {
     'graph.confirm.readyDescription': '将扫描 {target}，并把发现的子域名、端口、服务和漏洞写入图数据库。',
 
     'graph.confirm.more': '另外 {count} 项',
+    'graph.confirm.include': '包含',
+    'graph.confirm.exclude': '排除',
     'graph.confirm.scopeGroups': '{count} 个范围组：',
     'graph.confirm.enumeratedGroups': '{count} 个枚举组（可能需要数小时）',
 
