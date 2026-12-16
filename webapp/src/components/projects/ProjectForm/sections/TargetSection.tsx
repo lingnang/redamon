@@ -884,10 +884,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <AlertTriangle size={16} />
                     <span>
-                      <strong>Heads up:</strong> Leaving Subdomain Prefixes empty starts full
-                      subdomain enumeration of everything under {targetName}. This will take
-                      <strong> much, much longer </strong>
-                      than scanning a specific set of prefixes.
+                      <strong>{tr('projects.target.headsUp')}:</strong> {tr('projects.target.emptyPrefixesWarning').replace('{target}', targetName)}
                     </span>
                   </div>
                 )}
@@ -895,11 +892,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   <div className={`${styles.callout} ${styles.calloutInfo}`}>
                     <Info size={16} />
                     <span>
-                      <strong>Filtered mode:</strong> with explicit prefixes the pipeline scans
-                      only the subdomains you listed. <strong>Subdomain Discovery has been
-                      automatically turned off</strong> and locked (Subfinder, Amass, crt.sh,
-                      HackerTarget, Knockpy, puredns will not run). Clear the prefixes if you
-                      want full enumeration.
+                      <strong>{tr('projects.target.filteredMode')}:</strong> {tr('projects.target.filteredModeHint')}
                     </span>
                   </div>
                 )}
@@ -909,11 +902,11 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 <div>
                   <span className={styles.toggleLabel}>{tr('projects.includeRootDomain')}</span>
                   <p className={styles.toggleDescription}>
-                    Also scan {targetName} itself, not only the names under it.
+                    {tr('projects.target.includeRootHint').replace('{target}', targetName)}
                     {forceIncludeRootDomain && (
                       <>
                         {' '}
-                        <strong>Locked ON: Subdomain Discovery is disabled and no prefixes are set, so {targetName} is the only valid target.</strong>
+                        <strong>{tr('projects.target.includeRootLockedHint').replace('{target}', targetName)}</strong>
                       </>
                     )}
                   </p>
@@ -1179,9 +1172,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 <div>
                   <span className={styles.toggleLabel}>{tr('projects.verifyDomainOwnership')}</span>
                   <p className={styles.toggleDescription}>
-                    Require a DNS TXT record <code>redamon-verify=&lt;token&gt;</code> before
-                    scanning. Each scan root accepts it at <code>{ownershipPrefix}.&lt;scan root&gt;</code>{' '}
-                    or at <code>{ownershipPrefix}.&lt;registrable domain&gt;</code>
+                    {tr('projects.target.dnsOwnershipHint').replace('{prefix}', ownershipPrefix)}
                     {!batchMode && singleGroup && (
                       <>
                         {' '}(here{' '}
@@ -1214,15 +1205,15 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     />
                     {mode === 'create' && (
                       <span className={styles.fieldHint}>
-                        Leave it empty and the project gets its own random token on save.
+                        {tr('projects.target.ownershipTokenGeneratedHint')}
                       </span>
                     )}
                     {mode !== 'create' && isUnsetOwnershipToken(data.ownershipToken) && (
                       <span className={styles.fieldHintWarning} role="status">
                         {(data.ownershipToken ?? '').trim()
-                          ? <>This is the placeholder every RedAmon install shipped, so anyone can publish it. </>
-                          : <>This project has no token. </>}
-                        Enter a value of your own and publish that one.
+                          ? <>{tr('projects.target.ownershipTokenUnsafeHint')} </>
+                          : <>{tr('projects.target.ownershipTokenMissingHint')} </>}
+                        {tr('projects.target.ownershipTokenReplaceHint')}
                       </span>
                     )}
                   </div>
