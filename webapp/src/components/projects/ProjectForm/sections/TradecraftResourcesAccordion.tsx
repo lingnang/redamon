@@ -51,7 +51,7 @@ export function useProjectTradecraft(projectId: string | null): { load: Load; re
       .then(view => { if (live) setLoad({ kind: 'ready', view }) })
       .catch(e => {
         if (!live) return
-        const err = toApiError(e, "Couldn't load the project's tradecraft resources")
+        const err = toApiError(e, t('projects.tradecraft.loadFailed'))
         const denied = e instanceof ApiError && (e.status === 401 || e.status === 403 || e.status === 404)
         setLoad({ kind: denied ? 'denied' : 'error', text: err.message })
       })
