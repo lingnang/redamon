@@ -1655,8 +1655,8 @@ function OpenPartialReconModal({
         {isSubdomainDiscovery && !loadingInputs && !ipModeRefused && domains.length > 0 && runDomains.length === 0 && (
           <div style={errorBoxStyle}>
             {enumerableDomains.length === 0
-              ? 'No scan root in this project may be enumerated: only an enumerated scope group (a *.name entry) runs subdomain discovery.'
-              : 'Tick at least one scan root to enumerate.'}
+              ? t('projects.partialRecon.noEnumerableRoot')
+              : t('projects.partialRecon.selectRootToEnumerate')}
           </div>
         )}
 
@@ -1702,7 +1702,7 @@ function OpenPartialReconModal({
               opacity: isStarting ? 0.5 : 1,
             }}
           >
-            Cancel
+            {t('projects.partialRecon.cancel')}
           </button>
 
           <button
@@ -1719,7 +1719,7 @@ function OpenPartialReconModal({
             }}
           >
             {isStarting ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Play size={14} />}
-            {isStarting ? 'Starting...' : 'Run Partial Recon'}
+            {isStarting ? t('projects.partialRecon.starting') : t('projects.partialRecon.runPartialRecon')}
           </button>
         </div>
       </div>
