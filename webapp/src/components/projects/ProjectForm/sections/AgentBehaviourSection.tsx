@@ -497,22 +497,20 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             return (
               <div className={styles.subSection}>
                 <h3 className={styles.subSectionTitle}>
-                  Exploit-Path Search (LATS)
+                  {t('projects.agentBehaviour.lats.title')}
                   <WikiInfoButton target="Lats" />
                 </h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Enable Exploit-Path Search</span>
+                    <span className={styles.toggleLabel}>{t('projects.agentBehaviour.lats.enable')}</span>
                     <p className={styles.toggleDescription}>
-                      Systematic tree search over exploit probes. Turns on only when the agent finds &gt;= 2 credible
-                      attack paths on a discovered surface, then concentrates the budget on the highest-value line and
-                      backs out of WAF/403 dead ends.
+                      {t('projects.agentBehaviour.lats.enableHint')}
                     </p>
                   </div>
                   <Toggle
                     checked={latsEnabled}
                     onChange={(v) => updateField('agentLatsEnabled', v)}
-                    aria-label="Enable Exploit-Path Search"
+                    aria-label={t('projects.agentBehaviour.lats.enable')}
                   />
                 </div>
                 {latsEnabled && (
@@ -521,23 +519,23 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                       <div className={`${styles.callout} ${styles.calloutInfo}`}>
                         <Info size={14} />
                         <span>
-                          <strong>Observe-only mode:</strong> the search tree is built and visualized but the normal agent drives the actual probes.
+                          <strong>{t('projects.agentBehaviour.lats.observeOnly')}</strong> {t('projects.agentBehaviour.lats.observeOnlyHint')}
                         </span>
                       </div>
                     )}
                     <div className={styles.toggleRow}>
                       <div>
-                        <span className={styles.toggleLabel}>Shadow mode (observe only)</span>
-                        <p className={styles.toggleDescription}>When off, the search drives the probes.</p>
+                        <span className={styles.toggleLabel}>{t('projects.agentBehaviour.lats.shadowMode')}</span>
+                        <p className={styles.toggleDescription}>{t('projects.agentBehaviour.lats.shadowModeHint')}</p>
                       </div>
                       <Toggle
                         checked={shadowMode}
                         onChange={(v) => updateField('agentLatsShadowMode', v)}
-                        aria-label="Shadow mode (observe only)"
+                        aria-label={t('projects.agentBehaviour.lats.shadowMode')}
                       />
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Search in phases</label>
+                      <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.searchPhases')}</label>
                       <div className={styles.checkboxGroup}>
                         <label className="checkboxLabel">
                           <input
@@ -546,7 +544,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             checked={phaseExpl}
                             onChange={(e) => updateField('agentLatsPhaseExploitation', e.target.checked)}
                           />
-                          exploitation
+                          {t('projects.agentBehaviour.phase.exploitation')}
                         </label>
                         <label className="checkboxLabel">
                           <input
@@ -555,14 +553,14 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             checked={phasePostExpl}
                             onChange={(e) => updateField('agentLatsPhasePostExpl', e.target.checked)}
                           />
-                          <span>post-exploitation <em>(experimental)</em></span>
+                          <span>{t('projects.agentBehaviour.phase.postExpl')} <em>({t('projects.agentBehaviour.lats.experimental')})</em></span>
                         </label>
                       </div>
-                      <span className={styles.fieldHint}>At least one phase required. Post-exploitation scoring is experimental (§6.1).</span>
+                      <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.phaseRequiredHint')}</span>
                     </div>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Search budget (max live probes)</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.searchBudget')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -580,11 +578,11 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                           }}
                         />
                         <span className={styles.fieldHint}>
-                          4-300. Hard cap on real requests one search fires. Worst case: up to {maxRollouts} live probes, chains up to {maxDepth} deep.
+                          {t('projects.agentBehaviour.lats.searchBudgetHint').replace('{maxRollouts}', String(maxRollouts)).replace('{maxDepth}', String(maxDepth))}
                         </span>
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Max chain depth</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.maxDepth')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -601,12 +599,12 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('agentLatsMaxDepth', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>2-10. Longest attack chain from the entry point (a ceiling, not the typical depth).</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.maxDepthHint')}</span>
                       </div>
                     </div>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Branch width (probes per step)</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.branchWidth')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -623,10 +621,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('agentLatsBranching', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>2-10. Candidate probes weighed at each node.</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.branchWidthHint')}</span>
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Activation sensitivity</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.activationSensitivity')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -643,14 +641,14 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('agentLatsMinHypotheses', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>2-4. Competing hypotheses needed before the search turns on. Higher = more selective.</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.activationSensitivityHint')}</span>
                       </div>
                     </div>
                     <details>
-                      <summary className={styles.disclosureSummary}>Advanced</summary>
+                      <summary className={styles.disclosureSummary}>{t('projects.agentBehaviour.lats.advanced')}</summary>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
                         <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel}>Exploration vs focus: <strong>{Number(uctC).toFixed(1)}</strong></label>
+                          <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.explorationVsFocus')}: <strong>{Number(uctC).toFixed(1)}</strong></label>
                           <input
                             type="range"
                             min={0.5}
@@ -660,10 +658,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             onChange={(e) => updateField('agentLatsUctC', parseFloat(e.target.value))}
                             style={{ width: '100%' }}
                           />
-                          <span className={styles.fieldHint}>Low = laser-focus the single best line. High = also develop secondary footholds.</span>
+                          <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.explorationVsFocusHint')}</span>
                         </div>
                         <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel}>Prune aggressiveness: <strong>{Number(pruneFloor).toFixed(2)}</strong></label>
+                          <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.pruneAggressiveness')}: <strong>{Number(pruneFloor).toFixed(2)}</strong></label>
                           <input
                             type="range"
                             min={0.0}
@@ -673,11 +671,11 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             onChange={(e) => updateField('agentLatsPruneFloor', parseFloat(e.target.value))}
                             style={{ width: '100%' }}
                           />
-                          <span className={styles.fieldHint}>Value below which a branch is abandoned. Higher = give up on weak branches sooner.</span>
+                          <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.pruneAggressivenessHint')}</span>
                         </div>
                         <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
                           <div className={styles.fieldGroup}>
-                            <label className={styles.fieldLabel}>Hard node cap</label>
+                            <label className={styles.fieldLabel}>{t('projects.agentBehaviour.lats.hardNodeCap')}</label>
                             <input
                               type="number"
                               className="textInput"
@@ -694,7 +692,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                                 updateField('agentLatsMaxTreeNodes', v)
                               }}
                             />
-                            <span className={styles.fieldHint}>10-1000. Hard tree-size cap.</span>
+                            <span className={styles.fieldHint}>{t('projects.agentBehaviour.lats.hardNodeCapHint')}</span>
                           </div>
                         </div>
                       </div>
@@ -702,7 +700,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                     {noPhase && (
                       <div className={`${styles.callout} ${styles.calloutDanger}`} role="alert">
                         <AlertTriangle size={14} />
-                        <span>Select at least one phase for the search to run.</span>
+                        <span>{t('projects.agentBehaviour.lats.selectPhaseError')}</span>
                       </div>
                     )}
                   </>
