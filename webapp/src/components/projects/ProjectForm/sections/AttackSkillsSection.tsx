@@ -7,6 +7,7 @@ import { ChevronDown, Bug, KeyRound, Mail, Swords, Loader2, Settings, Zap, Datab
 import type { Project } from '@prisma/client'
 import { useProject } from '@/providers/ProjectProvider'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { useAlertModal } from '@/components/ui/AlertModal'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
@@ -32,7 +33,6 @@ import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
 import { TradecraftResourcesAccordion } from './TradecraftResourcesAccordion'
 import styles from '../ProjectForm.module.css'
 
-const LOAD_FAILED = 'Your skills could not be loaded'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -76,8 +76,6 @@ interface UserSkillDef {
   derivedFromName?: string | null
   quarantinedAt?: string | null
 }
-
-const LIMIT_TOOLTIP = `A project can use at most ${MAX_ENABLED_USER_SKILLS_PER_PROJECT} of your skills; turn one off first`
 
 const BUILT_IN_SKILLS: BuiltInSkillDef[] = [
   {
@@ -202,7 +200,7 @@ function getConfig(data: FormData): AttackSkillConfig {
 }
 
 export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, inDrawer = false }: AttackSkillsSectionProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { userId } = useProject()
   const { alertError, alert: showAlert, confirm: showConfirm } = useAlertModal()
   // A collaborator's form (step 5.7): the toggles pick among the project OWNER's skills, listed by
@@ -252,15 +250,15 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
         setLoadError(null)
         loadedFor.current = userId
       } else {
-        setLoadError(formatApiError({ ...(await readApiError(resp, LOAD_FAILED)), reason: '' }))
+        setLoadError(formatApiError({ ...(await readApiError(resp, t('projects.attackSkills.loadFailed'))), reason: '' }))
       }
     } catch (err) {
       console.error('Failed to fetch user attack skills:', err)
-      setLoadError(formatApiError({ ...toApiError(err, LOAD_FAILED), reason: '' }))
+      setLoadError(formatApiError({ ...toApiError(err, t('projects.attackSkills.loadFailed')), reason: '' }))
     } finally {
       setLoading(false)
     }
-  }, [userId, ownerForm])
+  }, [userId, ownerForm, t])
 
   useEffect(() => { fetchUserSkills() }, [fetchUserSkills])
   // A version saved in another window (a review in the chat drawer) appears here at once;
