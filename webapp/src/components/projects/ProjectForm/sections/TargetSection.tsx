@@ -629,7 +629,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                       <AlertTriangle size={16} />
                       <span>
                         <strong>
-                          {tr('projects.target.scopeGroupsFullyEnumerated').replace('{count}', String(wildcardGroupCount))}
+                          {tr(wildcardGroupCount === 1 ? 'projects.target.scopeGroupFullyEnumerated' : 'projects.target.scopeGroupsFullyEnumerated').replace('{count}', String(wildcardGroupCount))}
                         </strong>{' '}
                         {tr('projects.target.fullEnumerationWarning').replace('{tools}', 'crt.sh, Subfinder, Amass, Knockpy, puredns')}
                       </span>
