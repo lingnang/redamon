@@ -24,10 +24,12 @@ function isLocale(value: string | null): value is Locale {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('zh-CN')
+  // Keep the server render and the first client render deterministic. A saved
+  // preference is applied after mount; first-time visitors start in English.
+  const [locale, setLocaleState] = useState<Locale>('en')
 
   useEffect(() => {
-    let initialLocale: Locale = 'zh-CN'
+    let initialLocale: Locale = 'en'
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
       if (isLocale(saved)) initialLocale = saved
