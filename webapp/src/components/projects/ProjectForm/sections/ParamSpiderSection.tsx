@@ -7,6 +7,7 @@ import type { Project } from '@prisma/client'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { numericDefault } from '../formDefaults'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -17,6 +18,7 @@ interface ParamSpiderSectionProps {
 }
 
 export function ParamSpiderSection({ data, updateField, onRun }: ParamSpiderSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -24,10 +26,10 @@ export function ParamSpiderSection({ data, updateField, onRun }: ParamSpiderSect
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Search size={16} />
-          ParamSpider Parameter Discovery
+          {t('projects.paramSpider.title')}
           <NodeInfoTooltip section="ParamSpider" />
           <WikiInfoButton target="ParamSpider" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.paramSpider.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.paramspiderEnabled && (
@@ -35,9 +37,9 @@ export function ParamSpiderSection({ data, updateField, onRun }: ParamSpiderSect
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run ParamSpider"
+              title={t('projects.paramSpider.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.paramSpider.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -56,24 +58,24 @@ export function ParamSpiderSection({ data, updateField, onRun }: ParamSpiderSect
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Passive URL parameter discovery using ParamSpider. Queries the Wayback Machine for historically-documented URLs containing query parameters. Only returns parameterized URLs (with ?key=value), making results directly useful for fuzzing and vulnerability testing. Complements GAU by focusing specifically on parameter-bearing endpoints. No API keys required.
+            {t('projects.paramSpider.description')}
           </p>
 
           {data.paramspiderEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Placeholder</label>
+                  <label className={styles.fieldLabel}>{t('projects.paramSpider.placeholder')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={data.paramspiderPlaceholder}
                     onChange={(e) => updateField('paramspiderPlaceholder', e.target.value || 'FUZZ')}
                   />
-                  <span className={styles.fieldHint}>Replacement value for parameter values (e.g., FUZZ for fuzzing tools)</span>
+                  <span className={styles.fieldHint}>{t('projects.paramSpider.placeholderHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.paramSpider.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -81,13 +83,13 @@ export function ParamSpiderSection({ data, updateField, onRun }: ParamSpiderSect
                     onChange={(e) => updateField('paramspiderTimeout', parseInt(e.target.value) || 120)}
                     min={10}
                   />
-                  <span className={styles.fieldHint}>Per-domain query timeout</span>
+                  <span className={styles.fieldHint}>{t('projects.paramSpider.timeoutHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.paramSpider.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -96,7 +98,7 @@ export function ParamSpiderSection({ data, updateField, onRun }: ParamSpiderSect
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Parallel domain workers</span>
+                  <span className={styles.fieldHint}>{t('projects.paramSpider.workersHint')}</span>
                 </div>
               </div>
             </>
