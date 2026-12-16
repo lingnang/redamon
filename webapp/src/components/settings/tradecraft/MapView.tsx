@@ -181,24 +181,24 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
   const confirmBlock = () => {
     if (!confirming) return
     if (confirming.kind === 'selected') {
-      void run({ op: 'block', urls: confirming.urls }, c => `Blocked ${pages(c)}`)
+      void run({ op: 'block', urls: confirming.urls }, c => t('tradecraft.map.blockedCount').replace('{pages}', pages(c)))
     } else {
       void run({
         op: 'block',
         matching: { ...(query ? { query } : {}), status: status === 'dropped' ? 'dropped' : 'kept', ...(tag ? { tag } : {}) },
         expectedCount: confirming.count,
-      }, c => `Blocked ${pages(c)}`)
+      }, c => t('tradecraft.map.blockedCount').replace('{pages}', pages(c)))
     }
   }
   const pin = async (e: FormEvent) => {
     e.preventDefault()
     const url = pinDraft.trim()
     if (!url) return
-    if (await run({ op: 'pin', url }, () => 'Pinned: the page joins the map at the next refresh')) setPinDraft('')
+    if (await run({ op: 'pin', url }, () => t('tradecraft.map.pinnedSuccess'))) setPinDraft('')
   }
   const saveRename = () => {
     if (!renaming) return
-    void run({ op: 'rename', url: renaming.url, title: renaming.title.trim() }, () => (renaming.title.trim() ? 'Renamed' : 'The page keeps its own title'))
+    void run({ op: 'rename', url: renaming.url, title: renaming.title.trim() }, () => (renaming.title.trim() ? t('tradecraft.map.renamedSuccess') : t('tradecraft.map.keepOwnTitle')))
   }
 
   const view = async (entry: MapEntryView) => {
@@ -207,7 +207,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
       const page = await tradecraftClient.page(userId, resource.id, entry.pageId)
       setViewing({ entry, page, busy: false, error: '' })
     } catch (e) {
-      setViewing({ entry, busy: false, error: toApiError(e, "Couldn't read the page").message })
+      setViewing({ entry, busy: false, error: toApiError(e, t('tradecraft.map.readPageFailed')).message })
     }
   }
 
@@ -217,7 +217,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
       const { result } = await tradecraftClient.readNow(userId, resource.id, entry.pageId)
       setViewing(prev => ({ ...(prev?.entry.url === entry.url ? prev : {}), entry, read: result, busy: false, error: '' }))
     } catch (e) {
-      setViewing(prev => ({ ...(prev?.entry.url === entry.url ? prev : {}), entry, busy: false, error: toApiError(e, 'Read now failed').message }))
+      setViewing(prev => ({ ...(prev?.entry.url === entry.url ? prev : {}), entry, busy: false, error: toApiError(e, t('tradecraft.map.readNowFailed')).message }))
     }
   }
 
@@ -348,7 +348,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                           onChange={ev => setRenaming({ url: e.url, title: ev.target.value })}
                         />
                         <button type="button" className="primaryButton" onClick={saveRename} disabled={busy}>{t('tradecraft.map.saveTitle')}</button>
-                        <button type="button" className="secondaryButton" onClick={() => setRenaming(null)} disabled={busy}>Cancel</button>
+                        <button type="button" className="secondaryButton" onClick={() => setRenaming(null)} disabled={busy}>{t('tradecraft.map.cancel')}</button>
                       </div>
                     ) : (
                       <span className={css.entryTitle}>{e.title || t('tradecraft.map.noTitle')}{e.renamed && <span className={css.hint}> {t('tradecraft.map.renamed')}</span>}</span>
