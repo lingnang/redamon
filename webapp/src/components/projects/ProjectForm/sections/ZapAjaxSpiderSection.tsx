@@ -9,6 +9,7 @@ import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { TimeEstimate } from '../TimeEstimate'
 import { FileImportButton } from '../FileImportButton'
 import { numericDefault } from '../formDefaults'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -19,6 +20,7 @@ interface ZapAjaxSpiderSectionProps {
 }
 
 export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpiderSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -26,10 +28,10 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Radar size={16} />
-          ZAP Ajax Spider
+          {t('projects.zapAjaxSpider.title')}
           <NodeInfoTooltip section="ZapAjaxSpider" />
           <WikiInfoButton target="ZapAjaxSpider" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.zapAjaxSpider.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.zapAjaxSpiderEnabled && (
@@ -37,9 +39,9 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run ZAP Ajax Spider"
+              title={t('projects.zapAjaxSpider.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.zapAjaxSpider.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -58,26 +60,26 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Browser-driven Ajax Spider crawling using OWASP ZAP. Discovers API endpoints that only appear after JavaScript execution, SPA route changes, and authenticated browser requests.
+            {t('projects.zapAjaxSpider.description')}
           </p>
 
           {data.zapAjaxSpiderEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Seed Mode</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.seedMode')}</label>
                   <select
                     className="select"
                     value={data.zapAjaxSpiderSeedMode}
                     onChange={(e) => updateField('zapAjaxSpiderSeedMode', e.target.value)}
                   >
-                    <option value="base_urls">BaseURLs only</option>
-                    <option value="base_urls_and_endpoints">BaseURLs and Endpoints</option>
+                    <option value="base_urls">{t('projects.zapAjaxSpider.baseUrlsOnly')}</option>
+                    <option value="base_urls_and_endpoints">{t('projects.zapAjaxSpider.baseUrlsAndEndpoints')}</option>
                   </select>
-                  <span className={styles.fieldHint}>Endpoint seeding can improve SPA/API coverage when prior crawlers found routes</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.seedHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Browser</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.browser')}</label>
                   <select
                     className="select"
                     value={data.zapAjaxSpiderBrowserId}
@@ -87,13 +89,13 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     <option value="chrome-headless">chrome-headless</option>
                     <option value="firefox">firefox</option>
                   </select>
-                  <span className={styles.fieldHint}>Headless browsers are recommended for containerized recon</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.headlessHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Duration (minutes)</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.maxDuration')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -101,11 +103,11 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     onChange={(e) => updateField('zapAjaxSpiderMaxDuration', parseInt(e.target.value) || 10)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Maximum Ajax Spider runtime per seed URL</span>
-                  <TimeEstimate estimate="10 min/seed is a practical default for SPAs; authenticated apps often need longer" />
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.maxDurationHint')}</span>
+                  <TimeEstimate estimate={t('projects.zapAjaxSpider.durationEstimate')} />
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Parallelism</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.parallelism')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -114,13 +116,13 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Number of seed URLs crawled simultaneously</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.parallelismHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Seeds</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.maxSeeds')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -129,13 +131,13 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     min={1}
                     max={100000}
                   />
-                  <span className={styles.fieldHint}>Most seed URLs crawled per run; each is a full browser crawl, so this bounds the phase&apos;s duration. Over the cap, every host keeps its base URL first</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.maxSeedsHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Crawl Depth</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.maxCrawlDepth')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -143,10 +145,10 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     onChange={(e) => updateField('zapAjaxSpiderMaxCrawlDepth', parseInt(e.target.value) || 5)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>How far ZAP follows browser interaction paths from each seed</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.maxCrawlDepthHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Crawl States</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.maxCrawlStates')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -154,13 +156,13 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     onChange={(e) => updateField('zapAjaxSpiderMaxCrawlStates', parseInt(e.target.value) || 0)}
                     min={0}
                   />
-                  <span className={styles.fieldHint}>Maximum discovered browser states per seed (0 = unlimited)</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.maxCrawlStatesHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Number of Browsers</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.numberBrowsers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -169,10 +171,10 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Concurrent browser instances inside ZAP</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.numberBrowsersHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max URLs</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.maxUrls')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -180,13 +182,13 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     onChange={(e) => updateField('zapAjaxSpiderMaxUrls', parseInt(e.target.value) || numericDefault('zapAjaxSpiderMaxUrls'))}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Maximum in-scope URLs to ingest into the graph</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.maxUrlsHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Event Wait (ms)</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.eventWait')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -194,10 +196,10 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     onChange={(e) => updateField('zapAjaxSpiderEventWait', parseInt(e.target.value) || 1000)}
                     min={0}
                   />
-                  <span className={styles.fieldHint}>Wait after browser events so JavaScript requests can finish</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.eventWaitHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Reload Wait (ms)</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.reloadWait')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -205,29 +207,29 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                     onChange={(e) => updateField('zapAjaxSpiderReloadWait', parseInt(e.target.value) || 1000)}
                     min={0}
                   />
-                  <span className={styles.fieldHint}>Wait after page reloads and navigation changes</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.reloadWaitHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Scope Check</label>
+                <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.scopeCheck')}</label>
                 <select
                   className="select"
                   value={data.zapAjaxSpiderScopeCheck}
                   onChange={(e) => updateField('zapAjaxSpiderScopeCheck', e.target.value)}
                 >
-                  <option value="Strict">Strict</option>
-                  <option value="Flexible">Flexible</option>
+                  <option value="Strict">{t('projects.zapAjaxSpider.strict')}</option>
+                  <option value="Flexible">{t('projects.zapAjaxSpider.flexible')}</option>
                 </select>
-                <span className={styles.fieldHint}>Strict keeps crawling close to configured BaseURLs; Flexible allows broader in-scope navigation</span>
+                <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.scopeCheckHint')}</span>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Browser Interaction</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.zapAjaxSpider.browserInteraction')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Click Default Elements</span>
-                    <p className={styles.toggleDescription}>Click common links, buttons, and interactive controls during browser crawling</p>
+                    <span className={styles.toggleLabel}>{t('projects.zapAjaxSpider.clickDefaultElements')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.zapAjaxSpider.clickDefaultElementsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.zapAjaxSpiderClickDefaultElems}
@@ -236,8 +238,8 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Click Elements Once</span>
-                    <p className={styles.toggleDescription}>Avoid repeated clicks on the same element to reduce loops and duplicate traffic</p>
+                    <span className={styles.toggleLabel}>{t('projects.zapAjaxSpider.clickElementsOnce')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.zapAjaxSpider.clickElementsOnceHint')}</p>
                   </div>
                   <Toggle
                     checked={data.zapAjaxSpiderClickElemsOnce}
@@ -246,8 +248,8 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Random Inputs</span>
-                    <p className={styles.toggleDescription}>Fill basic form inputs with generated values to expose request paths</p>
+                    <span className={styles.toggleLabel}>{t('projects.zapAjaxSpider.randomInputs')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.zapAjaxSpider.randomInputsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.zapAjaxSpiderRandomInputs}
@@ -256,8 +258,8 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Logout Avoidance</span>
-                    <p className={styles.toggleDescription}>Avoid likely logout actions during authenticated browser crawling</p>
+                    <span className={styles.toggleLabel}>{t('projects.zapAjaxSpider.logoutAvoidance')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.zapAjaxSpider.logoutAvoidanceHint')}</p>
                   </div>
                   <Toggle
                     checked={data.zapAjaxSpiderLogoutAvoidance}
@@ -267,46 +269,46 @@ export function ZapAjaxSpiderSection({ data, updateField, onRun }: ZapAjaxSpider
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Custom Headers and Cookies</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.zapAjaxSpider.customHeadersCookies')}</h3>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Request Header Lines</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.requestHeaderLines')}</label>
                   <div className={styles.fileImportWrap}>
                     <textarea
                       className="textarea"
                       value={(data.zapAjaxSpiderCustomHeaders ?? []).join('\n')}
                       onChange={(e) => updateField('zapAjaxSpiderCustomHeaders', e.target.value.split('\n').filter(Boolean))}
-                      placeholder="Authorization: Bearer token123&#10;Cookie: session=abc; csrftoken=xyz"
+                      placeholder={t('projects.zapAjaxSpider.headersPlaceholder')}
                       rows={4}
                     />
                     <FileImportButton
                       variant="textarea"
-                      fieldName="headers"
+                      fieldName={t('projects.zapAjaxSpider.requestHeaderLines')}
                       onImport={(values) => updateField('zapAjaxSpiderCustomHeaders', values)}
                     />
                   </div>
-                  <span className={styles.fieldHint}>One raw header per line. Values are only shown here and sent to ZAP for authenticated crawling.</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.headersHint')}</span>
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Exclude Patterns</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.zapAjaxSpider.excludePatterns')}</h3>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>URL Patterns to Exclude</label>
+                  <label className={styles.fieldLabel}>{t('projects.zapAjaxSpider.urlPatternsExclude')}</label>
                   <div className={styles.fileImportWrap}>
                     <textarea
                       className="textarea"
                       value={(data.zapAjaxSpiderExcludePatterns ?? []).join('\n')}
                       onChange={(e) => updateField('zapAjaxSpiderExcludePatterns', e.target.value.split('\n').filter(Boolean))}
-                      placeholder="/logout&#10;/signout&#10;\\.png$&#10;\\.css$"
+                      placeholder={t('projects.zapAjaxSpider.excludePlaceholder')}
                       rows={5}
                     />
                     <FileImportButton
                       variant="textarea"
-                      fieldName="exclude patterns"
+                      fieldName={t('projects.zapAjaxSpider.excludePatterns')}
                       onImport={(values) => updateField('zapAjaxSpiderExcludePatterns', values)}
                     />
                   </div>
-                  <span className={styles.fieldHint}>Regexes for logout routes, static assets, and noisy browser paths</span>
+                  <span className={styles.fieldHint}>{t('projects.zapAjaxSpider.excludeHint')}</span>
                 </div>
               </div>
             </>
