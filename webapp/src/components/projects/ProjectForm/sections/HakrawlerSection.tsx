@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Bug, ChevronDown, Play } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
@@ -21,6 +22,7 @@ interface HakrawlerSectionProps {
 }
 
 export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const jevStatus = useHasJevProvider()
 
@@ -29,10 +31,10 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Bug size={16} />
-          Hakrawler Web Crawler
+          {t('projects.hakrawler.title')}
           <NodeInfoTooltip section="Hakrawler" />
           <WikiInfoButton target="Hakrawler" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.toolStatus.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.hakrawlerEnabled && (
@@ -40,9 +42,9 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Hakrawler Web Crawler"
+              title={t('projects.hakrawler.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.runPartialRecon')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -61,14 +63,14 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Fast Go-based web crawler for discovering URLs and JavaScript file locations. Complements Katana with a different crawl engine that may find additional endpoints. Uses stdin-based Docker execution.
+            {t('projects.hakrawler.description')}
           </p>
 
           {data.hakrawlerEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Crawl Depth</label>
+                  <label className={styles.fieldLabel}>{t('projects.hakrawler.crawlDepth')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -77,10 +79,10 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>How many links deep to follow</span>
+                  <span className={styles.fieldHint}>{t('projects.hakrawler.crawlDepthHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max URLs</label>
+                  <label className={styles.fieldLabel}>{t('projects.hakrawler.maxUrls')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -88,13 +90,13 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                     onChange={(e) => updateField('hakrawlerMaxUrls', parseInt(e.target.value) || 50000)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Maximum URLs to collect (process killed at limit)</span>
+                  <span className={styles.fieldHint}>{t('projects.hakrawler.maxUrlsHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Threads</label>
+                  <label className={styles.fieldLabel}>{t('projects.hakrawler.threads')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -103,10 +105,10 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Concurrent crawl threads</span>
+                  <span className={styles.fieldHint}>{t('projects.hakrawler.threadsHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.hakrawler.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -114,13 +116,13 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                     onChange={(e) => updateField('hakrawlerTimeout', parseInt(e.target.value) || 30)}
                     min={5}
                   />
-                  <span className={styles.fieldHint}>Per-URL crawl timeout</span>
+                  <span className={styles.fieldHint}>{t('projects.hakrawler.timeoutHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Parallelism</label>
+                  <label className={styles.fieldLabel}>{t('projects.hakrawler.parallelism')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -129,16 +131,16 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Number of URLs to crawl in parallel</span>
+                  <span className={styles.fieldHint}>{t('projects.hakrawler.parallelismHint')}</span>
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Options</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.hakrawler.options')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Include Subdomains</span>
-                    <p className={styles.toggleDescription}>Allow crawler to follow links to subdomains of the target. Results are still scope-filtered</p>
+                    <span className={styles.toggleLabel}>{t('projects.hakrawler.includeSubdomains')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.hakrawler.includeSubdomainsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.hakrawlerIncludeSubs}
@@ -147,8 +149,8 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Insecure TLS</span>
-                    <p className={styles.toggleDescription}>Skip TLS certificate verification (useful for self-signed certs)</p>
+                    <span className={styles.toggleLabel}>{t('projects.hakrawler.insecureTls')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.hakrawler.insecureTlsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.hakrawlerInsecure}
@@ -157,38 +159,30 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                 </div>
                 <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-2)' }}>
                   <AiToggleLabel
-                    label="Order seeds with Jev"
-                    tooltip={
-                      'Hakrawler crawls its seeds in list order and stops at Max URLs, so under a tight ' +
-                      'cap late-alphabet hosts are never crawled. Jev is asked, per probed host, whether ' +
-                      'it has a rich web application surface, and Hakrawler crawls in that order ' +
-                      '(alphabetical when Jev is unavailable). Ordering only, never a dropped seed; ' +
-                      'partial recon keeps the alphabetical order. Same switch as in the Target tab AI ' +
-                      'panel. ' +
-                      (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
-                    }
+                    label={t('projects.hakrawler.orderSeedsWithJev')}
+                    tooltip={t('projects.hakrawler.orderSeedsWithJevHint') + (!data.aiInPipeline ? ` ${t('projects.ffuf.enableAiPipelineHint')}` : '')}
                   />
                   <JevEngineControl
                     variant="jevOnly"
                     value={data.hakrawlerJevSeedOrder}
                     enabled={data.aiInPipeline}
                     jevStatus={jevStatus}
-                    disabledHint='Enable "AI in Pipeline" in the Target tab to turn this on.'
+                    disabledHint={t('projects.ffuf.enableAiPipelineHint')}
                     onSelect={(on) => updateField('hakrawlerJevSeedOrder', on)}
                   />
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Custom Headers</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.hakrawler.customHeaders')}</h3>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Request Headers</label>
+                  <label className={styles.fieldLabel}>{t('projects.hakrawler.requestHeaders')}</label>
                   <div className={styles.fileImportWrap}>
                     <textarea
                       className="textarea"
                       value={(data.hakrawlerCustomHeaders ?? []).join('\n')}
                       onChange={(e) => updateField('hakrawlerCustomHeaders', e.target.value.split('\n').filter(Boolean))}
-                      placeholder="Cookie: session=abc123&#10;Authorization: Bearer token..."
+                      placeholder={t('projects.hakrawler.requestHeadersPlaceholder')}
                       rows={3}
                     />
                     <FileImportButton
@@ -197,7 +191,7 @@ export function HakrawlerSection({ data, updateField, onRun }: HakrawlerSectionP
                       onImport={(values) => updateField('hakrawlerCustomHeaders', values)}
                     />
                   </div>
-                  <span className={styles.fieldHint}>One header per line (e.g., Cookie: value). Sent with every request</span>
+                  <span className={styles.fieldHint}>{t('projects.hakrawler.requestHeadersHint')}</span>
                 </div>
               </div>
             </>
