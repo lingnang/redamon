@@ -238,7 +238,7 @@ function ReviewBody({ model, tab, setTab }: { model: ReviewModel; tab: number; s
           >
             {p.partId}
             {p.revertsToFactory && <span className={styles.revert}> · reverts to factory</span>}
-            {p.riskFlags.length > 0 && <AlertTriangle size={11} className={styles.tabFlag} aria-label="has risk flags" />}
+            {p.riskFlags.length > 0 && <AlertTriangle size={11} className={styles.tabFlag} aria-label={t('pluginReview.riskFlagsAria')} />}
           </button>
         ))}
       </div>
