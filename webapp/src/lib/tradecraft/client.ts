@@ -303,13 +303,13 @@ export function cveIndexHint(r: Pick<ResourceView, 'resourceType' | 'forcedType'
   return (r.report.stopReason ?? '').startsWith(CVE_INDEX_STOP_PREFIX) ? null : 'refresh'
 }
 
-export function relTime(iso: string | null | undefined, now: number = Date.now()): string {
-  if (!iso) return 'never'
+export function relTime(iso: string | null | undefined, now: number = Date.now(), locale = 'en'): string {
+  if (!iso) return locale === 'zh-CN' ? '从未' : 'never'
   const t = new Date(iso).getTime()
-  if (!Number.isFinite(t)) return 'never'
+  if (!Number.isFinite(t)) return locale === 'zh-CN' ? '从未' : 'never'
   const diff = now - t
-  if (diff < 60_000) return 'just now'
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`
-  return `${Math.floor(diff / 86_400_000)}d ago`
+  if (diff < 60_000) return locale === 'zh-CN' ? '刚刚' : 'just now'
+  if (diff < 3_600_000) return locale === 'zh-CN' ? `${Math.floor(diff / 60_000)} 分钟前` : `${Math.floor(diff / 60_000)}m ago`
+  if (diff < 86_400_000) return locale === 'zh-CN' ? `${Math.floor(diff / 3_600_000)} 小时前` : `${Math.floor(diff / 3_600_000)}h ago`
+  return locale === 'zh-CN' ? `${Math.floor(diff / 86_400_000)} 天前` : `${Math.floor(diff / 86_400_000)}d ago`
 }
