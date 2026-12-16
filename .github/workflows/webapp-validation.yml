@@ -67,6 +67,9 @@ jobs:
       - name: ESLint
         run: npm run lint
 
+      - name: Chinese localization regression tests
+        run: npx vitest run --no-file-parallelism src/i18n/messages.test.ts src/i18n/I18nProvider.test.tsx
+
       - name: Vitest
         run: npm test
 
