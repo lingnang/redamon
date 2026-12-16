@@ -81,7 +81,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
     }
     void load()
     return () => { cancelled = true }
-  }, [projectId, reloadToken, queryClient])
+  }, [projectId, reloadToken, queryClient, t])
 
   // The header's copy is fresher (the stale-access poll); the row's own answers until it exists.
   const access: MyAccess | null = headerAccess ?? (stored?.myAccess as MyAccess | undefined) ?? null
