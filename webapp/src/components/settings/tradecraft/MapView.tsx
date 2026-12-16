@@ -252,27 +252,27 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                 className="textInput" aria-label={t('tradecraft.map.searchLabel')} placeholder={t('tradecraft.map.searchPlaceholder')}
                 value={queryDraft} onChange={e => setQueryDraft(e.target.value)} maxLength={200}
               />
-              <button type="submit" className="secondaryButton">Search</button>
+              <button type="submit" className="secondaryButton">{t('tradecraft.map.search')}</button>
             </form>
             {tag && (
-              <button type="button" className={css.chip} onClick={() => setTag('')} aria-label={`Clear the tag ${tag}`}>tag: {tag} ×</button>
+              <button type="button" className={css.chip} onClick={() => setTag('')} aria-label={t('tradecraft.map.clearTag').replace('{tag}', tag)}>{t('tradecraft.map.tagPrefix')} {tag} ×</button>
             )}
           </div>
 
           {curating && status === 'kept' && (
             <form className={css.toolbar} onSubmit={pin}>
               <input
-                className={`textInput ${css.grow}`} aria-label="Pin a URL" placeholder="Pin a page by its URL: it stays in the map"
+                className={`textInput ${css.grow}`} aria-label={t('tradecraft.map.pinUrl')} placeholder={t('tradecraft.map.pinPlaceholder')}
                 value={pinDraft} onChange={e => setPinDraft(e.target.value)} maxLength={2048}
               />
-              <button type="submit" className="secondaryButton" disabled={busy || !pinDraft.trim()}>Pin</button>
+              <button type="submit" className="secondaryButton" disabled={busy || !pinDraft.trim()}>{t('tradecraft.map.pin')}</button>
             </form>
           )}
 
           {load.kind === 'ready' && (
             <div className={css.toolbar}>
               <span className={css.count} data-testid="tc-map-count">
-                {pages(total)}{query || tag ? ' match' : ''}{sources.length > 0 ? ` · from ${sources.join(', ')}` : ''}
+                {pages(total)}{query || tag ? t('tradecraft.map.matchSuffix') : ''}{sources.length > 0 ? ` · ${t('tradecraft.map.from')} ${sources.join(', ')}` : ''}
               </span>
               {curating && status !== 'blocked' && (
                 <>
