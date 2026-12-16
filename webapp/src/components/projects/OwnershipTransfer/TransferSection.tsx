@@ -52,7 +52,7 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
       const body = await fetchJson<{ role: string; offer: TransferView | null }>(base, undefined, t('projectTransfer.loadFailed'))
       setState(body.role === 'owner' ? { kind: 'ready', offer: body.offer } : { kind: 'hidden' })
     } catch (err) {
-      const apiError = toApiError(err, 'Could not read the ownership transfer')
+      const apiError = toApiError(err, t('projectTransfer.loadFailed'))
       setState(apiError.status === 404 ? { kind: 'hidden' } : { kind: 'error', message: apiError.message })
     }
   }, [base, t])
@@ -76,7 +76,7 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
     try {
       await fetchJson(`${base}/cancel`, { method: 'POST', headers: JSON_HEADERS, body: '{}' }, t('projectTransfer.cancelError'))
     } catch (err) {
-      void alerts?.alertError(toApiError(err, 'Could not cancel the transfer').message, title)
+      void alerts?.alertError(toApiError(err, t('projectTransfer.cancelError')).message, title)
     } finally {
       setBusy(false)
       window.dispatchEvent(new Event(PROJECT_TRANSFER_CHANGED_EVENT))
