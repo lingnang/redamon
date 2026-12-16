@@ -520,7 +520,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
       <div className={styles.sectionHeader}>
         <div>
           <h3 className={styles.sectionTitle}>
-            <KeyRound size={16} /> MCP Server
+            <KeyRound size={16} /> {tr('settings.mcpTokens.serverTitle')}
             <WikiInfoButton
               target="https://github.com/samugit83/redamon/wiki/MCP-Server"
               title={tr('settings.mcpTokens.openServerWiki')}
@@ -591,7 +591,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               setReExport(null)
             }}
           >
-            Re-export onboarding
+            {tr('settings.mcpTokens.reExportOnboarding')}
           </button>
           <button className={styles.linkBtn} onClick={() => setReExport(null)}>{tr('settings.mcpTokens.dismiss')}</button>
         </div>
@@ -606,14 +606,14 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
           <div className={styles.revealRow}>
             <code className={styles.revealToken}>{minted}</code>
             <button className={styles.secondaryBtn} onClick={() => void copy(minted, 'token')}>
-              {copied === 'token' ? <Check size={14} /> : <Copy size={14} />} Copy
+              {copied === 'token' ? <Check size={14} /> : <Copy size={14} />} {tr('settings.mcpTokens.copyTitle')}
             </button>
           </div>
           <p className={styles.muted}>{tr('settings.mcpTokens.pasteIntoClient')}</p>
           <div className={styles.revealRow}>
             <pre className={styles.snippet}>{clientSnippet(minted)}</pre>
             <button className={styles.secondaryBtn} onClick={() => void copy(clientSnippet(minted), 'snippet')}>
-              {copied === 'snippet' ? <Check size={14} /> : <Copy size={14} />} Copy
+              {copied === 'snippet' ? <Check size={14} /> : <Copy size={14} />} {tr('settings.mcpTokens.copyTitle')}
             </button>
           </div>
           {mintedShape && (
