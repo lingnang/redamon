@@ -3,6 +3,7 @@
 import type { Project } from '@prisma/client'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -12,19 +13,20 @@ interface SqliSectionProps {
 }
 
 export function SqliSection({ data, updateField }: SqliSectionProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Configure SQLMap scan intensity and WAF bypass settings.
+          {t('projects.sqli.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title="Open Agent Skills wiki page" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title={t('projects.sqli.wikiTitle')} />
       </div>
 
       {/* Level + Risk */}
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>SQLMap Level (1-5)</label>
+          <label className={styles.fieldLabel}>{t('projects.sqli.level')}</label>
           <input
             type="number"
             className="textInput"
@@ -34,11 +36,11 @@ export function SqliSection({ data, updateField }: SqliSectionProps) {
             max={5}
           />
           <span className={styles.fieldHint}>
-            Higher levels test more injection points (headers, cookies). Default: 1.
+            {t('projects.sqli.levelHint')}
           </span>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>SQLMap Risk (1-3)</label>
+          <label className={styles.fieldLabel}>{t('projects.sqli.risk')}</label>
           <input
             type="number"
             className="textInput"
@@ -48,7 +50,7 @@ export function SqliSection({ data, updateField }: SqliSectionProps) {
             max={3}
           />
           <span className={styles.fieldHint}>
-            Higher risk uses more aggressive payloads (e.g., OR-based). Default: 1.
+            {t('projects.sqli.riskHint')}
           </span>
         </div>
       </div>
@@ -56,7 +58,7 @@ export function SqliSection({ data, updateField }: SqliSectionProps) {
       {/* Tamper Scripts */}
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Tamper Scripts</label>
+          <label className={styles.fieldLabel}>{t('projects.sqli.tamperScripts')}</label>
           <input
             type="text"
             className="textInput"
@@ -65,7 +67,7 @@ export function SqliSection({ data, updateField }: SqliSectionProps) {
             placeholder="e.g., space2comment,randomcase"
           />
           <span className={styles.fieldHint}>
-            Comma-separated SQLMap tamper scripts for WAF bypass. Leave empty for auto-detection.
+            {t('projects.sqli.tamperHint')}
           </span>
         </div>
       </div>
