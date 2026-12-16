@@ -10,6 +10,8 @@ import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys, type CredentialKeysApi } from '@/hooks/useCredentialKeys'
 import { SCAN_TARGET_FOLDERS } from '@/lib/trufflehogSources'
 import { copyText } from '@/lib/copyText'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { readApiError, toApiError } from '@/lib/apiError'
 import {
   TRUFFLEHOG_DETECTOR_COUNT,
