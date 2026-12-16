@@ -145,7 +145,7 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
                   <div className={styles.itemList}>
                     {discoveryPaths.map((path, index) => (
                       <div className={styles.listInputRow} key={`openapi-path-${index}`}>
-                        <input className="textInput" aria-label={t('projects.openapi.discoveryPath').replace('{index}', String(index + 1))} value={path} placeholder={t('projects.openapi.documentUrlPlaceholder')} onChange={(event) => updateField('openapiDiscoveryPaths', discoveryPaths.map((value, i) => i === index ? event.target.value : value))} />
+                        <input className="textInput" aria-label={t('projects.openapi.discoveryPath').replace('{index}', String(index + 1))} value={path} placeholder="/api-docs/" onChange={(event) => updateField('openapiDiscoveryPaths', discoveryPaths.map((value, i) => i === index ? event.target.value : value))} />
                         <button type="button" className={styles.removeButton} aria-label={t('projects.openapi.removeDiscoveryPath').replace('{index}', String(index + 1))} title={t('projects.openapi.remove')} onClick={() => updateField('openapiDiscoveryPaths', discoveryPaths.filter((_, i) => i !== index))}><Trash2 size={14} /></button>
                       </div>
                     ))}
@@ -189,7 +189,7 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
                       </div>
                       <div className={styles.controlRow}>
                         <Toggle checked={source.enabled ?? true} onChange={(checked) => updateSource(index, { enabled: checked })} />
-                        <button type="button" className={styles.removeButton} onClick={() => setSources(sources.filter((_, i) => i !== index))} aria-label={t('projects.openapi.removeSource').replace('{index}', String(index + 1))} title="Remove"><Trash2 size={14} /></button>
+                        <button type="button" className={styles.removeButton} onClick={() => setSources(sources.filter((_, i) => i !== index))} aria-label={t('projects.openapi.removeSource').replace('{index}', String(index + 1))} title={t('projects.openapi.remove')}><Trash2 size={14} /></button>
                       </div>
                     </div>
                     <div className={styles.fieldRow}>
