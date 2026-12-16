@@ -83,7 +83,7 @@ export function JobProgressModal({
     const tick = async () => {
       let v: JobView
       try {
-        v = await fetchJson<JobView>(`/api/plugins/jobs/${encodeURIComponent(job.jobId)}`, { cache: 'no-store' }, 'Lost contact with the job')
+        v = await fetchJson<JobView>(`/api/plugins/jobs/${encodeURIComponent(job.jobId)}`, { cache: 'no-store' }, t('plugins.job.lostContact'))
       } catch (e) {
         if (!live || done.current) return
         failures += 1
@@ -106,7 +106,7 @@ export function JobProgressModal({
       live = false
       if (timer) clearTimeout(timer)
     }
-  }, [job.jobId, pollMs, now])
+  }, [job.jobId, pollMs, now, t])
 
   // Success that carries a change set: hand it to the review and close, once.
   useEffect(() => {
@@ -126,14 +126,14 @@ export function JobProgressModal({
       const cancelled = await fetchJson<JobView>(
         `/api/plugins/jobs/${encodeURIComponent(job.jobId)}/cancel`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' },
-        'The job could not be cancelled',
+        t('plugins.job.cancelFailed'),
       )
       done.current = true
       setView(cancelled)
     } catch (e) {
       setCancelError(`${failureText(e, 'The job could not be cancelled')}; it may still be running.`)
     }
-  }, [job.jobId])
+  }, [job.jobId, t])
 
   const retry = useCallback(async () => {
     if (!gate || !onRetry || !view?.error) return
@@ -196,7 +196,7 @@ export function JobProgressModal({
           <>
             <div className={styles.jobStatus}>
               <Loader2 size={14} className={styles.spin} aria-hidden />
-              {view?.progress?.message ?? 'Working…'}
+              {view?.progress?.message ?? t('plugins.job.workingNow')}
             </div>
             <div className={styles.jobProgressTrack} role="progressbar" aria-label={t('plugins.job.working')}>
               <div className={styles.jobProgressBar} aria-hidden />
@@ -236,13 +236,13 @@ export function JobProgressModal({
 
         {terminal && !fatal && view && (
           <div className={view.status === 'succeeded' ? styles.jobDone : styles.jobError} role={view.status === 'succeeded' ? 'status' : 'alert'}>
-            {view.status === 'succeeded' && (typeof view.result?.message === 'string' ? view.result.message : 'Finished.')}
-            {view.status === 'cancelled' && 'Cancelled.'}
+            {view.status === 'succeeded' && (typeof view.result?.message === 'string' ? view.result.message : t('plugins.job.finished'))}
+            {view.status === 'cancelled' && t('plugins.job.cancelled')}
             {view.status === 'failed' && (
               <>
                 {timedOut && <div className={styles.jobLabel}>{t('plugins.job.timedOut')}</div>}
                 {reportRefused && <div className={styles.jobLabel}>{t('plugins.job.resultRefused')}</div>}
-                {view.error?.message ?? 'The action failed.'}
+                {view.error?.message ?? t('plugins.job.actionFailed')}
                 {view.error?.code && <span className={styles.jobCode} data-testid="job-error-code">{view.error.code}</span>}
               </>
             )}
