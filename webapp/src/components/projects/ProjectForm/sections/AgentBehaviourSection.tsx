@@ -841,11 +841,11 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
 
           {/* Kali Shell - Library Installation */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Kali Shell - Library Installation</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.kali.title')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Allow Library Installation</span>
-                <p className={styles.toggleDescription}>Let the agent install packages (pip/apt) in kali_shell during a pentest. Installed packages are ephemeral - lost on container restart.</p>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.kali.allowLibrary')}</span>
+                <p className={styles.toggleDescription}>{t('projects.agentBehaviour.kali.allowLibraryHint')}</p>
               </div>
               <Toggle
                 checked={data.agentKaliInstallEnabled}
@@ -855,41 +855,34 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             {data.agentKaliInstallEnabled && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Authorized Packages</label>
+                  <label className={styles.fieldLabel}>{t('projects.agentBehaviour.kali.authorizedPackages')}</label>
                   <textarea
                     className="textarea"
                     value={data.agentKaliInstallAllowedPackages}
                     onChange={(e) => updateField('agentKaliInstallAllowedPackages', e.target.value)}
                     rows={2}
-                    placeholder="e.g. pyftpdlib, scapy, droopescan"
+                    placeholder={t('projects.agentBehaviour.kali.authorizedPackagesPlaceholder')}
                   />
-                  <span className={styles.fieldHint}>Comma-separated whitelist. If non-empty, ONLY these packages can be installed.</span>
+                  <span className={styles.fieldHint}>{t('projects.agentBehaviour.kali.authorizedPackagesHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Forbidden Packages</label>
+                  <label className={styles.fieldLabel}>{t('projects.agentBehaviour.kali.forbiddenPackages')}</label>
                   <textarea
                     className="textarea"
                     value={data.agentKaliInstallForbiddenPackages}
                     onChange={(e) => updateField('agentKaliInstallForbiddenPackages', e.target.value)}
                     rows={2}
-                    placeholder="e.g. metasploit-framework, cobalt-strike"
+                    placeholder={t('projects.agentBehaviour.kali.forbiddenPackagesPlaceholder')}
                   />
-                  <span className={styles.fieldHint}>Comma-separated blacklist. These packages must NEVER be installed.</span>
+                  <span className={styles.fieldHint}>{t('projects.agentBehaviour.kali.forbiddenPackagesHint')}</span>
                 </div>
               </div>
             )}
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Allow MCP Sandbox Commands</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.kali.allowMcpCommands')}</span>
                 <p className={styles.toggleDescription}>
-                  Give an external agent connected over the MCP Server a SHELL in RedAmon&apos;s
-                  Kali sandbox: <code>bash -c</code> with the full toolset, the same access the
-                  in-app agent has. There is no allowlist and, unlike a scan, <strong>no check
-                  on what it is aimed at</strong> &mdash; it can reach any host the sandbox can,
-                  not only this project&apos;s target, and no human confirms each command.
-                  The token also needs the &quot;Shell access to the Kali sandbox&quot; permission,
-                  and an access token can never turn this on by itself. Enable it only for an
-                  agent you would trust with a terminal on that box.
+                  {t('projects.agentBehaviour.kali.allowMcpCommandsHint')}
                 </p>
               </div>
               <Toggle
@@ -901,13 +894,13 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
 
           {/* Retries & Debug */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Retries & Debug</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.retries.title')}</h3>
             <p className={styles.sectionDescription}>
-              What the agent&apos;s chats save to the logs folder, and each chat log&apos;s size and copies, are in the Logging tab.
+              {t('projects.agentBehaviour.retries.description')}
             </p>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Cypher Max Retries</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.retries.cypherMaxRetries')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -916,13 +909,13 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                   min={0}
                   max={10}
                 />
-                <span className={styles.fieldHint}>Neo4j query retries</span>
+                <span className={styles.fieldHint}>{t('projects.agentBehaviour.retries.cypherMaxRetriesHint')}</span>
               </div>
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Create Graph Image on Init</span>
-                <p className={styles.toggleDescription}>Generate a LangGraph visualization when the agent starts. Useful for debugging.</p>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.retries.createGraphImage')}</span>
+                <p className={styles.toggleDescription}>{t('projects.agentBehaviour.retries.createGraphImageHint')}</p>
               </div>
               <Toggle
                 checked={data.agentCreateGraphImageOnInit}
@@ -945,34 +938,31 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
               each one is CHECKED before the tool executes, whatever the setting
               said when it was written. */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Engagement limits</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.engagement.title')}</h3>
             <p className={styles.sectionDescription}>
-              Refused before a tool runs, not merely described to the model. The engagement&apos;s
-              other limits - the request-rate ceiling, the never-touch hosts and the scanning
-              window - are in Target &amp; Modules.
+              {t('projects.agentBehaviour.engagement.description')}
             </p>
 
             <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Max allowed phase</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.engagement.maxAllowedPhase')}</label>
                 <select
                   className="select"
                   value={data.roeMaxSeverityPhase}
                   onChange={(e) => updateField('roeMaxSeverityPhase', e.target.value)}
                 >
-                  <option value="informational">Informational only (recon/scanning)</option>
-                  <option value="exploitation">Up to exploitation</option>
-                  <option value="post_exploitation">All phases (no restriction)</option>
+                  <option value="informational">{t('projects.agentBehaviour.engagement.phaseInformational')}</option>
+                  <option value="exploitation">{t('projects.agentBehaviour.engagement.phaseExploitation')}</option>
+                  <option value="post_exploitation">{t('projects.agentBehaviour.engagement.phaseAll')}</option>
                 </select>
                 <span className={styles.fieldHint}>
-                  Bounds how far an attack chain may be taken. A step past it is refused before
-                  it runs.
+                  {t('projects.agentBehaviour.engagement.maxAllowedPhaseHint')}
                 </span>
               </div>
             </div>
 
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Forbidden tools</label>
+              <label className={styles.fieldLabel}>{t('projects.agentBehaviour.engagement.forbiddenTools')}</label>
               <div className={styles.checkboxGroup}>
                 {FORBIDDEN_TOOLS.map(tool => (
                   <label key={tool} className="checkboxLabel">
@@ -987,13 +977,11 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                 ))}
               </div>
               <span className={styles.fieldHint}>
-                Whatever that tool&apos;s own enable flag says. Refused before the tool
-                executes, by exact name: these are the agent&apos;s real tool names, so a
-                ban can never be recorded against something that will not match.
+                {t('projects.agentBehaviour.engagement.forbiddenToolsHint')}
               </span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Forbidden categories</label>
+              <label className={styles.fieldLabel}>{t('projects.agentBehaviour.engagement.forbiddenCategories')}</label>
               <div className={styles.checkboxGroup}>
                 {FORBIDDEN_CATEGORIES.map(cat => (
                   <label key={cat.value} className="checkboxLabel">
@@ -1011,10 +999,9 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Allow availability testing (DoS)</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.engagement.allowDos')}</span>
                 <p className={styles.toggleDescription}>
-                  Off refuses the DoS path before it runs and withholds the DoS skill from the
-                  agent&apos;s options, whatever their own toggles say.
+                  {t('projects.agentBehaviour.engagement.allowDosHint')}
                 </p>
               </div>
               <Toggle
@@ -1024,9 +1011,9 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Allow account lockout</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.engagement.allowAccountLockout')}</span>
                 <p className={styles.toggleDescription}>
-                  Off keeps credential attacks to a single attempt per account.
+                  {t('projects.agentBehaviour.engagement.allowAccountLockoutHint')}
                 </p>
               </div>
               <Toggle
@@ -1036,9 +1023,9 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Allow social engineering</span>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.engagement.allowSocialEngineering')}</span>
                 <p className={styles.toggleDescription}>
-                  Off withholds the social-engineering skills from the agent&apos;s options.
+                  {t('projects.agentBehaviour.engagement.allowSocialEngineeringHint')}
                 </p>
               </div>
               <Toggle
@@ -1053,8 +1040,8 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             keys={['agentBruteForceMaxWordlistAttempts', 'agentBruteforceSpeed', 'agentLlmParseMaxRetries', 'fireteamConfirmationTimeoutSec']}
             data={data}
             updateField={updateField}
-            title="Advanced"
-            description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
+            title={t('projects.agentBehaviour.advanced.title')}
+            description={t('projects.agentBehaviour.advanced.description')}
           />
         </div>
       )}
