@@ -77,7 +77,7 @@ describe('Start CodeFix', () => {
   test('the gate runs before startFix', async () => {
     gateSpies.ensureFeatureModel.mockResolvedValue('claude-opus-4-6')
     renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: 'Start CodeFix' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start CodeFix Agent' }))
     await waitFor(() => expect(codefix.startFix).toHaveBeenCalledWith('rem-1'))
     expect(gateSpies.ensureFeatureModel).toHaveBeenCalledWith('codefix')
     expect(gateSpies.ensureFeatureModel.mock.invocationCallOrder[0])
@@ -87,7 +87,7 @@ describe('Start CodeFix', () => {
   test('cancelling the gate starts nothing', async () => {
     gateSpies.ensureFeatureModel.mockResolvedValue(null)
     renderViewer()
-    fireEvent.click(screen.getByRole('button', { name: 'Start CodeFix' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start CodeFix Agent' }))
     await waitFor(() => expect(gateSpies.ensureFeatureModel).toHaveBeenCalled())
     await Promise.resolve()
     expect(codefix.startFix).not.toHaveBeenCalled()
