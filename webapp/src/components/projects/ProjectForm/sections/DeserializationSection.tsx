@@ -1,6 +1,8 @@
 'use client'
 
 import type { Project } from '@prisma/client'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import styles from '../ProjectForm.module.css'
@@ -13,14 +15,14 @@ interface DeserializationSectionProps {
 }
 
 // Canonical order: the agent's prompt builder reads the same ids.
-const RUNTIMES: { id: string; label: string }[] = [
-  { id: 'java', label: 'Java (native)' },
-  { id: 'java_typed', label: 'Java JSON / XML / YAML' },
-  { id: 'python', label: 'Python' },
-  { id: 'php', label: 'PHP' },
-  { id: 'node', label: 'Node' },
-  { id: 'ruby', label: 'Ruby' },
-  { id: 'dotnet', label: '.NET' },
+const RUNTIMES: { id: string; label: MessageKey }[] = [
+  { id: 'java', label: 'projects.deserialization.runtime.java' },
+  { id: 'java_typed', label: 'projects.deserialization.runtime.javaTyped' },
+  { id: 'python', label: 'projects.deserialization.runtime.python' },
+  { id: 'php', label: 'projects.deserialization.runtime.php' },
+  { id: 'node', label: 'projects.deserialization.runtime.node' },
+  { id: 'ruby', label: 'projects.deserialization.runtime.ruby' },
+  { id: 'dotnet', label: 'projects.deserialization.runtime.dotnet' },
 ]
 const ALL_RUNTIMES = RUNTIMES.map(r => r.id).join(',')
 
@@ -31,6 +33,7 @@ function parseRuntimes(value: string | null | undefined): Set<string> {
 }
 
 export function DeserializationSection({ data, updateField }: DeserializationSectionProps) {
+  const { t } = useI18n()
   const oobOn = data.deserializationOobCallbackEnabled ?? true
   const runtimes = parseRuntimes(data.deserializationRuntimes)
   const phpOn = runtimes.has('php')
@@ -46,35 +49,32 @@ export function DeserializationSection({ data, updateField }: DeserializationSec
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Choose which sub-workflows the agent prompt carries. A block whose switch is off is left
-          out of the prompt, and the agent is told not to use it.
+          {t('projects.deserialization.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills#insecure-deserialization" title="Open Agent Skills wiki page" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills#insecure-deserialization" title={t('projects.deserialization.wikiTitle')} />
       </div>
 
-      <h3 className={styles.subSectionTitle}>Confirmation channels</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.deserialization.confirmationChannels')}</h3>
 
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>OOB callback workflow (interactsh)</span>
+            <span className={styles.toggleLabel}>{t('projects.deserialization.oobWorkflow')}</span>
             <p className={styles.toggleDescription}>
-              Adds the out-of-band oracle: the agent registers a domain on the OOB provider and sends a
-              harmless object that makes the target look it up. Disable when external callbacks are
-              forbidden; the agent then confirms through the timing and error channels only.
+              {t('projects.deserialization.oobWorkflowHint')}
             </p>
           </div>
           <Toggle
             checked={oobOn}
             onChange={(checked) => updateField('deserializationOobCallbackEnabled', checked)}
-            aria-label="OOB callback workflow (interactsh)"
+            aria-label={t('projects.deserialization.oobWorkflow')}
           />
         </div>
       </div>
 
       <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>OOB Provider</label>
+          <label className={styles.fieldLabel}>{t('projects.deserialization.oobProvider')}</label>
           <input
             type="text"
             className="textInput"
@@ -84,8 +84,7 @@ export function DeserializationSection({ data, updateField }: DeserializationSec
             disabled={!oobOn}
           />
           <span className={styles.fieldHint}>
-            interactsh server. Use a self-hosted instance if oast.fun is blocked. Only used when the
-            OOB callback workflow is enabled.
+            {t('projects.deserialization.oobProviderHint')}
           </span>
         </div>
       </div>
@@ -93,43 +92,40 @@ export function DeserializationSection({ data, updateField }: DeserializationSec
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Timing channel</span>
+            <span className={styles.toggleLabel}>{t('projects.deserialization.timingChannel')}</span>
             <p className={styles.toggleDescription}>
-              Adds the timing sub-prompt: the agent compares response times to prove the server tried to
-              connect while deserializing. It holds a request open on the target until a delay or timeout
-              ends; disable on fragile targets. The error channel is always available.
+              {t('projects.deserialization.timingChannelHint')}
             </p>
           </div>
           <Toggle
             checked={data.deserializationTimingEnabled ?? true}
             onChange={(checked) => updateField('deserializationTimingEnabled', checked)}
-            aria-label="Timing channel"
+            aria-label={t('projects.deserialization.timingChannel')}
           />
         </div>
       </div>
 
-      <h3 className={styles.subSectionTitle}>Scope</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.deserialization.scope')}</h3>
 
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Find sinks beyond recon candidates</span>
+            <span className={styles.toggleLabel}>{t('projects.deserialization.findSinks')}</span>
             <p className={styles.toggleDescription}>
-              Adds the sweep of every cookie, header, parameter and body for serialized blobs recon never
-              flagged, and the format reference. When off, the agent only confirms recon&apos;s candidates.
+              {t('projects.deserialization.findSinksHint')}
             </p>
           </div>
           <Toggle
             checked={data.deserializationFindSinksEnabled ?? true}
             onChange={(checked) => updateField('deserializationFindSinksEnabled', checked)}
-            aria-label="Find sinks beyond recon candidates"
+            aria-label={t('projects.deserialization.findSinks')}
           />
         </div>
       </div>
 
       <div className={styles.fieldGroup}>
-        <span className={styles.fieldLabel}>Runtimes to cover</span>
-        <div className={styles.chipGroup} role="group" aria-label="Runtimes to cover">
+        <span className={styles.fieldLabel}>{t('projects.deserialization.runtimes')}</span>
+        <div className={styles.chipGroup} role="group" aria-label={t('projects.deserialization.runtimes')}>
           {RUNTIMES.map(r => {
             const on = runtimes.has(r.id)
             return (
@@ -141,52 +137,46 @@ export function DeserializationSection({ data, updateField }: DeserializationSec
                 disabled={on && runtimes.size === 1}
                 onClick={() => toggleRuntime(r.id, !on)}
               >
-                {r.label}
+                {t(r.label)}
               </button>
             )
           })}
         </div>
         <span className={styles.fieldHint}>
-          Only the selected runtimes&apos; oracle blocks ship in the prompt. Narrow it only when you
-          already know the target stack; a candidate in another runtime gets the error channel only.
+          {t('projects.deserialization.runtimesHint')}
         </span>
       </div>
 
-      <h3 className={styles.subSectionTitle}>Impact (off by default)</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.deserialization.impact')}</h3>
 
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Exec gadget step (RCE proof)</span>
+            <span className={styles.toggleLabel}>{t('projects.deserialization.execGadget')}</span>
             <p className={styles.toggleDescription}>
-              After a sink is confirmed, the agent delivers ONE code-execution gadget that runs a command
-              on the target and sends its output back over the OOB callback. Needs the OOB callback and the
-              move to the exploitation phase. Enable only with explicit RoE permission.
-              {!oobOn && ' Disabled while the OOB callback is off.'}
+              {t('projects.deserialization.execGadgetHint')}{!oobOn && ` ${t('projects.deserialization.oobDisabled')}`}
             </p>
           </div>
           <Toggle
             checked={data.deserializationExecGadgetsEnabled ?? false}
             onChange={(checked) => updateField('deserializationExecGadgetsEnabled', checked)}
             disabled={!oobOn}
-            aria-label="Exec gadget step (RCE proof)"
+            aria-label={t('projects.deserialization.execGadget')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>PHAR polyglot upload</span>
+            <span className={styles.toggleLabel}>{t('projects.deserialization.pharUpload')}</span>
             <p className={styles.toggleDescription}>
-              Adds the PHP PHAR polyglot sub-prompt. UPLOADS a file to the target; enable only with explicit
-              RoE permission.
-              {!phpOn && ' Disabled while PHP is not among the runtimes.'}
+              {t('projects.deserialization.pharUploadHint')}{!phpOn && ` ${t('projects.deserialization.phpDisabled')}`}
             </p>
           </div>
           <Toggle
             checked={data.deserializationPharEnabled ?? false}
             onChange={(checked) => updateField('deserializationPharEnabled', checked)}
             disabled={!phpOn}
-            aria-label="PHAR polyglot upload"
+            aria-label={t('projects.deserialization.pharUpload')}
           />
         </div>
       </div>
