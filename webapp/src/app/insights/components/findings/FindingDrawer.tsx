@@ -88,13 +88,13 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
   const q = `projectId=${encodeURIComponent(projectId)}&findingId=${encodeURIComponent(row.id)}&label=${encodeURIComponent(row.label)}`
   const detail = useQuery({
     queryKey: ['insights-v2', 'finding', projectId, row.label, row.id],
-    queryFn: () => fetchJson<FindingDetail>(`/api/triage/finding?${q}`, undefined, 'The finding detail could not be read'),
+    queryFn: () => fetchJson<FindingDetail>(`/api/triage/finding?${q}`, undefined, t('findingDrawer.detailUnreadable')),
     ...queryClass.project,
     retry: 1,
   })
   const evidence = useQuery({
     queryKey: ['insights-v2', 'evidence', projectId, row.label, row.id],
-    queryFn: () => fetchJson<EvidenceAnswer>(`/api/triage/evidence?${q}`, undefined, 'The evidence could not be read'),
+    queryFn: () => fetchJson<EvidenceAnswer>(`/api/triage/evidence?${q}`, undefined, t('findingDrawer.evidenceUnreadable')),
     ...queryClass.project,
     retry: 1,
   })
