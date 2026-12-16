@@ -336,7 +336,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                 <li key={e.url} className={css.entry} data-entry={e.url}>
                   {curating && (
                     <input
-                      type="checkbox" className="checkbox" aria-label={`Select ${e.title || e.url}`} checked={selected.has(e.url)}
+                      type="checkbox" className="checkbox" aria-label={t('tradecraft.map.selectEntry').replace('{entry}', e.title || e.url)} checked={selected.has(e.url)}
                       onChange={ev => toggle(e.url, ev.target.checked)}
                     />
                   )}
@@ -344,21 +344,21 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                     {renaming?.url === e.url ? (
                       <div style={{ display: 'flex', gap: 6 }}>
                         <input
-                          className="textInput" aria-label="New title" value={renaming.title} maxLength={300}
+                          className="textInput" aria-label={t('tradecraft.map.newTitle')} value={renaming.title} maxLength={300}
                           onChange={ev => setRenaming({ url: e.url, title: ev.target.value })}
                         />
-                        <button type="button" className="primaryButton" onClick={saveRename} disabled={busy}>Save title</button>
+                        <button type="button" className="primaryButton" onClick={saveRename} disabled={busy}>{t('tradecraft.map.saveTitle')}</button>
                         <button type="button" className="secondaryButton" onClick={() => setRenaming(null)} disabled={busy}>Cancel</button>
                       </div>
                     ) : (
-                      <span className={css.entryTitle}>{e.title || '(no title)'}{e.renamed && <span className={css.hint}> (renamed)</span>}</span>
+                      <span className={css.entryTitle}>{e.title || t('tradecraft.map.noTitle')}{e.renamed && <span className={css.hint}> {t('tradecraft.map.renamed')}</span>}</span>
                     )}
                     <span className={css.entryUrl}>{e.url}</span>
                     <div className={css.entryMeta}>
                       {e.pageId && <span>{e.pageId}</span>}
-                      {e.source && <span>source: {e.source}</span>}
-                      {e.pinned && <span className={tc.badge}>pinned</span>}
-                      {e.stored && <span className={tc.badge}>stored</span>}
+                      {e.source && <span>{t('tradecraft.map.sourcePrefix')} {e.source}</span>}
+                      {e.pinned && <span className={tc.badge}>{t('tradecraft.map.pinned')}</span>}
+                      {e.stored && <span className={tc.badge}>{t('tradecraft.map.stored')}</span>}
                       {[...e.topics, ...e.kinds, ...e.technologies].map(t => (
                         <button key={t} type="button" className={css.chip} onClick={() => setTag(t)} aria-label={`Filter by the tag ${t}`}>{t}</button>
                       ))}
