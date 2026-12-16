@@ -102,11 +102,11 @@ export function ProjectTransferBanners() {
                 className={styles.action}
                 disabled={busy}
                 onClick={() => void act(`${base(o.project.id)}/decline`, t('projectTransfer.declineError'), {
-                  message: `Decline ownership of "${o.project.name}"? ${personName(o.from)} stays its owner and you keep your share.`,
-                  title: 'Decline the project', label: 'Decline',
+                  message: t('projectTransfer.declineConfirm').replace('{project}', o.project.name).replace('{from}', personName(o.from, t)),
+                  title: t('projectTransfer.declineTitle'), label: t('projectTransfer.declineLabel'),
                 })}
               >
-                Decline
+                {t('projectTransfer.decline')}
               </button>
             </>
           )}
