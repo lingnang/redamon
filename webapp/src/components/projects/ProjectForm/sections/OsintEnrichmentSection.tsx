@@ -8,6 +8,7 @@ import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -39,6 +40,7 @@ const UNCOVER_ENGINE_KEYS: ReadonlyArray<readonly string[]> = [
 ]
 
 export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover }: OsintEnrichmentSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   // In a collaborator's form these are the project owner's keys, whose scans these are (step 5.7).
   const keys = useCredentialKeys()
@@ -62,10 +64,10 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <ShieldCheck size={16} />
-          OSINT &amp; Threat Intelligence Enrichment
+          {t('projects.osint.title')}
           <NodeInfoTooltip section="OsintEnrichment" />
           <WikiInfoButton target="OsintEnrichment" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.osint.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.osintEnrichmentEnabled && (
@@ -73,9 +75,9 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run OSINT Enrichment"
+              title={t('projects.osint.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.osint.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -94,10 +96,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Passive OSINT enrichment using external threat intelligence APIs. All tools run in
-            parallel after domain discovery, without sending any traffic to your targets. Each tool
-            needs its own API key, which you can save right in its panel. Enable or disable each source
-            independently per project.
+            {t('projects.osint.description')}
           </p>
 
           {data.osintEnrichmentEnabled && (
@@ -108,13 +107,12 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>Censys</span>
                 <p className={styles.toggleDescription}>
-                  Query Censys Search API v2 for host records: services, geolocation, ASN, and OS
-                  metadata for discovered IPs. Requires API ID + Secret pair.
+                  {t('projects.osint.censysDescription')}
                 </p>
                 {noKey('censys') && (
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <Info size={16} />
-                    No Censys API credentials - add API Token &amp; Organization ID below to enable.
+                    {t('projects.osint.noCredentials').replace('{source}', 'Censys')}
                   </div>
                 )}
               </div>
@@ -128,7 +126,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.censysEnabled && !noKey('censys') && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -137,7 +135,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel Censys IP enrichment workers (1-20)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'Censys').replace('{min}', '1').replace('{max}', '20')}</span>
                 </div>
               </div>
             )}
@@ -149,13 +147,12 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>FOFA</span>
                 <p className={styles.toggleDescription}>
-                  Query FOFA (Chinese internet intelligence) for hosts matching the target domain
-                  or discovered IPs. Returns banners, ports, technologies, and TLS certificates.
+                  {t('projects.osint.fofaDescription')}
                 </p>
                 {noKey('fofa') && (
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <Info size={16} />
-                    No FOFA API key - add it below to enable.
+                    {t('projects.osint.noApiKey').replace('{source}', 'FOFA')}
                   </div>
                 )}
               </div>
@@ -169,7 +166,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.fofaEnabled && !noKey('fofa') && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Results</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.maxResults')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -178,7 +175,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={10000}
                   />
-                  <span className={styles.fieldHint}>Maximum results to fetch from FOFA API (1-10 000)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.maxResultsHint').replace('{source}', 'FOFA').replace('{max}', '10 000')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>Workers</label>
@@ -190,7 +187,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel FOFA IP enrichment workers (1-20)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'FOFA').replace('{min}', '1').replace('{max}', '20')}</span>
                 </div>
               </div>
             )}
@@ -202,9 +199,8 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>AlienVault OTX</span>
                 <p className={styles.toggleDescription}>
-                  Retrieve threat intelligence pulses, passive DNS records, and reputation data for
-                  discovered IPs and the target domain from AlienVault OTX.
-                  {noKey('otx') && <em> Works with limited public data without a key; add one below for full pulse data.</em>}
+                  {t('projects.osint.otxDescription')}
+                  {noKey('otx') && <em> {t('projects.osint.otxLimited')}</em>}
                 </p>
               </div>
               <Toggle
@@ -225,7 +221,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel OTX IP enrichment workers (1-20)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'OTX').replace('{min}', '1').replace('{max}', '20')}</span>
                 </div>
               </div>
             )}
@@ -237,13 +233,12 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>Netlas</span>
                 <p className={styles.toggleDescription}>
-                  Query Netlas internet intelligence platform for host data, open ports, and
-                  service banners on discovered IPs and the target domain.
+                  {t('projects.osint.netlasDescription')}
                 </p>
                 {noKey('netlas') && (
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <Info size={16} />
-                    No Netlas API key - add it below to enable.
+                    {t('projects.osint.noApiKey').replace('{source}', 'Netlas')}
                   </div>
                 )}
               </div>
@@ -266,7 +261,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel Netlas IP enrichment workers (1-20)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'Netlas').replace('{min}', '1').replace('{max}', '20')}</span>
                 </div>
               </div>
             )}
@@ -278,13 +273,12 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>VirusTotal</span>
                 <p className={styles.toggleDescription}>
-                  Fetch multi-engine reputation scores, malicious detection counts, and category
-                  labels for the target domain and discovered IPs. Free tier: 4 req/min.
+                  {t('projects.osint.virusTotalDescription')}
                 </p>
                 {noKey('virusTotal') && (
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <Info size={16} />
-                    No VirusTotal API key - add it below to enable.
+                    {t('projects.osint.noApiKey').replace('{source}', 'VirusTotal')}
                   </div>
                 )}
               </div>
@@ -307,7 +301,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Parallel VirusTotal IP enrichment workers (1-10)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'VirusTotal').replace('{min}', '1').replace('{max}', '10')}</span>
                 </div>
               </div>
             )}
@@ -319,13 +313,12 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>ZoomEye</span>
                 <p className={styles.toggleDescription}>
-                  Query ZoomEye cyberspace search engine for open ports, service banners, and
-                  technologies associated with discovered IPs and the target domain.
+                  {t('projects.osint.zoomEyeDescription')}
                 </p>
                 {noKey('zoomEye') && (
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <Info size={16} />
-                    No ZoomEye API key - add it below to enable.
+                    {t('projects.osint.noApiKey').replace('{source}', 'ZoomEye')}
                   </div>
                 )}
               </div>
@@ -339,7 +332,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.zoomEyeEnabled && !noKey('zoomEye') && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Results</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.maxResults')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -348,7 +341,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={10000}
                   />
-                  <span className={styles.fieldHint}>Maximum results to fetch from ZoomEye API (1-10 000)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.maxResultsHint').replace('{source}', 'ZoomEye').replace('{max}', '10 000')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>Workers</label>
@@ -360,7 +353,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel ZoomEye IP enrichment workers (1-20)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'ZoomEye').replace('{min}', '1').replace('{max}', '20')}</span>
                 </div>
               </div>
             )}
@@ -372,13 +365,12 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
               <div>
                 <span className={styles.toggleLabel}>Criminal IP</span>
                 <p className={styles.toggleDescription}>
-                  Retrieve inbound/outbound risk scores and VPN/proxy/Tor flags for discovered IPs
-                  from Criminal IP threat intelligence platform.
+                  {t('projects.osint.criminalIpDescription')}
                 </p>
                 {noKey('criminalIp') && (
                   <div className={`${styles.callout} ${styles.calloutWarning}`}>
                     <Info size={16} />
-                    No Criminal IP API key - add it below to enable.
+                    {t('projects.osint.noApiKey').replace('{source}', 'Criminal IP')}
                   </div>
                 )}
               </div>
@@ -401,7 +393,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel CriminalIP IP enrichment workers (1-20)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.workersHint').replace('{source}', 'Criminal IP').replace('{min}', '1').replace('{max}', '20')}</span>
                 </div>
               </div>
             )}
@@ -411,12 +403,9 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
           <div className={styles.subSection}>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Uncover (Multi-Engine Search)</span>
+                <span className={styles.toggleLabel}>{t('projects.osint.uncover')}</span>
                 <p className={styles.toggleDescription}>
-                  ProjectDiscovery Uncover - searches Shodan, Censys, FOFA, ZoomEye, Netlas,
-                  CriminalIP, Quake, Hunter, and more simultaneously for target expansion.
-                  Discovers additional IPs, subdomains, and open ports before port scanning.
-                  An engine runs only once its key is set: the keys are listed below.
+                  {t('projects.osint.uncoverDescription')}
                 </p>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -425,7 +414,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onRunUncover() }}
                     className={styles.runPartialButton}
-                    title="Run Uncover"
+                    title={t('projects.osint.runUncover')}
                   >
                     <Play size={10} /> Run partial recon
                   </button>
@@ -448,16 +437,16 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     min={1}
                     max={50000}
                   />
-                  <span className={styles.fieldHint}>Maximum total results across all engines (1–10 000)</span>
+                  <span className={styles.fieldHint}>{t('projects.osint.uncoverMaxResultsHint')}</span>
                 </div>
               </div>
             )}
             {data.uncoverEnabled && (
               <details data-testid="uncover-engine-keys">
                 <summary className={styles.disclosureSummary}>
-                  Engine keys
+                  {t('projects.osint.engineKeys')}
                   <span className={styles.disclosureMeta}>
-                    {keys.loading ? 'checking…' : `${enginesReady} of ${UNCOVER_ENGINE_KEYS.length} engines ready`}
+                    {keys.loading ? t('projects.osint.checking') : t('projects.osint.enginesReady').replace('{ready}', String(enginesReady)).replace('{total}', String(UNCOVER_ENGINE_KEYS.length))}
                   </span>
                 </summary>
                 <div className={styles.credentialStack}>
