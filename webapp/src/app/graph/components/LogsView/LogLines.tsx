@@ -9,6 +9,7 @@ import { memo, useMemo, useState } from 'react'
 import type { ReconLogEvent } from '@/lib/recon-types'
 import { nodeFilterLineKind } from '../ReconLogsDrawer/nodeFilterLog'
 import styles from './LogLines.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 export type LogLineLevel = ReconLogEvent['level']
 
@@ -154,6 +155,7 @@ interface PagedLogLinesProps {
  * line re-render 20,000 rows.
  */
 export function PagedLogLines({ lines, earlier, pageSize = LOG_PAGE_SIZE, all = false }: PagedLogLinesProps) {
+  const { t } = useI18n()
   const [pages, setPages] = useState(1)
   // A cleared list starts again from one page.
   if (lines.length === 0 && pages !== 1) setPages(1)
@@ -179,11 +181,11 @@ export function PagedLogLines({ lines, earlier, pageSize = LOG_PAGE_SIZE, all = 
     <>
       {hidden > 0 ? (
         <button type="button" className={styles.earlier} onClick={() => setPages(p => p + 1)}>
-          Show {Math.min(pageSize, hidden).toLocaleString()} earlier lines ({hidden.toLocaleString()} not shown)
+          {t('graph.logLines.showEarlier').replace('{shown}', Math.min(pageSize, hidden).toLocaleString()).replace('{hidden}', hidden.toLocaleString())}
         </button>
       ) : dropped > 0 && (
         <div className={styles.dropped} role="status">
-          {dropped.toLocaleString()} earlier lines are no longer held here.
+          {t('graph.logLines.earlierDropped').replace('{count}', dropped.toLocaleString())}
         </div>
       )}
       {earlierLines && <LogLines lines={earlierLines} />}
