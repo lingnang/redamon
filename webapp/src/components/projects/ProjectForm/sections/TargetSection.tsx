@@ -393,7 +393,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Target size={16} />
-          Target Configuration
+          {tr('projects.targetConfiguration')}
           <WikiInfoButton target="Target" />
         </h2>
         <ChevronDown
@@ -405,8 +405,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Define the primary target for your security assessment. Choose between domain-based
-            or IP-based targeting mode.
+            {tr('projects.targetDescription')}
           </p>
 
           {/* Targeting mode: a full-width, two-card segmented selector. This is
@@ -466,7 +465,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
               <label className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>
-                Project Name
+                {tr('projects.projectName')}
               </label>
               <input
                 type="text"
@@ -497,8 +496,8 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   </span>
                 ) : singleGroup && (
                   <span className={styles.fieldHint}>
-                    {GRAPH_DOMAIN_IS_ORG ? 'Graph domain' : 'Registrable domain'}: {singleGroup.orgDomain}
-                    {' '}&middot; scan root: {singleGroup.scanRoot}
+                    {tr(GRAPH_DOMAIN_IS_ORG ? 'projects.graphDomain' : 'projects.registrableDomain')}: {singleGroup.orgDomain}
+                    {' '}&middot; {tr('projects.scanRoot')}: {singleGroup.scanRoot}
                   </span>
                 )}
               </div>
@@ -510,9 +509,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
             <div className={`${styles.callout} ${styles.calloutDanger}`}>
               <ShieldAlert size={16} />
               <span>
-                <strong>Target permanently blocked: {hardBlockResult.name}.</strong> Government, military, educational, and international
-                organization websites (.gov, .mil, .edu, .int, etc.) are always blocked and cannot be used as targets,
-                regardless of guardrail settings. This restriction cannot be disabled.
+                <strong>{tr('projects.target.hardBlocked').replace('{domain}', hardBlockResult.name)}</strong> {tr('projects.target.hardBlockedHint')}
               </span>
             </div>
           )}
@@ -524,7 +521,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           {batchMode && (
             <div className={styles.fieldGroup}>
               <label className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>
-                Hostnames
+                {tr('projects.hostnames')}
               </label>
               <div className={styles.fileImportWrap}>
                 <textarea
@@ -538,7 +535,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 <FileImportButton
                   onImport={(values) => { setBatchHostDraft(null); updateField('domainBatchHosts', values) }}
                   variant="textarea"
-                  fieldName="hostnames"
+                  fieldName={tr('projects.hostnames')}
                 />
               </div>
               <p className={styles.fieldHint}>
