@@ -147,7 +147,7 @@ export function RoeUploadButton({
           <span
             data-feature-model="roe_parse"
             style={{ fontSize: 11, color: 'var(--form-ink-muted)' }}
-            title="The document is read by the project owner's RoE parsing model, which only the owner changes, in their Global Settings"
+            title={t('roe.upload.ownerModelTitle')}
           >
             {t('roe.upload.modelOwner')}
           </span>
