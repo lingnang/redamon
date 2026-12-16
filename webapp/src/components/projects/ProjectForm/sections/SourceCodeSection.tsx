@@ -360,11 +360,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
       </div>
       {isOpen && (
         <div className={styles.sectionContent}>
-          <p className={styles.sectionDescription}>
-            Attach the target application&apos;s source code once for this project. In the agent chat, a conversation can then
-            be switched to <strong>White-box</strong>: the agent reads this code with its code tools while it tests the live
-            target. Black-box conversations never see it.
-          </p>
+          <p className={styles.sectionDescription}>{tr('projects.sourceCode.description')}</p>
           {!projectId && <p className={styles.sectionRequirement}>{tr('projects.sourceCode.saveFirst')}</p>}
           {status && !status.enabled && (
             <div className={`${styles.callout} ${styles.calloutWarning}`} role="alert">
