@@ -192,7 +192,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
       const warnings = saveWarningLines(body)
       if (warnings.length) toast.warning(warnings.join('\n'), t('traffic.savedNotApplied'))
     } catch (e) {
-      toast.error(`Not saved - ${toApiError(e, t('traffic.requestFailed')).message}`)
+      toast.error(`${t('traffic.notSavedPrefix')}：${toApiError(e, t('traffic.requestFailed')).message}`)
     } finally {
       setSaving(false)
     }
