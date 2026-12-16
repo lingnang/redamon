@@ -176,7 +176,7 @@ export function PluginDetailsDrawer({ pluginId, isOpen, onClose, onRollback, bus
           </section>
           <section>
             <button type="button" className="secondaryButton" onClick={() => void exportData()} disabled={exporting}>
-              Export data
+              {t('plugins.exportData')}
             </button>
             {exportError && (
               <p className={styles.error} role="alert">
