@@ -60,6 +60,7 @@ function AccountFeatureModels() {
   return (
     <>
       {ACCOUNT_MODEL_FEATURES.map(featureId => {
+        const label = t(featureId === 'triage' ? 'projects.cypherfix.triageModel' : 'projects.cypherfix.codefixModel')
         const value = saved?.[featureId] ?? ''
         return (
           <div key={featureId} className={styles.fieldGroup} data-feature-model-field={featureId}>
