@@ -10,6 +10,7 @@ import { useOpenApiSourceLabels } from '@/hooks/useOpenApiSourceLabels'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { numericDefault } from '../formDefaults'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -57,14 +58,17 @@ const BADGE_TONES: Record<string, string> = {
 }
 
 function StatusBadge({ label }: { label: string }) {
+  const { t } = useI18n()
+  const translated = label === 'Imported' ? t('projects.openapi.status.imported') : label === 'Not fetched yet' ? t('projects.openapi.status.notFetched') : label
   return (
     <span className={styles.statusBadge} data-tone={BADGE_TONES[label] ?? 'warning'}>
-      {label}
+      {translated}
     </span>
   )
 }
 
 export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const [statusEntries, setStatusEntries] = useState<unknown>(undefined)
   const enabled = data.openapiEnabled ?? true
@@ -94,15 +98,15 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
     <div className={`${styles.section} ${styles.formSkin}`}>
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
-          <Braces size={16} /> OpenAPI Import
+          <Braces size={16} /> {t('projects.openapi.title')}
           <NodeInfoTooltip section="OpenAPI" />
           <WikiInfoButton target="OpenAPI" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.openapi.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && enabled && (
-            <button type="button" onClick={(event) => { event.stopPropagation(); onRun() }} className={styles.runPartialButton} title="Run OpenAPI import">
-              <Play size={10} /> Run partial recon
+            <button type="button" onClick={(event) => { event.stopPropagation(); onRun() }} className={styles.runPartialButton} title={t('projects.openapi.run')}>
+              <Play size={10} /> {t('projects.openapi.runPartial')}
             </button>
           )}
           <div onClick={(event) => event.stopPropagation()}>
@@ -115,16 +119,12 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Imports the endpoints declared in Swagger 2.0 and OpenAPI 3.0/3.1 documents. OpenAPI never calls a
-            declared operation. Later scanners request an endpoint known only from a specification with GET or HEAD
-            only. Nuclei templates send their own requests to such an endpoint, as to any other target URL. It runs
-            inside Resource Enumeration and follows its toggle and its conditions: no import without live targets,
-            and none in stealth mode. A partial run imports a document without a full recon.
+            {t('projects.openapi.description')}
           </p>
 
           {enabled && idle && (
             <p className={styles.fieldHint} role="status">
-              {OPENAPI_IDLE_MESSAGE}: this step has nothing to import.
+              {t('projects.openapi.idleMessage')}: {t('projects.openapi.idleSuffix')}
             </p>
           )}
 
@@ -132,45 +132,45 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
             <>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Auto-discover</span>
-                  <p className={styles.toggleDescription}>Look for documents on live BaseURLs, crawled API documentation paths and the discovery paths below.</p>
+                  <span className={styles.toggleLabel}>{t('projects.openapi.autoDiscover')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.openapi.autoDiscoverHint')}</p>
                 </div>
                 <Toggle checked={autoDiscover} onChange={(checked) => updateField('openapiAutoDiscover', checked)} />
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Discovery paths</h3>
-                <p className={styles.fieldHint}>Paths to try on each discovered HTTP origin, at most 200. Start with /, no query or fragment. An empty list skips common-path probes; discovered links and configured documents still work.</p>
+                <h3 className={styles.subSectionTitle}>{t('projects.openapi.discoveryPaths')}</h3>
+                <p className={styles.fieldHint}>{t('projects.openapi.discoveryPathsHint')}</p>
                 {discoveryPaths.length > 0 && (
                   <div className={styles.itemList}>
                     {discoveryPaths.map((path, index) => (
                       <div className={styles.listInputRow} key={`openapi-path-${index}`}>
-                        <input className="textInput" aria-label={`Discovery path ${index + 1}`} value={path} placeholder="/api-docs/" onChange={(event) => updateField('openapiDiscoveryPaths', discoveryPaths.map((value, i) => i === index ? event.target.value : value))} />
-                        <button type="button" className={styles.removeButton} aria-label={`Remove discovery path ${index + 1}`} title="Remove" onClick={() => updateField('openapiDiscoveryPaths', discoveryPaths.filter((_, i) => i !== index))}><Trash2 size={14} /></button>
+                        <input className="textInput" aria-label={t('projects.openapi.discoveryPath').replace('{index}', String(index + 1))} value={path} placeholder={t('projects.openapi.documentUrlPlaceholder')} onChange={(event) => updateField('openapiDiscoveryPaths', discoveryPaths.map((value, i) => i === index ? event.target.value : value))} />
+                        <button type="button" className={styles.removeButton} aria-label={t('projects.openapi.removeDiscoveryPath').replace('{index}', String(index + 1))} title={t('projects.openapi.remove')} onClick={() => updateField('openapiDiscoveryPaths', discoveryPaths.filter((_, i) => i !== index))}><Trash2 size={14} /></button>
                       </div>
                     ))}
                   </div>
                 )}
                 <div className={styles.controlRow}>
                   <button type="button" className={styles.actionButton} disabled={discoveryPaths.length >= 200} onClick={() => updateField('openapiDiscoveryPaths', [...discoveryPaths, ''])}><Plus size={14} /> Add path</button>
-                  <button type="button" className="secondaryButton" onClick={() => updateField('openapiDiscoveryPaths', [...DEFAULT_DISCOVERY_PATHS])}>Restore defaults</button>
+                  <button type="button" className="secondaryButton" onClick={() => updateField('openapiDiscoveryPaths', [...DEFAULT_DISCOVERY_PATHS])}>{t('projects.openapi.restoreDefaults')}</button>
                 </div>
               </div>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Fetch timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.openapi.fetchTimeout')}</label>
                   <input type="number" className="textInput" min={1} max={60} value={data.openapiTimeout ?? 10} onChange={(event) => updateField('openapiTimeout', clamp(event.target.value, 1, 60, numericDefault('openapiTimeout')))} />
-                  <span className={styles.fieldHint}>Per-document HTTP timeout, from 1 to 60 seconds.</span>
+                  <span className={styles.fieldHint}>{t('projects.openapi.fetchTimeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Maximum documents</label>
+                  <label className={styles.fieldLabel}>{t('projects.openapi.maximumDocuments')}</label>
                   <input type="number" className="textInput" min={1} max={200} value={data.openapiMaxDocuments ?? 50} onChange={(event) => updateField('openapiMaxDocuments', clamp(event.target.value, 1, 200, numericDefault('openapiMaxDocuments')))} />
-                  <span className={styles.fieldHint}>Specification documents imported per run, from 1 to 200.</span>
+                  <span className={styles.fieldHint}>{t('projects.openapi.maximumDocumentsHint')}</span>
                 </div>
               </div>
 
               <div className={styles.groupHeader}>
-                <h3 className={styles.subSectionTitle}>Configured documents</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.openapi.configuredDocuments')}</h3>
                 <p className={styles.fieldHint}>
                   Protected specifications use the project&apos;s Authenticated Session; its headers and cookies are
                   sent only to the exact document origin. A token in a document URL is stored and exported with the
@@ -184,27 +184,27 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
                   <div className={styles.subSection} key={source.id ?? `openapi-source-${index}`}>
                     <div className={styles.docCardHead}>
                       <div className={styles.sourceCardHeading}>
-                        <strong className={styles.sourceCardTitle}>Source {index + 1}</strong>
+                        <strong className={styles.sourceCardTitle}>{t('projects.openapi.source').replace('{index}', String(index + 1))}</strong>
                         {projectId && labels[index] && <StatusBadge label={labels[index]!} />}
                       </div>
                       <div className={styles.controlRow}>
                         <Toggle checked={source.enabled ?? true} onChange={(checked) => updateSource(index, { enabled: checked })} />
-                        <button type="button" className={styles.removeButton} onClick={() => setSources(sources.filter((_, i) => i !== index))} aria-label={`Remove source ${index + 1}`} title="Remove"><Trash2 size={14} /></button>
+                        <button type="button" className={styles.removeButton} onClick={() => setSources(sources.filter((_, i) => i !== index))} aria-label={t('projects.openapi.removeSource').replace('{index}', String(index + 1))} title="Remove"><Trash2 size={14} /></button>
                       </div>
                     </div>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Document URL</label>
-                        <input type="url" className="textInput" value={source.url} placeholder="https://docs.example.test/openapi.json" onChange={(event) => updateSource(index, { url: event.target.value })} />
+                        <label className={styles.fieldLabel}>{t('projects.openapi.documentUrl')}</label>
+                        <input type="url" className="textInput" value={source.url} placeholder={t('projects.openapi.documentUrlPlaceholder')} onChange={(event) => updateSource(index, { url: event.target.value })} />
                         {inScope === false && (
                           <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                            Outside the project scope: this document will be skipped.
+                            {t('projects.openapi.outsideScope')}
                           </span>
                         )}
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Server override (optional)</label>
-                        <input type="url" className="textInput" value={source.serverOverride ?? ''} placeholder="https://api.example.test/v2" onChange={(event) => updateSource(index, { serverOverride: event.target.value || undefined })} />
+                        <label className={styles.fieldLabel}>{t('projects.openapi.serverOverride')}</label>
+                        <input type="url" className="textInput" value={source.serverOverride ?? ''} placeholder={t('projects.openapi.serverOverridePlaceholder')} onChange={(event) => updateSource(index, { serverOverride: event.target.value || undefined })} />
                       </div>
                     </div>
                   </div>
