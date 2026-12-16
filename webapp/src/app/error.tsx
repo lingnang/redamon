@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const isChunkLoadError = (error: Error) =>
   error.name === 'ChunkLoadError' ||
@@ -14,6 +15,8 @@ export default function Error({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const { t } = useI18n()
+
   useEffect(() => {
     if (isChunkLoadError(error)) {
       window.location.reload()
@@ -46,7 +49,7 @@ export default function Error({
           marginBottom: 'var(--space-3)',
         }}
       >
-        出现错误
+        {t('appError.title')}
       </h2>
       <p
         style={{
@@ -55,7 +58,7 @@ export default function Error({
           maxWidth: '480px',
         }}
       >
-        {error.message || '发生了意外错误，请重试。'}
+        {error.message || t('appError.unexpected')}
       </p>
       <button
         type="button"
@@ -72,7 +75,7 @@ export default function Error({
           transition: 'var(--transition-all)',
         }}
       >
-        重试
+        {t('appError.retry')}
       </button>
     </div>
   )
