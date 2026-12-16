@@ -132,23 +132,23 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
               ))}
             </fieldset>
           </div>
-          <p className={styles.notice}>{FINDING_IDS_NOTE}</p>
+          <p className={styles.notice}>{findingIdsNote(t)}</p>
           <div className={styles.actions}>
             <button type="button" className="primaryButton" disabled={readOnly || busy || !chosen} onClick={() => setConfirming(true)}>
-              Offer ownership...
+              {t('projectTransfer.offerOwnership')}
             </button>
           </div>
         </div>
       )}
       <StepUpModal
         isOpen={confirming}
-        title="Offer ownership"
-        message={`Offer "${project.name}" to ${chosenName}? When they accept they become its owner, and you ${OWN_ROLE_TEXT[role]}. Confirm with your password.`}
-        confirmLabel="Offer"
+        title={t('projectTransfer.offerTitle')}
+        message={t('projectTransfer.offerMessage').replace('{project}', project.name).replace('{to}', chosenName).replace('{role}', ownRoleText(role, t))}
+        confirmLabel={t('projectTransfer.offerLabel')}
         onConfirm={async (pw) => {
           await fetchJson(base, {
             method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ toUserId, oldOwnerRole: role, stepUpPassword: pw }),
-          }, 'Could not offer the project')
+          }, t('projectTransfer.offerError'))
           setToUserId('')
           window.dispatchEvent(new Event(PROJECT_TRANSFER_CHANGED_EVENT))
         }}
