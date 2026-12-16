@@ -382,7 +382,7 @@ export default function ProjectsPage() {
               onClick={() => setShowUserModal(true)}
             >
               <Plus size={12} />
-              New User
+              {t('projects.newUser')}
             </button>
           ))}
           {canDeleteUsers && userId && (
@@ -439,7 +439,7 @@ export default function ProjectsPage() {
                   <p>{errorMessage(oversight.error, t('projects.listEveryFailed'))}</p>
                   <button className="secondaryButton" onClick={() => oversight.refetch()}>
                     <RefreshCw size={14} />
-                    Retry
+                    {t('projects.retry')}
                   </button>
                 </div>
               ) : oversight.data && oversight.data.length > 0 ? (
@@ -489,7 +489,7 @@ export default function ProjectsPage() {
           ) : (
             <button className="primaryButton" disabled>
               <Plus size={14} />
-              Create Project
+              {t('projects.createProject')}
             </button>
           )}
         </div>
