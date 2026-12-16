@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { List, Loader2, Pencil, RotateCw, Square, Trash2 } from 'lucide-react'
 import { Toggle } from '@/components/ui'
 import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
@@ -52,6 +52,11 @@ export interface ResourceCardProps {
 export function ResourceCard({ userId, resource: r, busy = false, onRefresh, onCancel, onEdit, onDelete, onToggleEnabled }: ResourceCardProps) {
   const { t, locale } = useI18n()
   const [mapOpen, setMapOpen] = useState(false)
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount, never during render.
+    setNow(Date.now())
+  }, [])
   const running = isRunning(r.job)
   const confirmEnabled = useEnabledImpactConfirm(userId)
   const refreshedAt = lastRefreshedOf(r)
@@ -113,7 +118,7 @@ export function ResourceCard({ userId, resource: r, busy = false, onRefresh, onC
         <div className={css.failure} role="status">{jobLabel(r.job)}</div>
       )}
       <div className={css.meta}>
-        <span>{t('settings.lastRefreshed').replace('{time}', relTime(refreshedAt, Date.now(), locale))}</span>
+        <span>{now === null ? t('settings.lastRefreshed').replace('{time}', '—') : t('settings.lastRefreshed').replace('{time}', relTime(refreshedAt, now, locale))}</span>
         <span>{r.entryCount} {t(r.entryCount === 1 ? 'settings.entry' : 'settings.entries')}</span>
       </div>
       {report && <IngestionReport report={report} testId="tc-report" short />}
