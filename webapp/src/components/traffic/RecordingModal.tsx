@@ -64,7 +64,7 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
         `/api/projects/${projectId}/recording/start`, { method: 'POST' }, t('traffic.recording.startFailed'))
       setSession(json.session)
       setPhase('recording')
-    } catch (err) { setBlocked(errorMessage(err, 'Could not start recording')); setPhase('idle') }
+    } catch (err) { setBlocked(errorMessage(err, t('traffic.recording.startFallback'))); setPhase('idle') }
   }, [projectId, t])
 
   // Polling stops only once the stop succeeded: a refused stop leaves the
@@ -77,7 +77,7 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
       setSession(json.session)
       setSummary(json.summary)
       setPhase('stopped')
-    } catch (err) { alertError(errorMessage(err, 'Could not stop the recording')) }
+    } catch (err) { alertError(errorMessage(err, t('traffic.recording.stopFallback'))) }
   }, [projectId, alertError, t])
 
   const commit = useCallback(async (save: boolean) => {
@@ -88,7 +88,7 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
       }, t('traffic.recording.saveFailed'))
       onSaved?.()
       onClose()
-    } catch (err) { alertError(errorMessage(err, 'Could not save the recorded session')); setPhase('stopped') }
+    } catch (err) { alertError(errorMessage(err, t('traffic.recording.saveFallback'))); setPhase('stopped') }
   }, [projectId, onClose, onSaved, alertError, t])
 
   // Poll the live counter while recording so "nothing captured yet" is visible (G4).
@@ -100,7 +100,7 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
           `/api/projects/${projectId}/recording/status`, undefined, t('traffic.recording.counterFailed'))
         setStale(null)
         if (json.session) { setSession(json.session); setSummary(json.summary) }
-      } catch (err) { setStale(errorMessage(err, 'Live counter not updating')) }
+      } catch (err) { setStale(errorMessage(err, t('traffic.recording.counterFallback'))) }
     }, 3000)
     return stopPolling
   }, [phase, projectId, t])
