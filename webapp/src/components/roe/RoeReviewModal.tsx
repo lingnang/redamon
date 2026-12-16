@@ -308,7 +308,7 @@ export function RoeReviewModal({
           <div className={styles.noticeDanger} role="status">
             <div className={styles.noticeTitle} ><Clock size={16} />{t('roe.review.runningKeepsRoe')}</div>
             {busy.verified === false
-              ? t('roe.review.busyUnverified').replace('{what}', busy.what)
+              ? t('roe.review.busyUnverified').replace('{what}', busy.what ?? '')
               : t('roe.review.busyVerified').replace('{what}', busy.what)}
           </div>
         )}
