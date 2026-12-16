@@ -8,6 +8,7 @@ import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -45,6 +46,7 @@ const SCANNER_KEYS: Record<keyof KeyStatus, string[]> = {
 }
 
 export function OriginDiscoverySection({ data, updateField, onRun }: OriginDiscoverySectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   // In a collaborator's form these are the project owner's keys, whose scans these are (step 5.7).
   const keys = useCredentialKeys()
@@ -77,11 +79,11 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Globe size={16} />
-          Origin Discovery
+          {t('projects.originDiscovery.title')}
           <NodeInfoTooltip section="OriginDiscovery" />
           <WikiInfoButton target="OriginDiscovery" />
-          <span className={styles.badgePassive}>Passive</span>
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgePassive}>{t('projects.originDiscovery.passive')}</span>
+          <span className={styles.badgeActive}>{t('projects.originDiscovery.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.originDiscoveryEnabled && (
@@ -89,9 +91,9 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Origin Discovery"
+              title={t('projects.originDiscovery.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.originDiscovery.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -110,20 +112,13 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Finds the real origin server hiding behind a CDN/WAF (Cloudflare, Akamai, Fastly, ...).
-            It gathers candidate origin IPs from many fingerprint sources - non-CDN subdomains,
-            SPF/MX email records, certificate transparency, the favicon hash, internet-wide scanners,
-            and DNS history - then confirms each by fetching it directly and comparing the page, TLS
-            certificate and headers against the fronted site. A confirmed origin is added to the graph
-            with a HAS_ORIGIN link and reported as a WAF-bypass exposure. Every candidate is dropped if
-            it points anywhere private/internal before it is ever probed.
+            {t('projects.originDiscovery.description')}
           </p>
           {data.httpxEnabled === false && (
             <p className={`${styles.fieldHint} ${styles.iconNote}`}>
               <Info size={12} />
               <span>
-                httpx is off: in a full scan no host is known to be behind a CDN, so Origin
-                Discovery finds nothing. Partial recon still works on hosts you enter by hand.
+                {t('projects.originDiscovery.httpxOff')}
               </span>
             </p>
           )}
@@ -131,13 +126,13 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
           {data.originDiscoveryEnabled && (
           <>
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Source Groups</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.originDiscovery.sourceGroups')}</h3>
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Keyless sources</span>
+                <span className={styles.toggleLabel}>{t('projects.originDiscovery.keylessSources')}</span>
                 <p className={styles.toggleDescription}>
-                  Non-CDN subdomain probing, SPF/MX email-record IPs, and crt.sh certificate search. No API key required - this group always runs.
+                  {t('projects.originDiscovery.keylessDescription')}
                 </p>
               </div>
               <Toggle
@@ -148,15 +143,15 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Internet-wide scanners</span>
+                <span className={styles.toggleLabel}>{t('projects.originDiscovery.internetScanners')}</span>
                 <p className={styles.toggleDescription}>
-                  Favicon-hash and certificate pivots via Shodan, Censys, FOFA, ZoomEye and VirusTotal (each uses the key you store; a source with no key is skipped), plus OTX (works without a key).
+                  {t('projects.originDiscovery.internetScannersDescription')}
                 </p>
                 {data.originDiscoveryScanners && (
                   <p className={styles.fieldHint} style={{ marginTop: '4px' }}>
-                    {keyStatus === null ? 'Checking configured keys...' : (
-                      <>Live now (key set): {liveScanners.length ? liveScanners.join(', ') : 'none'}; OTX runs without a key.
-                      {missingScanners.length ? ` No key, skipped: ${missingScanners.join(', ')}. Add keys below to widen coverage.` : ''}</>
+                    {keyStatus === null ? t('projects.originDiscovery.checkingKeys') : (
+                      <>{t('projects.originDiscovery.liveNow')} {liveScanners.length ? liveScanners.join(', ') : t('projects.originDiscovery.none')}; {t('projects.originDiscovery.otxNoKey')}
+                      {missingScanners.length ? ` ${t('projects.originDiscovery.noKeySkipped')}: ${missingScanners.join(', ')}. ${t('projects.originDiscovery.addKeysBelow')}` : ''}</>
                     )}
                   </p>
                 )}
@@ -170,15 +165,15 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Passive DNS history</span>
+                <span className={styles.toggleLabel}>{t('projects.originDiscovery.passiveDns')}</span>
                 <p className={styles.toggleDescription}>
-                  Historical A records from SecurityTrails and ViewDNS that often reveal the pre-CDN origin.
+                  {t('projects.originDiscovery.passiveDnsDescription')}
                 </p>
                 {data.originDiscoveryPassiveDns && (
                   <p className={styles.fieldHint} style={{ marginTop: '4px' }}>
                     {keyStatus === null ? 'Checking configured keys...' : (
-                      <>SecurityTrails {keyStatus.securitytrails ? 'live (key set)' : 'no key, skipped'}, ViewDNS {keyStatus.viewdns ? 'live (key set)' : 'no key, skipped'}.
-                      {(!keyStatus.securitytrails || !keyStatus.viewdns) ? ' Add keys below.' : ''}</>
+                      <>{t('projects.originDiscovery.securityTrails')} {keyStatus.securitytrails ? t('projects.originDiscovery.liveKeySet') : t('projects.originDiscovery.noKeySkipped')}, ViewDNS {keyStatus.viewdns ? t('projects.originDiscovery.liveKeySet') : t('projects.originDiscovery.noKeySkipped')}. 
+                      {(!keyStatus.securitytrails || !keyStatus.viewdns) ? ` ${t('projects.originDiscovery.addKeysBelow')}.` : ''}</>
                     )}
                   </p>
                 )}
@@ -192,21 +187,15 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
 
             <div className={styles.toggleRow} style={data.urlscanEnabled ? undefined : { opacity: 0.5 }}>
               <div>
-                <span className={styles.toggleLabel}>urlscan history and file fingerprint</span>
+                <span className={styles.toggleLabel}>{t('projects.originDiscovery.urlscanHistory')}</span>
                 <p className={styles.toggleDescription}>
-                  Two clues from urlscan.io. Old addresses: the IPs urlscan saw for your hosts before they
-                  moved behind the CDN, taken from the visits the URLScan module already downloaded (no extra
-                  search). Same file: RedAmon downloads your site&apos;s own JavaScript file, takes its
-                  fingerprint and asks urlscan where else that exact file was seen (1 search per file, at most
-                  3 per scan). Only bare IPs and your own hosts are kept, and each one is checked live like
-                  every other source. RedAmon only searches urlscan; it never submits a new scan.
-                  {!data.urlscanEnabled && ' Disabled while URLScan is off.'}
+                  {t('projects.originDiscovery.urlscanDescription')}{!data.urlscanEnabled && ` ${t('projects.originDiscovery.urlscanDisabled')}`}
                 </p>
                 {data.urlscanEnabled && (data.originDiscoveryUrlscan ?? true) && (
                   <p className={styles.fieldHint} style={{ marginTop: '4px' }}>
-                    {keyStatus === null ? 'Checking configured keys...' : keyStatus.urlscan
-                      ? 'urlscan key set.'
-                      : 'No urlscan key: only the last 30 days. Add a key below to reach older addresses.'}
+                    {keyStatus === null ? t('projects.originDiscovery.checkingKeys') : keyStatus.urlscan
+                      ? t('projects.originDiscovery.urlscanKeySet')
+                      : t('projects.originDiscovery.urlscanNoKey')}
                   </p>
                 )}
                 {data.urlscanEnabled && (data.originDiscoveryUrlscan ?? true) && missingKeyFields(['urlscan'])}
@@ -220,10 +209,10 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Tuning</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.originDiscovery.tuning')}</h3>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Confidence threshold (%)</label>
+                <label className={styles.fieldLabel}>{t('projects.originDiscovery.confidenceThreshold')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -232,10 +221,10 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
                   min={0}
                   max={100}
                 />
-                <span className={styles.fieldHint}>Weighted HTML+cert+header score needed to confirm an origin</span>
+                <span className={styles.fieldHint}>{t('projects.originDiscovery.confidenceHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Max candidates</label>
+                <label className={styles.fieldLabel}>{t('projects.originDiscovery.maxCandidates')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -244,12 +233,12 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
                   min={1}
                   max={200}
                 />
-                <span className={styles.fieldHint}>Cap on candidate IPs probed per fronted host</span>
+                <span className={styles.fieldHint}>{t('projects.originDiscovery.maxCandidatesHint')}</span>
               </div>
             </div>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Max search calls</label>
+                <label className={styles.fieldLabel}>{t('projects.originDiscovery.maxSearchCalls')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -258,10 +247,10 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
                   min={0}
                   max={500}
                 />
-                <span className={styles.fieldHint}>Per-scan budget of keyed scanner-search calls (protects query credits)</span>
+                <span className={styles.fieldHint}>{t('projects.originDiscovery.searchBudgetHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Workers</label>
+                <label className={styles.fieldLabel}>{t('projects.originDiscovery.workers')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -270,10 +259,10 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
                   min={1}
                   max={30}
                 />
-                <span className={styles.fieldHint}>Parallel source + validation workers</span>
+                <span className={styles.fieldHint}>{t('projects.originDiscovery.workersHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Timeout (s)</label>
+                <label className={styles.fieldLabel}>{t('projects.originDiscovery.timeout')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -282,7 +271,7 @@ export function OriginDiscoverySection({ data, updateField, onRun }: OriginDisco
                   min={1}
                   max={60}
                 />
-                <span className={styles.fieldHint}>Per-probe HTTP timeout</span>
+                <span className={styles.fieldHint}>{t('projects.originDiscovery.timeoutHint')}</span>
               </div>
             </div>
           </div>
