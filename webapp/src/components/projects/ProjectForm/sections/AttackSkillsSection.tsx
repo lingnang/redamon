@@ -26,7 +26,7 @@ import { OverrideReviewModal } from '@/components/plugins/review/OverrideReviewM
 import { importSummary, updatedSummary } from '@/components/settings/AgentSkillsTab'
 import { offerCommunityUpdates } from '@/components/settings/communitySkillUpdates'
 import { useSkillUpload } from '@/components/userSkills/useSkillUpload'
-import { MAX_ENABLED_USER_SKILLS_PER_PROJECT, MAX_SKILLS_PER_USER, USER_SKILL_LIMIT_TEXT } from '@/lib/userSkills'
+import { MAX_ENABLED_USER_SKILLS_PER_PROJECT, MAX_SKILLS_PER_USER } from '@/lib/userSkills'
 import { postUserSkillsChanged, useUserSkillsChanged } from '@/lib/userSkillsChannel'
 import { formatApiError, readApiError, toApiError } from '@/lib/apiError'
 import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
@@ -310,10 +310,10 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
     onUploaded: () => { fetchUserSkills() },
   })
   const uploadTitle = loading
-    ? 'Loading your skills…'
-    : loadError !== null ? `${LOAD_FAILED}${loadError}. Reload the page to upload.`
-      : loadedFor.current !== userId ? 'Loading your skills…'
-        : userSkills.length >= MAX_SKILLS_PER_USER ? USER_SKILL_LIMIT_TEXT : undefined
+    ? t('projects.attackSkills.loading')
+    : loadError !== null ? `${t('projects.attackSkills.loadFailed')}: ${loadError}. ${t('projects.attackSkills.loadErrorSuffix')}`
+      : loadedFor.current !== userId ? t('projects.attackSkills.loading')
+        : userSkills.length >= MAX_SKILLS_PER_USER ? t('projects.attackSkills.limitTooltip').replace('{max}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)) : undefined
   const uploadDisabled = !userId || !!uploadTitle
   // Two members of one family on at once: the agent sees two versions of the same skill.
   const familyOn = new Map<string, UserSkillDef[]>()
@@ -464,15 +464,15 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                         checked={enabled}
                         onChange={(v) => toggleBuiltIn(skill.id, v)}
                         size="large"
-                        aria-label={skill.name}
+                        aria-label={t((`projects.attackSkills.skill.${skill.id}.name`) as MessageKey)}
                       />
                       <div className={styles.skillInfo}>
                         <div className={styles.skillName}>
                           <span className={styles.skillIcon}>{skill.icon}</span>
-                          {skill.name}
-                          <span className={styles.badgeActive}>Active</span>
+                          {t((`projects.attackSkills.skill.${skill.id}.name`) as MessageKey)}
+                          <span className={styles.badgeActive}>{t('projects.attackSkills.active')}</span>
                         </div>
-                        <div className={styles.skillDetail}>{skill.description}</div>
+                        <div className={styles.skillDetail}>{t((`projects.attackSkills.skill.${skill.id}.description`) as MessageKey)}</div>
                       </div>
                     </div>
 
@@ -528,8 +528,8 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
           <div className={styles.userSkillsHeaderTitle}>
             <h2 className={styles.sectionTitle}>
               <Swords size={16} />
-              User Agent Skills
-              <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills#community-skills" title="Open Community Agent Skills wiki section" />
+              {t('projects.attackSkills.userSkillsTitle')}
+              <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills#community-skills" title={t('projects.attackSkills.communityWiki')} />
             </h2>
           </div>
           <div className={styles.userSkillsHeaderEnd}>
@@ -539,30 +539,30 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                 className={`${styles.sectionHeaderButton} ${styles.sectionHeaderButtonPrimary}`}
                 onClick={(e) => { e.stopPropagation(); upload.openSingle() }}
                 disabled={uploadDisabled}
-                title={uploadTitle ?? 'Upload one .md skill file'}
+                title={uploadTitle ?? t('projects.attackSkills.uploadOneTitle')}
               >
-                <Upload size={12} /> Upload Skill
+                <Upload size={12} /> {t('projects.attackSkills.uploadSkill')}
               </button>
               <button
                 type="button"
                 className={styles.sectionHeaderButton}
                 onClick={(e) => { e.stopPropagation(); upload.openBatch() }}
                 disabled={uploadDisabled}
-                title={uploadTitle ?? 'Upload several .md skill files at once'}
+                title={uploadTitle ?? t('projects.attackSkills.uploadManyTitle')}
               >
-                <Files size={12} /> Upload Batch
+                <Files size={12} /> {t('projects.attackSkills.uploadBatch')}
               </button>
               <button
                 type="button"
                 className={styles.sectionHeaderButton}
                 onClick={(e) => { e.stopPropagation(); importCommunityAgentSkills() }}
                 disabled={importing || !userId}
-                title="Import all community attack skills into your library and enable them for this project"
+                title={t('projects.attackSkills.importCommunityTitle')}
               >
                 {importing
                   ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} />
                   : <Download size={12} />}
-                Import from Community
+                {t('projects.attackSkills.importCommunity')}
               </button>
             </div>}
             <ChevronDown
@@ -576,14 +576,11 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
           <div className={styles.sectionContent}>
             {ownerForm ? (
               <p className={styles.sectionDescription}>
-                The project owner&apos;s agent skills, by name. A skill is off until it is turned on here;
-                {skillRefusal ? ' turning one on or off needs Manage.' : ' only the owner uploads or edits them.'}
+                {t('projects.attackSkills.ownerSkillsDescription')}
               </p>
             ) : (
               <p className={styles.sectionDescription}>
-                Your own agent skills. Upload .md files here, one at a time or in a batch, or manage them
-                in Global Settings. A skill is off until you turn it on here; uploads and community imports
-                from this section can turn the new skills on for this project.
+                {t('projects.attackSkills.yourSkillsDescription')}
               </p>
             )}
 
@@ -594,8 +591,8 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                   <input
                     className="textInput"
                     type="search"
-                    placeholder={ownerForm ? "Search the owner's skills" : 'Search your skills'}
-                    aria-label={ownerForm ? "Search the owner's skills" : 'Search your skills'}
+                    placeholder={ownerForm ? t('projects.attackSkills.searchOwner') : t('projects.attackSkills.searchMine')}
+                    aria-label={ownerForm ? t('projects.attackSkills.searchOwner') : t('projects.attackSkills.searchMine')}
                     value={skillQuery}
                     onChange={e => setSkillQuery(e.target.value)}
                     style={{ flex: 1, minWidth: 0 }}
@@ -609,7 +606,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                   data-testid="user-skill-enabled-count"
                   className={`${styles.fieldHint} ${atEnabledLimit ? styles.fieldHintCaution : ''}`}
                 >
-                  {enabledCount} of {MAX_ENABLED_USER_SKILLS_PER_PROJECT} enabled
+                  {t('projects.attackSkills.enabledCount').replace('{count}', String(enabledCount)).replace('{max}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT))}
                 </span>
               </div>
             )}
@@ -617,13 +614,13 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
             {pluginOverridesError && (
               <div className={styles.skillListNote} role="alert">
                 {pluginOverridesError}{' '}
-                <button type="button" className="secondaryButton" onClick={reloadOverrides}>Retry</button>
+                <button type="button" className="secondaryButton" onClick={reloadOverrides}>{t('projects.attackSkills.retry')}</button>
               </div>
             )}
 
             {loading ? (
               <div className={styles.skillListNote}>
-                <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> Loading...
+                <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> {t('projects.attackSkills.loading')}
               </div>
             ) : ownerForm && owner.status === 'error' ? (
               <div className={styles.skillListNote} role="alert">
@@ -631,24 +628,24 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                 <button type="button" className="secondaryButton" onClick={owner.retry}>Retry</button>
               </div>
             ) : ownerForm && userSkills.length === 0 ? (
-              <div className={styles.skillListNote}>The project owner has no agent skills.</div>
+              <div className={styles.skillListNote}>{t('projects.attackSkills.ownerHasNoSkills')}</div>
             ) : userSkills.length === 0 && loadError !== null ? (
               <div className={styles.skillListNote} role="alert">
-                {LOAD_FAILED}{loadError}. Reload the page.
+                {t('projects.attackSkills.loadFailed')}: {loadError}. {t('projects.attackSkills.loadErrorSuffix')}
               </div>
             ) : userSkills.length === 0 ? (
               <div className={styles.skillEmptyState}>
                 <p>
-                  No user skills uploaded yet. Upload <code>.md</code> skill files above, or manage them in Global Settings.
+                  {t('projects.attackSkills.noSkillsUploaded')}
                 </p>
                 <Link href={SETTINGS_SKILLS_HREF} className={styles.skillEmptyLink}>
                   <Settings size={13} />
-                  Go to Global Settings
+                  {t('projects.attackSkills.goGlobalSettings')}
                 </Link>
               </div>
             ) : shownUserSkills.length === 0 ? (
               <div className={styles.skillListNote}>
-                No skill matches.
+                {t('projects.attackSkills.noSkillMatches')}
               </div>
             ) : (
               <div className={styles.skillList}>
@@ -663,7 +660,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                     <div key={skill.id} className={`${styles.skillPanel} ${enabled ? '' : styles.skillPanelOff}`}>
                       <div className={styles.skillHead}>
                         <span
-                          title={skillRefusal ?? (quarantined ? 'Quarantined: release it in Global Settings to turn it on' : blockedByLimit ? LIMIT_TOOLTIP : undefined)}
+                          title={skillRefusal ?? (quarantined ? t('projects.attackSkills.quarantinedTooltip') : blockedByLimit ? t('projects.attackSkills.limitTooltip').replace('{max}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)) : undefined)}
                           data-testid={`user-skill-toggle-${skill.id}`}
                         >
                           <Toggle
@@ -691,14 +688,14 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                           </div>
                           {sibling && (
                             <div className={`${styles.fieldHint} ${styles.fieldHintCaution} ${styles.skillDetail} ${styles.skillWarning}`}>
-                              <AlertTriangle size={11} aria-hidden /> {sibling.name} is also on: the agent sees two versions of the same skill.
+                              <AlertTriangle size={11} aria-hidden /> {t('projects.attackSkills.skillDuplicate').replace('{name}', sibling.name)}
                             </div>
                           )}
                           {!ownerForm && (
                             <>
                               <div className={styles.skillDetail}>
                                 {skill.description || (
-                                  <span className={styles.skillDetailEmpty}>No description</span>
+                                  <span className={styles.skillDetailEmpty}>{t('projects.attackSkills.noDescription')}</span>
                                 )}
                               </div>
                               <div className={styles.skillDetail}>
@@ -711,7 +708,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                           <button
                             type="button"
                             className={`iconButton ${styles.skillIconButton}`}
-                            title="Download .md"
+                            title={t('projects.attackSkills.downloadMarkdown')}
                             onClick={() => downloadSkill(skill.id, skill.name)}
                           >
                             <Download size={14} />
