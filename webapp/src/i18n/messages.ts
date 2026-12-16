@@ -2782,6 +2782,7 @@ export const messages = {
     'settings.mcpTokens.savedDismiss': 'I have saved it - dismiss',
     'settings.mcpTokens.onboardingOutOfDate': "You changed what {name} can do, so any onboarding pack you already gave that agent is out of date.",
     'settings.mcpTokens.reExportOnboarding': "Re-export onboarding",
+    'settings.mcpTokens.serverTitle': 'MCP Server',
     'settings.mcpTokens.teachAgent': "Now teach your agent how to use RedAmon. This is a second, separate install from the config above.",
     'settings.mcpTokens.exportOnboarding': "Export onboarding",
     'settings.mcpTokens.nameHint': "Name it after the agent that will use it, so a revoke later is an obvious choice.",
@@ -10551,6 +10552,7 @@ export const messages = {
 
     'settings.mcpTokens.onboardingOutOfDate': "你更改了 {name} 的权限，因此之前提供给该 Agent 的接入指南已过时。",
     'settings.mcpTokens.reExportOnboarding': "重新导出接入指南",
+    'settings.mcpTokens.serverTitle': 'MCP 服务器',
     'settings.mcpTokens.teachAgent': "接下来需要教会 Agent 如何使用 RedAmon。这与上面的客户端配置是两个独立的安装步骤。",
     'settings.mcpTokens.exportOnboarding': "导出接入指南",
     'settings.mcpTokens.nameHint': "建议使用 Agent 名称命名，以便日后撤销时能明确识别。",
