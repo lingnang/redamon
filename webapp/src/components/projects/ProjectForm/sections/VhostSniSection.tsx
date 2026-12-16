@@ -5,6 +5,7 @@ import { ChevronDown, Network, Play } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
 import { ipHostnameOverrides } from '@/lib/ipHostnameOverrides'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { IP_HOSTNAME_SECTION_LABEL, ipHostnameModeLabel } from '../ipHostnameModes'
@@ -18,6 +19,7 @@ interface VhostSniSectionProps {
 }
 
 export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   // "IP only" sends no discovered name anywhere, so recon turns graph candidates
   // off whatever is stored (D-09: the custom wordlist is the only source then).
@@ -33,10 +35,10 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Network size={16} />
-          VHost & SNI Enumeration
+          {t('projects.vhostSni.title')}
           <NodeInfoTooltip section="VhostSni" />
           <WikiInfoButton target="VhostSni" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.vhostSni.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.vhostSniEnabled && (
@@ -44,9 +46,9 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run VHost & SNI Enumeration"
+              title={t('projects.vhostSni.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.vhostSni.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -64,26 +66,19 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
 
       {isOpen && (
         <div className={styles.sectionContent}>
-          <p className={styles.sectionDescription}>
-            Discovers <strong>hidden virtual hosts</strong> on every target IP by probing each candidate
-            hostname with two crafted curl requests: an <strong>L7 test</strong> (overrides the HTTP <code>Host:</code> header)
-            and an <strong>L4 test</strong> (forces the TLS SNI via <code>--resolve</code>).
-            Anomalies versus the bare-IP baseline are emitted as <code>Vulnerability</code> nodes
-            with <code>source=&quot;vhost_sni_enum&quot;</code>. L7 catches classic Apache/Nginx vhosts.
-            L4 catches modern reverse proxies (k8s ingress, Traefik, Cloudflare) that route at the TLS layer.
-          </p>
+          <p className={styles.sectionDescription}>{t('projects.vhostSni.description')}</p>
 
           {data.vhostSniEnabled && (
             <>
               {/* Layer toggles */}
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Test layers</label>
+                <label className={styles.fieldLabel}>{t('projects.vhostSni.testLayers')}</label>
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>L7 test (HTTP Host header)</div>
+                    <div className={styles.toggleLabel}>{t('projects.vhostSni.l7Test')}</div>
                     <div className={styles.toggleDescription}>
-                      Sends <code>curl -H &quot;Host: candidate&quot; https://IP</code>. Catches classic vhost routing.
+                      {t('projects.vhostSni.l7Hint')}
                     </div>
                   </div>
                   <Toggle
@@ -94,9 +89,9 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>L4 test (TLS SNI)</div>
+                    <div className={styles.toggleLabel}>{t('projects.vhostSni.l4Test')}</div>
                     <div className={styles.toggleDescription}>
-                      Sends <code>curl --resolve candidate:port:IP https://candidate</code>. Catches ingress/CDN routing.
+                      {t('projects.vhostSni.l4Hint')}
                     </div>
                   </div>
                   <Toggle
@@ -108,13 +103,13 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
 
               {/* Candidate sources */}
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Candidate sources</label>
+                <label className={styles.fieldLabel}>{t('projects.vhostSni.candidateSources')}</label>
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>Use graph candidates (recommended)</div>
+                    <div className={styles.toggleLabel}>{t('projects.vhostSni.useGraphCandidates')}</div>
                     <div className={styles.toggleDescription}>
-                      Pulls the hostnames already known on each target IP: Subdomain, ExternalDomain, TLS SAN list and CNAME targets. Highest signal source.
+                      {t('projects.vhostSni.graphCandidatesHint')}
                       {data.ipMode === true && !graphCandidatesForced && (
                         <> In this IP project they are the hostnames {IP_HOSTNAME_SECTION_LABEL} recorded on that IP (reverse DNS, certificates, passive DNS), tried on that IP only and never on a shared CDN edge.</>
                       )}
@@ -127,15 +122,15 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                     checked={graphCandidatesForced ? graphCandidatesForced.value : data.vhostSniUseGraphCandidates}
                     onChange={(checked) => updateField('vhostSniUseGraphCandidates', checked)}
                     disabled={!!graphCandidatesForced}
-                    aria-label="Use graph candidates"
+                    aria-label={t('projects.vhostSni.useGraphCandidates')}
                   />
                 </div>
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <div className={styles.toggleLabel}>Use default wordlist</div>
+                    <div className={styles.toggleLabel}>{t('projects.vhostSni.useDefaultWordlist')}</div>
                     <div className={styles.toggleDescription}>
-                      ~2,300 curated admin / dev / staging / internal / modern-stack prefixes from <code>recon/wordlists/vhost-common.txt</code>. Each prefix expands as <code>{`{prefix}.{scan_root}`}</code> under an enumerated scope group; a listed group is tested only against its own hosts.
+                      {t('projects.vhostSni.defaultWordlistHint')}
                     </div>
                   </div>
                   <Toggle
@@ -148,7 +143,7 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
               {/* Custom wordlist upload */}
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel}>
-                  Custom wordlist (one entry per line, {customWordlistLines} entries)
+                  {t('projects.vhostSni.customWordlistLabel').replace('{count}', String(customWordlistLines))}
                 </label>
                 <textarea
                   className="textInput"
@@ -159,14 +154,14 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                   style={{ width: '100%', minHeight: '160px', fontFamily: 'monospace', fontSize: '12px' }}
                 />
                 <div className={styles.fieldHint}>
-                  Bare prefixes (<code>admin</code>) are expanded as <code>{`admin.{scan_root}`}</code>. Full hostnames (containing a dot) are used as-is. Combined with graph candidates and the default wordlist, then deduped.
+                  {t('projects.vhostSni.customWordlistHint')}
                 </div>
               </div>
 
               {/* Performance / behavior */}
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Per-request timeout (s)</label>
+                  <label className={styles.fieldLabel}>{t('projects.vhostSni.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -175,10 +170,10 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                     min={1}
                     max={30}
                   />
-                  <span className={styles.fieldHint}>curl <code>--connect-timeout</code>. Total per-request budget is 3x this.</span>
+                  <span className={styles.fieldHint}>{t('projects.vhostSni.timeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Concurrency</label>
+                  <label className={styles.fieldLabel}>{t('projects.vhostSni.concurrency')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -187,13 +182,13 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                     min={1}
                     max={100}
                   />
-                  <span className={styles.fieldHint}>Parallel curl probes per IP/port. Higher = faster, but louder for the target.</span>
+                  <span className={styles.fieldHint}>{t('projects.vhostSni.concurrencyHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Baseline size tolerance (bytes)</label>
+                  <label className={styles.fieldLabel}>{t('projects.vhostSni.baselineSize')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -202,10 +197,10 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                     min={0}
                     max={10000}
                   />
-                  <span className={styles.fieldHint}>Body size deltas within this many bytes are not flagged (suppresses Set-Cookie / timestamp jitter).</span>
+                  <span className={styles.fieldHint}>{t('projects.vhostSni.baselineHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max candidates per IP</label>
+                  <label className={styles.fieldLabel}>{t('projects.vhostSni.maxCandidates')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -214,15 +209,15 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                     min={10}
                     max={50000}
                   />
-                  <span className={styles.fieldHint}>Hard cap to bound run time. Default wordlist + graph candidates rarely exceed 2,500 per IP.</span>
+                  <span className={styles.fieldHint}>{t('projects.vhostSni.maxCandidatesHint')}</span>
                 </div>
               </div>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <div className={styles.toggleLabel}>Inject discovered hidden vhosts as BaseURLs</div>
+                  <div className={styles.toggleLabel}>{t('projects.vhostSni.injectDiscovered')}</div>
                   <div className={styles.toggleDescription}>
-                    When a hidden vhost is confirmed, create a <code>BaseURL</code> node so a follow-up partial recon (Katana, Nuclei) can scan it. Recommended.
+                    {t('projects.vhostSni.injectHint')}
                   </div>
                 </div>
                 <Toggle
