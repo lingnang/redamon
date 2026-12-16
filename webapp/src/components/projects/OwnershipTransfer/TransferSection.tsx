@@ -118,7 +118,7 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
               <select id={ids.to} className={styles.input} value={toUserId} onChange={(e) => setToUserId(e.target.value)} disabled={readOnly || busy}>
                 <option value="">{t('projectTransfer.pickCollaborator')}</option>
                 {candidates.map((s) => (
-                  <option key={s.user.id} value={s.user.id}>{personName({ id: s.user.id, name: s.user.name, email: s.user.email })}</option>
+                  <option key={s.user.id} value={s.user.id}>{personName({ id: s.user.id, name: s.user.name, email: s.user.email }, t)}</option>
                 ))}
               </select>
             </div>
@@ -127,7 +127,7 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
               {(['co-owner', 'leave'] as const).map((r) => (
                 <label key={r} className={styles.choice}>
                   <input type="radio" name={ids.role} value={r} checked={role === r} onChange={() => setRole(r)} disabled={readOnly || busy} />
-                  <span>{r === 'co-owner' ? t(r === 'co-owner' ? 'projectTransfer.stayCoOwner' : 'projectTransfer.leaveProject')}</span>
+                  <span>{r === 'co-owner' ? t('projectTransfer.stayCoOwner') : t('projectTransfer.leaveProject')}</span>
                 </label>
               ))}
             </fieldset>
