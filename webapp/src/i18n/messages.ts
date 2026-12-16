@@ -14258,7 +14258,7 @@ export const messages = {
     'projects.partialRecon.selectRootToEnumerate': '请至少选择一个要枚举的扫描根域。',
     'projects.partialRecon.cancel': '取消',
     'projects.partialRecon.starting': '正在启动…',
-    'projects.partialRecon.runPartialRecon': '运行部分侦察'
+    'projects.partialRecon.runPartialRecon': '运行部分侦察',
 'projects.partialRecon.statusUnknown': "状态未知",
     'projects.partialRecon.apiKeyFallback': "未配置此 API 密钥时，部分信息补充能力会受到限制。",
     'projects.partialRecon.missingApiKeyHeading': "缺少 API 密钥，结果可能受到限制：",
@@ -15773,7 +15773,7 @@ export const messages = {
     'projects.jsRecon.trufflehogIgnoredValidationOff': '关闭“验证发现的密钥”后，此设置不生效',
     'projects.jsRecon.trufflehogNoKeyValidation': '此模式下 TruffleHog 不会验证密钥，因此会保留它发现的所有密钥。',
     'projects.jsRecon.trufflehogAlwaysKeep': 'JS Recon 同时发现的密钥始终会被保留。',
-    'projects.jsRecon.trufflehogNoneKeepsAll': '不勾选任何项会保留全部三种结果。'
+    'projects.jsRecon.trufflehogNoneKeepsAll': '不勾选任何项会保留全部三种结果。',
 'projects.jsRecon.trufflehogResult.verified': "已验证",
     'projects.jsRecon.trufflehogResult.unknown': "未知",
     'projects.jsRecon.trufflehogResult.unverified': "未验证",
