@@ -8,6 +8,7 @@ import { readApiError, toApiError } from '@/lib/apiError'
 import { usePendingNotices } from '@/components/auth/PendingNotices'
 import styles from './page.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import { LanguageSwitcher } from '@/components/language/LanguageSwitcher'
 
 export default function LoginPage() {
   const { t } = useI18n()
@@ -73,6 +74,7 @@ export default function LoginPage() {
             </span>
           </div>
           <p className={styles.subtitle}>{t('login.subtitle')}</p>
+          <LanguageSwitcher />
         </div>
 
         <div className={styles.body}>
