@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { ExternalLink, Loader2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { ApiError, toApiError } from '@/lib/apiError'
@@ -18,7 +20,6 @@ export interface MapViewResource {
   storageMode: string
 }
 
-const LOAD_FAILED = "Couldn't read the map"
 export const READ_ONLY_NOTE = 'Read-only: pins, blocks, renames and restores are made in Global Settings > Tradecraft.'
 export const BLOCK_NOTE = 'Their stored text is deleted now, and a refresh never adds them back.'
 export const READ_NOW_NOTE = 'Downloaded now the way the agent reads it; nothing is kept.'
@@ -41,17 +42,17 @@ type Confirming =
   | { kind: 'selected'; urls: string[] }
   | { kind: 'matching'; count: number; changed?: string }
 
-const TABS: ReadonlyArray<[MapStatus, string]> = [['kept', 'In the map'], ['dropped', 'Dropped'], ['blocked', 'Blocked']]
+const TABS: ReadonlyArray<[MapStatus, MessageKey]> = [['kept', 'tradecraft.map.kept'], ['dropped', 'tradecraft.map.droppedTab'], ['blocked', 'tradecraft.map.blockedTab']]
 
 /** Only a web address becomes a link: a map entry is page data, and a `javascript:` one must never run. */
 function isWebUrl(url: string): boolean {
   return /^https?:\/\//i.test(url)
 }
 
-function fetchedText(iso: string | null): string {
-  if (!iso) return 'date unknown'
+function fetchedText(iso: string | null, t: (key: MessageKey) => string): string {
+  if (!iso) return t('tradecraft.map.dateUnknown')
   const d = new Date(iso)
-  return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'date unknown'
+  return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : t('tradecraft.map.dateUnknown')
 }
 
 /**
@@ -69,6 +70,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
   readOnly?: boolean
   onClose: () => void
 }) {
+  const { t } = useI18n()
   const [status, setStatus] = useState<MapStatus>('kept')
   const [queryDraft, setQueryDraft] = useState('')
   const [query, setQuery] = useState('')
@@ -107,10 +109,10 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
       .catch(e => {
         if (!live) return
         const denied = e instanceof ApiError && (e.status === 401 || e.status === 403)
-        setLoad({ kind: denied ? 'denied' : 'error', text: failureText(LOAD_FAILED, e) })
+        setLoad({ kind: denied ? 'denied' : 'error', text: failureText(t('tradecraft.map.loadFailed'), e) })
       })
     return () => { live = false }
-  }, [read, reloadToken])
+  }, [read, reloadToken, t])
 
   const reload = () => setReloadToken(t => t + 1)
 
@@ -123,7 +125,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
       setTotal(page.total)
       setCursor(page.nextCursor)
     } catch (e) {
-      setActionError(toApiError(e, LOAD_FAILED).message)
+      setActionError(toApiError(e, t('tradecraft.map.loadFailed')).message)
     } finally {
       setMoreBusy(false)
     }
@@ -157,7 +159,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
       reload()
       return true
     } catch (e) {
-      const err = toApiError(e, "Couldn't change the map")
+      const err = toApiError(e, t('tradecraft.map.changeFailed'))
       if (op.op === 'block' && 'matching' in op && err.code === 'count_changed' && typeof err.body?.count === 'number') {
         // A refresh changed what the search matches: the person confirms the new count.
         setConfirming({ kind: 'matching', count: err.body.count, changed: err.reason })
@@ -171,11 +173,11 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
     }
   }
 
-  const pages = (count: number) => `${count.toLocaleString('en-US')} ${count === 1 ? 'page' : 'pages'}`
+  const pages = (count: number) => count === 1 ? t('tradecraft.map.pageOne') : t('tradecraft.map.pagesMany').replace('{count}', count.toLocaleString())
 
-  const blockOne = (e: MapEntryView) => run({ op: 'block', urls: [e.url] }, () => `Blocked: ${e.title || e.url}`)
-  const unblock = (urls: string[]) => run({ op: 'unblock', urls }, c => `Unblocked ${pages(c)}: back in the map at the next refresh`)
-  const restore = (e: MapEntryView) => run({ op: 'restore', url: e.url }, () => `Restored and pinned: ${e.title || e.url}`)
+  const blockOne = (e: MapEntryView) => run({ op: 'block', urls: [e.url] }, () => t('tradecraft.map.blockedEntry').replace('{entry}', e.title || e.url))
+  const unblock = (urls: string[]) => run({ op: 'unblock', urls }, c => t('tradecraft.map.unblocked').replace('{pages}', pages(c)))
+  const restore = (e: MapEntryView) => run({ op: 'restore', url: e.url }, () => t('tradecraft.map.restoredAndPinned').replace('{entry}', e.title || e.url))
   const confirmBlock = () => {
     if (!confirming) return
     if (confirming.kind === 'selected') {
