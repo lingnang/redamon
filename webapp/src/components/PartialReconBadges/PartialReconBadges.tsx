@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, Terminal, Square, X } from 'lucide-react'
 import { WORKFLOW_TOOLS } from '@/components/projects/ProjectForm/WorkflowView/workflowDefinition'
 import type { PartialReconState } from '@/lib/recon-types'
@@ -52,7 +53,7 @@ export function PartialReconBadges({
     <span className={styles.badgeGroup} style={{ position: 'relative' }}>
       <span className={styles.badge} style={{ cursor: 'pointer' }} onClick={() => setIsOverflowOpen(prev => !prev)}>
         <Loader2 size={12} className={styles.spinner} />
-        <span>{activePartialRecons.length} Partial Recons</span>
+        <span>{t('scans.partialReconCount').replace('{count}', String(activePartialRecons.length))}</span>
       </span>
       {isOverflowOpen && (
         <div className={styles.overflow}>
@@ -77,7 +78,7 @@ export function PartialReconBadges({
                       type="button"
                       onClick={() => { onToggleLogs(run.run_id); setIsOverflowOpen(false) }}
                       className={`${styles.badgeBtn} ${activeLogsRunId === run.run_id ? styles.badgeBtnActive : ''}`}
-                      title="View Logs"
+                      title={t('graph.viewLogs')}
                     >
                       <Terminal size={13} />
                     </button>
@@ -86,7 +87,7 @@ export function PartialReconBadges({
                       onClick={() => onStop(run.run_id)}
                       disabled={isStopping || !!stopRefusal}
                       className={styles.badgeBtn}
-                      title={stopRefusal ?? 'Stop'}
+                      title={stopRefusal ?? t('scans.stop')}
                     >
                       <Square size={13} />
                     </button>
