@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { ScreenNode } from '@/lib/plugins/schemas/screen'
 import { resultMessage } from './bindings'
 import { useHost } from './hostContext'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ErrorBox, Message } from './StatusLine'
 import { useCall } from './useCall'
 import styles from './host.module.css'
@@ -25,16 +26,17 @@ function typed(f: Field, v: Value): unknown {
   return v
 }
 
-function problem(f: Field, v: Value): string | null {
-  if (f.kind === 'checkbox') return f.required && v !== true ? `${f.label} is required` : null
+function problem(f: Field, v: Value, copy: { required: string; number: string; maxLength: string }): string | null {
+  if (f.kind === 'checkbox') return f.required && v !== true ? copy.required.replace('{field}', f.label) : null
   const s = String(v)
-  if (f.required && s.trim() === '') return `${f.label} is required`
-  if (f.kind === 'number' && s.trim() !== '' && !Number.isFinite(Number(s))) return `${f.label} must be a number`
-  if (f.maxLength && s.length > f.maxLength) return `${f.label} must be at most ${f.maxLength} characters`
+  if (f.required && s.trim() === '') return copy.required.replace('{field}', f.label)
+  if (f.kind === 'number' && s.trim() !== '' && !Number.isFinite(Number(s))) return copy.number.replace('{field}', f.label)
+  if (f.maxLength && s.length > f.maxLength) return copy.maxLength.replace('{field}', f.label).replace('{count}', String(f.maxLength))
   return null
 }
 
 export function FormPrimitive({ node }: { node: FormNode }) {
+  const { t } = useI18n()
   const { runAction, openScreen, inputs } = useHost()
   const id = useId()
   const [values, setValues] = useState<Record<string, Value>>(() =>
@@ -49,7 +51,7 @@ export function FormPrimitive({ node }: { node: FormNode }) {
     e.preventDefault()
     const found: Record<string, string> = {}
     for (const f of node.fields) {
-      const p = problem(f, values[f.name])
+      const p = problem(f, values[f.name], { required: t('plugins.host.required'), number: t('plugins.host.number'), maxLength: t('plugins.host.maxLength') })
       if (p) found[f.name] = p
     }
     setProblems(found)
@@ -58,7 +60,7 @@ export function FormPrimitive({ node }: { node: FormNode }) {
     const r = await call.run(() => runAction(node.submit.action, params))
     if (!r.ok) return
     if (node.resultScreen) openScreen(node.resultScreen, r.value)
-    else call.setMessage(resultMessage(r.value, 'Saved'))
+    else call.setMessage(resultMessage(r.value, t('plugins.host.saved')))
   }
 
   return (
@@ -89,7 +91,7 @@ export function FormPrimitive({ node }: { node: FormNode }) {
                   />
                 ) : f.kind === 'select' ? (
                   <select id={fid} className="textInput" value={String(v)} onChange={(e) => set(f.name, e.target.value)}>
-                    {v === '' && <option value="">Choose…</option>}
+                    {v === '' && <option value="">{t('plugins.host.choose')}</option>}
                     {(f.options ?? []).map((o) => (
                       <option key={o.value} value={o.value}>
                         {o.label}
@@ -117,7 +119,7 @@ export function FormPrimitive({ node }: { node: FormNode }) {
       {call.message && <Message message={call.message} />}
       <div>
         <button type="submit" className="primaryButton" disabled={call.busy}>
-          {call.busy ? 'Working…' : node.submit.label ?? 'Submit'}
+          {call.busy ? t('plugins.host.working') : node.submit.label ?? t('plugins.host.submit')}
         </button>
       </div>
     </form>
