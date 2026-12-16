@@ -123,17 +123,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-4)' }}>
                   <AiToggleLabel
                     label={tr('projects.securityChecks.wafAiLabel')}
-                    tooltip={
-                      'Augments the static WAF/CDN header-token check. When the ' +
-                      'static list misses (modern WAFs strip or rebrand their ' +
-                      'headers), the response gets a second pass through the ' +
-                      'configured model, which scores WAF presence 0-100 from ' +
-                      'headers, body fingerprints, cookies, and latency. ' +
-                      'AI-detected bypasses are tagged with ' +
-                      'detection_method=ai_classifier (jev_classifier on the Jev engine), ' +
-                      'waf_type, waf_confidence. ' +
-                      (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
-                    }
+                    tooltip={tr('projects.securityChecks.wafAiTooltip') + (!data.aiInPipeline ? ` ${tr('projects.securityChecks.enableAiInPipelineHint')}` : '')}
                   />
                   <Toggle
                     checked={data.wafAiClassifier}
