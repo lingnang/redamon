@@ -50,7 +50,7 @@ export interface ResourceCardProps {
  * (§4.7), the Map view (§6.10) and the full ingestion report (§3.3).
  */
 export function ResourceCard({ userId, resource: r, busy = false, onRefresh, onCancel, onEdit, onDelete, onToggleEnabled }: ResourceCardProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [mapOpen, setMapOpen] = useState(false)
   const running = isRunning(r.job)
   const confirmEnabled = useEnabledImpactConfirm(userId)
@@ -84,7 +84,7 @@ export function ResourceCard({ userId, resource: r, busy = false, onRefresh, onC
           />
           {running ? (
             <button type="button" className="secondaryButton" onClick={() => onCancel(r)} disabled={busy || r.job?.cancelRequested}>
-              <Square size={12} /> Cancel
+              <Square size={12} /> {t('settings.cancel')}
             </button>
           ) : (
             <button type="button" className="secondaryButton" onClick={() => onRefresh(r)} disabled={busy}>
@@ -113,7 +113,7 @@ export function ResourceCard({ userId, resource: r, busy = false, onRefresh, onC
         <div className={css.failure} role="status">{jobLabel(r.job)}</div>
       )}
       <div className={css.meta}>
-        <span>{t('settings.lastRefreshed').replace('{time}', relTime(refreshedAt))}</span>
+        <span>{t('settings.lastRefreshed').replace('{time}', relTime(refreshedAt, Date.now(), locale))}</span>
         <span>{r.entryCount} {t(r.entryCount === 1 ? 'settings.entry' : 'settings.entries')}</span>
       </div>
       {report && <IngestionReport report={report} testId="tc-report" short />}
