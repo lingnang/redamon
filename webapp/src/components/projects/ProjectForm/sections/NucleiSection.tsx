@@ -140,11 +140,11 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
     }
   }
 
-  const handleTemplatePromote = async (t: CustomTemplate) => {
+  const handleTemplatePromote = async (template: CustomTemplate) => {
     setDeleteError(null)
     const ok = alerts
       ? await alerts.confirm(
-          t('projects.nuclei.promoteConfirm').replace('{file}', t.file),
+          t('projects.nuclei.promoteConfirm').replace('{file}', template.file),
           t('projects.nuclei.promoteConfirmTitle'),
           { confirmLabel: t('projects.nuclei.promoteConfirmTitle') },
         )
@@ -154,15 +154,15 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
       const res = await fetch('/api/nuclei-templates', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: t.path, promote: true }),
+        body: JSON.stringify({ path: template.path, promote: true }),
       })
       if (!res.ok) {
-        setDeleteError((await readApiError(res, t('projects.nuclei.promoteFailed').replace('{path}', t.path))).message)
+        setDeleteError((await readApiError(res, t('projects.nuclei.promoteFailed').replace('{path}', template.path))).message)
         return
       }
       adoptTemplates(await res.json())
     } catch (err) {
-      setDeleteError(toApiError(err, t('projects.nuclei.promoteFailed').replace('{path}', t.path)).message)
+      setDeleteError(toApiError(err, t('projects.nuclei.promoteFailed').replace('{path}', template.path)).message)
     }
   }
 
