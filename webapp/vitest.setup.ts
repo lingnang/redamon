@@ -12,7 +12,11 @@ import { beforeEach, vi } from 'vitest'
 // assert the original English copy, so give each test a deterministic English
 // preference; tests for the language switcher can still change it explicitly.
 beforeEach(() => {
-  window.localStorage.setItem('redamon-locale', 'en')
+  // Some unit suites explicitly use the Node environment; keep this browser-only
+  // preference setup from crashing those suites before their tests can run.
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem('redamon-locale', 'en')
+  }
 })
 
 // The Kali sandbox lifecycle hooks (group 1, src/lib/sandbox/lifecycle.ts) call the recon
