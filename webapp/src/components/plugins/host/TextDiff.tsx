@@ -108,7 +108,7 @@ export function TextDiff({ before, after, beforeLabel, afterLabel, showPlacehold
               : t(starts.length === 1 ? 'plugins.hostTextDiff.changeCount' : 'plugins.hostTextDiff.changesCount').replace('{count}', String(starts.length))}
         </span>
         <button type="button" className="secondaryButton" onClick={goNext} disabled={starts.length === 0}>
-          <ChevronDown size={12} aria-hidden /> Next change
+          <ChevronDown size={12} aria-hidden /> {t('plugins.hostTextDiff.nextChange')}
         </button>
         <button type="button" className="secondaryButton" onClick={() => setUnified((u) => !u)}>
           {unified ? <Columns2 size={12} aria-hidden /> : <Rows3 size={12} aria-hidden />}
@@ -140,8 +140,8 @@ export function TextDiff({ before, after, beforeLabel, afterLabel, showPlacehold
       ) : (
         <div className={styles.splitTable}>
           <div className={styles.headerRow}>
-            <div className={styles.paneHeader}>{beforeLabel}</div>
-            <div className={styles.paneHeader}>{afterLabel}</div>
+            <div className={styles.paneHeader}>{beforeTitle}</div>
+            <div className={styles.paneHeader}>{afterTitle}</div>
           </div>
           {rows.map((row, i) => (
             <div
