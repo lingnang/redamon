@@ -13,6 +13,8 @@ import { JevEngineControl } from '../JevEngineControl'
 import { useHasJevProvider } from '@/hooks/useHasJevProvider'
 import { RegistryFields } from '../RegistryFields'
 import { readApiError, toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -40,26 +42,29 @@ interface TemplatesResponse {
   canManageAll?: boolean
 }
 
-const NOT_SELECTABLE = "Another account's template: a project can use only its owner's templates and instance templates"
+type Translate = (key: MessageKey) => string
 
-function ownershipLabel(t: CustomTemplate): string | null {
-  if (t.ownership === 'own') return 'yours'
-  if (t.ownership === 'instance') return 'instance'
-  if (t.ownership === 'other') return t.owner ? `owner: ${t.owner}` : 'owner: deleted account'
+function ownershipLabel(template: CustomTemplate, t: Translate): string | null {
+  if (template.ownership === 'own') return t('projects.nuclei.ownership.yours')
+  if (template.ownership === 'instance') return t('projects.nuclei.ownership.instance')
+  if (template.ownership === 'other') return template.owner
+    ? t('projects.nuclei.ownership.owner').replace('{owner}', template.owner)
+    : t('projects.nuclei.ownership.deletedOwner')
   return null
 }
 
 /** Why the signed-in account may not delete `t`, or null when it may. */
-function deleteBlockedReason(t: CustomTemplate, canManageAll: boolean): string | null {
-  if (canManageAll || t.ownership === undefined || t.ownership === 'own') return null
-  return t.ownership === 'instance'
-    ? 'Instance template: only an administrator can delete it'
-    : 'Only its owner or an administrator can delete it'
+function deleteBlockedReason(template: CustomTemplate, canManageAll: boolean, t: Translate): string | null {
+  if (canManageAll || template.ownership === undefined || template.ownership === 'own') return null
+  return template.ownership === 'instance'
+    ? t('projects.nuclei.deleteBlocked.instance')
+    : t('projects.nuclei.deleteBlocked.owner')
 }
 
 const SEVERITY_OPTIONS = ['critical', 'high', 'medium', 'low', 'info']
 
 export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) {
+  const { t } = useI18n()
   const jevStatus = useHasJevProvider()
   const [isOpen, setIsOpen] = useState(true)
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>([])
@@ -104,13 +109,13 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
       })
 
       if (!res.ok) {
-        setUploadError((await readApiError(res, 'Upload failed')).message)
+        setUploadError((await readApiError(res, t('projects.nuclei.uploadFailed'))).message)
         return
       }
 
       adoptTemplates(await res.json())
     } catch (err) {
-      setUploadError(toApiError(err, 'Upload failed. Please try again.').message)
+      setUploadError(toApiError(err, t('projects.nuclei.uploadFailedRetry')).message)
     } finally {
       setIsUploading(false)
       if (templateFileRef.current) templateFileRef.current.value = ''
@@ -126,12 +131,12 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
       )
 
       if (!res.ok) {
-        setDeleteError((await readApiError(res, `Could not delete ${templatePath}`)).message)
+        setDeleteError((await readApiError(res, t('projects.nuclei.deleteFailed').replace('{path}', templatePath))).message)
         return
       }
       adoptTemplates(await res.json())
     } catch (err) {
-      setDeleteError(toApiError(err, `Could not delete ${templatePath}`).message)
+      setDeleteError(toApiError(err, t('projects.nuclei.deleteFailed').replace('{path}', templatePath)).message)
     }
   }
 
@@ -139,9 +144,9 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
     setDeleteError(null)
     const ok = alerts
       ? await alerts.confirm(
-          `Make ${t.file} an instance template? Every member will see it and can use it in their projects; only an administrator can change or delete it afterwards.`,
-          'Make instance template',
-          { confirmLabel: 'Make instance template' },
+          t('projects.nuclei.promoteConfirm').replace('{file}', t.file),
+          t('projects.nuclei.promoteConfirmTitle'),
+          { confirmLabel: t('projects.nuclei.promoteConfirmTitle') },
         )
       : true
     if (!ok) return
@@ -152,12 +157,12 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
         body: JSON.stringify({ path: t.path, promote: true }),
       })
       if (!res.ok) {
-        setDeleteError((await readApiError(res, `Could not make ${t.path} an instance template`)).message)
+        setDeleteError((await readApiError(res, t('projects.nuclei.promoteFailed').replace('{path}', t.path))).message)
         return
       }
       adoptTemplates(await res.json())
     } catch (err) {
-      setDeleteError(toApiError(err, `Could not make ${t.path} an instance template`).message)
+      setDeleteError(toApiError(err, t('projects.nuclei.promoteFailed').replace('{path}', t.path)).message)
     }
   }
 
