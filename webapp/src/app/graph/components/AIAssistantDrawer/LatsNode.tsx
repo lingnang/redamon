@@ -12,12 +12,14 @@ import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { Crown, AlertTriangle } from 'lucide-react'
 import styles from './LatsTree.module.css'
 import { latsValueColor, type LatsNodeData } from './useLatsGraph'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const STATUS_GLYPH: Record<string, string> = {
   proposed: '·', executing: '○', evaluated: '◉', pruned: '✗', terminal: '⚑',
 }
 
 function LatsNodeComponent({ data }: NodeProps) {
+  const { t } = useI18n()
   const { node, isBest, isSelected } = data as unknown as LatsNodeData
   const onNodeClick = (data as unknown as { onNodeClick?: (id: string) => void }).onNodeClick
 
@@ -52,7 +54,7 @@ function LatsNodeComponent({ data }: NodeProps) {
 
       <div className={styles.nodeMetaRow}>
         <span className={styles.nodeValue}>{node.value.toFixed(2)}</span>
-        <span className={styles.nodeVisits} title="visits (explore term)">×{node.visits}</span>
+        <span className={styles.nodeVisits} title={t('assistant.lats.visitsTooltip')}>×{node.visits}</span>
         {signal && <span className={styles.nodeSignal}>{signal}</span>}
       </div>
 
