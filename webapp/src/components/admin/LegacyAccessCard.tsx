@@ -222,7 +222,7 @@ export function LegacyAccessCard() {
           })}
         >{t('admin.removeAllRecommended')}</button>
         <button type="button" className="secondaryButton" disabled={busy} onClick={() => decide({ action: 'keep_all' })}>
-          Keep all
+          {t('admin.keepAll')}
         </button>
         <button type="button" className="textButton" disabled={busy} onClick={() => setLater(true)}>{t('admin.decideLater')}</button>
       </div>
