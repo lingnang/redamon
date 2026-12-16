@@ -376,27 +376,27 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
 
       const resp = await fetch(`/api/users/${userId}/attack-skills/import-community`, { method: 'POST' })
       if (!resp.ok) {
-        alertError((await readApiError(resp, 'Failed to import community skills')).message)
+        alertError((await readApiError(resp, t('projects.attackSkills.communityImportFailed'))).message)
         return
       }
       const result = await resp.json().catch(() => null)
       if (!result) {
         // Skills may have landed even when the answer cannot be read.
         postUserSkillsChanged({})
-        alertError(`Failed to read the import's answer (invalid_json · HTTP ${resp.status}). Check your skills list.`)
+        alertError(t('projects.attackSkills.importResponseUnreadable').replace('{status}', String(resp.status)))
         return
       }
       // Copies older than the catalog are replaced only on the person's word; an update enables nothing new.
       let updateLine = ''
       const update = await offerCommunityUpdates(userId, result, showConfirm)
       if (update) {
-        if (!update.ok) alertError((await readApiError(update, 'Failed to update community skills')).message)
+        if (!update.ok) alertError((await readApiError(update, t('projects.attackSkills.communityUpdateFailed'))).message)
         else updateLine = updatedSummary(await update.json().catch(() => null), t)
       }
 
       const refreshResp = await fetch(`/api/users/${userId}/attack-skills`)
       if (!refreshResp.ok) {
-        showAlert(result.message || `Imported ${result.imported ?? 0} community skill(s).`)
+        alertError(t('projects.attackSkills.communityRefreshFailed'))
         return
       }
       const fresh: UserSkillDef[] = await refreshResp.json()
