@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2 } from 'lucide-react'
 import { ActivityLog } from './ActivityLog'
 import { useCypherFixCodeFixWS } from '@/hooks/useCypherFixCodeFixWS'
 import { useFeatureModelGate } from '@/components/shared/FeatureModelGate'
+import { useI18n } from '@/i18n/I18nProvider'
 import { featureModelMessage } from '@/lib/llmFeatures'
 import type { Remediation } from '@/lib/cypherfix-types'
 import styles from './DiffViewer.module.css'
@@ -24,6 +25,7 @@ export function DiffViewer({
   onBack,
   onRefresh,
 }: DiffViewerProps) {
+  const { t } = useI18n()
   const codefix = useCypherFixCodeFixWS({
     userId,
     projectId,
@@ -109,12 +111,12 @@ export function DiffViewer({
           {isStopping && (
             <span className={styles.stoppingLabel}>
               <Loader2 size={14} className={styles.spinner} />
-              Stopping...
+              {t('cypherfix.stopping')}
             </span>
           )}
           {isRunning && (
             <button className={styles.stopBtn} onClick={codefix.stopFix}>
-              Stop
+              {t('cypherfix.stop')}
             </button>
           )}
         </div>
@@ -124,7 +126,7 @@ export function DiffViewer({
       {isProcessing && (
         <div className={styles.processingBar}>
           <Loader2 size={14} className={styles.spinner} />
-          Processing...
+          {t('cypherfix.processing')}
         </div>
       )}
 
@@ -133,9 +135,9 @@ export function DiffViewer({
         {/* Idle state - show start button (first time or after stop) */}
         {isIdle && codefix.activityLog.length === 0 && (
           <div className={styles.idleState}>
-            <p>Ready to start the CodeFix agent for this remediation.</p>
+            <p>{t('cypherfix.readyToStart')}</p>
             <button className={styles.startBtn} onClick={() => void handleStart()}>
-              Start CodeFix
+              {t('cypherfix.startCodeFixAgent')}
             </button>
           </div>
         )}
