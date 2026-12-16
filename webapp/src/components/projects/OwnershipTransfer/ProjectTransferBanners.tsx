@@ -135,19 +135,18 @@ export function ProjectTransferBanners() {
         </div>
       ))}
       {feed.cleared.map((c) => (
-        <div key={c.transferId} role="status" aria-label={`Settings to re-pick on ${c.project.name}`} className={`${styles.banner} ${styles.repick}`}>
+        <div key={c.transferId} role="status" aria-label={t('projectTransfer.clearedAria').replace('{project}', c.project.name)} className={`${styles.banner} ${styles.repick}`}>
           <ListChecks size={14} className={styles.icon} aria-hidden />
           <span className={styles.text}>
-            You own <strong>{c.project.name}</strong> now. These settings used {personName(c.from)}&apos;s own providers, templates or
-            token and were cleared; pick yours in the project settings:
+            {t('projectTransfer.youOwnNow').replace('{project}', c.project.name).replace('{from}', personName(c.from, t))}
             <ul className={styles.list}>
               {c.cleared.map((s) => <li key={s.field}>{clearedLine(s)}</li>)}
             </ul>
-            {FINDING_IDS_NOTE}
+            {findingIdsNote(t)}
           </span>
           {!readOnly && (
-            <button type="button" className={styles.action} disabled={busy} onClick={() => void act(`${base(c.project.id)}/acknowledge`, 'Could not dismiss the list')}>
-              Dismiss
+            <button type="button" className={styles.action} disabled={busy} onClick={() => void act(`${base(c.project.id)}/acknowledge`, t('projectTransfer.dismissError'))}>
+              {t('projectTransfer.dismiss')}
             </button>
           )}
         </div>
