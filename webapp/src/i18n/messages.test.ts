@@ -12,7 +12,7 @@ describe('locale message catalogs', () => {
 
     const catalogs = [
       source.slice(source.indexOf('  en: {'), chineseStart),
-      source.slice(chineseStart, chineseEnd),
+      source.slice(source.indexOf('\\n', chineseStart) + 1, chineseEnd),
     ]
     for (const catalog of catalogs) {
       const keys = [...catalog.matchAll(/^\s*['"]([^'"]+)['"]\s*:/gm)].map((match) => match[1])
