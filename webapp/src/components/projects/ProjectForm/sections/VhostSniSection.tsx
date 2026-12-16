@@ -111,10 +111,10 @@ export function VhostSniSection({ data, updateField, onRun }: VhostSniSectionPro
                     <div className={styles.toggleDescription}>
                       {t('projects.vhostSni.graphCandidatesHint')}
                       {data.ipMode === true && !graphCandidatesForced && (
-                        <> In this IP project they are the hostnames {IP_HOSTNAME_SECTION_LABEL} recorded on that IP (reverse DNS, certificates, passive DNS), tried on that IP only and never on a shared CDN edge.</>
+                        <> {t('projects.vhostSni.ipProjectCandidates').replace('{section}', IP_HOSTNAME_SECTION_LABEL)}</>
                       )}
                       {graphCandidatesForced && (
-                        <> Off: forced by {IP_HOSTNAME_SECTION_LABEL} ({ipHostnameModeLabel(data.ipHostnameMode)}).</>
+                        <> {t('projects.vhostSni.graphCandidatesForced').replace('{section}', IP_HOSTNAME_SECTION_LABEL).replace('{mode}', ipHostnameModeLabel(data.ipHostnameMode))}</>
                       )}
                     </div>
                   </div>
