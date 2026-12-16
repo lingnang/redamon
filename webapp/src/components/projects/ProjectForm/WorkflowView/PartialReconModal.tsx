@@ -1037,7 +1037,7 @@ function OpenPartialReconModal({
               </>
             )}
             <div style={{ fontSize: '11px', color: 'var(--text-secondary, #94a3b8)', marginTop: '6px' }}>
-              New nodes merged into graph
+              {t('projects.partialRecon.newNodesMerged')}
             </div>
           </div>
         </div>
@@ -1104,7 +1104,7 @@ function OpenPartialReconModal({
               </div>
             ))}
             <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748b)', marginTop: '2px' }}>
-              Add them here to get full results. Each one is saved for all your projects.
+              {t('projects.partialRecon.addKeysHint')}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px' }}>
               {missingKeyNames.map(name => (
@@ -1124,7 +1124,7 @@ function OpenPartialReconModal({
               style={{ accentColor: '#3b82f6' }}
             />
             <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>
-              Include existing graph targets in scan
+              {t('projects.partialRecon.includeGraphTargets')}
             </span>
           </label>
         )}
@@ -1167,7 +1167,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            Provide custom targets below or enable graph targets to run the scan.
+            {t('projects.partialRecon.provideTargetsHint')}
           </div>
         )}
         {nmapNoPorts && !noTargetsToScan && (
@@ -1183,7 +1183,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            Httpx requires ports or subdomains to probe. Provide custom ports/IPs, custom subdomains (probed on default ports), or enable graph targets.
+            {t('projects.partialRecon.httpxTargetsHint')}
           </div>
         )}
         {resourceEnumNoUrls && !noTargetsToScan && (
@@ -1209,7 +1209,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            ZAP Ajax Spider requires URLs to crawl. Provide custom URLs below or enable graph targets with BaseURLs or endpoint seeding targets.
+            {t('projects.partialRecon.zapTargetsHint')}
           </div>
         )}
         {arjunNoUrls && !noTargetsToScan && (
@@ -1249,7 +1249,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            Security Checks require targets to scan. Provide custom subdomains, IPs, or URLs below, or enable graph targets.
+            {t('projects.partialRecon.securityTargetsHint')}
           </div>
         )}
         {shodanNoIps && !noTargetsToScan && (
@@ -1257,7 +1257,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            Shodan requires IPs to enrich. Provide custom IPs below or enable graph targets (which include existing IPs from Subdomain Discovery).
+            {t('projects.partialRecon.shodanTargetsHint')}
           </div>
         )}
         {osintNoIps && !noTargetsToScan && (
@@ -1265,7 +1265,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            OSINT Enrichment requires IPs to enrich. Provide custom IPs below or enable graph targets (which include existing IPs from Subdomain Discovery).
+            {t('projects.partialRecon.osintTargetsHint')}
           </div>
         )}
         {originDiscoveryNoFronted && !noTargetsToScan && (
@@ -1273,7 +1273,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            Origin Discovery needs CDN-fronted hosts from a prior HTTP-probe scan, or a fronted subdomain entered below. This project has no fronted hosts in the graph yet.
+            {t('projects.partialRecon.originDiscoveryTargetsHint')}
           </div>
         )}
 
@@ -1410,8 +1410,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#60a5fa', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.2)',
           }}>
-            No custom ports specified. Custom subdomains and IPs will be probed on default ports (80, 443) only.
-            Add custom ports above to probe additional ports.
+            {t('projects.partialRecon.noCustomPortsHint')}
           </div>
         )}
 
