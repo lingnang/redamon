@@ -611,7 +611,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                             {data.verifyDomainOwnership && (
                               <td className={styles.previewTableMuted} style={{ padding: '6px 8px' }}>
                                 {ownershipRecordNames(g, ownershipPrefix).map((name, k) => (
-                                  <div key={name}>{k > 0 && 'or '}<code>{name}</code></div>
+                                  <div key={name}>{k > 0 && tr('projects.target.or') + ' '}<code>{name}</code></div>
                                 ))}
                               </td>
                             )}
@@ -1174,7 +1174,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                       <>
                         {' '}(here{' '}
                         {ownershipRecordNames(singleGroup, ownershipPrefix).map((name, k) => (
-                          <span key={name}>{k > 0 && ' or '}<code>{name}</code></span>
+                          <span key={name}>{k > 0 && ` ${tr('projects.target.or')} `}<code>{name}</code></span>
                         ))}
                         )
                       </>
