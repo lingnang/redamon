@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, Shield, X } from 'lucide-react'
 import { Toggle, WikiInfoButton, useToast } from '@/components/ui'
 import { ModelPicker } from '@/components/shared/ModelPicker'
@@ -30,6 +31,7 @@ const NOTHING_SAVED: Record<string, string> = {}
  * saved at once, outside the project form's own Save.
  */
 function AccountFeatureModels() {
+  const { t } = useI18n()
   const toast = useToast()
   const { userId } = useFeatureModelGate()
   const saveModel = useSaveFeatureModel()
@@ -43,13 +45,13 @@ function AccountFeatureModels() {
 
   const save = async (featureId: FeatureId, model: string) => {
     if (!userId || saving || model === (saved?.[featureId] ?? '')) return
-    const label = getLlmFeature(featureId).label
+    const label = t(featureId === 'triage' ? 'projects.cypherfix.triageModel' : 'projects.cypherfix.codefixModel')
     setSaving(featureId)
     try {
       await saveModel(userId, featureId, model)
-      toast.success(model ? `${label} now uses ${model}, in all your projects` : `${label} has no model now`)
+      toast.success(model ? t('projects.cypherfix.modelNowUses').replace('{feature}', label).replace('{model}', model) : t('projects.cypherfix.modelCleared').replace('{feature}', label))
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : `Could not save the ${label} model`)
+      toast.error(err instanceof Error ? err.message : t('projects.cypherfix.modelSaveFailed').replace('{feature}', label))
     } finally {
       setSaving(null)
     }
@@ -62,11 +64,11 @@ function AccountFeatureModels() {
         const value = saved?.[featureId] ?? ''
         return (
           <div key={featureId} className={styles.fieldGroup} data-feature-model-field={featureId}>
-            <label className={styles.fieldLabel}>{feature.label} model</label>
+            <label className={styles.fieldLabel}>{label} {t('projects.cypherfix.modelLabelSuffix')}</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 {modelsFailed ? (
-                  <input className="textInput" value={value || 'Not set'} readOnly aria-label={`${feature.label} model`} />
+                  <input className="textInput" value={value || t('projects.cypherfix.notSet')} readOnly aria-label={`${label} ${t('projects.cypherfix.modelLabelSuffix')}`} />
                 ) : (
                   <ModelPicker
                     userId={userId}
@@ -76,7 +78,7 @@ function AccountFeatureModels() {
                     hideManualFallback
                     filter={id => modelAllowedForFeature(featureId, id)}
                     disabled={!userId || !models || saved === null || saving === featureId}
-                    emptyLabel={models && saved ? 'Choose a model' : 'Loading models...'}
+                    emptyLabel={models && saved ? t('projects.cypherfix.chooseModel') : t('projects.cypherfix.loadingModels')}
                   />
                 )}
               </div>
@@ -86,17 +88,17 @@ function AccountFeatureModels() {
                   className="iconButton"
                   onClick={() => void save(featureId, '')}
                   disabled={saving === featureId}
-                  title={`Clear the ${feature.label} model`}
-                  aria-label={`Clear the ${feature.label} model`}
+                  title={t('projects.cypherfix.clearModel').replace('{feature}', label)}
+                  aria-label={t('projects.cypherfix.clearModel').replace('{feature}', label)}
                 >
                   <X size={12} />
                 </button>
               )}
             </div>
             <span className={styles.fieldHint}>
-              {feature.description} {feature.hint}
+              {t(featureId === 'triage' ? 'projects.cypherfix.triageModelHint' : 'projects.cypherfix.codefixModelHint')}
               <br />
-              Applies to all your projects · also in Global Settings → LLM Providers
+              {t('projects.cypherfix.modelAppliesToAll')}
             </span>
           </div>
         )
@@ -106,6 +108,7 @@ function AccountFeatureModels() {
 }
 
 export function CypherFixSettingsSection({ data, updateField }: CypherFixSettingsSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   // A collaborator's form (step 5.7): the two models are the OWNER's account settings, which the
   // owner's runs use; the collaborator's own account settings would mean nothing here.
@@ -116,7 +119,7 @@ export function CypherFixSettingsSection({ data, updateField }: CypherFixSetting
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Shield size={16} />
-          CypherFix Settings
+          {t('projects.cypherfix.title')}
           <WikiInfoButton target="CypherFixSettings" />
         </h2>
         <ChevronDown
@@ -128,76 +131,72 @@ export function CypherFixSettingsSection({ data, updateField }: CypherFixSetting
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Configure finding prioritisation and automated code remediation. CypherFix analyzes your
-            Neo4j graph, ranks each finding by exploitability and exposure (the Priority Board), then
-            generates code fixes via pull requests to your GitHub repository. The two models below are
-            yours, not this project&apos;s: Triage review checks the ranked findings&apos; evidence and
-            words the fix list, CodeFix writes the fixes.
+            {t('projects.cypherfix.description')}
           </p>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>GitHub Token (CypherFix)</label>
+              <label className={styles.fieldLabel}>{t('projects.cypherfix.githubToken')}</label>
               <input
                 type="password"
                 className="textInput"
                 value={data.cypherfixGithubToken ?? ''}
                 onChange={(e) => updateField('cypherfixGithubToken', e.target.value)}
-                placeholder="ghp_xxxxxxxxxxxx"
+                placeholder={t('projects.cypherfix.githubTokenPlaceholder')}
               />
               <span className={styles.fieldHint}>
-                Personal access token with <code>repo</code> scope. Used for cloning, pushing branches, and creating PRs.
+                {t('projects.cypherfix.githubTokenHint')}
               </span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Default Repository</label>
+              <label className={styles.fieldLabel}>{t('projects.cypherfix.defaultRepository')}</label>
               <input
                 type="text"
                 className="textInput"
                 value={data.cypherfixDefaultRepo}
                 onChange={(e) => updateField('cypherfixDefaultRepo', e.target.value)}
-                placeholder="owner/repo"
+                placeholder={t('projects.cypherfix.defaultRepositoryPlaceholder')}
               />
               <span className={styles.fieldHint}>
-                GitHub repository to fix (owner/repo format). Can be overridden per remediation.
+                {t('projects.cypherfix.defaultRepositoryHint')}
               </span>
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Default Branch</label>
+              <label className={styles.fieldLabel}>{t('projects.cypherfix.defaultBranch')}</label>
               <input
                 type="text"
                 className="textInput"
                 value={data.cypherfixDefaultBranch}
                 onChange={(e) => updateField('cypherfixDefaultBranch', e.target.value)}
-                placeholder="main"
+                placeholder={t('projects.cypherfix.defaultBranchPlaceholder')}
               />
               <span className={styles.fieldHint}>
-                Base branch for creating fix branches (default: main).
+                {t('projects.cypherfix.defaultBranchHint')}
               </span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Branch Prefix</label>
+              <label className={styles.fieldLabel}>{t('projects.cypherfix.branchPrefix')}</label>
               <input
                 type="text"
                 className="textInput"
                 value={data.cypherfixBranchPrefix}
                 onChange={(e) => updateField('cypherfixBranchPrefix', e.target.value)}
-                placeholder="cypherfix/"
+                placeholder={t('projects.cypherfix.branchPrefixPlaceholder')}
               />
               <span className={styles.fieldHint}>
-                Prefix for fix branch names (e.g., cypherfix/rem-abc123).
+                {t('projects.cypherfix.branchPrefixHint')}
               </span>
             </div>
           </div>
 
           <div className={styles.toggleRow}>
             <div>
-              <span className={styles.toggleLabel}>Require Approval</span>
+              <span className={styles.toggleLabel}>{t('projects.cypherfix.requireApproval')}</span>
               <p className={styles.toggleDescription}>
-                Pause and wait for user approval before applying each code edit. Recommended for production repositories.
+                {t('projects.cypherfix.requireApprovalHint')}
               </p>
             </div>
             <Toggle
@@ -209,8 +208,7 @@ export function CypherFixSettingsSection({ data, updateField }: CypherFixSetting
           <div className={styles.fieldRow}>
             {ownerForm ? (
               <p className={styles.fieldHint} data-testid="owner-feature-models">
-                The Triage review and CodeFix models are the project owner&apos;s account settings: this
-                project&apos;s runs use the owner&apos;s, and only the owner changes them, in their Global Settings.
+                {t('projects.cypherfix.ownerModelsHint')}
               </p>
             ) : (
               <AccountFeatureModels />
@@ -220,7 +218,7 @@ export function CypherFixSettingsSection({ data, updateField }: CypherFixSetting
           {/* How much a triage run may spend on the AI review */}
           <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Priority Board: findings the AI reviews</label>
+              <label className={styles.fieldLabel}>{t('projects.cypherfix.priorityBoardFindings')}</label>
               <input
                 type="number"
                 min={0}
@@ -235,12 +233,7 @@ export function CypherFixSettingsSection({ data, updateField }: CypherFixSetting
                 }}
               />
               <span className={styles.fieldHint}>
-                Every finding is scored and ranked in code, for free. This caps how
-                many of them the AI also reviews against their evidence, which is
-                what a run costs. Set it to 0 for a ranked board with no AI at all.
-                Findings whose evidence has not changed since the last review cost
-                nothing, and findings the AI cannot usefully judge (missing headers,
-                dependency advisories) are never sent.
+                {t('projects.cypherfix.priorityBoardFindingsHint')}
               </span>
             </div>
           </div>
