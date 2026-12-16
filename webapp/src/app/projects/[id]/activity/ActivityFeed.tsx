@@ -11,7 +11,8 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { IdentityLabel } from '@/components/auth/IdentityLabel'
 import { ConsoleHeader } from '@/app/admin/ConsoleHeader'
 import { readApiError, toApiError } from '@/lib/apiError'
-import { AUDIT_GROUPS, AUDIT_GROUP_IDS, type AuditGroup } from '@/lib/authz/auditLabels'
+import { AUDIT_GROUP_IDS, type AuditGroup } from '@/lib/authz/auditLabels'
+import type { MessageKey } from '@/i18n/messages'
 import type { ActivityEvent, ActivityPage, ActivityPerson } from '@/lib/authz/projectActivity'
 import styles from './ActivityFeed.module.css'
 
@@ -21,8 +22,6 @@ type State =
   | { kind: 'denied' }
   | { kind: 'unavailable' }
   | { kind: 'ready'; page: ActivityPage }
-
-const FALLBACK = "Could not read the project's activity"
 
 type Tone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'violet' | 'cyan'
 
@@ -48,11 +47,29 @@ const TONE_CLASS: Record<Tone, string> = {
 }
 
 /** The local calendar day, so rows group by the day the reader lives in, not by UTC. */
+const GROUP_KEYS: Record<AuditGroup, MessageKey> = {
+  sharing: 'activity.group.sharing',
+  oversight: 'activity.group.oversight',
+  acting: 'activity.group.acting',
+  project: 'activity.group.project',
+  scans: 'activity.group.scans',
+  findings: 'activity.group.findings',
+  agent: 'activity.group.agent',
+  mcp: 'activity.group.mcp',
+  accounts: 'activity.group.accounts',
+  platform: 'activity.group.platform',
+  system: 'activity.group.system',
+}
+
+function groupLabel(group: AuditGroup, t: (key: MessageKey) => string): string {
+  return t(GROUP_KEYS[group])
+}
+
 function dayKey(d: Date): string {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
 
-function dayLabel(d: Date, now: Date, t: (key: import('@/i18n/messages').MessageKey) => string, locale: 'en' | 'zh-CN'): string {
+function dayLabel(d: Date, now: Date, t: (key: MessageKey) => string, locale: 'en' | 'zh-CN'): string {
   if (dayKey(d) === dayKey(now)) return t('activity.today')
   const yesterday = new Date(now)
   yesterday.setDate(now.getDate() - 1)
@@ -62,7 +79,7 @@ function dayLabel(d: Date, now: Date, t: (key: import('@/i18n/messages').Message
   })
 }
 
-function byDay(events: ActivityEvent[], t: (key: import('@/i18n/messages').MessageKey) => string, locale: 'en' | 'zh-CN'): { key: string; label: string; events: ActivityEvent[] }[] {
+function byDay(events: ActivityEvent[], t: (key: MessageKey) => string, locale: 'en' | 'zh-CN'): { key: string; label: string; events: ActivityEvent[] }[] {
   const now = new Date()
   const days: { key: string; label: string; events: ActivityEvent[] }[] = []
   for (const event of events) {
@@ -75,19 +92,19 @@ function byDay(events: ActivityEvent[], t: (key: import('@/i18n/messages').Messa
   return days
 }
 
-function Person({ person, t }: { person: ActivityPerson; t: (key: import('@/i18n/messages').MessageKey) => string }) {
+function Person({ person, t }: { person: ActivityPerson; t: (key: MessageKey) => string }) {
   if (person.deleted || !person.email) {
     return <span className={styles.deleted}>{person.email ? t('activity.deletedAccountEmail').replace('{email}', person.email) : t('activity.deletedAccount')}</span>
   }
   return <IdentityLabel name={person.name} email={person.email} accountType={person.accountType ?? undefined} />
 }
 
-function Actor({ event, t }: { event: ActivityEvent; t: (key: import('@/i18n/messages').MessageKey) => string }) {
+function Actor({ event, t }: { event: ActivityEvent; t: (key: MessageKey) => string }) {
   if (event.actor) return <Person person={event.actor} t={t} />
   return <span className={styles.system}>{event.source === 'system' ? t('activity.automatically') : t('activity.noRecordedAccount')}</span>
 }
 
-function Row({ event, t, locale }: { event: ActivityEvent; t: (key: import('@/i18n/messages').MessageKey) => string; locale: 'en' | 'zh-CN' }) {
+function Row({ event, t, locale }: { event: ActivityEvent; t: (key: MessageKey) => string; locale: 'en' | 'zh-CN' }) {
   const look = event.group ? GROUP_LOOK[event.group] : UNKNOWN_LOOK
   const Icon = look.icon
   const at = new Date(event.at)
@@ -97,7 +114,7 @@ function Row({ event, t, locale }: { event: ActivityEvent; t: (key: import('@/i1
       <div className={styles.body}>
         <div className={styles.headline}>
           <span className={styles.label}>{event.label}</span>
-          {event.group && <span className={styles.group}>{AUDIT_GROUPS[event.group]}</span>}
+          {event.group && <span className={styles.group}>{groupLabel(event.group, t)}</span>}
           {event.source === 'mcp' && <span className={styles.tag}><Plug size={11} aria-hidden="true" />{t('activity.throughMcp')}</span>}
         </div>
         <div className={styles.people}>
@@ -169,7 +186,7 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
     setLoadingMore(true)
     try {
       const res = await fetch(url(state.page.nextCursor))
-      if (!res.ok) throw await readApiError(res, FALLBACK)
+      if (!res.ok) throw await readApiError(res, t('activity.fallback'))
       const next = await res.json() as ActivityPage
       setLoadingMore(false)
       if (mine !== generation.current) return
@@ -215,7 +232,7 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
               onChange={e => setGroup(e.target.value as AuditGroup | '')}
             >
               <option value="">{t('activity.all')}</option>
-              {AUDIT_GROUP_IDS.map(id => <option key={id} value={id}>{AUDIT_GROUPS[id]}</option>)}
+              {AUDIT_GROUP_IDS.map(id => <option key={id} value={id}>{groupLabel(id, t)}</option>)}
             </select>
           </div>
         )}
