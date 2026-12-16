@@ -10,6 +10,7 @@ import { TimeEstimate } from '../TimeEstimate'
 import { RegistryFields } from '../RegistryFields'
 import { numericDefault } from '../formDefaults'
 import { resolveScopeGroups } from '@/lib/scopeGroups'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -22,6 +23,7 @@ interface SubdomainDiscoverySectionProps {
 export function SubdomainDiscoverySection({ data, updateField, onRun }: SubdomainDiscoverySectionProps) {
   const [isOpen, setIsOpen] = useState(true)
   const { confirm } = useAlertModal()
+  const { t } = useI18n()
 
   // When explicit Subdomain Prefixes are set in Target Configuration, the
   // backend runs in FILTERED mode and skips every discovery source. Lock the
@@ -42,13 +44,13 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
   const targetName = batchMode
     ? ''
     : resolveScopeGroups({ targetDomain: data.targetDomain, subdomainList: data.subdomainList }).groups[0]?.scanRoot
-      || 'the target'
+      || t('projects.subdomain.target')
 
   const hasExplicitPrefixes = !batchMode && (data.subdomainList ?? []).some(
     (s) => s !== '.' && s.replace(/\.$/, '').length > 0
   )
   const lockReason = hasExplicitPrefixes
-    ? 'Subdomain Discovery is disabled because explicit Subdomain Prefixes are set in Target Configuration. The pipeline runs in FILTERED mode and only resolves the prefixes you listed. Clear the prefixes to re-enable discovery.'
+    ? t('projects.subdomain.lockedReason')
     : ''
 
   const includesRootDomain = (data.subdomainList ?? []).includes('.')
@@ -65,11 +67,8 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
       // rather than silently reporting an empty group as a success.
       if (batchWildcardCount > 0) {
         const ok = await confirm(
-          `You are turning off Subdomain Discovery while ${batchWildcardCount} scope ` +
-          `group${batchWildcardCount === 1 ? ' is' : 's are'} set to be fully enumerated ` +
-          `(${batchEnumerated.join(', ')}). Those groups exist to be enumerated, so the ` +
-          'scan will refuse to run them. Remove the wildcards, or leave discovery on. Continue?',
-          'Disable Subdomain Discovery?'
+          t('projects.subdomain.batchDisableConfirmBody').replace('{count}', String(batchWildcardCount)).replace('{groups}', batchEnumerated.join(', ')),
+          t('projects.subdomain.disableConfirmTitle')
         )
         if (!ok) return
       }
@@ -78,10 +77,8 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
     }
     if (!checked && !hasExplicitPrefixes && !includesRootDomain) {
       const ok = await confirm(
-        'You are turning off Subdomain Discovery while no Subdomain Prefixes are set. ' +
-        'To keep the pipeline runnable, "Include Root Domain" will be automatically ' +
-        `enabled and locked ON - ${targetName} itself becomes the only scan target. Continue?`,
-        'Disable Subdomain Discovery?'
+        t('projects.subdomain.rootDisableConfirmBody').replace('{target}', targetName),
+        t('projects.subdomain.disableConfirmTitle')
       )
       if (!ok) return
     }
@@ -93,7 +90,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Search size={16} />
-          Subdomain Discovery
+          {t('projects.subdomain.title')}
           <NodeInfoTooltip section="SubdomainDiscovery" />
           <WikiInfoButton target="SubdomainDiscovery" />
         </h2>
@@ -103,9 +100,9 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Subdomain Discovery"
+              title={t('projects.subdomain.title')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.subdomain.runPartial')}
             </button>
           )}
           <div
@@ -129,26 +126,24 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Configure which subdomain discovery sources to use. Passive sources query external
-            databases without touching the target. Active discovery sends DNS queries directly.
+            {t('projects.subdomain.sectionDescription')}
           </p>
 
           {data.subdomainDiscoveryEnabled && (
           <>
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Sources <span className={styles.badgePassive}>Passive</span></h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.subdomain.sources')} <span className={styles.badgePassive}>{t('projects.subdomain.passive')}</span></h3>
 
             <div className={styles.toggleRowCompact}>
               <div className={styles.toggleRowCompactInfo}>
                 <span className={styles.toggleLabelLg}>crt.sh</span>
                 <p className={styles.toggleDescription}>
-                  Certificate transparency logs - discovers subdomains from SSL/TLS certificates.
-                  When crt.sh gives no answer, the same lookup is sent to crt.name instead.
+                  {t('projects.subdomain.crtshDescription')}
                 </p>
               </div>
               {data.crtshEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Max</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.max')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
@@ -169,7 +164,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               <div className={styles.toggleRowCompactInfo}>
                 <span className={styles.toggleLabelLg}>HackerTarget</span>
                 <p className={styles.toggleDescription}>
-                  DNS lookup database - discovers subdomains from HackerTarget&apos;s host search API
+                  {t('projects.subdomain.hackerTargetDescription')}
                 </p>
               </div>
               {data.hackerTargetEnabled && (
@@ -195,7 +190,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               <div className={styles.toggleRowCompactInfo}>
                 <span className={styles.toggleLabelLg}>Subfinder</span>
                 <p className={styles.toggleDescription}>
-                  Passive subdomain enumeration using 50+ online sources (certificate logs, DNS databases, web archives)
+                  {t('projects.subdomain.subfinderDescription')}
                 </p>
               </div>
               {data.subfinderEnabled && (
@@ -221,7 +216,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               <div className={styles.toggleRowCompactInfo}>
                 <span className={styles.toggleLabelLg}>Knockpy Recon</span>
                 <p className={styles.toggleDescription}>
-                  Passive wordlist-based subdomain enumeration using Knockpy&apos;s recon mode
+                  {t('projects.subdomain.knockpyReconDescription')}
                 </p>
               </div>
               {data.knockpyReconEnabled && (
@@ -247,7 +242,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               <div className={styles.toggleRowCompactInfo}>
                 <span className={styles.toggleLabelLg}>Amass</span>
                 <p className={styles.toggleDescription}>
-                  OWASP Amass - subdomain enumeration using 50+ data sources (certificate logs, DNS databases, web archives, WHOIS)
+                  {t('projects.subdomain.amassDescription')}
                 </p>
               </div>
               {data.amassEnabled && (
@@ -274,7 +269,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
             <div className={styles.subSection}>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Amass Timeout (minutes)</label>
+                  <label className={styles.fieldLabel}>{t('projects.subdomain.amassTimeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -289,15 +284,15 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
           )}
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Discovery <span className={styles.badgeActive}>Active</span></h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.subdomain.discovery')} <span className={styles.badgeActive}>{t('projects.subdomain.active')}</span></h3>
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Knockpy Bruteforce Mode</span>
+                <span className={styles.toggleLabel}>{t('projects.subdomain.knockpyBruteforce')}</span>
                 <p className={styles.toggleDescription}>
-                  Use wordlist-based subdomain bruteforcing - sends thousands of DNS queries
+                  {t('projects.subdomain.knockpyBruteforceDescription')}
                 </p>
-                <TimeEstimate estimate="+5-30 min depending on wordlist size" />
+                <TimeEstimate estimate={t('projects.subdomain.estimateWordlist')} />
               </div>
               <Toggle
                 checked={data.useBruteforceForSubdomains}
@@ -307,9 +302,9 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Amass Active Mode</span>
+                <span className={styles.toggleLabel}>{t('projects.subdomain.amassActiveMode')}</span>
                 <p className={styles.toggleDescription}>
-                  Enable zone transfers and certificate name grabs - sends DNS queries directly to target
+                  {t('projects.subdomain.amassActiveDescription')}
                 </p>
               </div>
               <Toggle
@@ -321,11 +316,11 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Amass Bruteforce</span>
+                <span className={styles.toggleLabel}>{t('projects.subdomain.amassBruteforce')}</span>
                 <p className={styles.toggleDescription}>
-                  DNS brute forcing after passive enumeration - significantly increases scan time
+                  {t('projects.subdomain.amassBruteforceDescription')}
                 </p>
-                <TimeEstimate estimate="+10-60 min depending on target size" />
+                <TimeEstimate estimate={t('projects.subdomain.estimateTarget')} />
               </div>
               <Toggle
                 checked={data.amassBrute}
@@ -336,15 +331,15 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
 
             {data.amassBrute && data.amassEnabled && (
               <div style={{ marginLeft: 'var(--space-6)', marginTop: 'var(--space-2)', marginBottom: 'var(--space-3)' }}>
-                <span className={styles.toggleLabel}>Brute Force Wordlists</span>
+                <span className={styles.toggleLabel}>{t('projects.subdomain.bruteWordlists')}</span>
                 <p className={styles.toggleDescription}>
-                  Select which wordlists to use. Amass Default is always active.
+                  {t('projects.subdomain.bruteWordlistsDescription')}
                 </p>
 
                 <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-2)', opacity: 0.6 }}>
                   <input type="checkbox" checked disabled />
-                  <span>Amass Default (~8K entries)</span>
-                  <span className={styles.itemMeta}>always active</span>
+                  <span>{t('projects.subdomain.amassDefault')}</span>
+                  <span className={styles.itemMeta}>{t('projects.subdomain.alwaysActive')}</span>
                 </label>
 
                 <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
@@ -358,22 +353,21 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
                       updateField('amassBruteWordlists', current)
                     }}
                   />
-                  <span>jhaddix all.txt (~2.18M entries)</span>
+                  <span>{t('projects.subdomain.jhaddixWordlist')}</span>
                 </label>
-                <TimeEstimate estimate="+30-60 min extra scan time" />
+                <TimeEstimate estimate={t('projects.subdomain.estimateExtra')} />
               </div>
             )}
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Wildcard Filtering <span className={styles.badgeActive}>Active</span></h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.subdomain.wildcardFiltering')} <span className={styles.badgeActive}>{t('projects.subdomain.active')}</span></h3>
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Puredns Wildcard Filtering</span>
+                <span className={styles.toggleLabel}>{t('projects.subdomain.purednsFiltering')}</span>
                 <p className={styles.toggleDescription}>
-                  Validates discovered subdomains against public DNS resolvers and removes wildcard
-                  entries and DNS-poisoned results - runs after all discovery tools complete
+                  {t('projects.subdomain.purednsDescription')}
                 </p>
               </div>
               <Toggle
@@ -385,7 +379,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
             {data.purednsEnabled && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Threads (0 = auto)</label>
+                  <label className={styles.fieldLabel}>{t('projects.subdomain.threads')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -396,7 +390,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
                   />
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Rate Limit (0 = unlimited)</label>
+                  <label className={styles.fieldLabel}>{t('projects.subdomain.rateLimit')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -410,11 +404,11 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>DNS Performance</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.subdomain.dnsPerformance')}</h3>
 
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>DNS Max Workers</label>
+                <label className={styles.fieldLabel}>{t('projects.subdomain.dnsMaxWorkers')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -423,14 +417,14 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
                   min={1}
                   max={200}
                 />
-                <span className={styles.fieldHint}>Parallel DNS resolution workers</span>
+                <span className={styles.fieldHint}>{t('projects.subdomain.parallelDnsWorkers')}</span>
               </div>
             </div>
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>DNS Record Parallelism</span>
-                <p className={styles.toggleDescription}>Query all DNS record types in parallel per hostname</p>
+                <span className={styles.toggleLabel}>{t('projects.subdomain.dnsRecordParallelism')}</span>
+                <p className={styles.toggleDescription}>{t('projects.subdomain.dnsRecordParallelismDescription')}</p>
               </div>
               <Toggle
                 checked={data.dnsRecordParallelism ?? true}
@@ -440,18 +434,18 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>DNS &amp; WHOIS <span className={styles.badgePassive}>Passive</span></h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.subdomain.dnsWhois')} <span className={styles.badgePassive}>{t('projects.subdomain.passive')}</span></h3>
 
             <div className={styles.toggleRowCompact}>
               <div className={styles.toggleRowCompactInfo}>
-                <span className={styles.toggleLabelLg}>WHOIS Lookup</span>
+                <span className={styles.toggleLabelLg}>{t('projects.subdomain.whoisLookup')}</span>
                 <p className={styles.toggleDescription}>
-                  Query public WHOIS databases for domain registration info (registrar, dates, contacts)
+                  {t('projects.subdomain.whoisDescription')}
                 </p>
               </div>
               {data.whoisEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Retries</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.retries')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
@@ -470,9 +464,9 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
 
             <div className={styles.toggleRowCompact}>
               <div className={styles.toggleRowCompactInfo}>
-                <span className={styles.toggleLabelLg}>DNS Resolution</span>
+                <span className={styles.toggleLabelLg}>{t('projects.subdomain.dnsResolution')}</span>
                 <p className={styles.toggleDescription}>
-                  Resolve DNS records (A, AAAA, MX, NS, TXT) and reverse DNS for discovered hosts
+                  {t('projects.subdomain.dnsResolutionDescription')}
                 </p>
               </div>
               {data.dnsEnabled && (
@@ -496,9 +490,9 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
 
             <div className={styles.toggleRowCompact}>
               <div className={styles.toggleRowCompactInfo}>
-                <span className={styles.toggleLabelLg}>AI TXT/SPF/DKIM Hint</span>
+                <span className={styles.toggleLabelLg}>{t('projects.subdomain.aiTxtHint')}</span>
                 <p className={styles.toggleDescription}>
-                  Regex captured TXT records (incl. SPF, DKIM, DMARC) for AI vendor domains: anthropic.com, openai.com, huggingface.co, replicate.com, langchain.com, langfuse.com, cohere.com, together.ai, groq.com, mistral.ai. On match, sets Subdomain.ai_service_hint.
+                  {t('projects.subdomain.aiTxtHintDescription')}
                 </p>
               </div>
               <Toggle
@@ -509,9 +503,9 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
 
             <div className={styles.toggleRowCompact}>
               <div className={styles.toggleRowCompactInfo}>
-                <span className={styles.toggleLabelLg}>AI NS Hint</span>
+                <span className={styles.toggleLabelLg}>{t('projects.subdomain.aiNsHint')}</span>
                 <p className={styles.toggleDescription}>
-                  Weak signal: tag Subdomain.ai_service_hint = &quot;ai-hosting-candidate&quot; when NS records point at AI-friendly hosts (Vercel, Netlify, Replit, Modal, HuggingFace Spaces). Never overrides a stronger TXT hint.
+                  {t('projects.subdomain.aiNsHintDescription')}
                 </p>
               </div>
               <Toggle
@@ -527,8 +521,8 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
             keys={['purednsSkipValidation', 'purednsWildcardBatch']}
             data={data}
             updateField={updateField}
-            title="Advanced"
-            description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
+            title={t('projects.subdomain.advanced')}
+            description={t('projects.subdomain.advancedDescription')}
           />
         </div>
       )}
