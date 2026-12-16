@@ -9,6 +9,8 @@ import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { announceProjectWrite } from '@/lib/projectVersion'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { field as registryField } from '@/lib/reconSettings/registry'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -472,10 +474,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Search size={16} />
-          JS Recon Scanner
+          {t('projects.jsRecon.title')}
           <NodeInfoTooltip section="JsRecon" />
           <WikiInfoButton target="JsRecon" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.jsRecon.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.jsReconEnabled && (
@@ -483,9 +485,9 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run JS Recon Scanner"
+              title={t('projects.jsRecon.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.jsRecon.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -503,22 +505,16 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
 
       {isOpen && (
         <div className={styles.sectionContent}>
-          <p className={styles.sectionDescription}>
-            Deep JavaScript reconnaissance beyond jsluice. Scans JS files for secrets with 90+ regex patterns
-            (and optionally TruffleHog&apos;s detectors), validates discovered API keys against their providers,
-            detects dependency confusion vulnerabilities,
-            discovers exposed source maps, extracts hidden API endpoints (REST, GraphQL, WebSocket),
-            fingerprints frameworks with versions, and identifies DOM-based XSS sinks.
-          </p>
+          <p className={styles.sectionDescription}>{t('projects.jsRecon.description')}</p>
 
           {data.jsReconEnabled && (
             <>
               {/* Analysis Scope */}
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Analysis Scope</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.jsRecon.analysisScope')}</h3>
                 <div className={styles.fieldRow}>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Max JS Files</label>
+                    <label className={styles.fieldLabel}>{t('projects.jsRecon.maxFiles')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -527,10 +523,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                       min={10}
                       max={10000}
                     />
-                    <span className={styles.fieldHint}>Maximum JS files to download and analyze</span>
+                    <span className={styles.fieldHint}>{t('projects.jsRecon.maxFilesHint')}</span>
                   </div>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                    <label className={styles.fieldLabel}>{t('projects.jsRecon.timeout')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -538,12 +534,12 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                       onChange={(e) => updateField('jsReconTimeout', parseInt(e.target.value) || 900)}
                       min={60}
                     />
-                    <span className={styles.fieldHint}>Overall scan timeout</span>
+                    <span className={styles.fieldHint}>{t('projects.jsRecon.timeoutHint')}</span>
                   </div>
                 </div>
                 <div className={styles.fieldRow}>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Concurrency</label>
+                    <label className={styles.fieldLabel}>{t('projects.jsRecon.concurrency')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -552,31 +548,31 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                       min={1}
                       max={30}
                     />
-                    <span className={styles.fieldHint}>Parallel file processing threads</span>
+                    <span className={styles.fieldHint}>{t('projects.jsRecon.concurrencyHint')}</span>
                   </div>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Min Confidence</label>
+                    <label className={styles.fieldLabel}>{t('projects.jsRecon.minConfidence')}</label>
                     <select
                       className="textInput"
                       value={data.jsReconMinConfidence ?? 'low'}
                       onChange={(e) => updateField('jsReconMinConfidence', e.target.value)}
                     >
-                      <option value="low">Low (show all findings)</option>
-                      <option value="medium">Medium (reduce noise)</option>
-                      <option value="high">High (minimal false positives)</option>
+                      <option value="low">{t('projects.jsRecon.confidenceLow')}</option>
+                      <option value="medium">{t('projects.jsRecon.confidenceMedium')}</option>
+                      <option value="high">{t('projects.jsRecon.confidenceHigh')}</option>
                     </select>
-                    <span className={styles.fieldHint}>Filter findings by confidence level</span>
+                    <span className={styles.fieldHint}>{t('projects.jsRecon.confidenceHint')}</span>
                   </div>
                 </div>
               </div>
 
               {/* JS File Sources */}
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>JS File Sources</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.jsRecon.fileSources')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Include Webpack Chunks</span>
-                    <p className={styles.toggleDescription}>Analyze .chunk.js and .bundle.js files excluded by Katana. These contain application code with embedded secrets.</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.includeChunks')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.includeChunksHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconIncludeChunks ?? true}
@@ -585,8 +581,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Include Framework JS</span>
-                    <p className={styles.toggleDescription}>Fetch Next.js (/_next/static/chunks/) and Nuxt.js (/_nuxt/) bundles that Katana excludes. Often contain API keys and Firebase configs.</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.includeFrameworkJs')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.includeFrameworkJsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconIncludeFrameworkJs ?? true}
@@ -595,8 +591,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Include Archived JS</span>
-                    <p className={styles.toggleDescription}>Analyze historical JS files from Wayback Machine/GAU. Old builds often contain hardcoded keys removed from production. Requires GAU enabled.</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.includeArchivedJs')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.includeArchivedJsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconIncludeArchivedJs ?? true}
@@ -607,11 +603,11 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
 
               {/* Detection Modules */}
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Detection Modules</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.jsRecon.detectionModules')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Secret Detection (Regex)</span>
-                    <p className={styles.toggleDescription}>90+ patterns for AWS keys, Stripe, Firebase, GitHub tokens, database URIs, JWTs, and more. TruffleHog can run beside them: see Key Validation below.</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.secretDetection')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.secretDetectionHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconRegexPatterns ?? true}
@@ -620,8 +616,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Source Map Analysis</span>
-                    <p className={styles.toggleDescription}>Discover exposed .map files that leak original unminified source code and scan them for secrets</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.sourceMaps')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.sourceMapsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconSourceMaps ?? true}
@@ -630,8 +626,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Dependency Confusion</span>
-                    <p className={styles.toggleDescription}>Check if scoped npm packages (@org/pkg) exist on public registry. Missing = critical RCE vector</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.dependencyConfusion')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.dependencyConfusionHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconDependencyCheck ?? true}
@@ -640,8 +636,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Endpoint Extraction</span>
-                    <p className={styles.toggleDescription}>Extract REST, GraphQL, WebSocket endpoints, admin/debug routes, and API documentation paths</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.endpointExtraction')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.endpointExtractionHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconExtractEndpoints ?? true}
@@ -650,8 +646,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Validate Extracted Endpoints</span>
-                    <p className={styles.toggleDescription}>Off by default. When on, each extracted endpoint on an in-scope host is probed and only confirmed-dead ones are dropped before graph write. Third-party hosts named in the JS (analytics, social widgets, CDNs) and RoE-excluded hosts are never contacted. Headers below apply only to endpoint probes.</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.validateEndpoints')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.validateEndpointsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconValidateEndpoints ?? false}
@@ -661,7 +657,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 {(data.jsReconValidateEndpoints ?? false) && (
                   <div className={styles.fieldRow}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Accepted Status Codes</label>
+                      <label className={styles.fieldLabel}>{t('projects.jsRecon.acceptedStatusCodes')}</label>
                       <input
                         type="text"
                         className="textInput"
@@ -676,10 +672,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                             .filter(Number.isFinite),
                         )}
                       />
-                      <span className={styles.fieldHint}>Comma-separated HTTP status codes accepted as live endpoints</span>
+                      <span className={styles.fieldHint}>{t('projects.jsRecon.acceptedStatusCodesHint')}</span>
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Endpoint Validation Headers</label>
+                      <label className={styles.fieldLabel}>{t('projects.jsRecon.endpointHeaders')}</label>
                       <textarea
                         className="textInput"
                         rows={4}
@@ -693,10 +689,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                         )}
                         placeholder={`Cookie: session=...\nAuthorization: Bearer ...`}
                       />
-                      <span className={styles.fieldHint}>One header per line for endpoint validation probes</span>
+                      <span className={styles.fieldHint}>{t('projects.jsRecon.endpointHeadersHint')}</span>
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Probe Concurrency</label>
+                      <label className={styles.fieldLabel}>{t('projects.jsRecon.probeConcurrency')}</label>
                       <input
                         type="number"
                         min={1}
@@ -705,14 +701,14 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                         value={data.jsReconEndpointConcurrency ?? 10}
                         onChange={(e) => updateField('jsReconEndpointConcurrency', parseInt(e.target.value) || 10)}
                       />
-                      <span className={styles.fieldHint}>Parallel endpoint probes (1-20, default 10)</span>
+                      <span className={styles.fieldHint}>{t('projects.jsRecon.probeConcurrencyHint')}</span>
                     </div>
                   </div>
                 )}
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>DOM Sink Detection</span>
-                    <p className={styles.toggleDescription}>Find innerHTML, eval(), document.write, prototype pollution, and other XSS/injection vectors</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.domSinkDetection')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.domSinkHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconDomSinks ?? true}
@@ -721,8 +717,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Framework Fingerprinting</span>
-                    <p className={styles.toggleDescription}>Detect React, Next.js, Vue, Angular, jQuery and 7 more frameworks with version extraction for CVE targeting</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.frameworkFingerprinting')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.frameworkFingerprintHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconFrameworkDetect ?? true}
@@ -731,8 +727,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Developer Comments</span>
-                    <p className={styles.toggleDescription}>Extract TODO, FIXME, HACK markers and comments containing password/secret/token keywords</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.developerComments')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.developerCommentsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsReconDevComments ?? true}
@@ -741,9 +737,9 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>AI SDK Detection</span>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.aiSdkDetection')}</span>
                     <p className={styles.toggleDescription}>
-                      Adversarial AI Phase 6. Scan every harvested JS bundle for AI/LLM SDK imports (OpenAI, Anthropic, Gemini, LangChain, LlamaIndex, Vercel AI SDK, MCP, vector DBs), hard-coded provider keys (sk-, sk-ant-, hf_, lsv2_, gsk_, r8_, …), the OpenAI/Anthropic dangerouslyAllowBrowser opt-in, and AI-frontend product markers in async-loaded chunks the httpx Wappalyzer pass cannot see. Writes JsReconFinding nodes with finding_type ai-sdk-* and enriches matching Secret nodes with ai_provider. Pure regex, no extra traffic.
+                      {t('projects.jsRecon.aiSdkDetectionHint')}
                     </p>
                   </div>
                   <Toggle
@@ -755,13 +751,13 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
 
               {/* Key Validation */}
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Key Validation</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.jsRecon.keyValidation')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Validate Discovered Keys</span>
-                    <p className={styles.toggleDescription}>Make live API calls to verify if discovered keys are active (AWS STS, GitHub /user, Stripe /v1/account, etc.). Generates outbound traffic to third-party services. With TruffleHog on, this also decides whether TruffleHog checks the keys it finds.</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.validateKeys')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsRecon.validateKeysHint')}</p>
                     {stealthForcesValidationOff && (
-                      <p className={styles.fieldHint}>Stealth mode turns key validation off for this project&apos;s scans.</p>
+                      <p className={styles.fieldHint}>{t('projects.jsRecon.stealthValidationHint')}</p>
                     )}
                   </div>
                   <Toggle
@@ -772,7 +768,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 {data.jsReconValidateKeys && (
                   <div className={styles.fieldRow}>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Validation Timeout (seconds)</label>
+                      <label className={styles.fieldLabel}>{t('projects.jsRecon.validationTimeout')}</label>
                       <input
                         type="number"
                         className="textInput"
@@ -781,13 +777,13 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                         min={1}
                         max={30}
                       />
-                      <span className={styles.fieldHint}>Per-service API call timeout</span>
+                      <span className={styles.fieldHint}>{t('projects.jsRecon.validationTimeoutHint')}</span>
                     </div>
                   </div>
                 )}
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>TruffleHog</span>
+                    <span className={styles.toggleLabel}>{t('projects.jsRecon.trufflehog')}</span>
                     <p className={styles.toggleDescription}>
                       Also run TruffleHog, in an isolated container, over local copies of the JavaScript JS Recon analyses,
                       and merge its findings with JS Recon&apos;s: one finding per key. It scans those local copies only and
@@ -817,13 +813,13 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                       checked={trufflehogEnabled}
                       onChange={(checked) => updateField('jsReconTrufflehogEnabled', checked)}
                       disabled={trufflehogMissing && !trufflehogEnabled}
-                      aria-label="Run TruffleHog"
+                      aria-label={t('projects.jsRecon.runTrufflehog')}
                     />
                   </span>
                 </div>
                 {trufflehogEnabled && (
                   <div className={styles.fieldGroup}>
-                    <span className={styles.fieldLabel} id={trufflehogResultsLabelId}>Keep TruffleHog-only keys that are</span>
+                    <span className={styles.fieldLabel} id={trufflehogResultsLabelId}>{t('projects.jsRecon.keepTrufflehogKeys')}</span>
                     <div className={styles.checkboxGroup} role="group" aria-labelledby={trufflehogResultsLabelId}>
                       {TRUFFLEHOG_RESULT_OPTIONS.map(option => (
                         <label key={option.value} className="checkboxLabel">
@@ -834,7 +830,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                             onChange={() => toggleTrufflehogResult(option.value)}
                             disabled={!validateKeysEffective}
                           />
-                          {option.label} <span className={styles.fieldHint}>({option.hint})</span>
+                          {t(`projects.jsRecon.trufflehogResult.${option.value}` as MessageKey)} <span className={styles.fieldHint}>({option.hint})</span>
                         </label>
                       ))}
                     </div>
@@ -855,8 +851,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
 
               {!canUpload && (
                 <p className={styles.fieldHint}>
-                  Save the project first; then you can upload JS files for analysis (max 10MB each) and custom
-                  extension files.
+                  {t('projects.jsRecon.saveFirst')}
                 </p>
               )}
 
@@ -867,7 +862,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                     className={styles.subSectionTitleCollapsible}
                     onClick={() => setShowCustomFiles(!showCustomFiles)}
                   >
-                    Custom Extension Files
+                    {t('projects.jsRecon.customExtensionFiles')}
                     <ChevronDown
                       size={14}
                       className={`${styles.sectionIcon} ${showCustomFiles ? styles.sectionIconOpen : ''}`}
@@ -887,17 +882,17 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                       {CUSTOM_FILE_TYPES.map(({ key, label, accept, hint, guide }) => (
                         <div key={key} className={styles.fieldGroup} style={{ marginBottom: '12px' }}>
                           <label className={styles.fieldLabel} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {label}
+                            {t(`projects.jsRecon.file.${key}.label` as MessageKey)}
                             <button
                               type="button"
                               onClick={() => setGuideModal(key)}
                               className={styles.helpButton}
-                              title={`Format guide for ${label}`}
+                              title={t('projects.jsRecon.formatGuideFor').replace('{label}', t(`projects.jsRecon.file.${key}.label` as MessageKey))}
                             >
                               <HelpCircle size={13} />
                             </button>
                           </label>
-                          <span className={styles.fieldHint}>{hint}</span>
+                          <span className={styles.fieldHint}>{t(`projects.jsRecon.file.${key}.hint` as MessageKey)}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
                             <input
                               ref={(el) => { customFileRefs.current[key] = el }}
@@ -929,7 +924,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                                   type="button"
                                   className={styles.removeButton}
                                   onClick={() => handleCustomFileDelete(key)}
-                                  title={`Delete ${customFiles[key]!.name}`}
+                                  title={t('projects.jsRecon.deleteFile').replace('{name}', customFiles[key]!.name)}
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -946,9 +941,9 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
               {/* Manual JS File Upload */}
               {canUpload && (
                 <div className={styles.subSection}>
-                  <h3 className={styles.subSectionTitle}>Manual JS File Upload</h3>
+                  <h3 className={styles.subSectionTitle}>{t('projects.jsRecon.manualJsUpload')}</h3>
                   <p className={styles.sectionDescription}>
-                    Upload JS files for analysis without crawling (from Burp Suite, mobile APKs, DevTools, or authenticated areas).
+                    {t('projects.jsRecon.manualJsUploadHint')}
                   </p>
                   <input
                     ref={jsFileRef}
@@ -971,7 +966,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                     style={{ marginBottom: '8px' }}
                   >
                     {isUploading ? <Loader2 size={13} className={styles.spin} /> : <Upload size={13} />}
-                    {isUploading ? ' Uploading...' : ' Upload JS Files'}
+                    {isUploading ? ` ${t('projects.jsRecon.uploading')}` : ` ${t('projects.jsRecon.uploadJsFiles')}`}
                   </button>
                   {jsFileError && <p className={styles.inlineError}>{jsFileError}</p>}
 
@@ -989,7 +984,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                             type="button"
                             className={styles.removeButton}
                             onClick={() => handleJsFileDelete(f.name)}
-                            title={`Delete ${f.name}`}
+                            title={t('projects.jsRecon.deleteFile').replace('{name}', f.name)}
                           >
                             <Trash2 size={12} />
                           </button>
@@ -1010,14 +1005,14 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
         if (!fileType) return null
         const { guide } = fileType
         return (
-          <Modal isOpen={true} onClose={() => setGuideModal(null)} title={guide.title} size="large">
+          <Modal isOpen={true} onClose={() => setGuideModal(null)} title={t(`projects.jsRecon.file.${guideModal}.guideTitle` as MessageKey)} size="large">
             <div style={{ fontSize: 'var(--text-sm)', lineHeight: '1.6', color: 'var(--text-primary)' }}>
-              <p style={{ marginBottom: '16px' }}>{guide.description}</p>
+              <p style={{ marginBottom: '16px' }}>{t(`projects.jsRecon.file.${guideModal}.guideDescription` as MessageKey)}</p>
 
-              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>Format</h4>
-              <p style={{ marginBottom: '16px' }}>{guide.format}</p>
+              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}{t('projects.jsRecon.format')}</h4>
+              <p style={{ marginBottom: '16px' }}>{t(`projects.jsRecon.file.${guideModal}.guideFormat` as MessageKey)}</p>
 
-              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>Example</h4>
+              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}{t('projects.jsRecon.example')}</h4>
               <pre style={{
                 background: 'var(--bg-secondary, #1a1a2e)',
                 padding: '12px 16px',
@@ -1032,8 +1027,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 {guide.example}
               </pre>
 
-              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>How It Works</h4>
-              <p>{guide.howItWorks}</p>
+              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}{t('projects.jsRecon.howItWorks')}</h4>
+              <p>{t(`projects.jsRecon.file.${guideModal}.guideHowItWorks` as MessageKey)}</p>
             </div>
           </Modal>
         )
@@ -1043,7 +1038,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
       <Modal
         isOpen={validationError !== null}
         onClose={() => setValidationError(null)}
-        title="Upload Validation Failed"
+        title={t('projects.jsRecon.uploadValidationFailed')}
         size="default"
         footer={
           <button
@@ -1058,7 +1053,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
       >
         <div style={{ fontSize: 'var(--text-sm)', lineHeight: '1.6' }}>
           <p style={{ color: 'var(--form-danger)', marginBottom: '12px', fontWeight: 500 }}>
-            The file was not uploaded because it does not match the expected format.
+            {t('projects.jsRecon.uploadFormatError')}
           </p>
           <pre style={{
             background: 'var(--bg-secondary, #1a1a2e)',
@@ -1072,7 +1067,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
             {validationError}
           </pre>
           <p style={{ marginTop: '12px', color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>
-            Click the <HelpCircle size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> icon next to the upload for format details and examples.
+            {t('projects.jsRecon.clickHelpHint')} <HelpCircle size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> icon next to the upload for format details and examples.
           </p>
         </div>
       </Modal>
