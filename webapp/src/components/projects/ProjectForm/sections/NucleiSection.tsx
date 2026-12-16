@@ -352,7 +352,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                   placeholder={t('projects.nuclei.templateFoldersPlaceholder')}
                 />
                 <FileImportButton
-                  fieldName="template folders"
+                  fieldName={t('projects.nuclei.templateFolders')}
                   onImport={(values) => updateField('nucleiTemplates', values)}
                 />
               </div>
@@ -369,7 +369,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                   placeholder={t('projects.nuclei.excludeTemplatePathsPlaceholder')}
                 />
                 <FileImportButton
-                  fieldName="template paths"
+                  fieldName={t('projects.nuclei.customTemplatePaths')}
                   onImport={(values) => updateField('nucleiExcludeTemplates', values)}
                 />
               </div>
@@ -382,7 +382,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                   className="textarea"
                   value={(data.nucleiCustomTemplates ?? []).join('\n')}
                   onChange={(e) => updateField('nucleiCustomTemplates', e.target.value.split('\n').filter(Boolean))}
-                  placeholder="/path/to/custom-templates&#10;~/my-nuclei-templates"
+                  placeholder={t('projects.nuclei.customTemplatePathsPlaceholder')}
                   rows={2}
                 />
                 <FileImportButton
@@ -402,13 +402,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
               <AiToggleLabel
                 label={t('projects.nuclei.aiTagSelection')}
                 tooltip={
-                  'AI prunes the include-tags list per scan based on detected tech stack ' +
-                  '(drops irrelevant tags like wordpress on Node sites, adds tech-specific ' +
-                  'tags like apache when detected). When on, the static Include Tags list ' +
-                  'below is ignored. Same toggle as in the Target tab AI panel: flipping it ' +
-                  'here flips it there. Candidate tag pool is built from the live ' +
-                  'nuclei-templates volume (count >= 50, ~125 broad-category tags). ' +
-                  (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
+                  t('projects.nuclei.aiTagSelectionTooltip') + (!data.aiInPipeline ? ` ${t('projects.nuclei.enableAiPipelineHint')}` : '')
                 }
               />
               <Toggle
@@ -432,14 +426,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
               <AiToggleLabel
                 label={t('projects.nuclei.aiFalsePositiveFilter')}
                 tooltip={
-                  "Augments Nuclei's keyword-based WAF/rate-limit detection. " +
-                  "When a finding's response carries a suspicious status code " +
-                  '(403/406/418/429/503) but no keyword matched, the LLM classifies ' +
-                  'the body as a block page or real hit. Catches rebranded WAF ' +
-                  'blocks (AWS WAF JSON, custom Imperva, Fortinet) that the static ' +
-                  'list misses, and avoids false positives where legitimate pages ' +
-                  'contain words like "WAF" or "Access Denied". ' +
-                  (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
+                  t('projects.nuclei.aiFalsePositiveTooltip') + (!data.aiInPipeline ? ` ${t('projects.nuclei.enableAiPipelineHint')}` : '')
                 }
               />
               <Toggle
@@ -462,13 +449,13 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                     style={data.nucleiAiTags ? { opacity: 0.5 } : undefined}
                   />
                   <FileImportButton
-                    fieldName="tags"
+                    fieldName={t('projects.nuclei.templateTags')}
                     onImport={(values) => updateField('nucleiTags', values)}
                   />
                 </div>
                 <span className={styles.fieldHint}>
                   {data.nucleiAiTags ? (
-                    <>Tags chosen by AI per scan based on tech fingerprint. The static list above is ignored.</>
+                    <>{t('projects.nuclei.tagsChosenByAi')}</>
                   ) : (
                     <>
                       Popular: cve, xss, sqli, rce, lfi, ssrf, xxe, ssti.
@@ -538,7 +525,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                   disabled={isUploading}
                 >
                   {isUploading ? <Loader2 size={13} className={styles.spin} /> : <Upload size={13} />}
-                  {isUploading ? 'Uploading...' : 'Upload .yaml'}
+                  {isUploading ? t('projects.nuclei.uploading') : t('projects.nuclei.uploadYaml')}
                 </button>
               </div>
 
@@ -554,17 +541,17 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                     const isChecked = selected.includes(t.path)
                     // A stored selection can still be cleared; it cannot be made.
                     const selectBlocked = t.ownership === 'other' && !isChecked
-                    const deleteBlocked = deleteBlockedReason(t, canManageAll)
-                    const label = ownershipLabel(t)
+                    const deleteBlocked = deleteBlockedReason(t, canManageAll, t)
+                    const label = ownershipLabel(t, t)
                     return (
                       <div key={t.path} className={`${styles.itemRow} ${isChecked ? styles.itemRowOn : ''}`}>
                         <label
                           style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, cursor: selectBlocked ? 'not-allowed' : 'pointer' }}
-                          title={selectBlocked ? NOT_SELECTABLE : undefined}
+                          title={selectBlocked ? t('projects.nuclei.notSelectable') : undefined}
                         >
                           <input
                             type="checkbox"
-                            aria-label={`Use ${t.file} in this project`}
+                            aria-label={t('projects.nuclei.useTemplate').replace('{file}', t.file)}
                             disabled={selectBlocked}
                             checked={isChecked}
                             onChange={() => {
@@ -598,7 +585,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                             type="button"
                             className="secondaryButton"
                             onClick={() => handleTemplatePromote(t)}
-                            title={`Make ${t.file} an instance template every member can use`}
+                            title={t('projects.nuclei.promoteTitle').replace('{file}', t.file)}
                           >
                             Make instance
                           </button>
@@ -608,7 +595,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                           className={styles.removeButton}
                           onClick={() => handleTemplateDelete(t.path)}
                           disabled={deleteBlocked !== null}
-                          aria-label={deleteBlocked ? `Cannot delete ${t.file}: ${deleteBlocked}` : `Delete ${t.file}`}
+                          aria-label={deleteBlocked ? t('projects.nuclei.cannotDeleteTemplate').replace('{file}', t.file).replace('{reason}', deleteBlocked) : t('projects.nuclei.deleteTemplate').replace('{file}', t.file)}
                           title={deleteBlocked ?? `Delete ${t.file}`}
                           style={deleteBlocked ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
                         >
@@ -634,8 +621,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             <div className={styles.toggleRow}>
               <div>
                 <span className={styles.toggleLabel}>{t('projects.nuclei.addDastPass')}</span>
-                <p className={styles.toggleDescription}>Runs a second nuclei pass with <code>-dast</code> on URLs with parameters (XSS, SQLi, SSTI, RCE fuzzing). Additive: your detection pass (CVEs, exposures, custom templates, tags) still runs first.</p>
-                <TimeEstimate estimate="+50-100% scan time (extra DAST pass)" />
+                <p className={styles.toggleDescription}>{t('projects.nuclei.addDastPassDescription')}</p>
+                <TimeEstimate estimate={t('projects.nuclei.dastEstimate')} />
               </div>
               <Toggle
                 checked={data.nucleiDastMode}
@@ -646,13 +633,13 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
               <div className={`${styles.callout} ${styles.calloutInfo}`}>
                 <Info size={16} />
                 <div>
-                  <strong>How the two passes work.</strong> Pass 1 (detection) runs your full configuration: severities, tags, custom templates, the whole ~8000-template corpus minus what you exclude. Pass 2 (DAST) runs only the ~250 templates under <code>dast/</code> with <code>-dast</code> forced on, and ignores tag/template filters because those filters would empty-intersect with the DAST set and fatal with <em>&ldquo;no templates provided for scan.&rdquo;</em>
+                  <strong>{t('projects.nuclei.howDastWorks')}</strong> {t('projects.nuclei.dastPassOne')}
                   <br /><br />
-                  <strong>DAST pass needs parameterized URLs.</strong> Built-in DAST templates fuzz query parameters (path/header/cookie/body fuzzing exists since v3.2 but is rare in stock templates). If <code>resource_enum</code> hasn&rsquo;t produced any URLs containing <code>?param=value</code>, the DAST pass is skipped automatically and only the detection pass runs. Run Katana / Hakrawler first if you want DAST coverage.
+                  <strong>{t('projects.nuclei.dastNeedsParameters')}</strong> {t('projects.nuclei.dastParametersHint')}
                   <br /><br />
-                  <strong>Tag and template filters apply to the detection pass only.</strong> Want to bias the detection pass toward GraphQL? Set Include Tags <code>graphql,apollo,hasura</code> as usual: it filters pass 1 only, the DAST pass still runs unfiltered against your parameterized URLs.
+                  <strong>{t('projects.nuclei.dastFilters')}</strong> {t('projects.nuclei.dastGraphqlHint')}
                   <br /><br />
-                  <strong>Cost:</strong> roughly 2x scan time when DAST is on (the two passes can&rsquo;t share work). Findings from both passes are merged into a single report.
+                  <strong>{t('projects.nuclei.dastCost')}</strong>
                 </div>
               </div>
             )}
@@ -664,7 +651,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
               <div>
                 <span className={styles.toggleLabel}>{t('projects.nuclei.headlessMode')}</span>
                 <p className={styles.toggleDescription}>{t('projects.nuclei.headlessDescription')}</p>
-                <TimeEstimate estimate="+100-200% scan time (browser rendering)" />
+                <TimeEstimate estimate={t('projects.nuclei.headlessEstimate')} />
               </div>
               <Toggle
                 checked={data.nucleiHeadless}
