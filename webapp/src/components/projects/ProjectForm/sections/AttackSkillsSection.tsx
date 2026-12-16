@@ -433,7 +433,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
 
   return (
     <>
-      {/* Built-in Agent Skills */}
+      {/* {t('projects.attackSkills.builtInTitle')} */}
       <div className={`${styles.section} ${styles.formSkin}`}>
         <div className={styles.sectionHeader} onClick={() => setBuiltInOpen(!builtInOpen)}>
           <h2 className={styles.sectionTitle}>
@@ -450,8 +450,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
         {builtInOpen && (
           <div className={styles.sectionContent}>
             <p className={styles.sectionDescription}>
-              Core agent skills with specialized workflows. Disable a skill to prevent the agent
-              from classifying requests into that skill type and using its prompts.
+              {t('projects.attackSkills.builtInDescription')}
             </p>
 
             <div className={styles.skillList}>
@@ -600,7 +599,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                 </label>
                 <label className={styles.skillFilterCheck}>
                   <input type="checkbox" checked={enabledOnly} onChange={e => setEnabledOnly(e.target.checked)} />
-                  Enabled only
+                  {t('projects.attackSkills.enabledOnly')}
                 </label>
                 <span
                   data-testid="user-skill-enabled-count"
@@ -625,7 +624,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
             ) : ownerForm && owner.status === 'error' ? (
               <div className={styles.skillListNote} role="alert">
                 {owner.error}{' '}
-                <button type="button" className="secondaryButton" onClick={owner.retry}>Retry</button>
+                <button type="button" className="secondaryButton" onClick={owner.retry}>{t('projects.attackSkills.retry')}</button>
               </div>
             ) : ownerForm && userSkills.length === 0 ? (
               <div className={styles.skillListNote}>{t('projects.attackSkills.ownerHasNoSkills')}</div>
@@ -677,12 +676,12 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                             <span style={{ overflowWrap: 'anywhere' }}>{skill.name}</span>
                             {skill.version != null && (
                               <span className={styles.skillVersionBadge}>
-                                <GitBranch size={10} aria-hidden /> v{skill.version}{skill.derivedFromName ? ` · from ${skill.derivedFromName}` : ''}
+                                <GitBranch size={10} aria-hidden /> v{skill.version}{skill.derivedFromName ? ` · ${t('projects.attackSkills.derivedFrom').replace('{name}', skill.derivedFromName)}` : ''}
                               </span>
                             )}
                             {quarantined && (
                               <span className={styles.skillFlagDanger}>
-                                <ShieldOff size={11} aria-hidden /> Quarantined
+                                <ShieldOff size={11} aria-hidden /> {t('projects.attackSkills.quarantined')}
                               </span>
                             )}
                           </div>
@@ -699,7 +698,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
                                 )}
                               </div>
                               <div className={styles.skillDetail}>
-                                Uploaded {new Date(skill.createdAt).toLocaleDateString()}
+                                {t('projects.attackSkills.uploadedAt').replace('{date}', new Date(skill.createdAt).toLocaleDateString(locale))}
                               </div>
                             </>
                           )}
