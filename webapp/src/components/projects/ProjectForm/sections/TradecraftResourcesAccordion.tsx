@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { AlertTriangle, BookOpen, ChevronDown, ChevronRight, ExternalLink, List, Lock } from 'lucide-react'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { IngestionReport } from '@/components/settings/tradecraft/IngestionReport'
@@ -33,6 +35,7 @@ type Load =
 
 /** The project's tradecraft view (GET /api/projects/[id]/tradecraft), read once per project. */
 export function useProjectTradecraft(projectId: string | null): { load: Load; reload: () => void } {
+  const { t } = useI18n()
   const [load, setLoad] = useState<Load>({ kind: 'loading' })
   const [token, setToken] = useState(0)
   // A new project or a reload shows loading until its read answers; no project keeps what is shown.
@@ -44,7 +47,7 @@ export function useProjectTradecraft(projectId: string | null): { load: Load; re
   useEffect(() => {
     if (!projectId) return
     let live = true
-    fetchJson<ProjectTradecraftView>(`/api/projects/${encodeURIComponent(projectId)}/tradecraft`, undefined, "Couldn't load the project's tradecraft resources")
+    fetchJson<ProjectTradecraftView>(`/api/projects/${encodeURIComponent(projectId)}/tradecraft`, undefined, t('projects.tradecraft.loadFailed'))
       .then(view => { if (live) setLoad({ kind: 'ready', view }) })
       .catch(e => {
         if (!live) return
@@ -53,7 +56,7 @@ export function useProjectTradecraft(projectId: string | null): { load: Load; re
         setLoad({ kind: denied ? 'denied' : 'error', text: err.message })
       })
     return () => { live = false }
-  }, [projectId, token])
+  }, [projectId, token, t])
   return { load, reload: useCallback(() => setToken(t => t + 1), []) }
 }
 
@@ -72,10 +75,10 @@ export const OWNER_LIBRARIAN_NOT_SET = "The owner hasn't chosen a librarian mode
  * owner reads "Librarian model not set", anyone else that the owner has not chosen one; nothing
  * with a model, or with "Search only".
  */
-export function librarianWarning(view: Pick<ProjectTradecraftView, 'viewerIsOwner' | 'librarian'> | null | undefined): string {
+export function librarianWarning(view: Pick<ProjectTradecraftView, 'viewerIsOwner' | 'librarian'> | null | undefined, t?: (key: MessageKey) => string): string {
   const l = view?.librarian
   if (!l || l.use !== 'agent' || l.set) return ''
-  return view!.viewerIsOwner ? LIBRARIAN_NOT_SET : OWNER_LIBRARIAN_NOT_SET
+  return view!.viewerIsOwner ? (t?.('projects.tradecraft.librarianNotSet') ?? LIBRARIAN_NOT_SET) : (t?.('projects.tradecraft.ownerLibrarianNotSet') ?? OWNER_LIBRARIAN_NOT_SET)
 }
 
 export function isActiveHere(r: ProjectResourceRow, off: ReadonlySet<string>): boolean {
@@ -95,6 +98,7 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
   inDrawer?: boolean
   readOnly?: boolean
 }) {
+  const { t, locale } = useI18n()
   const { load, reload } = useProjectTradecraft(projectId)
   const [open, setOpen] = useState(true)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -120,7 +124,7 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
         <h2 className={styles.sectionTitle}>
           <BookOpen size={16} />
           Tradecraft Resources
-          {view && <span className={styles.badgeActive} data-testid="tradecraft-active-count">{active} of {resources.length} active in this project</span>}
+          {view && <span className={styles.badgeActive} data-testid="tradecraft-active-count">{t('projects.tradecraft.activeCount').replace('{active}', String(active)).replace('{total}', String(resources.length))}</span>}
           {view && <LibrarianHeader view={view} />}
         </h2>
         <ChevronDown size={16} className={`${styles.sectionIcon} ${open ? styles.sectionIconOpen : ''}`} />
@@ -128,26 +132,26 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
       {open && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Managed in{' '}
-            <a href={GLOBAL_TRADECRAFT_HREF} {...linkProps}>Global Settings &gt; Tradecraft</a>
-            . A resource is used in this project when it is enabled there and on here; a change applies from the next message.
+            {t('projects.tradecraft.managedIn')}{' '}
+            <a href={GLOBAL_TRADECRAFT_HREF} {...linkProps}>{t('projects.tradecraft.globalSettingsTradecraft')}</a>
+            {t('projects.tradecraft.managedDescription')}
           </p>
-          {load.kind === 'loading' && <p className={styles.sectionDescription}>Loading the tradecraft resources…</p>}
+          {load.kind === 'loading' && <p className={styles.sectionDescription}>{t('projects.tradecraft.loading')}</p>}
           {load.kind === 'error' && (
             <p className={styles.sectionDescription} role="alert">
-              {load.text}.{' '}<button type="button" className="textButton" onClick={reload}>Retry</button>
+              {load.text}.{' '}<button type="button" className="textButton" onClick={reload}>{t('projects.tradecraft.retry')}</button>
             </p>
           )}
-          {load.kind === 'denied' && <p className={styles.sectionDescription} role="alert">You cannot see this project&apos;s tradecraft resources: {load.text}.</p>}
+          {load.kind === 'denied' && <p className={styles.sectionDescription} role="alert">{t('projects.tradecraft.denied').replace('{error}', load.text)}</p>}
           {view && resources.length === 0 && (
-            <p className={styles.sectionDescription}>No tradecraft resources yet: add them in Global Settings &gt; Tradecraft.</p>
+            <p className={styles.sectionDescription}>{t('projects.tradecraft.empty')}</p>
           )}
           {view && resources.length > 0 && (
             <>
               {!readOnly && (
                 <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                  <button type="button" className="secondaryButton" onClick={() => turnAll(true)} disabled={changeable.length === 0}>Turn all on</button>
-                  <button type="button" className="secondaryButton" onClick={() => turnAll(false)} disabled={changeable.length === 0}>Turn all off</button>
+                  <button type="button" className="secondaryButton" onClick={() => turnAll(true)} disabled={changeable.length === 0}>{t('projects.tradecraft.turnAllOn')}</button>
+                  <button type="button" className="secondaryButton" onClick={() => turnAll(false)} disabled={changeable.length === 0}>{t('projects.tradecraft.turnAllOff')}</button>
                 </div>
               )}
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -156,24 +160,24 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <Toggle
                         checked={isActiveHere(r, off)} disabled={readOnly || r.locked} size="small"
-                        aria-label={`${r.name} in this project`} onChange={on => toggle(r, on)}
+                        aria-label={t('projects.tradecraft.resourceInProject').replace('{name}', r.name)} onChange={on => toggle(r, on)}
                       />
                       <strong>{r.name}</strong>
                       {!r.enabledGlobally ? (
                         <span>
                           <Lock size={12} /> Disabled in{' '}
-                          <a href={GLOBAL_TRADECRAFT_HREF} {...linkProps}>Global Settings</a>
+                          <a href={GLOBAL_TRADECRAFT_HREF} {...linkProps}>{t('projects.tradecraft.globalSettings')}</a>
                         </span>
                       ) : r.ownerOnly ? (
-                        <span title="A resource with a login is used only in its owner's own chats"><Lock size={12} /> Owner only</span>
+                        <span title="A resource with a login is used only in its owner's own chats"><Lock size={12} /> {t('projects.tradecraft.ownerOnly')}</span>
                       ) : null}
                       {r.type && <span>{TYPE_WORDS[r.type] ?? r.type}</span>}
-                      {r.storageMode && <span>{r.storageMode === 'stored' ? 'Stored' : 'Live'}</span>}
-                      {r.pages !== null && <span>{r.pages.toLocaleString('en-US')} pages</span>}
+                      {r.storageMode && <span>{r.storageMode === 'stored' ? t('projects.tradecraft.stored') : t('projects.tradecraft.live')}</span>}
+                      {r.pages !== null && <span>{t('projects.tradecraft.pages').replace('{count}', r.pages.toLocaleString(locale))}</span>}
                       {r.details && <span>{relTime(r.lastRefreshedAt)}</span>}
                       {r.details && (
                         <button
-                          type="button" className="iconButton" aria-expanded={expanded === r.id} aria-label={`Details of ${r.name}`}
+                          type="button" className="iconButton" aria-expanded={expanded === r.id} aria-label={t('projects.tradecraft.detailsOf').replace('{name}', r.name)}
                           onClick={() => setExpanded(e => (e === r.id ? null : r.id))}
                         >
                           <ChevronRight size={14} />
@@ -202,12 +206,13 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
 
 /** The librarian model read-only (Q10 "One value, shown in three places"), or its warning. */
 function LibrarianHeader({ view }: { view: ProjectTradecraftView }) {
-  const warning = librarianWarning(view)
+  const { t } = useI18n()
+  const warning = librarianWarning(view, t)
   if (warning) {
     return <span className={`${styles.sectionDescription} ${styles.librarianNote}`} role="note" data-testid="tradecraft-librarian"><AlertTriangle size={12} /> {warning}</span>
   }
   if (view.viewerIsOwner && view.librarian?.use === 'agent' && view.librarian.model) {
-    return <span className={`${styles.sectionDescription} ${styles.librarianNote}`} data-testid="tradecraft-librarian">Librarian model: {view.librarian.model}</span>
+    return <span className={`${styles.sectionDescription} ${styles.librarianNote}`} data-testid="tradecraft-librarian" >{t('projects.tradecraft.librarianModel')}: {view.librarian.model}</span>
   }
   return null
 }
