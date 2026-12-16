@@ -10668,6 +10668,8 @@ export const messages = {
     'projectWriters.canStartAfter': '他们完成后，你就可以在此启动扫描或智能体运行。',
     'projectWriters.writesAlongside': '你的扫描和智能体运行会与他们共同写入同一图谱。',
     'projectWriters.unverified': '部分运行者目前无法验证。',
+    'projects.partialRecon.graphReadFailed': 'Could not read the graph',
+    'projects.partialRecon.graphReadFailed': '无法读取图谱',
     'projects.routeExposure.title': "Route Exposure",
     'projects.routeExposure.active': "Active",
     'projects.routeExposure.run': "Run Route Exposure scan",
