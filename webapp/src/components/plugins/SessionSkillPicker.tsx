@@ -100,7 +100,7 @@ export function SessionSkillPicker({
             return
           }
           if (res.status === 404) {
-            setLoad({ state: 'failed', message: 'This session was not found. Send the agent a message first, then try again.' })
+            setLoad({ state: 'failed', message: t('plugins.sessionSkill.sessionNotFound') })
             return
           }
           setLoad({ state: 'failed', message: err.message })
@@ -115,7 +115,7 @@ export function SessionSkillPicker({
           return
         }
         if (res.status === 404) {
-          setLoad({ state: 'failed', message: 'This session was not found. Send the agent a message first, then try again.' })
+          setLoad({ state: 'failed', message: t('plugins.sessionSkill.sessionNotFound') })
           return
         }
         if (!body || !Array.isArray(body.skills)) {
