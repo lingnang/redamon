@@ -7,6 +7,7 @@ import type { Project } from '@prisma/client'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { TimeEstimate } from '../TimeEstimate'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -17,6 +18,7 @@ interface MasscanSectionProps {
 }
 
 export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -24,10 +26,10 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Radar size={16} />
-          Masscan Port Scanner
+          {t('projects.masscan.title')}
           <NodeInfoTooltip section="Masscan" />
           <WikiInfoButton target="Masscan" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.masscan.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.masscanEnabled && (
@@ -35,9 +37,9 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Masscan Port Scanner"
+              title={t('projects.masscan.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.masscan.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -56,15 +58,14 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            High-speed SYN port scanner optimized for large networks and IP/CIDR ranges.
-            Uses raw packets for maximum speed. Requires root or CAP_NET_RAW.
+            {t('projects.masscan.description')}
           </p>
 
           {data.masscanEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Top Ports</label>
+                  <label className={styles.fieldLabel}>{t('projects.masscan.topPorts')}</label>
                   <input
                     type="text"
                     className="textInput"
@@ -72,10 +73,10 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
                     onChange={(e) => updateField('masscanTopPorts', e.target.value)}
                     placeholder="1000"
                   />
-                  <span className={styles.fieldHint}>Use &ldquo;100&rdquo;, &ldquo;1000&rdquo;, or &ldquo;full&rdquo; for all 65535 ports</span>
+                  <span className={styles.fieldHint}>{t('projects.masscan.topPortsHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Custom Ports</label>
+                  <label className={styles.fieldLabel}>{t('projects.masscan.customPorts')}</label>
                   <input
                     type="text"
                     className="textInput"
@@ -83,13 +84,13 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
                     onChange={(e) => updateField('masscanCustomPorts', e.target.value)}
                     placeholder="80,443,8080-8090"
                   />
-                  <span className={styles.fieldHint}>Overrides Top Ports if set. Use ranges: 8080-8090</span>
+                  <span className={styles.fieldHint}>{t('projects.masscan.customPortsHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Rate (packets/sec)</label>
+                  <label className={styles.fieldLabel}>{t('projects.masscan.rate')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -97,11 +98,11 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
                     onChange={(e) => updateField('masscanRate', parseInt(e.target.value) || 1000)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Packets/sec. Masscan can handle very high rates (10k+)</span>
-                  <TimeEstimate estimate="1000: safe default | 10000+: fast but may overwhelm targets" />
+                  <span className={styles.fieldHint}>{t('projects.masscan.rateHint')}</span>
+                  <TimeEstimate estimate={t('projects.masscan.rateEstimate')} />
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Wait (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.masscan.wait')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -109,13 +110,13 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
                     onChange={(e) => updateField('masscanWait', parseInt(e.target.value) || 10)}
                     min={0}
                   />
-                  <span className={styles.fieldHint}>Seconds to wait for late responses after scan completes</span>
+                  <span className={styles.fieldHint}>{t('projects.masscan.waitHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Retries</label>
+                  <label className={styles.fieldLabel}>{t('projects.masscan.retries')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -124,10 +125,10 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
                     min={0}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Retry attempts for unresponsive ports</span>
+                  <span className={styles.fieldHint}>{t('projects.masscan.retriesHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Exclude Targets</label>
+                  <label className={styles.fieldLabel}>{t('projects.masscan.excludeTargets')}</label>
                   <input
                     type="text"
                     className="textInput"
@@ -135,14 +136,14 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
                     onChange={(e) => updateField('masscanExcludeTargets', e.target.value)}
                     placeholder="10.0.0.1, 192.168.0.0/24"
                   />
-                  <span className={styles.fieldHint}>Comma-separated IPs/CIDRs to exclude from scanning</span>
+                  <span className={styles.fieldHint}>{t('projects.masscan.excludeHint')}</span>
                 </div>
               </div>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Banner Grabbing</span>
-                  <p className={styles.toggleDescription}>Capture service banners (SSH, HTTP, etc.). Increases scan time but provides richer data.</p>
+                  <span className={styles.toggleLabel}>{t('projects.masscan.bannerGrabbing')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.masscan.bannerDescription')}</p>
                 </div>
                 <Toggle
                   checked={data.masscanBanners}
@@ -151,8 +152,8 @@ export function MasscanSection({ data, updateField, onRun }: MasscanSectionProps
               </div>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>AI Port Catalog</span>
-                  <p className={styles.toggleDescription}>Annotate AI-bearing ports on masscan output (same catalogue used by Naabu). Emits Technology nodes with category=ai-* linked to the Service.</p>
+                  <span className={styles.toggleLabel}>{t('projects.masscan.aiPortCatalog')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.masscan.aiPortCatalogDescription')}</p>
                 </div>
                 <Toggle
                   checked={data.masscanAiPortCatalogEnabled ?? true}
