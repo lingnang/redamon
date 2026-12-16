@@ -10282,7 +10282,7 @@ export const messages = {
     'graph.jsRecon.tabs.secrets': "密钥",
     'graph.jsRecon.tabs.endpoints': "端点",
     'graph.jsRecon.tabs.dependencies': "依赖项",
-    'graph.jsRecon.tabs.sourceMaps': "Source Map",
+    'graph.jsRecon.tabs.sourceMaps': "源映射",
     'graph.jsRecon.tabs.security': "安全",
     'graph.jsRecon.tabs.attackSurface': "攻击面",
     'graph.jsRecon.loadFailed': "加载 JS 侦察数据失败",
