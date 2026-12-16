@@ -184,7 +184,7 @@ export function ProjectSelector() {
               {t('layout.projectSelector.newProject')}
             </button>
             <button className={styles.footerButton} onClick={handleViewAll}>
-              Manage Projects
+              {t('layout.projectSelector.manageProjects')}
             </button>
           </div>
         </div>
