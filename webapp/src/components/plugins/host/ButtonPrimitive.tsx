@@ -4,6 +4,7 @@ import type { ScreenNode } from '@/lib/plugins/schemas/screen'
 import { useAlertModal } from '@/components/ui'
 import { resultMessage } from './bindings'
 import { useHost } from './hostContext'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ErrorBox, Message } from './StatusLine'
 import { useCall } from './useCall'
 import styles from './host.module.css'
@@ -17,6 +18,7 @@ const TONE_CLASS = {
 } as const
 
 export function ButtonPrimitive({ node }: { node: ButtonNode }) {
+  const { t } = useI18n()
   const { runAction, openScreen, inputs, displayName } = useHost()
   const { confirm, dangerConfirm } = useAlertModal()
   const call = useCall()
@@ -34,7 +36,7 @@ export function ButtonPrimitive({ node }: { node: ButtonNode }) {
     }
     const action = node.action!
     const r = await call.run(() => runAction(action, params))
-    if (r.ok) call.setMessage(resultMessage(r.value, 'Done'))
+    if (r.ok) call.setMessage(resultMessage(r.value, t('plugins.host.done')))
   }
 
   return (
