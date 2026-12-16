@@ -131,7 +131,7 @@ function Row({ event, t, locale }: { event: ActivityEvent; t: (key: MessageKey) 
           )}
         </div>
       </div>
-      <time className={styles.when} dateTime={event.at} title={at.toLocaleString()}>
+      <time className={styles.when} dateTime={event.at} title={at.toLocaleString(locale)}>
         {at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}
       </time>
     </li>
