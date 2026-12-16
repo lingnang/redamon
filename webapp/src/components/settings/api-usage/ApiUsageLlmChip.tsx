@@ -44,7 +44,7 @@ export function ApiUsageLlmChip({ report, providerId, hint }: {
   const { text, tone } = chipText(r, t)
   return (
     <span className={styles.llmChip} style={{ color: tone }} title={t('settings.apiUsageFromLastReport')}>
-      {text} · {formatRelative(report.finishedAt, Date.now(), locale)}
+      {text} · {formatRelative(report.finishedAt, undefined, locale)}
     </span>
   )
 }
