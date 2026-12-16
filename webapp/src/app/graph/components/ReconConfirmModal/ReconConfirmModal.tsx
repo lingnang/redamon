@@ -6,7 +6,8 @@ import { AlertTriangle, ShieldAlert, Play, Loader2, History, Trash2 } from 'luci
 import { Modal } from '@/components/ui'
 import type { ScanMode } from '@/hooks/useReconStatus'
 import { type ScopeGroup, groupLabel, ipHostnameModeOf } from '@/lib/scopeGroups'
-import { IP_HOSTNAME_SECTION_LABEL, ipHostnameModeLabel } from '@/lib/ipHostnameModeLabels'
+import type { IpHostnameMode } from '@/lib/ipHostnameFilter'
+import type { MessageKey } from '@/i18n/messages'
 import { useOptionalProject } from '@/providers/ProjectProvider'
 import { useRefusal } from '@/hooks/useRefusal'
 import { RefusalNotice } from '@/components/auth/ForbiddenNotice'
@@ -65,6 +66,12 @@ export function ReconConfirmModal({
   const hostnameMode = ipMode && typeof policy?.ipHostnameMode === 'string'
     ? ipHostnameModeOf(policy.ipHostnameMode)
     : null
+  const hostnameModeKeys: Record<IpHostnameMode, MessageKey> = {
+    ip_only: 'graph.confirm.hostnameMode.ipOnly',
+    record_only: 'graph.confirm.hostnameMode.recordOnly',
+    record_filter: 'graph.confirm.hostnameMode.recordFilter',
+    scan_all: 'graph.confirm.hostnameMode.scanAll',
+  }
   // This dialog guards a destructive action, so it must never show a blank
   // target. A Domain-batch project has no targetDomain: name its groups instead.
   // An enumerated group discovers hosts this list never names, so the group
@@ -117,7 +124,7 @@ export function ReconConfirmModal({
           </p>
           {hostnameMode && (
             <p className={styles.projectInfo} data-testid="recon-confirm-hostname-mode">
-              <strong>{IP_HOSTNAME_SECTION_LABEL}:</strong> {ipHostnameModeLabel(hostnameMode)}
+              <strong>{t('graph.confirm.hostnameSection')}:</strong> {t(hostnameModeKeys[hostnameMode])}
               {hostnameMode === 'record_filter' && (
                 ` (${t('graph.confirm.include')} ${(policy?.ipHostnameInclude ?? []).length}，${t('graph.confirm.exclude')} ${(policy?.ipHostnameExclude ?? []).length})`
               )}
