@@ -273,7 +273,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                   >
                     <option value="">{t('projects.trufflehog.addSource')}</option>
                     {unconfigured.map(id => (
-                      <option key={id} value={id}>{TRUFFLEHOG_SOURCES[id].label}</option>
+                      <option key={id} value={id}>{t(`projects.trufflehog.source.${id}.label` as MessageKey)}</option>
                     ))}
                   </select>
                   <button
