@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { ChevronDown, Bot, AlertTriangle, Info } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import { useProject } from '@/providers/ProjectProvider'
@@ -23,18 +24,13 @@ type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'use
  * value this list invents is recorded, shown as a rule, and never refuses
  * anything.
  */
-const CATEGORY_LABELS: Record<string, string> = {
-  brute_force: 'Credential testing',
-  dos: 'Availability testing',
-  social_engineering: 'Social engineering',
-  physical: 'Physical access',
-  exploitation: 'Exploitation',
+const CATEGORY_KEYS: Record<string, MessageKey> = {
+  brute_force: 'projects.agentBehaviour.category.credentialTesting',
+  dos: 'projects.agentBehaviour.category.availabilityTesting',
+  social_engineering: 'projects.agentBehaviour.category.socialEngineering',
+  physical: 'projects.agentBehaviour.category.physicalAccess',
+  exploitation: 'projects.agentBehaviour.phase.exploitation',
 }
-
-const FORBIDDEN_CATEGORIES = (field('roeForbiddenCategories')?.values ?? []).map(value => ({
-  value,
-  label: CATEGORY_LABELS[value] ?? value,
-}))
 
 /** The agent's real tool names. A near-miss never matches the gate. */
 const FORBIDDEN_TOOLS = field('roeForbiddenTools')?.values ?? []
@@ -77,6 +73,10 @@ interface AgentBehaviourSectionProps {
 
 export function AgentBehaviourSection({ data, updateField, detectedHostIp }: AgentBehaviourSectionProps) {
   const { t } = useI18n()
+  const forbiddenCategories = (field('roeForbiddenCategories')?.values ?? []).map(value => ({
+    value,
+    label: CATEGORY_KEYS[value] ? t(CATEGORY_KEYS[value]) : value,
+  }))
   const [isOpen, setIsOpen] = useState(true)
   const { userId } = useProject()
   // A cleared number input holds '' in the form until blur clamps it, so typing "15" is not
@@ -983,7 +983,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             <div className={styles.fieldGroup}>
               <label className={styles.fieldLabel}>{t('projects.agentBehaviour.engagement.forbiddenCategories')}</label>
               <div className={styles.checkboxGroup}>
-                {FORBIDDEN_CATEGORIES.map(cat => (
+                {forbiddenCategories.map(cat => (
                   <label key={cat.value} className="checkboxLabel">
                     <input
                       type="checkbox"
