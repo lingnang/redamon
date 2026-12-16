@@ -4,14 +4,17 @@ import { useI18n } from '@/i18n/I18nProvider'
 import { errorMessage } from '@/lib/apiError'
 import { usePluginsStatus, type PluginsStatus } from '@/hooks/usePluginsStatus'
 
-const WHY: Record<string, string> = {
-  runner_not_configured: 'The runner key is not configured (PLUGIN_RUNNER_KEY).',
-}
-
-const UNAVAILABLE: Record<string, string> = {
-  timeout: 'The plugin runner did not answer in time',
-  unreachable: 'The plugin runner is not reachable',
-  bad_response: 'The plugin runner answered with something RedAmon cannot read',
+/** Why the runner is not usable, localized at the point of display. */
+function unreachableText(runner: PluginsStatus['runner'], t: (key: import('@/i18n/messages').MessageKey) => string): string {
+  if (runner.error === 'runner_not_configured') return t('plugins.runnerNotConfigured')
+  if (runner.error === 'runner_unavailable') {
+    const base = runner.reason === 'timeout' ? t('plugins.runnerTimeout')
+      : runner.reason === 'bad_response' ? t('plugins.runnerBadResponse')
+        : t('plugins.runnerUnreachable')
+    const detail = runner.proxyCode ? ` (${runner.proxyCode})` : runner.reason ? ` (${runner.reason})` : ''
+    return `${base}${detail}.`
+  }
+  return t('plugins.runnerError').replace('{error}', runner.error ?? '').replace('{detail}', runner.upstreamStatus ? ` (HTTP ${runner.upstreamStatus})` : '')
 }
 
 /** Why the runner is not usable: the reason and the proxy's code, or the runner's own code and status. */
@@ -47,7 +50,7 @@ export function RunnerStatusBanner() {
   if (runner.reachable && runner.state !== 'out_of_date') return null
   const reason = runner.reachable
     ? t('plugins.runnerOutdated')
-    : unreachableText(runner)
+    : unreachableText(runner, t)
   return (
     <div className="alert alertWarning" role="alert" data-testid="runner-banner">
       <div className="alertContent">
