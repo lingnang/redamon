@@ -58,7 +58,7 @@ export function PartialReconBadges({
       {isOverflowOpen && (
         <div className={styles.overflow}>
           <div className={styles.overflowHeader}>
-            <span>{activePartialRecons.length} Partial Recons</span>
+            <span>{t('scans.partialReconCount').replace('{count}', String(activePartialRecons.length))}</span>
             <button type="button" onClick={() => setIsOverflowOpen(false)} className={styles.overflowClose}>
               <X size={14} />
             </button>
@@ -128,7 +128,7 @@ function BadgeItem({
         type="button"
         className={`${styles.badgeBtn} ${isLogsActive ? styles.badgeBtnActive : ''}`}
         onClick={() => onToggleLogs(run.run_id)}
-        title="View Logs"
+        title={t('graph.viewLogs')}
       >
         <Terminal size={12} />
       </button>
@@ -137,7 +137,7 @@ function BadgeItem({
         className={styles.badgeBtn}
         disabled={isStopping || !!stopRefusal}
         onClick={() => onStop(run.run_id)}
-        title={stopRefusal ?? 'Stop'}
+        title={stopRefusal ?? t('scans.stop')}
       >
         <Square size={12} />
       </button>
