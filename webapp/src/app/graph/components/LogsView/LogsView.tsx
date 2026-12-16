@@ -130,7 +130,7 @@ export function LogsView({ projectId, initialLog = null }: LogsViewProps) {
       return [e.id, logGroupLabel(e.group, t), runLabel(e), e.title, e.runId, e.kind, e.by]
         .some((v) => typeof v === 'string' && v.toLowerCase().includes(query))
     })
-  }, [entries, group, status, timeWindow, search, fetchedAt])
+  }, [entries, group, status, timeWindow, search, fetchedAt, t])
 
   const viewing = viewingId ? entries.find((e) => e.id === viewingId) ?? null : null
 
