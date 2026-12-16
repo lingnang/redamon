@@ -5,6 +5,7 @@ import type { Project } from '@prisma/client'
 import { Save, Loader2 } from 'lucide-react'
 import { Modal, WikiInfoButton } from '@/components/ui'
 import { WORKFLOW_TOOLS } from './workflowDefinition'
+import { useI18n } from '@/i18n/I18nProvider'
 
 // The sections, memoized on the columns each reads: a keystroke renders the one it is in.
 import {
@@ -43,6 +44,7 @@ export function WorkflowNodeModal({
   mode,
   onOpenRoe,
 }: WorkflowNodeModalProps) {
+  const { t } = useI18n()
   const [isSaving, setIsSaving] = useState(false)
 
   const handleSave = useCallback(async () => {
@@ -67,7 +69,7 @@ export function WorkflowNodeModal({
 
   const isInput = toolId === 'input'
   const toolDef = isInput ? null : WORKFLOW_TOOLS.find(t => t.id === toolId)
-  const title = isInput ? 'Target & Modules' : (toolDef?.label ?? toolId)
+  const title = isInput ? t('projects.workflow.nodeModal.targetModules') : (toolDef?.label ?? toolId)
 
   function renderSection() {
     const baseProps = { data, updateField }
@@ -113,7 +115,7 @@ export function WorkflowNodeModal({
         <>
           {mode === 'create' && onOpenRoe && (
             <p style={{ margin: '0 0 12px', fontSize: '0.85rem' }}>
-              Have a Rules of Engagement document?{' '}
+              {t('projects.workflow.nodeModal.roeQuestion')}{' '}
               <button
                 type="button"
                 onClick={onOpenRoe}
@@ -121,14 +123,14 @@ export function WorkflowNodeModal({
               >
                 Upload it in RoE
               </button>{' '}
-              and its limits fill this form for you to review.
+              {t('projects.workflow.nodeModal.roeFillForm')}
             </p>
           )}
           <TargetSection {...extendedProps} />
           <AuthenticationSection {...extendedProps} />
         </>
       )
-      default:                  return <p>No settings available for this module.</p>
+      default:                  return <p>{t('projects.workflow.nodeModal.noSettings')}</p>
     }
   }
 
@@ -145,7 +147,7 @@ export function WorkflowNodeModal({
           {toolId && (
             <WikiInfoButton
               target={toolId}
-              title={`Open ${title} wiki page`}
+              title={t('projects.workflow.nodeModal.openWiki').replace('{title}', title)}
             />
           )}
           {onSave && (
@@ -157,7 +159,7 @@ export function WorkflowNodeModal({
               style={{ fontSize: '12px', padding: '4px 12px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
             >
               {isSaving ? <Loader2 size={12} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={12} />}
-              {isSaving ? 'Saving...' : 'Update Settings'}
+              {isSaving ? t('projects.workflow.nodeModal.saving') : t('projects.workflow.nodeModal.updateSettings')}
             </button>
           )}
         </div>
