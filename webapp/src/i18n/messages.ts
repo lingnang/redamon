@@ -12911,7 +12911,7 @@ export const messages = {
     'projects.nuclei.dastNeedsParameters': "DAST 阶段需要带参数的 URL。",
     'projects.nuclei.dastParametersHint': "内置 DAST 模板会对查询参数进行模糊测试（自 v3.2 起也支持路径／请求头／Cookie／正文模糊测试，但官方模板中较少见）。如果 resource_enum 尚未生成包含 ?param=value 的 URL，则会自动跳过 DAST 阶段，只运行检测阶段。若要获得 DAST 覆盖，建议先运行 Katana／Hakrawler。",
     'projects.nuclei.dastFilters': "标签和模板筛选仅作用于检测阶段。",
-    'projects.nuclei.dastGraphqlHint': "",
+    'projects.nuclei.dastGraphqlHint': "如果希望检测阶段重点覆盖 GraphQL，可照常设置 Include Tags：graphql、apollo、hasura。此设置仅筛选第一轮；第二轮 DAST 仍会对带参数的 URL 不加筛选地运行。",
     'projects.nuclei.dastCost': "成本：启用 DAST 后扫描时间约增加至两倍（两轮无法共享工作）。两轮扫描的发现结果会合并到同一份报告中。",
     'projects.nuclei.advancedOptions': "高级选项",
     'projects.nuclei.headlessMode': "无头模式",
