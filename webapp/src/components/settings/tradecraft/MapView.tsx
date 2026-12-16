@@ -280,36 +280,36 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                     type="button" className="secondaryButton" disabled={busy || selected.size === 0}
                     onClick={() => setConfirming({ kind: 'selected', urls: [...selected] })}
                   >
-                    Block selected ({selected.size})
+                    {t('tradecraft.map.blockSelected').replace('{count}', String(selected.size))}
                   </button>
                   {(query || tag) && (
                     <button
                       type="button" className="secondaryButton" disabled={busy || total === 0}
                       onClick={() => setConfirming({ kind: 'matching', count: total })}
                     >
-                      Block all matching the search
+                      {t('tradecraft.map.blockAllMatching')}
                     </button>
                   )}
                 </>
               )}
               {curating && status === 'blocked' && (
                 <button type="button" className="secondaryButton" disabled={busy || selected.size === 0} onClick={() => void unblock([...selected])}>
-                  Unblock selected ({selected.size})
+                  {t('tradecraft.map.unblockSelected').replace('{count}', String(selected.size))}
                 </button>
               )}
             </div>
           )}
 
           {confirming && (
-            <div className={css.confirm} role="alertdialog" aria-label="Confirm the block">
+            <div className={css.confirm} role="alertdialog" aria-label={t('tradecraft.map.confirmBlockLabel')}>
               {confirming.kind === 'matching' && confirming.changed && <span className={css.error}>{confirming.changed}.</span>}
               <span>
                 Block {pages(confirming.kind === 'selected' ? confirming.urls.length : confirming.count)}
                 {confirming.kind === 'matching' ? ` matching "${[query, tag && `tag ${tag}`].filter(Boolean).join(', ')}"` : ''}? {BLOCK_NOTE}
               </span>
-              <button type="button" className="secondaryButton" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
+              <button type="button" className="secondaryButton" onClick={() => setConfirming(null)} disabled={busy}>{t('tradecraft.map.cancel')}</button>
               <button type="button" className="primaryButton" onClick={confirmBlock} disabled={busy}>
-                {busy && <Loader2 size={12} className={tc.spin} />} Block
+                {busy && <Loader2 size={12} className={tc.spin} />} {t('tradecraft.map.block')}
               </button>
             </div>
           )}
