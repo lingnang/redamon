@@ -77,7 +77,7 @@ export const ReconLogsDrawer = memo(function ReconLogsDrawer({
   // A finished run closes its stream on purpose; only a live one has lost something.
   const notices = [
     statusError || null,
-    streamError && isLive ? `Log stream: ${streamError}` : null,
+    streamError && isLive ? `${t('graph.reconLogs.logStream')}: ${streamError}` : null,
   ].filter((n): n is string => !!n)
   const logsEndRef = useRef<HTMLDivElement>(null)
   const logsContainerRef = useRef<HTMLDivElement>(null)
