@@ -152,7 +152,7 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
                   </div>
                 )}
                 <div className={styles.controlRow}>
-                  <button type="button" className={styles.actionButton} disabled={discoveryPaths.length >= 200} onClick={() => updateField('openapiDiscoveryPaths', [...discoveryPaths, ''])}><Plus size={14} /> Add path</button>
+                  <button type="button" className={styles.actionButton} disabled={discoveryPaths.length >= 200} onClick={() => updateField('openapiDiscoveryPaths', [...discoveryPaths, ''])}><Plus size={14} /> {t('projects.openapi.addPath')}</button>
                   <button type="button" className="secondaryButton" onClick={() => updateField('openapiDiscoveryPaths', [...DEFAULT_DISCOVERY_PATHS])}>{t('projects.openapi.restoreDefaults')}</button>
                 </div>
               </div>
@@ -210,7 +210,7 @@ export function OpenApiSection({ data, updateField, onRun, projectId }: OpenApiS
                   </div>
                 )
               })}
-              <button type="button" className={styles.actionButton} onClick={() => setSources([...sources, { id: newSourceId(), url: '', enabled: true }])}><Plus size={14} /> Add document</button>
+              <button type="button" className={styles.actionButton} onClick={() => setSources([...sources, { id: newSourceId(), url: '', enabled: true }])}><Plus size={14} /> {t('projects.openapi.addDocument')}</button>
             </>
           )}
         </div>
