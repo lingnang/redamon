@@ -83,6 +83,27 @@ const TOOL_API_KEYS: Record<string, ApiKeyReq[]> = {
   ],
 }
 
+const API_KEY_IMPACTS_ZH: Record<string, string> = {
+  "Falls back to InternetDB (free) -- no geolocation, banners, or Domain DNS.": "将回退到免费的 InternetDB，不提供地理位置、服务横幅或域名 DNS 信息。",
+  "Public results only with lower rate limits.": "仅返回公开结果，且速率限制更严格。",
+  "GAU URLScan source will have lower rate limits.": "GAU 的 URLScan 来源将受到更严格的速率限制。",
+  "Shodan engine disabled.": "Shodan 引擎将被禁用。",
+  "Censys engine disabled.": "Censys 引擎将被禁用。",
+  "FOFA engine disabled.": "FOFA 引擎将被禁用。",
+  "ZoomEye engine disabled.": "ZoomEye 引擎将被禁用。",
+  "Netlas engine disabled.": "Netlas 引擎将被禁用。",
+  "Criminal IP engine disabled.": "Criminal IP 引擎将被禁用。",
+  "Censys enrichment disabled.": "Censys 信息补充功能将被禁用。",
+  "FOFA enrichment disabled.": "FOFA 信息补充功能将被禁用。",
+  "OTX limited to public data.": "OTX 仅能使用公开数据。",
+  "Netlas enrichment disabled.": "Netlas 信息补充功能将被禁用。",
+  "VirusTotal enrichment disabled.": "VirusTotal 信息补充功能将被禁用。",
+  "ZoomEye enrichment disabled.": "ZoomEye 信息补充功能将被禁用。",
+  "Criminal IP enrichment disabled.": "Criminal IP 信息补充功能将被禁用。",
+  "CVE lookup rate-limited (no key).": "未配置密钥，CVE 查询将受到速率限制。",
+  "Vulners CVE enrichment disabled.": "Vulners CVE 信息补充功能将被禁用。",
+}
+
 /** The stored keys behind a requirement: Censys reads a token and an organization id. */
 function keyNamesOf(req: ApiKeyReq): string[] {
   return req.key === 'censysApiToken' ? ['censysApiToken', 'censysOrgId'] : [req.key]
@@ -1000,14 +1021,14 @@ function OpenPartialReconModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Partial Recon: ${WORKFLOW_TOOLS.find(t => t.id === toolId)?.label || toolId}`}
+      title={t('projects.partialRecon.modalTitle').replace('{tool}', WORKFLOW_TOOLS.find(tool => tool.id === toolId)?.label || toolId)}
       size="default"
       closeOnOverlayClick={false}
       closeOnEscape={false}
       headerActions={toolId ? (
         <WikiInfoButton
           target={toolId}
-          title={`Open ${WORKFLOW_TOOLS.find(t => t.id === toolId)?.label || toolId} wiki page`}
+          title={t('projects.partialRecon.openWiki').replace('{tool}', WORKFLOW_TOOLS.find(tool => tool.id === toolId)?.label || toolId)}
         />
       ) : null}
     >
@@ -1021,7 +1042,7 @@ function OpenPartialReconModal({
             border: '1px solid var(--border-color, #334155)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#3b82f6', marginBottom: '8px' }}>
-              Input
+              {t('projects.partialRecon.input')}
               {(locale === 'zh-CN' ? INPUT_LOGIC_TOOLTIPS_ZH[toolId] : INPUT_LOGIC_TOOLTIPS[toolId]) && (
                 <Tooltip content={(locale === 'zh-CN' ? INPUT_LOGIC_TOOLTIPS_ZH[toolId] : INPUT_LOGIC_TOOLTIPS[toolId])} position="bottom" delay={150} maxWidth={900}>
                   <Info size={16} style={{ cursor: 'help', color: '#22c55e', transform: 'translateY(-1px)' }} />
@@ -1034,9 +1055,9 @@ function OpenPartialReconModal({
               ))}
             </div>
             <div style={{ fontSize: '13px', fontFamily: 'monospace', color: 'var(--text-primary, #e2e8f0)' }}>
-              {loadingInputs ? 'Loading...' : (
+              {loadingInputs ? t('projects.partialRecon.loading') : (
                 <>
-                  {domains.length ? <RootsSummary roots={domains} /> : (inputCounts ? 'No scan root' : 'No scan root configured')}
+                  {domains.length ? <RootsSummary roots={domains} /> : (inputCounts ? t('projects.partialRecon.noScanRoot') : t('projects.partialRecon.noScanRootConfigured'))}
                   {inputCounts ? ` ${inputCounts}` : null}
                 </>
               )}
@@ -1055,7 +1076,7 @@ function OpenPartialReconModal({
             border: '1px solid var(--border-color, #334155)',
           }}>
             <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#22c55e', marginBottom: '8px' }}>
-              Output
+              {t('projects.partialRecon.output')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
               {outputNodeTypes.map(nt => (
@@ -1065,7 +1086,7 @@ function OpenPartialReconModal({
             {enrichNodeTypes.length > 0 && (
               <>
                 <div style={{ fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#4ade80', marginTop: '8px', marginBottom: '4px', opacity: 0.7 }}>
-                  Enriches
+                  {t('projects.partialRecon.enriches')}
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                   {enrichNodeTypes.map(nt => (
@@ -1082,29 +1103,27 @@ function OpenPartialReconModal({
 
         {ipModeRefused && (
           <div style={legacyGraphStyle} role="alert" data-testid="partial-recon-ip-mode-refused">
-            Not available for an IP-mode project. {ipModeRefused}
+            {t('projects.partialRecon.ipModeUnavailable').replace('{reason}', ipModeRefused)}
           </div>
         )}
         {oldModelGraph && (
           <div style={legacyGraphStyle} role="alert" data-testid="partial-recon-legacy-graph">
-            This project&apos;s graph was built before the current scope model
-            (old domain nodes: <strong>{legacyGraph.join(', ')}</strong>). Run a full recon first;
-            partial recon is off until then.
+            {t('projects.partialRecon.legacyGraph').replace('{domains}', legacyGraph.join(', '))}
           </div>
         )}
         {!loadingInputs && graphReadError && (
           <div style={legacyGraphStyle} role="alert" data-testid="partial-recon-graph-unreadable">
-            {graphReadError}. The graph counts below are unknown, not zero.
+            {t('projects.partialRecon.graphCountsUnknown').replace('{error}', graphReadError)}
           </div>
         )}
         {!loadingInputs && staleDomains.length > 0 && (
           <div style={noteStyle} data-testid="partial-recon-stale">
-            <strong>{staleDomains.join(', ')}</strong>: no longer a scan root of this project, not scanned; the next full recon removes {staleDomains.length === 1 ? 'it' : 'them'}.
+            {t('projects.partialRecon.staleRoots').replace('{domains}', staleDomains.join(', ')).replace('{count}', String(staleDomains.length))}
           </div>
         )}
         {!loadingInputs && emptyDomains.length > 0 && (
           <div style={noteStyle} data-testid="partial-recon-empty">
-            <strong>{emptyDomains.join(', ')}</strong>: no recon data yet.
+            {t('projects.partialRecon.noReconData').replace('{domains}', emptyDomains.join(', '))}
           </div>
         )}
 
@@ -1120,7 +1139,7 @@ function OpenPartialReconModal({
               <div key={row.id ?? i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 {/* The location only: a query string can carry a token. */}
                 <span style={{ fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{publicDocumentUrl(row.url ?? '') ?? row.url}</span>
-                <span style={{ whiteSpace: 'nowrap' }}>{openapiLabels[i] ?? 'Status unknown'}</span>
+                <span style={{ whiteSpace: 'nowrap' }}>{openapiLabels[i] ?? t('projects.partialRecon.statusUnknown')}</span>
               </div>
             ))}
           </div>
@@ -1138,7 +1157,7 @@ function OpenPartialReconModal({
             </div>
             {missingApiKeys.map(req => (
               <div key={req.key} style={{ paddingLeft: '8px' }}>
-                <span style={{ fontWeight: 600 }}>{req.label}:</span> {req.impact}
+                <span style={{ fontWeight: 600 }}>{req.label}:</span> {locale === 'zh-CN' ? (API_KEY_IMPACTS_ZH[req.impact] ?? t('projects.partialRecon.apiKeyFallback')) : req.impact}
               </div>
             ))}
             <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748b)', marginTop: '2px' }}>
