@@ -138,8 +138,7 @@ export function ReconConfirmModal({
             <div className={styles.disclaimerContent}>
               <p className={styles.disclaimerTitle}>{t('graph.confirm.scanEveryHostname')}</p>
               <p className={styles.disclaimerText}>
-                Including sites you may not own (shared hosting). CDN edge addresses are always
-                skipped. Use this only for servers that are entirely yours.
+                {t('graph.confirm.scanAllHostnameDisclaimer')}
               </p>
             </div>
           </div>
