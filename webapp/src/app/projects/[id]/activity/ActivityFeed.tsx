@@ -7,6 +7,7 @@ import {
   Share2, SlidersHorizontal, UserCog, EyeOff, type LucideIcon,
 } from 'lucide-react'
 import { useAlertModal } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { IdentityLabel } from '@/components/auth/IdentityLabel'
 import { ConsoleHeader } from '@/app/admin/ConsoleHeader'
 import { readApiError, toApiError } from '@/lib/apiError'
@@ -51,17 +52,17 @@ function dayKey(d: Date): string {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
 
-function dayLabel(d: Date, now: Date): string {
-  if (dayKey(d) === dayKey(now)) return 'Today'
+function dayLabel(d: Date, now: Date, t: (key: import('@/i18n/messages').MessageKey) => string, locale: 'en' | 'zh-CN'): string {
+  if (dayKey(d) === dayKey(now)) return t('activity.today')
   const yesterday = new Date(now)
   yesterday.setDate(now.getDate() - 1)
-  if (dayKey(d) === dayKey(yesterday)) return 'Yesterday'
-  return d.toLocaleDateString(undefined, {
+  if (dayKey(d) === dayKey(yesterday)) return t('activity.yesterday')
+  return d.toLocaleDateString(locale, {
     weekday: 'long', month: 'long', day: 'numeric', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   })
 }
 
-function byDay(events: ActivityEvent[]): { key: string; label: string; events: ActivityEvent[] }[] {
+function byDay(events: ActivityEvent[], t: (key: import('@/i18n/messages').MessageKey) => string, locale: 'en' | 'zh-CN'): { key: string; label: string; events: ActivityEvent[] }[] {
   const now = new Date()
   const days: { key: string; label: string; events: ActivityEvent[] }[] = []
   for (const event of events) {
@@ -69,24 +70,24 @@ function byDay(events: ActivityEvent[]): { key: string; label: string; events: A
     const key = dayKey(at)
     const last = days[days.length - 1]
     if (last && last.key === key) last.events.push(event)
-    else days.push({ key, label: dayLabel(at, now), events: [event] })
+    else days.push({ key, label: dayLabel(at, now, t, locale), events: [event] })
   }
   return days
 }
 
-function Person({ person }: { person: ActivityPerson }) {
+function Person({ person, t }: { person: ActivityPerson; t: (key: import('@/i18n/messages').MessageKey) => string }) {
   if (person.deleted || !person.email) {
-    return <span className={styles.deleted}>{person.email ? `a deleted account (${person.email})` : 'a deleted account'}</span>
+    return <span className={styles.deleted}>{person.email ? t('activity.deletedAccountEmail').replace('{email}', person.email) : t('activity.deletedAccount')}</span>
   }
   return <IdentityLabel name={person.name} email={person.email} accountType={person.accountType ?? undefined} />
 }
 
-function Actor({ event }: { event: ActivityEvent }) {
-  if (event.actor) return <Person person={event.actor} />
-  return <span className={styles.system}>{event.source === 'system' ? 'RedAmon, automatically' : 'no recorded account'}</span>
+function Actor({ event, t }: { event: ActivityEvent; t: (key: import('@/i18n/messages').MessageKey) => string }) {
+  if (event.actor) return <Person person={event.actor} t={t} />
+  return <span className={styles.system}>{event.source === 'system' ? t('activity.automatically') : t('activity.noRecordedAccount')}</span>
 }
 
-function Row({ event }: { event: ActivityEvent }) {
+function Row({ event, t, locale }: { event: ActivityEvent; t: (key: import('@/i18n/messages').MessageKey) => string; locale: 'en' | 'zh-CN' }) {
   const look = event.group ? GROUP_LOOK[event.group] : UNKNOWN_LOOK
   const Icon = look.icon
   const at = new Date(event.at)
@@ -97,24 +98,24 @@ function Row({ event }: { event: ActivityEvent }) {
         <div className={styles.headline}>
           <span className={styles.label}>{event.label}</span>
           {event.group && <span className={styles.group}>{AUDIT_GROUPS[event.group]}</span>}
-          {event.source === 'mcp' && <span className={styles.tag}><Plug size={11} aria-hidden="true" />through MCP</span>}
+          {event.source === 'mcp' && <span className={styles.tag}><Plug size={11} aria-hidden="true" />{t('activity.throughMcp')}</span>}
         </div>
         <div className={styles.people}>
-          <span className={styles.by}>by</span> <Actor event={event} />
+          <span className={styles.by}>{t('activity.by')}</span> <Actor event={event} t={t} />
           {event.onBehalfOf && (
             <>
-              {' '}<span className={styles.by}>acting as</span> <Person person={event.onBehalfOf} />
+              {' '}<span className={styles.by}>{t('activity.actingAs')}</span> <Person person={event.onBehalfOf} t={t} />
             </>
           )}
           {event.target && (
             <>
-              {' '}<span className={styles.by}>with</span> <Person person={event.target} />
+              {' '}<span className={styles.by}>{t('activity.with')}</span> <Person person={event.target} t={t} />
             </>
           )}
         </div>
       </div>
       <time className={styles.when} dateTime={event.at} title={at.toLocaleString()}>
-        {at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+        {at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}
       </time>
     </li>
   )
@@ -126,6 +127,7 @@ function Row({ event }: { event: ActivityEvent }) {
  * on the page (who may see it); a failed next page in the app's dialog, keeping the rows shown.
  */
 export function ActivityFeed({ projectId }: { projectId: string }) {
+  const { t, locale } = useI18n()
   const { alertError } = useAlertModal()
   const [group, setGroup] = useState<AuditGroup | ''>('')
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -149,13 +151,13 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
       if (mine !== generation.current) return
       if (res.status === 403) return setState({ kind: 'denied' })
       if (res.status === 404) return setState({ kind: 'unavailable' })
-      if (!res.ok) return setState({ kind: 'error', message: (await readApiError(res, FALLBACK)).message })
+      if (!res.ok) return setState({ kind: 'error', message: (await readApiError(res, t('activity.fallback'))).message })
       const page = await res.json() as ActivityPage
       if (mine === generation.current) setState({ kind: 'ready', page })
     } catch (err) {
-      if (mine === generation.current) setState({ kind: 'error', message: toApiError(err, FALLBACK).message })
+      if (mine === generation.current) setState({ kind: 'error', message: toApiError(err, t('activity.fallback')).message })
     }
-  }, [url])
+  }, [url, t])
 
   useEffect(() => {
     void load()
@@ -177,13 +179,13 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
     } catch (err) {
       // The button is usable again while the dialog is open: the dialog waits to be dismissed.
       setLoadingMore(false)
-      await alertError(toApiError(err, FALLBACK).message, 'Could not load more activity')
+      await alertError(toApiError(err, t('activity.fallback')).message, t('activity.loadMoreFailed'))
     }
   }
 
   const projectName = state.kind === 'ready' ? state.page.project?.name : null
   const events = state.kind === 'ready' ? state.page.events : null
-  const days = useMemo(() => (events ? byDay(events) : []), [events])
+  const days = useMemo(() => (events ? byDay(events, t, locale) : []), [events, t, locale])
 
   return (
     <section className={styles.feed} aria-labelledby="project-activity-title">
@@ -191,7 +193,7 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
         icon={History}
         title={(
           <span id="project-activity-title" className={styles.title}>
-            Activity
+            {t('activity.title')}
             {projectName && (
               <>
                 {' '}
@@ -200,11 +202,11 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
             )}
           </span>
         )}
-        lead="Who did what on this project, newest first."
+        lead={t('activity.lead')}
         actions={(
           <div className={styles.filter}>
             <label htmlFor="project-activity-group" className={styles.filterLabel}>
-              <ListFilter size={14} aria-hidden="true" />Show
+              <ListFilter size={14} aria-hidden="true" />{t('activity.show')}
             </label>
             <select
               id="project-activity-group"
@@ -212,7 +214,7 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
               value={group}
               onChange={e => setGroup(e.target.value as AuditGroup | '')}
             >
-              <option value="">All activity</option>
+              <option value="">{t('activity.all')}</option>
               {AUDIT_GROUP_IDS.map(id => <option key={id} value={id}>{AUDIT_GROUPS[id]}</option>)}
             </select>
           </div>
@@ -222,20 +224,20 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
       <div className={styles.card}>
         {state.kind === 'loading' && (
           <p className={styles.state} role="status">
-            <Loader2 size={16} className={styles.spin} aria-hidden="true" />Loading the project activity…
+            <Loader2 size={16} className={styles.spin} aria-hidden="true" />{t('activity.loading')}
           </p>
         )}
         {state.kind === 'error' && (
           <div className={styles.callout}>
             <div className={styles.error} role="alert">{state.message}</div>
-            <button type="button" className="secondaryButton" onClick={() => void load()}>Retry</button>
+            <button type="button" className="secondaryButton" onClick={() => void load()}>{t('activity.retry')}</button>
           </div>
         )}
         {state.kind === 'denied' && (
           <div className={styles.empty}>
             <span className={styles.emptyIcon} aria-hidden="true"><Lock size={20} /></span>
             <p className={styles.emptyTitle} role="alert">
-              Only the project&apos;s owner, and admins reading it by oversight, can see its activity.
+              {t('activity.denied')}
             </p>
           </div>
         )}
@@ -243,10 +245,9 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
           <div className={styles.empty}>
             <span className={styles.emptyIcon} aria-hidden="true"><Inbox size={20} /></span>
             <p className={styles.emptyText}>
-              The activity of this project is not available: the project does not exist, you cannot see it, or
-              project sharing is off on this instance.
+              {t('activity.unavailable')}
             </p>
-            <Link className={styles.emptyLink} href="/projects">Back to projects</Link>
+            <Link className={styles.emptyLink} href="/projects">{t('activity.backToProjects')}</Link>
           </div>
         )}
         {state.kind === 'ready' && (
@@ -254,24 +255,24 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
             {state.page.sharesHidden && (
               <div className={styles.notice}>
                 <EyeOff size={15} aria-hidden="true" />
-                <p>Share changes are hidden from admins by the instance sharing policy.</p>
+                <p>{t('activity.sharesHidden')}</p>
               </div>
             )}
             {state.page.events.length === 0 ? (
               <div className={styles.empty}>
                 <span className={styles.emptyIcon} aria-hidden="true"><Inbox size={20} /></span>
-                <p className={styles.emptyTitle}>Nothing has been recorded on this project yet.</p>
-                <p className={styles.emptyText}>Changes, scans, sharing and admin access will be listed here as they happen.</p>
+                <p className={styles.emptyTitle}>{t('activity.emptyTitle')}</p>
+                <p className={styles.emptyText}>{t('activity.emptyText')}</p>
               </div>
             ) : (
               days.map(day => (
                 <section key={day.key} className={styles.day} aria-labelledby={`activity-day-${day.key}`}>
                   <h2 id={`activity-day-${day.key}`} className={styles.dayHeading}>
                     <span>{day.label}</span>
-                    <span className={styles.dayCount}>{day.events.length} {day.events.length === 1 ? 'event' : 'events'}</span>
+                    <span className={styles.dayCount}>{day.events.length} {t(day.events.length === 1 ? 'activity.event' : 'activity.events')}</span>
                   </h2>
                   <ol className={styles.list}>
-                    {day.events.map(e => <Row key={e.id} event={e} />)}
+                    {day.events.map(e => <Row key={e.id} event={e} t={t} locale={locale} />)}
                   </ol>
                 </section>
               ))
@@ -279,11 +280,11 @@ export function ActivityFeed({ projectId }: { projectId: string }) {
             {state.page.events.length > 0 && (
               <div className={styles.footer}>
                 <span className={styles.footerCount}>
-                  {state.page.nextCursor ? 'Showing' : 'Showing all'} {state.page.events.length} {state.page.events.length === 1 ? 'event' : 'events'}
+                  {t(state.page.nextCursor ? 'activity.showing' : 'activity.showingAll')} {state.page.events.length} {t(state.page.events.length === 1 ? 'activity.event' : 'activity.events')}
                 </span>
                 {state.page.nextCursor && (
                   <button type="button" className="secondaryButton" onClick={() => void loadMore()} disabled={loadingMore}>
-                    {loadingMore ? 'Loading…' : 'Load more'}
+                    {loadingMore ? t('activity.loadingMore') : t('activity.loadMore')}
                   </button>
                 )}
               </div>
