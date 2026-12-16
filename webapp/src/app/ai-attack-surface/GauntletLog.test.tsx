@@ -39,7 +39,7 @@ describe('GauntletLog', () => {
     expect(rows()[0]).toBe('line 10')
     expect(rows().at(-1)).toBe(`line ${DEFAULT_STREAM_CAP + 9}`)
 
-    fireEvent.click(screen.getByRole('button', { name: /Show earlier lines \(10 more\)/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Show 10 earlier lines \(0 not shown\)/ }))
     expect(rows().slice(0, 11)).toEqual([...Array.from({ length: 10 }, (_, i) => `line ${i}`), 'line 10'])
     expect(screen.queryByRole('button', { name: /Show earlier lines/ })).toBeNull()
   })
