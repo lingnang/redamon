@@ -29,7 +29,7 @@ export function RetentionStatus() {
   return (
     <p className={styles.retention} role="status">
       <History size={14} aria-hidden="true" className={styles.retentionIcon} />
-      {t('admin.auditRows')}: {kept(retention.days)}.
+      {t('admin.retentionStatus').replace('{retention}', kept(retention.days))}
       {retention.pending && ` ${t('admin.retentionPendingChange').replace('{date}', day(retention.pending.effectiveAt)).replace('{retention}', kept(retention.pending.days))}`}
       {canManage && <> <GuardedLink href="/admin/instance#retention" >{t('admin.changeAuditRetention')}</GuardedLink></>}
     </p>
