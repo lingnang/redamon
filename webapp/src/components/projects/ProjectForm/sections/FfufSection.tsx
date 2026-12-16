@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, FolderSearch, Upload, X, Loader2, Play } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
@@ -37,6 +38,7 @@ interface FfufSectionProps {
 }
 
 export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufSectionProps) {
+  const { t } = useI18n()
   const jevStatus = useHasJevProvider()
   const [isOpen, setIsOpen] = useState(true)
   const [customWordlists, setCustomWordlists] = useState<CustomWordlist[]>([])
@@ -81,7 +83,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
       })
 
       if (!res.ok) {
-        setUploadError((await readApiError(res, 'Upload failed')).message)
+        setUploadError((await readApiError(res, t('projects.ffuf.uploadFailed'))).message)
         return
       }
 
@@ -91,7 +93,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
         updateField('ffufWordlist', result.uploaded.path)
       }
     } catch (err) {
-      setUploadError(toApiError(err, 'Upload failed. Please try again.').message)
+      setUploadError(toApiError(err, t('projects.ffuf.uploadFailedTryAgain')).message)
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -109,7 +111,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
       )
 
       if (!res.ok) {
-        setDeleteError((await readApiError(res, `Could not delete ${name}`)).message)
+        setDeleteError((await readApiError(res, t('projects.ffuf.deleteFailed').replace('{name}', name))).message)
         return
       }
       const result = await res.json()
@@ -120,7 +122,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
         updateField('ffufWordlist', DEFAULT_WORDLIST)
       }
     } catch (err) {
-      setDeleteError(toApiError(err, `Could not delete ${name}`).message)
+      setDeleteError(toApiError(err, t('projects.ffuf.deleteFailed').replace('{name}', name)).message)
     }
   }
 
@@ -135,10 +137,10 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <FolderSearch size={16} />
-          FFuf Directory Fuzzer
+          {t('projects.ffuf.title')}
           <NodeInfoTooltip section="Ffuf" />
           <WikiInfoButton target="Ffuf" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.toolStatus.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.ffufEnabled && (
@@ -146,9 +148,9 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run FFuf"
+              title={t('projects.ffuf.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.runPartialRecon')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -167,14 +169,14 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Fast directory and endpoint fuzzer that brute-forces common paths using wordlists. Discovers hidden content (admin panels, backup files, configs, undocumented APIs) that crawlers cannot find. Runs after crawlers complete and can target discovered base paths for smart fuzzing.
+            {t('projects.ffuf.description')}
           </p>
 
           {data.ffufEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Threads</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.threads')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -183,10 +185,10 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                     min={1}
                     max={200}
                   />
-                  <span className={styles.fieldHint}>Concurrent request threads</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.threadsHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Rate Limit (req/s)</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.rateLimit')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -194,13 +196,13 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                     onChange={(e) => updateField('ffufRate', parseInt(e.target.value) || 0)}
                     min={0}
                   />
-                  <span className={styles.fieldHint}>Max requests per second (0 = unlimited)</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.rateLimitHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Parallelism</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.parallelism')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -209,13 +211,13 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                     min={1}
                     max={50}
                   />
-                  <span className={styles.fieldHint}>Number of targets to fuzz in parallel</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.parallelismHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Request Timeout (s)</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.requestTimeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -223,10 +225,10 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                     onChange={(e) => updateField('ffufTimeout', parseInt(e.target.value) || 10)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Per-request timeout</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.requestTimeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Time (s)</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.maxTime')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -234,13 +236,13 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                     onChange={(e) => updateField('ffufMaxTime', parseInt(e.target.value) || 1800)}
                     min={60}
                   />
-                  <span className={styles.fieldHint}>Maximum total execution time per target</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.maxTimeHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel}>
-                  Wordlist <span className={styles.itemMeta} style={{ fontWeight: 400 }}>(built-in or upload)</span>
+                  {t('projects.ffuf.wordlist')} <span className={styles.itemMeta} style={{ fontWeight: 400 }}>({t('projects.ffuf.builtInOrUpload')})</span>
                 </label>
                 <div
                   style={{
@@ -255,9 +257,9 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                       className="select"
                       value={data.ffufWordlist}
                       onChange={(e) => updateField('ffufWordlist', e.target.value || DEFAULT_WORDLIST)}
-                      aria-label="FFuf wordlist"
+                      aria-label={t('projects.ffuf.wordlist')}
                     >
-                      <optgroup label="Built-in (SecLists in recon image)">
+                      <optgroup label={t('projects.ffuf.builtInWordlists')}>
                         {BUILTIN_WORDLISTS.map((wl) => (
                           <option key={wl.path} value={wl.path}>
                             {wl.name}
@@ -265,9 +267,9 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                         ))}
                       </optgroup>
                       {canUpload && customWordlists.length === 0 && (
-                        <optgroup label="Your custom lists">
+                        <optgroup label={t('projects.ffuf.customLists')}>
                           <option disabled value="__ffuf_no_custom_yet__">
-                            (None yet - use Upload .txt →)
+                            {t('projects.ffuf.noCustomListsYet')}
                           </option>
                         </optgroup>
                       )}
@@ -307,12 +309,12 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                     disabled={isUploading || !canUpload}
                     title={
                       !canUpload
-                        ? 'Save the project first to upload custom wordlists'
-                        : 'Upload a .txt wordlist - it will appear under “Your custom lists” in the menu'
+                        ? t('projects.ffuf.saveProjectToUpload')
+                        : t('projects.ffuf.uploadWordlistTitle')
                     }
                   >
                     {isUploading ? <Loader2 size={14} className={styles.spinner} /> : <Upload size={14} />}
-                    {isUploading ? 'Uploading...' : 'Upload .txt'}
+                    {isUploading ? t('projects.ffuf.uploading') : t('projects.ffuf.uploadTxt')}
                   </button>
                 </div>
                 {uploadError && (
@@ -320,21 +322,19 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                 )}
                 {!uploadError && !canUpload && (
                   <span className={styles.fieldHint}>
-                    Save the project first; then you can upload .txt payload lists (max 50MB) and select them in the menu
-                    above.
+                    {t('projects.ffuf.saveProjectFirstHint')}
                   </span>
                 )}
                 {!uploadError && canUpload && (
                   <span className={styles.fieldHint}>
-                    Custom files are <strong>not</strong> listed until you upload them. Click <strong>Upload .txt</strong>,
-                    then choose your file under <strong>Your custom lists</strong> in the dropdown.
+                    {t('projects.ffuf.customFilesHint')}
                   </span>
                 )}
               </div>
 
               {customWordlists.length > 0 && canUpload && (
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Uploaded Wordlists</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.uploadedWordlists')}</label>
                   <div className={styles.itemList}>
                     {customWordlists.map((wl) => (
                       <div
@@ -351,7 +351,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                           type="button"
                           className={styles.removeButton}
                           onClick={() => handleDelete(wl.name)}
-                          title={`Delete ${wl.name}`}
+                          title={t('projects.ffuf.deleteWordlist').replace('{name}', wl.name)}
                         >
                           <X size={14} />
                         </button>
@@ -364,7 +364,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Match Status Codes</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.matchStatusCodes')}</label>
                   <div className={styles.fileImportWrap}>
                     <input
                       type="text"
@@ -373,15 +373,15 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                       onChange={(e) => updateField('ffufMatchCodes', e.target.value.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n)))}
                     />
                     <FileImportButton
-                      fieldName="status codes"
+                      fieldName={t('projects.ffuf.statusCodes')}
                       validator={(t) => /^\d+$/.test(t)}
                       onImport={(values) => updateField('ffufMatchCodes', values.map(v => parseInt(v)).filter(n => !isNaN(n)))}
                     />
                   </div>
-                  <span className={styles.fieldHint}>Include these HTTP status codes (comma-separated)</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.matchStatusCodesHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Filter Status Codes</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.filterStatusCodes')}</label>
                   <div className={styles.fileImportWrap}>
                     <input
                       type="text"
@@ -395,35 +395,28 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                       onImport={(values) => updateField('ffufFilterCodes', values.map(v => parseInt(v)).filter(n => !isNaN(n)))}
                     />
                   </div>
-                  <span className={styles.fieldHint}>Exclude these HTTP status codes (comma-separated)</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.filterStatusCodesHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Filter Response Size</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.filterResponseSize')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={data.ffufFilterSize}
                     onChange={(e) => updateField('ffufFilterSize', e.target.value)}
-                    placeholder="e.g., 0 or 4242"
+                    placeholder={t('projects.ffuf.filterResponseSizePlaceholder')}
                   />
-                  <span className={styles.fieldHint}>Exclude responses of this size (bytes). Useful for uniform error pages</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.filterResponseSizeHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Extensions</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.extensions')}</label>
                   <div className={styles.toggleRow} style={{ marginBottom: 'var(--space-2)', alignItems: 'center' }}>
                     <AiToggleLabel
-                      label="Use AI for Extensions"
-                      tooltip={
-                        'AI picks file extensions per target based on server response headers ' +
-                        '(Server, X-Powered-By, X-AspNet-Version). When on, the static list below ' +
-                        'is ignored. Same toggle as in the Target tab AI panel: flipping it here ' +
-                        'flips it there. A per-fingerprint cache means N hosts behind the same ' +
-                        'stack collapse to one LLM call. ' +
-                        (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
-                      }
+                      label={t('projects.ffuf.useAiForExtensions')}
+                      tooltip={t('projects.ffuf.useAiForExtensionsHint') + (!data.aiInPipeline ? ` ${t('projects.ffuf.enableAiPipelineHint')}` : '')}
                     />
                     <Toggle
                       checked={data.ffufAiExtensions}
@@ -433,7 +426,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                   </div>
                   {data.ffufAiExtensions && (
                     <div className={styles.toggleRow} style={{ marginBottom: 'var(--space-2)', alignItems: 'center', gap: 'var(--space-2)' }}>
-                      <span className={styles.fieldLabel}>Engine</span>
+                      <span className={styles.fieldLabel}>{t('projects.ffuf.engine')}</span>
                       <JevEngineControl
                         value={data.ffufAiUseJev}
                         enabled={data.aiInPipeline && data.ffufAiExtensions}
@@ -448,7 +441,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                       className="textInput"
                       value={(data.ffufExtensions ?? []).join(', ')}
                       onChange={(e) => updateField('ffufExtensions', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                      placeholder=".php, .bak, .env, .json"
+                      placeholder={t('projects.ffuf.extensionsPlaceholder')}
                       disabled={data.ffufAiExtensions}
                       style={data.ffufAiExtensions ? { opacity: 0.5 } : undefined}
                     />
@@ -459,18 +452,18 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                   </div>
                   <span className={styles.fieldHint}>
                     {data.ffufAiExtensions
-                      ? 'Extensions chosen by AI per target. Static list above is ignored.'
-                      : 'File extensions to append to each word (comma-separated)'}
+                      ? t('projects.ffuf.aiExtensionsHint')
+                      : t('projects.ffuf.extensionsHint')}
                   </span>
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Options</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.ffuf.options')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Auto-Calibrate</span>
-                    <p className={styles.toggleDescription}>Automatically filter false positives based on response patterns</p>
+                    <span className={styles.toggleLabel}>{t('projects.ffuf.autoCalibrate')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.ffuf.autoCalibrateHint')}</p>
                   </div>
                   <Toggle
                     checked={data.ffufAutoCalibrate}
@@ -479,8 +472,8 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Smart Fuzz (Post-Crawler)</span>
-                    <p className={styles.toggleDescription}>Also fuzz under base paths discovered by crawlers (e.g., /api/v1/FUZZ)</p>
+                    <span className={styles.toggleLabel}>{t('projects.ffuf.smartFuzz')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.ffuf.smartFuzzHint')}</p>
                   </div>
                   <Toggle
                     checked={data.ffufSmartFuzz}
@@ -489,7 +482,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                 </div>
                 {data.ffufSmartFuzz && (
                   <div className={styles.fieldGroup} style={{ marginTop: '0.5rem' }}>
-                    <label className={styles.fieldLabel}>Smart-fuzz: max base paths</label>
+                    <label className={styles.fieldLabel}>{t('projects.ffuf.smartFuzzMaxBasePaths')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -499,25 +492,19 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                       max={50}
                     />
                     <span className={styles.fieldHint}>
-                      The full wordlist runs under each one, per target. A random sample is taken when crawlers find more
+                      {t('projects.ffuf.smartFuzzMaxBasePathsHint')}
                     </span>
                     <div className={styles.toggleRow} style={{ marginTop: 'var(--space-2)', alignItems: 'center', gap: 'var(--space-2)' }}>
                       <AiToggleLabel
-                        label="Rank directories with Jev"
-                        tooltip={
-                          'When crawlers find more base directories than the cap, Jev is asked per ' +
-                          'directory whether it is likely to hold sensitive, administrative or application ' +
-                          'content, and its best ones are fuzzed. The random pick is the fallback when Jev ' +
-                          'is unavailable. Same switch as in the Target tab AI panel. ' +
-                          (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
-                        }
+                        label={t('projects.ffuf.rankDirectoriesWithJev')}
+                        tooltip={t('projects.ffuf.rankDirectoriesWithJevHint') + (!data.aiInPipeline ? ` ${t('projects.ffuf.enableAiPipelineHint')}` : '')}
                       />
                       <JevEngineControl
                         variant="jevOnly"
                         value={data.ffufJevBasePaths}
                         enabled={data.aiInPipeline}
                         jevStatus={jevStatus}
-                        disabledHint='Enable "AI in Pipeline" in the Target tab to turn this on.'
+                        disabledHint={t('projects.ffuf.enableAiPipelineHint')}
                         onSelect={(on) => updateField('ffufJevBasePaths', on)}
                       />
                     </div>
@@ -525,8 +512,8 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                 )}
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Follow Redirects</span>
-                    <p className={styles.toggleDescription}>Follow HTTP redirects. May lead to out-of-scope domains (filtered post-hoc)</p>
+                    <span className={styles.toggleLabel}>{t('projects.ffuf.followRedirects')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.ffuf.followRedirectsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.ffufFollowRedirects}
@@ -535,8 +522,8 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Recursion</span>
-                    <p className={styles.toggleDescription}>Recursively fuzz discovered directories</p>
+                    <span className={styles.toggleLabel}>{t('projects.ffuf.recursion')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.ffuf.recursionHint')}</p>
                   </div>
                   <Toggle
                     checked={data.ffufRecursion}
@@ -545,7 +532,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                 </div>
                 {data.ffufRecursion && (
                   <div className={styles.fieldGroup} style={{ marginTop: '0.5rem' }}>
-                    <label className={styles.fieldLabel}>Recursion Depth</label>
+                    <label className={styles.fieldLabel}>{t('projects.ffuf.recursionDepth')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -559,15 +546,15 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Custom Headers</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.ffuf.customHeaders')}</h3>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Request Headers</label>
+                  <label className={styles.fieldLabel}>{t('projects.ffuf.requestHeaders')}</label>
                   <div className={styles.fileImportWrap}>
                     <textarea
                       className="textarea"
                       value={(data.ffufCustomHeaders ?? []).join('\n')}
                       onChange={(e) => updateField('ffufCustomHeaders', e.target.value.split('\n').filter(Boolean))}
-                      placeholder="Cookie: session=abc123&#10;Authorization: Bearer token..."
+                      placeholder={t('projects.ffuf.requestHeadersPlaceholder')}
                       rows={3}
                     />
                     <FileImportButton
@@ -576,7 +563,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                       onImport={(values) => updateField('ffufCustomHeaders', values)}
                     />
                   </div>
-                  <span className={styles.fieldHint}>One header per line. Sent with every request</span>
+                  <span className={styles.fieldHint}>{t('projects.ffuf.requestHeadersHint')}</span>
                 </div>
               </div>
             </>
