@@ -1,4 +1,7 @@
+'use client'
+
 import type { CSSProperties } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './RouteSkeleton.module.css'
 
 /**
@@ -69,10 +72,11 @@ export function CardGridBones({ cards = 6 }: { cards?: number }) {
 }
 
 /** A page with no skeleton of its own: a title row and a panel of rows, `maxWidth` wide and centred. */
-export function PageSkeleton({ label = 'Loading the page…', maxWidth }: { label?: string; maxWidth?: number }) {
+export function PageSkeleton({ label, maxWidth }: { label?: string; maxWidth?: number }) {
+  const { t } = useI18n()
   return (
     <div className={styles.page} style={maxWidth ? { width: '100%', maxWidth, margin: '0 auto' } : undefined} aria-busy="true">
-      <LoadingStatus label={label} />
+      <LoadingStatus label={label ?? t('layout.loading.page')} />
       <HeaderBones />
       <PanelBones rows={6} />
     </div>
@@ -81,9 +85,10 @@ export function PageSkeleton({ label = 'Loading the page…', maxWidth }: { labe
 
 /** /projects/<id>/settings: the project form's header bar, tab row and first sections. */
 export function ProjectSettingsSkeleton() {
+  const { t } = useI18n()
   return (
     <div className={styles.fill} aria-busy="true">
-      <LoadingStatus label="Loading the project settings…" />
+      <LoadingStatus label={t('layout.loading.projectSettings')} />
       <div className={styles.formHeader}>
         <Bone width={180} height={20} />
         <span className={styles.spacer} />
