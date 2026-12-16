@@ -5,6 +5,7 @@
  * documents it superseded.
  */
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Download, FileText, History, Trash2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal/Modal'
 import { downloadRoeFile } from './roeClient'
@@ -27,6 +28,7 @@ export interface RoeCurrentDocumentProps {
 }
 
 export function RoeCurrentDocument({ projectId, documentName, appliedAt, onRemove, removing }: RoeCurrentDocumentProps) {
+  const { t, locale } = useI18n()
   const [error, setError] = useState<string | null>(null)
   const [revisions, setRevisions] = useState<Revision[] | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -38,7 +40,7 @@ export function RoeCurrentDocument({ projectId, documentName, appliedAt, onRemov
     setHistoryError(null)
     try {
       const res = await fetch(`/api/projects/${projectId}/roe/revisions`)
-      if (!res.ok) throw await readApiError(res, 'Could not load the RoE history')
+      if (!res.ok) throw await readApiError(res, t('roe.document.historyLoadFailed'))
       const body = await res.json()
       setRevisions(Array.isArray(body.revisions) ? body.revisions : [])
     } catch (e) {
@@ -60,7 +62,7 @@ export function RoeCurrentDocument({ projectId, documentName, appliedAt, onRemov
           <strong style={{ overflowWrap: 'anywhere', color: 'var(--form-ink)' }}>{documentName}</strong>
           {appliedAt && (
             <span style={{ fontSize: 11, color: 'var(--form-ink-muted)' }}>
-              applied {new Date(appliedAt).toLocaleString()}
+              {t('roe.document.appliedAt').replace('{date}', new Date(appliedAt).toLocaleString(locale))}
             </span>
           )}
         </div>
@@ -70,34 +72,34 @@ export function RoeCurrentDocument({ projectId, documentName, appliedAt, onRemov
             className="secondaryButton"
             onClick={async () => setError(await downloadRoeFile(`/api/projects/${projectId}/roe/download`, documentName))}
           >
-            <Download size={14} /> Download
+            <Download size={14} /> {t('roe.document.download')}
           </button>
           <button type="button" className="secondaryButton" onClick={openHistory}>
-            <History size={14} /> History
+            <History size={14} /> {t('roe.document.history')}
           </button>
           <button type="button" className="secondaryButton" onClick={onRemove} disabled={removing}>
-            <Trash2 size={14} /> {removing ? 'Preparing…' : 'Remove RoE'}
+            <Trash2 size={14} /> {removing ? t('roe.document.preparing') : t('roe.document.remove')}
           </button>
         </div>
       </div>
       {error && <span role="alert" style={{ fontSize: 11, color: 'var(--form-danger)' }}>{error}</span>}
 
-      <Modal isOpen={historyOpen} onClose={() => setHistoryOpen(false)} title="Superseded RoE documents" size="default">
+      <Modal isOpen={historyOpen} onClose={() => setHistoryOpen(false)} title={t('roe.document.historyTitle')} size="default">
         {error && <p role="alert" style={{ fontSize: 11, color: 'var(--form-danger)' }}>{error}</p>}
         {revisions === null ? (
-          <p>Loading…</p>
+          <p>{t('roe.document.loading')}</p>
         ) : historyError ? (
           <p role="alert" style={{ color: 'var(--form-danger)' }}>{historyError}</p>
         ) : revisions.length === 0 ? (
-          <p>No earlier document. A replaced or removed document is kept here (the newest ten).</p>
+          <p>{t('roe.document.noEarlier')}</p>
         ) : (
           <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {revisions.map(r => (
               <li key={r.id}>
                 <strong>{r.documentName}</strong>{' '}
                 <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  {r.reason} {new Date(r.supersededAt).toLocaleString()}
-                  {r.appliedAt ? ` · applied ${new Date(r.appliedAt).toLocaleString()}` : ''}
+                  {r.reason} {new Date(r.supersededAt).toLocaleString(locale)}
+                  {r.appliedAt ? ` · ${t('roe.document.appliedAt').replace('{date}', new Date(r.appliedAt).toLocaleString(locale))}` : ''}
                 </span>{' '}
                 <button
                   type="button"
@@ -106,7 +108,7 @@ export function RoeCurrentDocument({ projectId, documentName, appliedAt, onRemov
                   onClick={async () => setError(await downloadRoeFile(
                     `/api/projects/${projectId}/roe/revisions/${r.id}/download`, r.documentName))}
                 >
-                  <Download size={12} /> Download
+                  <Download size={12} /> {t('roe.document.download')}
                 </button>
               </li>
             ))}
