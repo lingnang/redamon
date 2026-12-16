@@ -27,7 +27,7 @@ export function ButtonPrimitive({ node }: { node: ButtonNode }) {
     if (node.confirm) {
       // The question is the plugin's text, so the title says who is asking.
       const ask = node.tone === 'danger' ? dangerConfirm : confirm
-      if (!(await ask(node.confirm, `${displayName} (plugin)`))) return
+      if (!(await ask(node.confirm, t('plugins.host.pluginTitle').replace('{name}', displayName)))) return
     }
     const params = { ...inputs, ...(node.params ?? {}) }
     if (node.screen) {
