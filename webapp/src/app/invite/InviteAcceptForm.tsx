@@ -8,6 +8,7 @@ import { readApiError, toApiError } from '@/lib/apiError'
 import { validateNewPassword, type PasswordPolicy } from '@/lib/authz/passwordPolicy'
 import styles from '../login/page.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import { LanguageSwitcher } from '@/components/language/LanguageSwitcher'
 
 interface LinkState {
   kind: 'invite' | 'reset'
@@ -117,6 +118,7 @@ export function InviteAcceptForm() {
             </span>
           </div>
           <h1 className={styles.subtitle}>{heading}</h1>
+          <LanguageSwitcher />
         </div>
 
         <div className={styles.body}>
