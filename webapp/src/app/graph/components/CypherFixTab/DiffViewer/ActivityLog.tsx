@@ -328,7 +328,11 @@ function CompleteEntry({ status }: { status: string }) {
       ? t('cypherfix.activity.prCreated')
       : status === 'no_fix'
         ? t('cypherfix.activity.noFix')
-        : status
+        : status === 'incomplete'
+          ? t('cypherfix.activity.incomplete')
+          : status === 'error'
+            ? t('cypherfix.activity.error')
+            : status
   return (
     <div className={finished ? styles.completeEntry : styles.unfinishedEntry}>
       {finished ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} aria-label={t('cypherfix.activity.notFinished')} />}
