@@ -583,7 +583,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                             onClick={() => handleTemplatePromote(template)}
                             title={t('projects.nuclei.promoteTitle').replace('{file}', template.file)}
                           >
-                            Make instance
+                            {t('projects.nuclei.promoteInstance')}
                           </button>
                         )}
                         <button
