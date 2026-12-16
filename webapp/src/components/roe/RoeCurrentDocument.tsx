@@ -45,7 +45,7 @@ export function RoeCurrentDocument({ projectId, documentName, appliedAt, onRemov
       setRevisions(Array.isArray(body.revisions) ? body.revisions : [])
     } catch (e) {
       // An unread history must not read as "no earlier document".
-      setHistoryError(toApiError(e, 'Could not load the RoE history').message)
+      setHistoryError(toApiError(e, t('roe.document.historyLoadFailed')).message)
       setRevisions([])
     }
   }
