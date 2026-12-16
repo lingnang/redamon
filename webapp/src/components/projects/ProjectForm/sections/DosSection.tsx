@@ -1,6 +1,7 @@
 'use client'
 
 import type { Project } from '@prisma/client'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import styles from '../ProjectForm.module.css'
@@ -13,20 +14,20 @@ interface DosSectionProps {
 }
 
 export function DosSection({ data, updateField }: DosSectionProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Configure availability testing settings. These control test intensity,
-          duration limits, and whether to perform assessment-only (non-destructive) checks.
+          {t('projects.dos.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title="Open Agent Skills wiki page" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title={t('projects.dos.wikiTitle')} />
       </div>
 
       {/* Max Duration + Max Attempts */}
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Max Duration (seconds)</label>
+          <label className={styles.fieldLabel}>{t('projects.dos.maxDuration')}</label>
           <input
             type="number"
             className="textInput"
@@ -36,11 +37,11 @@ export function DosSection({ data, updateField }: DosSectionProps) {
             max={300}
           />
           <span className={styles.fieldHint}>
-            Max seconds per individual availability test. Caps hping3, MSF modules, slowhttptest.
+            {t('projects.dos.maxDurationHint')}
           </span>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Max Attempts</label>
+          <label className={styles.fieldLabel}>{t('projects.dos.maxAttempts')}</label>
           <input
             type="number"
             className="textInput"
@@ -50,7 +51,7 @@ export function DosSection({ data, updateField }: DosSectionProps) {
             max={10}
           />
           <span className={styles.fieldHint}>
-            Max different vectors to try before reporting service is resilient.
+            {t('projects.dos.maxAttemptsHint')}
           </span>
         </div>
       </div>
@@ -58,7 +59,7 @@ export function DosSection({ data, updateField }: DosSectionProps) {
       {/* Concurrent Connections */}
       <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Concurrent Connections</label>
+          <label className={styles.fieldLabel}>{t('projects.dos.concurrentConnections')}</label>
           <input
             type="number"
             className="textInput"
@@ -68,22 +69,22 @@ export function DosSection({ data, updateField }: DosSectionProps) {
             max={10000}
           />
           <span className={styles.fieldHint}>
-            Connections for app-layer testing (slowloris sockets, slowhttptest -c). Controls intensity.
+            {t('projects.dos.concurrentConnectionsHint')}
           </span>
         </div>
       </div>
 
       <div className={styles.toggleRow}>
         <div>
-          <span className={styles.toggleLabel}>Assessment Only</span>
+          <span className={styles.toggleLabel}>{t('projects.dos.assessmentOnly')}</span>
           <p className={styles.toggleDescription}>
-            Only check for availability vulnerabilities (nmap scripts, nuclei) without active testing.
+            {t('projects.dos.assessmentOnlyHint')}
           </p>
         </div>
         <Toggle
           checked={data.dosAssessmentOnly ?? false}
           onChange={(checked) => updateField('dosAssessmentOnly', checked)}
-          aria-label="Assessment Only"
+          aria-label={t('projects.dos.assessmentOnly')}
         />
       </div>
     </div>
