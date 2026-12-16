@@ -160,10 +160,10 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
 
         {phase === 'recording' && session && (
           <div style={{ fontSize: 13 }}>
-            <span style={{ color: '#e0af68' }}>● Recording…</span>{' '}
-            captured {session.observedCount} request(s){session.observedCount === 0 ? ', waiting for login traffic' : ''}.
+            <span style={{ color: '#e0af68' }}>{t('traffic.recording.recording')}</span>{' '}
+            {t('traffic.recording.capturedRequests').replace('{count}', String(session.observedCount))}{session.observedCount === 0 ? t('traffic.recording.waitingForLogin') : ''}.
             {session.lastError && <div style={{ color: '#f7768e' }}>{session.lastError}</div>}
-            {stale && <div style={{ color: 'var(--text-tertiary)', fontSize: 12 }} role="status">{stale}; the count may be behind.</div>}
+            {stale && <div style={{ color: 'var(--text-tertiary)', fontSize: 12 }} role="status">{stale}; {t('traffic.recording.staleCount')}</div>}
           </div>
         )}
 
@@ -171,31 +171,31 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
           <div style={{ fontSize: 13 }}>
             {captured ? (
               <>
-                <div style={{ color: '#9ece6a' }}>Captured a session:</div>
+                <div style={{ color: '#9ece6a' }}>{t('traffic.recording.capturedSession')}</div>
                 <ul style={{ margin: '6px 0' }}>
-                  {summary!.hasCookie && <li>Cookie set</li>}
-                  {summary!.hasBearer && <li>Bearer token set</li>}
-                  {summary!.extraHeaderNames.map(n => <li key={n}>{n} set</li>)}
-                  {summary!.hosts.length > 0 && <li>hosts: {summary!.hosts.join(', ')}</li>}
+                  {summary!.hasCookie && <li>{t('traffic.recording.cookieSet')}</li>}
+                  {summary!.hasBearer && <li>{t('traffic.recording.bearerSet')}</li>}
+                  {summary!.extraHeaderNames.map(n => <li key={n}>{t('traffic.recording.headerSet').replace('{name}', n)}</li>)}
+                  {summary!.hosts.length > 0 && <li>{t('traffic.recording.hosts')} {summary!.hosts.join(', ')}</li>}
                 </ul>
               </>
             ) : (
-              <div style={{ color: '#f7768e' }}>No login detected. Nothing was captured, so the existing profile is unchanged.</div>
+              <div style={{ color: '#f7768e' }}>{t('traffic.recording.noLogin')}</div>
             )}
           </div>
         )}
 
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          {phase === 'idle' && <button className="primaryButton" type="button" onClick={start}>Start recording</button>}
-          {phase === 'starting' && <button className="primaryButton" type="button" disabled>Starting…</button>}
-          {phase === 'recording' && <button className="primaryButton" type="button" onClick={stop}>Stop</button>}
+          {phase === 'idle' && <button className="primaryButton" type="button" onClick={start}>{t('traffic.recording.start')}</button>}
+          {phase === 'starting' && <button className="primaryButton" type="button" disabled>{t('traffic.recording.starting')}</button>}
+          {phase === 'recording' && <button className="primaryButton" type="button" onClick={stop}>{t('traffic.recording.stop')}</button>}
           {phase === 'stopped' && (
             <>
-              <button className="secondaryButton" type="button" onClick={() => commit(false)}>Discard</button>
-              {captured && <button className="primaryButton" type="button" onClick={() => commit(true)}>Save session</button>}
+              <button className="secondaryButton" type="button" onClick={() => commit(false)}>{t('traffic.recording.discard')}</button>
+              {captured && <button className="primaryButton" type="button" onClick={() => commit(true)}>{t('traffic.recording.save')}</button>}
             </>
           )}
-          {phase === 'saving' && <button className="primaryButton" type="button" disabled>Saving…</button>}
+          {phase === 'saving' && <button className="primaryButton" type="button" disabled>{t('traffic.recording.saving')}</button>}
         </div>
       </div>
     </Modal>
