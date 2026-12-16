@@ -126,7 +126,7 @@ export function ReconConfirmModal({
             <p className={styles.projectInfo} data-testid="recon-confirm-hostname-mode">
               <strong>{t('graph.confirm.hostnameSection')}:</strong> {t(hostnameModeKeys[hostnameMode])}
               {hostnameMode === 'record_filter' && (
-                ` (${t('graph.confirm.include')} ${(policy?.ipHostnameInclude ?? []).length}，${t('graph.confirm.exclude')} ${(policy?.ipHostnameExclude ?? []).length})`
+                ` (${t('graph.confirm.include')} ${(policy?.ipHostnameInclude ?? []).length}, ${t('graph.confirm.exclude')} ${(policy?.ipHostnameExclude ?? []).length})`
               )}
             </p>
           )}
