@@ -1,6 +1,8 @@
 'use client'
 
 import { useContext, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { ChevronDown, ScrollText } from 'lucide-react'
 import type { Project } from '@prisma/client'
 import { Toggle } from '@/components/ui'
@@ -24,12 +26,11 @@ type LevelHints = Readonly<Record<LogLevel, string>>
 export const DEBUG_NOTE = 'raw tool output and model prompts; redaction catches known secret shapes only'
 
 export const LEVEL_LABELS: Readonly<Record<LogLevel, string>> = { normal: 'Normal', verbose: 'Verbose', debug: 'Debug' }
-
-const DRAWER_TOOLS: LevelHints = {
-  normal: 'What the live drawer shows: phase headers, actions, results and counts, errors, skips, scope drops, graph writes.',
-  verbose: "Adds each tool run's command line (header values masked), exit code, duration, output size and error tail.",
-  debug: "Adds each tool's raw output and copies of its output files, capped.",
+const LEVEL_KEYS: Readonly<Record<LogLevel, MessageKey>> = {
+  normal: 'projects.logging.level.normal', verbose: 'projects.logging.level.verbose', debug: 'projects.logging.level.debug',
 }
+
+
 
 /** The column default from the registry: the value a project saved before the column existed reads as. */
 function booleanDefault(key: EnabledKey): boolean {
@@ -86,6 +87,12 @@ interface LoggingSectionProps {
  * renders it against the same project row. The agent's per-chat log size and backups sit here too.
  */
 export function LoggingSection({ data, updateField, readOnly: readOnlyProp = false, defaultOpen = true }: LoggingSectionProps) {
+  const { t } = useI18n()
+  const drawerTools: LevelHints = {
+    normal: t('projects.logging.hint.drawer.normal'),
+    verbose: t('projects.logging.hint.drawer.verbose'),
+    debug: t('projects.logging.hint.drawer.debug'),
+  }
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const readOnly = useContext(RegistryFieldsReadOnly) || readOnlyProp
   const row = { data, updateField, readOnly }
@@ -95,7 +102,7 @@ export function LoggingSection({ data, updateField, readOnly: readOnlyProp = fal
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <ScrollText size={16} />
-          Logging
+          {t('projects.logging.title')}
         </h2>
         <ChevronDown size={16} className={`${styles.sectionIcon} ${isOpen ? styles.sectionIconOpen : ''}`} />
       </div>
@@ -103,64 +110,46 @@ export function LoggingSection({ data, updateField, readOnly: readOnlyProp = fal
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            What this project saves to its logs folder, which the Logs tab lists. Each group has its own switch,
-            level and retention. A change applies to the runs that start after it. On a shared project, turning a
-            group off, raising its level or shortening its retention needs Manage.
+            {t('projects.logging.description')}
           </p>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Scans</h3>
-            <LogGroupRow {...row} label="Full recon" hints={DRAWER_TOOLS}
+            <h3 className={styles.subSectionTitle}>{t('projects.logging.group.scans')}</h3>
+            <LogGroupRow {...row} label={t('projects.logging.group.fullRecon')} hints={drawerTools}
               keys={['logReconEnabled', 'logReconLevel', 'logReconRetentionDays']} />
-            <LogGroupRow {...row} label="Partial recon" hints={{ ...DRAWER_TOOLS, normal: 'What the live drawer shows, for the one tool and run.' }}
+            <LogGroupRow {...row} label={t('projects.logging.group.partialRecon')} hints={{ ...drawerTools, normal: t('projects.logging.hint.partialRecon.normal') }}
               keys={['logPartialReconEnabled', 'logPartialReconLevel', 'logPartialReconRetentionDays']} />
-            <LogGroupRow {...row} label="GVM" hints={{
-              normal: 'The scanner container: the gvmd connection, target and task creation, progress, the report fetch.',
-              verbose: "Adds the scanner's DEBUG lines.",
-              debug: "Adds python-gvm's DEBUG lines: the GMP exchange, credentials redacted.",
+            <LogGroupRow {...row} label={t('projects.logging.group.gvm')} hints={{
+              normal: t('projects.logging.hint.gvm.normal'), verbose: t('projects.logging.hint.gvm.verbose'), debug: t('projects.logging.hint.gvm.debug'),
             }} keys={['logGvmEnabled', 'logGvmLevel', 'logGvmRetentionDays']} />
-            <LogGroupRow {...row} label="GitHub hunt" hints={{
-              normal: 'The orgs and repositories enumerated, rate-limit waits, the secrets found per repository (type only).',
-              verbose: "Adds the scanner's DEBUG lines.",
-              debug: "Adds each request's URL, status and rate-limit headers, and each match's redacted sample.",
+            <LogGroupRow {...row} label={t('projects.logging.group.githubHunt')} hints={{
+              normal: t('projects.logging.hint.githubHunt.normal'), verbose: t('projects.logging.hint.githubHunt.verbose'), debug: t('projects.logging.hint.githubHunt.debug'),
             }} keys={['logGithubHuntEnabled', 'logGithubHuntLevel', 'logGithubHuntRetentionDays']} />
-            <LogGroupRow {...row} label="TruffleHog" hints={{
-              normal: 'One log per source: progress and the verified and unverified counts.',
-              verbose: "Adds TruffleHog's own log at its debug verbosity, redacted by the scanner.",
-              debug: "Adds TruffleHog's trace verbosity (never its findings file).",
+            <LogGroupRow {...row} label={t('projects.logging.group.trufflehog')} hints={{
+              normal: t('projects.logging.hint.trufflehog.normal'), verbose: t('projects.logging.hint.trufflehog.verbose'), debug: t('projects.logging.hint.trufflehog.debug'),
             }} keys={['logTrufflehogEnabled', 'logTrufflehogLevel', 'logTrufflehogRetentionDays']} />
-            <LogGroupRow {...row} label="Supply chain" hints={{
-              normal: 'The OSV, GuardDog and retire steps for each repository, and what was never analysed.',
-              verbose: "Adds each analyzer job's mode, command line, exit code, duration and artifact size.",
-              debug: "Adds each analyzer job's artifact.",
+            <LogGroupRow {...row} label={t('projects.logging.group.supplyChain')} hints={{
+              normal: t('projects.logging.hint.supplyChain.normal'), verbose: t('projects.logging.hint.supplyChain.verbose'), debug: t('projects.logging.hint.supplyChain.debug'),
             }} keys={['logSupplyChainEnabled', 'logSupplyChainLevel', 'logSupplyChainRetentionDays']} />
-            <LogGroupRow {...row} label="AI attack surface" hints={{
-              normal: "The scanner's INFO log, with garak's report and hit log listed as artifacts.",
-              verbose: "Adds the scanner's DEBUG lines.",
-              debug: "Adds garak's verbose output.",
+            <LogGroupRow {...row} label={t('projects.logging.group.aiAttack')} hints={{
+              normal: t('projects.logging.hint.aiAttack.normal'), verbose: t('projects.logging.hint.aiAttack.verbose'), debug: t('projects.logging.hint.aiAttack.debug'),
             }} keys={['logAiAttackEnabled', 'logAiAttackLevel', 'logAiAttackRetentionDays']} />
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Agent, Triage and CodeFix</h3>
-            <LogGroupRow {...row} label="Agent chat" hints={{
-              normal: "Each chat's log: decisions, tool calls with the head of their output, approvals, errors; and its events.",
-              verbose: "Adds the classification prompt and the agent's node internals.",
-              debug: 'Adds the full prompt at every iteration, each raw model reply and full tool output.',
+            <h3 className={styles.subSectionTitle}>{t('projects.logging.group.agentTriageCodefix')}</h3>
+            <LogGroupRow {...row} label={t('projects.logging.group.agentChat')} hints={{
+              normal: t('projects.logging.hint.agent.normal'), verbose: t('projects.logging.hint.agent.verbose'), debug: t('projects.logging.hint.agent.debug'),
             }} keys={['logAgentEnabled', 'logAgentLevel', 'logAgentRetentionDays']} />
-            <LogGroupRow {...row} label="Triage" hints={{
-              normal: "The run's log: the groups scored, the reviews, cache hits, the publish.",
-              verbose: "Adds the run's DEBUG lines.",
-              debug: "Adds each review's prompt and reply.",
+            <LogGroupRow {...row} label={t('projects.logging.group.triage')} hints={{
+              normal: t('projects.logging.hint.triage.normal'), verbose: t('projects.logging.hint.triage.verbose'), debug: t('projects.logging.hint.triage.debug'),
             }} keys={['logTriageEnabled', 'logTriageLevel', 'logTriageRetentionDays']} />
-            <LogGroupRow {...row} label="CodeFix" hints={{
-              normal: "The session's log: the clone, the plan, file edits, sandbox commands and results, the pull request.",
-              verbose: "Adds every tool's full input and output, sandbox output included.",
-              debug: "Adds each model call's prompt and reply.",
+            <LogGroupRow {...row} label={t('projects.logging.group.codefix')} hints={{
+              normal: t('projects.logging.hint.codefix.normal'), verbose: t('projects.logging.hint.codefix.verbose'), debug: t('projects.logging.hint.codefix.debug'),
             }} keys={['logCodefixEnabled', 'logCodefixLevel', 'logCodefixRetentionDays']} />
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="logging-agentLogMaxMb">Agent log size (MB)</label>
+                <label className={styles.fieldLabel} htmlFor="logging-agentLogMaxMb">{t('projects.logging.agentLogSize')}</label>
                 <input
                   id="logging-agentLogMaxMb"
                   type="number"
@@ -174,10 +163,10 @@ export function LoggingSection({ data, updateField, readOnly: readOnlyProp = fal
                   min={1}
                   max={1024}
                 />
-                <span className={styles.fieldHint}>The size at which each chat&apos;s log rolls over to a numbered copy</span>
+                <span className={styles.fieldHint}>{t('projects.logging.agentLogSizeHint')}</span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel} htmlFor="logging-agentLogBackupCount">Agent log copies</label>
+                <label className={styles.fieldLabel} htmlFor="logging-agentLogBackupCount">{t('projects.logging.agentLogCopies')}</label>
                 <input
                   id="logging-agentLogBackupCount"
                   type="number"
@@ -191,7 +180,7 @@ export function LoggingSection({ data, updateField, readOnly: readOnlyProp = fal
                   min={0}
                   max={100}
                 />
-                <span className={styles.fieldHint}>How many rolled-over copies of each chat&apos;s log are kept</span>
+                <span className={styles.fieldHint}>{t('projects.logging.agentLogCopiesHint')}</span>
               </div>
             </div>
           </div>
@@ -215,6 +204,7 @@ interface LogGroupRowProps {
 }
 
 function LogGroupRow({ label, keys: [enabledKey, levelKey, retentionKey], hints, data, updateField, readOnly }: LogGroupRowProps) {
+  const { t } = useI18n()
   // What the person is typing in the retention box, written (and so judged by the parent's settings
   // classes) only when they leave the box or press Enter. Written per keystroke, 30 -> 90 passed
   // through 9, a shortening a collaborator below Manage is refused, and the box snapped back.
@@ -236,22 +226,22 @@ function LogGroupRow({ label, keys: [enabledKey, levelKey, retentionKey], hints,
   }
 
   return (
-    <div className={styles.subSection} role="group" aria-label={`${label} logs`}>
+    <div className={styles.subSection} role="group" aria-label={t('projects.logging.groupLogs').replace('{group}', label)}>
       <div className={styles.toggleRow}>
         <div>
           <span className={styles.toggleLabel}>{label}</span>
-          <p className={styles.toggleDescription}>{enabled ? hints.normal : 'Off: nothing of this group is saved.'}</p>
+          <p className={styles.toggleDescription}>{enabled ? hints.normal : t('projects.logging.off')}</p>
         </div>
         <Toggle
           checked={enabled}
           disabled={readOnly}
-          aria-label={`Save the ${label} logs`}
+          aria-label={t('projects.logging.saveGroupLogs').replace('{group}', label)}
           onChange={(checked) => updateField(enabledKey, typeof checked === 'boolean' ? checked : booleanDefault(enabledKey))}
         />
       </div>
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel} htmlFor={id}>Level</label>
+          <label className={styles.fieldLabel} htmlFor={id}>{t('projects.logging.levelLabel')}</label>
           <select
             id={id}
             className="select"
@@ -259,17 +249,17 @@ function LogGroupRow({ label, keys: [enabledKey, levelKey, retentionKey], hints,
             disabled={readOnly}
             onChange={(e) => updateField(levelKey, levelOf(levelKey, e.target.value))}
           >
-            {levelValues(levelKey).map(v => <option key={v} value={v}>{LEVEL_LABELS[v as LogLevel] ?? v}</option>)}
+            {levelValues(levelKey).map(v => <option key={v} value={v}>{t(LEVEL_KEYS[v as LogLevel] ?? 'projects.logging.level.normal')}</option>)}
           </select>
           <span className={styles.fieldHint}>
             {level === 'normal' ? hints.normal : level === 'verbose' ? hints.verbose : `${hints.verbose} ${hints.debug}`}
           </span>
           {level === 'debug' && (
-            <span className={styles.fieldHintWarning} role="note">Debug saves {DEBUG_NOTE}.</span>
+            <span className={styles.fieldHintWarning} role="note">{t('projects.logging.debugSaves').replace('{note}', t('projects.logging.debugNote'))}.</span>
           )}
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel} htmlFor={`logging-${retentionKey}`}>Keep for (days)</label>
+          <label className={styles.fieldLabel} htmlFor={`logging-${retentionKey}`}>{t('projects.logging.keepForDays')}</label>
           <input
             id={`logging-${retentionKey}`}
             type="number"
@@ -289,7 +279,7 @@ function LogGroupRow({ label, keys: [enabledKey, levelKey, retentionKey], hints,
               commitDays()
             }}
           />
-          <span className={styles.fieldHint}>{days === 0 ? 'Kept forever.' : '0 keeps them forever.'}</span>
+          <span className={styles.fieldHint}>{days === 0 ? t('projects.logging.keptForever') : t('projects.logging.zeroKeepsForever')}</span>
         </div>
       </div>
     </div>
