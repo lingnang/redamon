@@ -49,3 +49,6 @@ jobs:
 
       - name: Next.js production build
         run: npm run build
+
+      - name: Build production Docker image
+        run: docker build --pull=false --tag redamon-webapp:i18n-validation .
