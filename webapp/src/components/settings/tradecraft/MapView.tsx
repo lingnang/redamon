@@ -411,30 +411,31 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
 
 /** What View and Read now answered: always plain text, never rendered as a page. */
 function PagePanel({ viewing, storageMode, onReadNow }: { viewing: Viewing; storageMode: string; onReadNow: () => void }) {
+  const { t } = useI18n()
   const { page, read, busy, error } = viewing
   return (
     <div data-testid="tc-page-panel">
-      {busy && <span className={css.hint}><Loader2 size={12} className={tc.spin} /> Reading…</span>}
+      {busy && <span className={css.hint}><Loader2 size={12} className={tc.spin} /> {t('tradecraft.map.reading')}</span>}
       {error && <div className={css.error} role="alert">{error}</div>}
-      {page && page.blocked && <span className={css.hint}>Blocked: unblock it to read it.</span>}
+      {page && page.blocked && <span className={css.hint}>{t('tradecraft.map.blockedReadHint')}</span>}
       {page && !page.blocked && page.stored && (
         <>
-          <span className={css.hint}>Stored text, downloaded {fetchedText(page.fetchedAt)}. Nothing was fetched.</span>
+          <span className={css.hint}>{t('tradecraft.map.storedTextNotice').replace('{date}', fetchedText(page.fetchedAt, t))}</span>
           <pre className={css.pageText} data-testid="tc-page-text">{page.text}</pre>
         </>
       )}
       {page && !page.blocked && !page.stored && !read && (
         <span className={css.hint}>
-          {storageMode === 'stored' ? 'Not stored (beyond the storage limits): ' : 'A Live resource keeps no text: '}
-          Open it on the site, or{' '}
-          <button type="button" className={tc.linkButton} onClick={onReadNow} disabled={busy}>Read now</button>.
+          {storageMode === 'stored' ? t('tradecraft.map.notStoredHint') : t('tradecraft.map.liveNoTextHint')}
+          {t('tradecraft.map.openOr')}{' '}
+          <button type="button" className={tc.linkButton} onClick={onReadNow} disabled={busy}>{t('tradecraft.map.readNow')}</button>.
         </span>
       )}
       {read && (
         <>
           <span className={css.hint}>
-            {READ_NOW_NOTE}{read.truncated ? ' The text was cut at the read limit.' : ''}
-            {read.error_code ? ` The read failed: ${read.error_code}.` : ''}
+            {t('tradecraft.map.readNowNote')}{read.truncated ? t('tradecraft.map.readTruncated') : ''}
+            {read.error_code ? t('tradecraft.map.readFailedCode').replace('{code}', read.error_code) : ''}
           </span>
           {!read.error_code && <pre className={css.pageText} data-testid="tc-read-now-text">{read.text}</pre>}
         </>
