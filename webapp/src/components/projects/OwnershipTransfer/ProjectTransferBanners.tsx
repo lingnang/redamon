@@ -88,7 +88,6 @@ export function ProjectTransferBanners() {
         <div key={o.id} role="status" aria-label={t('projectTransfer.incomingAria').replace('{project}', o.project.name)} className={styles.banner}>
           <ArrowRightLeft size={14} className={styles.icon} aria-hidden />
           <span className={styles.text}>
-            <strong>{personName(o.from, t)}</strong> offers you ownership of <strong>{o.project.name}</strong> until {untilDate(o.expiresAt, locale)};
             {t('projectTransfer.incomingOffer').replace('{from}', personName(o.from, t)).replace('{project}', o.project.name).replace('{date}', untilDate(o.expiresAt, locale)).replace('{role}', roleText(o.oldOwnerRole, t))}
             {o.status === 'failed' && ` ${t('projectTransfer.lastAttemptAgain').replace('{error}', o.error ?? t('projectTransfer.failed'))}`}
             {o.status === 'in_progress' && ` ${t('projectTransfer.inProgress')}`}
@@ -116,7 +115,6 @@ export function ProjectTransferBanners() {
         <div key={o.id} role="status" aria-label={t('projectTransfer.outgoingAria').replace('{project}', o.project.name)} className={styles.banner}>
           <ArrowRightLeft size={14} className={styles.icon} aria-hidden />
           <span className={styles.text}>
-            You offered <strong>{o.project.name}</strong> to <strong>{personName(o.to, t)}</strong> until {untilDate(o.expiresAt, locale)}; it
             {t('projectTransfer.outgoingOffer').replace('{project}', o.project.name).replace('{to}', personName(o.to, t)).replace('{date}', untilDate(o.expiresAt, locale)).replace('{role}', ownRoleText(o.oldOwnerRole, t))}
             {o.status === 'failed' && ` ${t('projectTransfer.lastAttemptFailed').replace('{error}', o.error ?? t('projectTransfer.failed'))}`}
             {o.graphMayBeSplit && ` ${splitNote('cancel', t)}`}
