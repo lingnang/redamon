@@ -89,17 +89,17 @@ export function RoeUploadButton({
       {
         readError: async res => {
           const err = await readRoeError(res)
-          return (ownerModel && err.code && OWNER_MODEL_ERRORS[err.code]) || err.error
+          return (ownerModel && err.code === 'model_required' ? t('roe.upload.ownerModelRequired') : ownerModel && err.code === 'model_unavailable' ? t('roe.upload.ownerModelUnavailable') : err.error)
         },
         notifyUnmounted: outcome => toast.addToast({
           type: outcome === 'review' ? 'info' : 'error',
-          title: outcome === 'review' ? 'RoE ready to review' : 'RoE parse failed',
+          title: outcome === 'review' ? t('roe.upload.readyTitle') : t('roe.upload.failedTitle'),
           message: outcome === 'review'
-            ? `${file.name} has been read. Open the RoE tab to review and confirm it.`
-            : `${file.name} could not be read. Open the RoE tab for the reason.`,
+            ? t('roe.upload.readyMessage').replace('{name}', file.name)
+            : t('roe.upload.failedMessage').replace('{name}', file.name),
           duration: 0,
           ...(projectId
-            ? { action: { label: 'Review', onClick: () => { window.location.href = `/projects/${projectId}/settings?tab=roe` } } }
+            ? { action: { label: t('roe.upload.review'), onClick: () => { window.location.href = `/projects/${projectId}/settings?tab=roe` } } }
             : {}),
         }),
       },
@@ -134,12 +134,12 @@ export function RoeUploadButton({
           {parsing ? (
             <>
               <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} />
-              Reading document… {elapsed(entry.startedAt, now)}
+              {t('roe.upload.reading').replace('{time}', elapsed(entry.startedAt, now))}
             </>
           ) : (
             <>
               <Upload size={14} />
-              {hasDocument ? 'Replace RoE' : 'Upload RoE'}
+              {hasDocument ? t('roe.upload.replace') : t('roe.upload.upload')}
             </>
           )}
         </button>
@@ -149,18 +149,18 @@ export function RoeUploadButton({
             style={{ fontSize: 11, color: 'var(--form-ink-muted)' }}
             title="The document is read by the project owner's RoE parsing model, which only the owner changes, in their Global Settings"
           >
-            Model: the project owner&apos;s
+            {t('roe.upload.modelOwner')}
           </span>
         ) : <FeatureModelLine featureId="roe_parse" />)}
       </div>
       {parsing && (
         <span style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--form-ink-muted)' }}>
-          Large documents can take 2–4 minutes. You can switch tabs; the review waits for you.
+          {t('roe.upload.largeDocHint')}
         </span>
       )}
       {!parsing && !error && !compact && (
         <span style={{ fontSize: 11, lineHeight: 1.5, color: 'var(--form-ink-muted)' }}>
-          {ALLOWED_EXTENSIONS_LABEL}, up to {MAX_FILE_SIZE / 1024 / 1024} MB.
+          {t('roe.upload.extensionsHint').replace('{extensions}', ALLOWED_EXTENSIONS_LABEL).replace('{size}', String(MAX_FILE_SIZE / 1024 / 1024))}
         </span>
       )}
       {error && (
