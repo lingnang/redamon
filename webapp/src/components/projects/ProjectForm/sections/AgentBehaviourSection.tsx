@@ -241,7 +241,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                     onChange={(e) => updateField('agentLhost', e.target.value)}
                     placeholder={t('projects.agentBehaviour.payload.lhostPlaceholder')}
                   />
-                  <span className={styles.fieldHint}>{LHOST_HINT}</span>
+                  <span className={styles.fieldHint}>{t('projects.agentBehaviour.lhostHint')}</span>
                   {detectedHostIp && REGEX_IPV4.test(detectedHostIp) && detectedHostIp !== data.agentLhost && (
                     <span className={styles.suggestionRow}>
                       {t('projects.agentBehaviour.payload.detectedHostIp').replace('{ip}', detectedHostIp)}
@@ -266,7 +266,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                     max={65535}
                     placeholder={t('projects.agentBehaviour.payload.lportPlaceholder')}
                   />
-                  <span className={styles.fieldHint}>{LPORT_HINT}</span>
+                  <span className={styles.fieldHint}>{t('projects.agentBehaviour.lportHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>{t('projects.agentBehaviour.payload.bindPort')}</label>
@@ -773,7 +773,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                 </p>
               </div>
               <Toggle
-                aria-label={AGENT_VULN_PROMOTION_LABEL}
+                aria-label={t('projects.agentBehaviour.findings.promotionLabel')}
                 checked={data.agentVulnPromotion ?? AGENT_VULN_PROMOTION_DEFAULT}
                 onChange={(checked) => updateField('agentVulnPromotion', checked)}
               />
