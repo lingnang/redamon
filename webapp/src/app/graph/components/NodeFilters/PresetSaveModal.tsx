@@ -52,7 +52,7 @@ export function PresetSaveModal({ isOpen, onClose, mode, rules, counts }: Preset
       toast.success(t('graph.nodeFilters.presetSaved').replace('{name}', name.trim()), t('graph.nodeFilters.title'))
       onClose()
     } catch (e) {
-      setErrors([toApiError(e, 'Save failed').message])
+      setErrors([toApiError(e, t('graph.nodeFilters.saveNetworkFailed')).message])
     } finally {
       setSaving(false)
     }
