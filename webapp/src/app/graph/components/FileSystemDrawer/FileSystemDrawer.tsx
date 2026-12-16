@@ -717,9 +717,9 @@ export function FileSystemDrawer({
     const snapshot = snapshotDrop(ev.dataTransfer)
     walkEntries(snapshot).then(
       (picked) => startUploads(picked, destDir),
-      (e) => alertError(errorMessage(e, t('graph.fs.couldNotReadDroppedItems')), 'Upload failed'),
+      (e) => alertError(errorMessage(e, t('graph.fs.couldNotReadDroppedItems')), t('graph.fs.uploadFailedTitle')),
     )
-  }, [startUploads, alertError, writeRefusal])
+  }, [startUploads, alertError, writeRefusal, t])
 
   const handleDrop = useCallback((ev: React.DragEvent) => {
     dropInto(ev, currentPath)
@@ -948,8 +948,8 @@ export function FileSystemDrawer({
   // PROTECTED_SUBDIRS empty. Always behind a confirmation modal.
   const handleCleanAll = useCallback(async () => {
     const ok = await dangerConfirm(
-      'This will permanently delete every file and folder in the project workspace and reset it to the five empty default folders (jobs, notes, tool-outputs, uploads, wordlists). This cannot be undone.',
-      'Clean entire workspace?',
+      t('graph.fs.cleanAllConfirmBody'),
+      t('graph.fs.cleanAllConfirmTitle'),
     )
     if (!ok) return
     try {
@@ -957,7 +957,7 @@ export function FileSystemDrawer({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ projectId }),
-      }, 'reset failed')
+      }, t('graph.fs.resetFailed'))
       setSelectedPaths(new Set())
       setFilterText('')
       setCurrentPath('.')
@@ -965,22 +965,22 @@ export function FileSystemDrawer({
     } catch (e) {
       alertError(errorMessage(e, t('graph.fs.resetFailed')), t('graph.fs.cleanAllFailedTitle'))
     }
-  }, [projectId, fetchEntries, dangerConfirm, alertError])
+  }, [projectId, fetchEntries, dangerConfirm, alertError, t])
 
   const handleCancelJob = useCallback(async (job: JobRow) => {
     const ok = await dangerConfirm(
-      `Cancel the running ${job.tool_name} job? Any work done so far will be discarded.`,
-      'Cancel job',
+      t('graph.fs.cancelJobConfirmBody').replace('{tool}', job.tool_name),
+      t('graph.fs.cancelJobConfirmTitle'),
     )
     if (!ok) return
     try {
       const url = `/api/agent/workspace/jobs/${encodeURIComponent(job.job_id)}/cancel?projectId=${encodeURIComponent(projectId)}`
-      await fetchJson(url, { method: 'POST' }, 'cancel failed')
+      await fetchJson(url, { method: 'POST' }, t('graph.fs.cancelFailed'))
       fetchJobs()
     } catch (e) {
-      alertError(errorMessage(e, t('graph.fs.cancelFailed')), 'Cancel failed')
+      alertError(errorMessage(e, t('graph.fs.cancelFailed')), t('graph.fs.cancelFailedTitle'))
     }
-  }, [projectId, fetchJobs, dangerConfirm, alertError])
+  }, [projectId, fetchJobs, dangerConfirm, alertError, t])
 
   // ---- Breadcrumb -------------------------------------------------------
 
