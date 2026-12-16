@@ -16,7 +16,7 @@ export function useCall() {
     return () => {
       live.current = false
     }
-  }, [t])
+  }, [])
 
   const run = useCallback(async <T,>(fn: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false }> => {
     setBusy(true)
@@ -31,7 +31,7 @@ export function useCall() {
     } finally {
       if (live.current) setBusy(false)
     }
-  }, [])
+  }, [t])
 
   return { busy, error, message, setMessage, run }
 }
