@@ -24,6 +24,7 @@ export function PartialReconBadges({
   onStop,
   maxVisible = 3,
 }: PartialReconBadgesProps) {
+  const { t } = useI18n()
   const [isOverflowOpen, setIsOverflowOpen] = useState(false)
   // The stop route asks recon:partial on the open project (a read share cannot stop the owner's run).
   const stopRefusal = useRefusal('recon:partial')?.text ?? null
