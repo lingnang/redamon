@@ -103,6 +103,11 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
   const [open, setOpen] = useState(true)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [pagesOf, setPagesOf] = useState<ProjectResourceRow | null>(null)
+  const [now, setNow] = useState<number | null>(null)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read after mount, never during render.
+    setNow(Date.now())
+  }, [])
   const linkProps: Record<string, string> = inDrawer ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
   if (load.kind === 'ready' && !load.view.v2) return null
@@ -174,7 +179,7 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
                       {r.type && <span>{TYPE_WORDS[r.type] ?? r.type}</span>}
                       {r.storageMode && <span>{r.storageMode === 'stored' ? t('projects.tradecraft.stored') : t('projects.tradecraft.live')}</span>}
                       {r.pages !== null && <span>{t('projects.tradecraft.pages').replace('{count}', r.pages.toLocaleString(locale))}</span>}
-                      {r.details && <span>{relTime(r.lastRefreshedAt, Date.now(), locale)}</span>}
+                      {r.details && now !== null && <span>{relTime(r.lastRefreshedAt, now, locale)}</span>}
                       {r.details && (
                         <button
                           type="button" className="iconButton" aria-expanded={expanded === r.id} aria-label={t('projects.tradecraft.detailsOf').replace('{name}', r.name)}
