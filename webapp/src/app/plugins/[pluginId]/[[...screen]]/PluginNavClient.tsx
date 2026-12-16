@@ -44,7 +44,7 @@ export function PluginNavClient({ nav, handoffKey }: { nav: NavScreen; handoffKe
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/plugins" className={styles.back}>
-          <ArrowLeft size={14} aria-hidden /> Plugins
+          <ArrowLeft size={14} aria-hidden /> {t('plugins.backToCatalog')}
         </Link>
         <div className={styles.titleRow}>
           <PluginIcon name={nav.navIcon} size={18} aria-hidden />
