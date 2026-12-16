@@ -1592,7 +1592,7 @@ export default function GraphPage() {
           <h2>{t('graph.noProjectSelected')}</h2>
           <p>{t('graph.selectProjectOrCreate')}</p>
           <button className="primaryButton" onClick={() => router.push('/projects')}>
-            Go to Projects
+            {t('graph.goToProjects')}
           </button>
         </div>
       </div>
@@ -1834,7 +1834,7 @@ export default function GraphPage() {
                   {t('graph.graphRenderingOffExplanation')}
                 </p>
                 <button className="primaryButton" onClick={() => setGraphRenderEnabled(true)}>
-                  Turn rendering on
+                  {t('graph.turnRenderingOn')}
                 </button>
               </div>
             ) : overNodeCap ? (
