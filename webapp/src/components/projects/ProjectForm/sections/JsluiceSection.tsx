@@ -8,6 +8,7 @@ import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { RegistryFields } from '../RegistryFields'
 import { numericDefault } from '../formDefaults'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -18,6 +19,7 @@ interface JsluiceSectionProps {
 }
 
 export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -25,10 +27,10 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Code size={16} />
-          jsluice JS Analyzer
+          {t('projects.jsluice.title')}
           <NodeInfoTooltip section="Jsluice" />
           <WikiInfoButton target="Jsluice" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.jsluice.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.jsluiceEnabled && (
@@ -36,9 +38,9 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run jsluice JS Analyzer"
+              title={t('projects.jsluice.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.jsluice.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -57,14 +59,14 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Static analysis of JavaScript files using jsluice from Bishop Fox. Extracts hidden API endpoints, paths, query parameters, and secrets (AWS keys, API tokens) from JS source code discovered by Katana and Hakrawler. No additional traffic to the target beyond fetching JS files.
+            {t('projects.jsluice.description')}
           </p>
 
           {data.jsluiceEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max JS Files</label>
+                  <label className={styles.fieldLabel}>{t('projects.jsluice.maxFiles')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -73,10 +75,10 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                     min={1}
                     max={10000}
                   />
-                  <span className={styles.fieldHint}>Maximum number of .js files to download and analyze</span>
+                  <span className={styles.fieldHint}>{t('projects.jsluice.maxFilesHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.jsluice.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -84,13 +86,13 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                     onChange={(e) => updateField('jsluiceTimeout', parseInt(e.target.value) || 300)}
                     min={30}
                   />
-                  <span className={styles.fieldHint}>Overall analysis timeout</span>
+                  <span className={styles.fieldHint}>{t('projects.jsluice.timeoutHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Concurrency</label>
+                  <label className={styles.fieldLabel}>{t('projects.jsluice.concurrency')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -99,10 +101,10 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Files processed concurrently by jsluice</span>
+                  <span className={styles.fieldHint}>{t('projects.jsluice.concurrencyHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Parallelism</label>
+                  <label className={styles.fieldLabel}>{t('projects.jsluice.parallelism')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -111,16 +113,16 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Parallel base URL analysis batches</span>
+                  <span className={styles.fieldHint}>{t('projects.jsluice.parallelismHint')}</span>
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Extraction Modes</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.jsluice.extractionModes')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Extract URLs</span>
-                    <p className={styles.toggleDescription}>Find API endpoints, paths, and parameters in fetch(), XMLHttpRequest, jQuery.ajax, and string literals</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsluice.extractUrls')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsluice.extractUrlsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsluiceExtractUrls}
@@ -129,8 +131,8 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Extract Secrets</span>
-                    <p className={styles.toggleDescription}>Detect AWS keys, GCP credentials, GitHub tokens, and other embedded secrets with context</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsluice.extractSecrets')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsluice.extractSecretsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsluiceExtractSecrets}
@@ -140,11 +142,11 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>URL Verification</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.jsluice.urlVerification')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Verify extracted URLs with httpx</span>
-                    <p className={styles.toggleDescription}>Drop bundled-library, sourcemap, and static-asset paths via a noise filter, then probe the rest with httpx so only live endpoints reach the graph. Disable to publish every URL jsluice extracts (legacy behavior).</p>
+                    <span className={styles.toggleLabel}>{t('projects.jsluice.verifyUrls')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.jsluice.verifyUrlsHint')}</p>
                   </div>
                   <Toggle
                     checked={data.jsluiceVerifyUrls ?? true}
@@ -156,7 +158,7 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                   <>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Verify Threads</label>
+                        <label className={styles.fieldLabel}>{t('projects.jsluice.verifyThreads')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -165,10 +167,10 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                           min={1}
                           max={500}
                         />
-                        <span className={styles.fieldHint}>httpx worker threads</span>
+                        <span className={styles.fieldHint}>{t('projects.jsluice.verifyThreadsHint')}</span>
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Verify Rate Limit (req/s)</label>
+                        <label className={styles.fieldLabel}>{t('projects.jsluice.verifyRate')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -177,12 +179,12 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                           min={1}
                           max={1000}
                         />
-                        <span className={styles.fieldHint}>Cap probes per second to avoid hammering the target</span>
+                        <span className={styles.fieldHint}>{t('projects.jsluice.verifyRateHint')}</span>
                       </div>
                     </div>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Verify Timeout (s)</label>
+                        <label className={styles.fieldLabel}>{t('projects.jsluice.verifyTimeout')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -191,7 +193,7 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
                           min={1}
                           max={60}
                         />
-                        <span className={styles.fieldHint}>Per-request timeout for each probe</span>
+                        <span className={styles.fieldHint}>{t('projects.jsluice.verifyTimeoutHint')}</span>
                       </div>
                     </div>
                   </>
@@ -204,8 +206,8 @@ export function JsluiceSection({ data, updateField, onRun }: JsluiceSectionProps
             keys={['jsluiceExcludePatterns', 'jsluiceVerifyAcceptStatus']}
             data={data}
             updateField={updateField}
-            title="Advanced"
-            description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
+            title={t('projects.jsluice.advanced')}
+            description={t('projects.jsluice.advancedDescription')}
           />
         </div>
       )}
