@@ -141,7 +141,7 @@ export function TrafficMindSettingsModal({ isOpen, onClose, userId }: {
       if (body?.sharedSettingsAt === 'instance') {
         endpoint.current = INSTANCE_SETTINGS_URL
         resp = await fetch(INSTANCE_SETTINGS_URL)
-        if (!resp.ok) throw await readApiError(resp, LOAD_FAILED)
+        if (!resp.ok) throw await readApiError(resp, t('traffic.loadSettingsFailed'))
         body = await resp.json()
       }
       const c = pickCapture(body)
