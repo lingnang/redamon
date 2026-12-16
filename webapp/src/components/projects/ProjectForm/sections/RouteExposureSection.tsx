@@ -252,8 +252,8 @@ export function RouteExposureSection({ data, updateField, onRun, onOpenAuth, onO
                 </div>
                 <p className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
                   {t('projects.routeExposure.authProfileHint')}
-                  <TabLink onOpen={onOpenAuth}>Target &amp; Modules &gt; Authenticated Session</TabLink>
-                  . Without one it still finds routes open to anyone.
+                  <TabLink onOpen={onOpenAuth}>{t('projects.routeExposure.authTabLink')}</TabLink>
+                  . {t('projects.routeExposure.authProfileHintTail')}
                 </p>
               </div>
 
