@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, Link, Play } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
@@ -22,6 +23,7 @@ interface GauSectionProps {
 const PROVIDER_OPTIONS = ['wayback', 'commoncrawl', 'otx', 'urlscan']
 
 export function GauSection({ data, updateField, onRun }: GauSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const keys = useCredentialKeys()
 
@@ -39,10 +41,10 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Link size={16} />
-          GAU (GetAllUrls) Passive Discovery
+          {t('projects.gau.title')}
           <NodeInfoTooltip section="Gau" />
           <WikiInfoButton target="Gau" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.toolStatus.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.gauEnabled && (
@@ -50,9 +52,9 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run GAU"
+              title={t('projects.gau.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.runPartialRecon')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -71,15 +73,14 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Passive URL discovery using GetAllUrls (GAU). Retrieves historical URLs from web archives and threat intelligence sources without touching the target directly. Complements Katana&apos;s active crawling with archived data.
-            GAU works without any API keys. A URLScan API key, set under Providers while urlscan is on, gets higher rate limits and more results from URLScan.
+            {t('projects.gau.description')}
           </p>
 
           {data.gauEnabled && (
             <>
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Providers</h3>
-                <p className={styles.fieldHint}>Data sources to query for archived URLs</p>
+                <h3 className={styles.subSectionTitle}>{t('projects.gau.providers')}</h3>
+                <p className={styles.fieldHint}>{t('projects.gau.providersHint')}</p>
                 <div className={styles.checkboxGroup}>
                   {PROVIDER_OPTIONS.map(provider => (
                     <label key={provider} className="checkboxLabel">
@@ -100,7 +101,7 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max URLs</label>
+                  <label className={styles.fieldLabel}>{t('projects.gau.maxUrls')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -108,10 +109,10 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                     onChange={(e) => updateField('gauMaxUrls', parseInt(e.target.value) || 50000)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Maximum URLs to fetch per domain (0 = unlimited)</span>
+                  <span className={styles.fieldHint}>{t('projects.gau.maxUrlsHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.gau.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -119,13 +120,13 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                     onChange={(e) => updateField('gauTimeout', parseInt(e.target.value) || 60)}
                     min={10}
                   />
-                  <span className={styles.fieldHint}>Request timeout per provider</span>
+                  <span className={styles.fieldHint}>{t('projects.gau.timeoutHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Threads</label>
+                  <label className={styles.fieldLabel}>{t('projects.gau.threads')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -134,10 +135,10 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel fetch threads</span>
+                  <span className={styles.fieldHint}>{t('projects.gau.threadsHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.gau.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -146,28 +147,28 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                     min={1}
                     max={20}
                   />
-                  <span className={styles.fieldHint}>Parallel domain query workers</span>
+                  <span className={styles.fieldHint}>{t('projects.gau.workersHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Year Range</label>
+                  <label className={styles.fieldLabel}>{t('projects.gau.yearRange')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={(data.gauYearRange ?? []).join(', ')}
                     onChange={(e) => updateField('gauYearRange', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                    placeholder="2020, 2024 (empty = all years)"
+                    placeholder={t('projects.gau.yearRangePlaceholder')}
                   />
-                  <span className={styles.fieldHint}>Filter Wayback Machine by year (e.g., 2020, 2024)</span>
+                  <span className={styles.fieldHint}>{t('projects.gau.yearRangeHint')}</span>
                 </div>
               </div>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Verbose Output</span>
-                  <p className={styles.toggleDescription}>Enable detailed logging for debugging</p>
+                  <span className={styles.toggleLabel}>{t('projects.gau.verboseOutput')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.gau.verboseOutputHint')}</p>
                 </div>
                 <Toggle
                   checked={data.gauVerbose}
@@ -176,33 +177,33 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Blacklist Extensions</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.gau.blacklistExtensions')}</h3>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>File Extensions to Exclude</label>
+                  <label className={styles.fieldLabel}>{t('projects.gau.fileExtensions')}</label>
                   <div className={styles.fileImportWrap}>
                     <input
                       type="text"
                       className="textInput"
                       value={(data.gauBlacklistExtensions ?? []).join(', ')}
                       onChange={(e) => updateField('gauBlacklistExtensions', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                      placeholder="png, jpg, css, pdf, zip"
+                      placeholder={t('projects.gau.fileExtensionsPlaceholder')}
                     />
                     <FileImportButton
                       fieldName="extensions"
                       onImport={(values) => updateField('gauBlacklistExtensions', values)}
                     />
                   </div>
-                  <span className={styles.fieldHint}>Skip static assets like images, fonts, and documents</span>
+                  <span className={styles.fieldHint}>{t('projects.gau.fileExtensionsHint')}</span>
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>URL Verification</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.gau.urlVerification')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Verify URLs</span>
-                    <p className={styles.toggleDescription}>HTTP check to confirm archived URLs still exist. Filters out dead links</p>
-                    <TimeEstimate estimate="Doubles or triples GAU time" />
+                    <span className={styles.toggleLabel}>{t('projects.gau.verifyUrls')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.gau.verifyUrlsHint')}</p>
+                    <TimeEstimate estimate={t('projects.gau.verifyUrlsEstimate')} />
                   </div>
                   <Toggle
                     checked={data.gauVerifyUrls}
@@ -214,7 +215,7 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                   <>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Verify Timeout</label>
+                        <label className={styles.fieldLabel}>{t('projects.gau.verifyTimeout')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -222,10 +223,10 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                           onChange={(e) => updateField('gauVerifyTimeout', parseInt(e.target.value) || 5)}
                           min={1}
                         />
-                        <span className={styles.fieldHint}>Seconds per URL check</span>
+                        <span className={styles.fieldHint}>{t('projects.gau.verifyTimeoutHint')}</span>
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Verify Rate Limit</label>
+                        <label className={styles.fieldLabel}>{t('projects.gau.verifyRateLimit')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -233,13 +234,13 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                           onChange={(e) => updateField('gauVerifyRateLimit', parseInt(e.target.value) || 100)}
                           min={1}
                         />
-                        <span className={styles.fieldHint}>Requests/second</span>
+                        <span className={styles.fieldHint}>{t('projects.gau.requestsPerSecond')}</span>
                       </div>
                     </div>
 
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Verify Threads</label>
+                        <label className={styles.fieldLabel}>{t('projects.gau.verifyThreads')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -248,12 +249,12 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                           min={1}
                           max={100}
                         />
-                        <span className={styles.fieldHint}>Concurrent verification threads</span>
+                        <span className={styles.fieldHint}>{t('projects.gau.verifyThreadsHint')}</span>
                       </div>
                     </div>
 
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Accept Status Codes</label>
+                      <label className={styles.fieldLabel}>{t('projects.gau.acceptStatusCodes')}</label>
                       <div className={styles.fileImportWrap}>
                         <input
                           type="text"
@@ -263,19 +264,19 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                           placeholder="200, 201, 301, 302, 307, 308, 401, 403"
                         />
                         <FileImportButton
-                          fieldName="status codes"
+                          fieldName={t('projects.gau.statusCodesField')}
                           validator={(t) => /^\d+$/.test(t)}
                           onImport={(values) => updateField('gauVerifyAcceptStatus', values.map(v => parseInt(v)).filter(n => !isNaN(n)))}
                         />
                       </div>
-                      <span className={styles.fieldHint}>Status codes that indicate a live URL. Include 401/403 for auth-protected endpoints</span>
+                      <span className={styles.fieldHint}>{t('projects.gau.acceptStatusCodesHint')}</span>
                     </div>
 
                     <div className={styles.toggleRow}>
                       <div>
-                        <span className={styles.toggleLabel}>Detect HTTP Methods</span>
-                        <p className={styles.toggleDescription}>Send OPTIONS request to discover allowed methods (GET, POST, PUT, DELETE)</p>
-                        <TimeEstimate estimate="+30-50% on top of verification time" />
+                        <span className={styles.toggleLabel}>{t('projects.gau.detectHttpMethods')}</span>
+                        <p className={styles.toggleDescription}>{t('projects.gau.detectHttpMethodsHint')}</p>
+                        <TimeEstimate estimate={t('projects.gau.detectHttpMethodsEstimate')} />
                       </div>
                       <Toggle
                         checked={data.gauDetectMethods}
@@ -286,7 +287,7 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                     {data.gauDetectMethods && (
                       <div className={styles.fieldRow}>
                         <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel}>Method Detect Timeout</label>
+                          <label className={styles.fieldLabel}>{t('projects.gau.methodDetectTimeout')}</label>
                           <input
                             type="number"
                             className="textInput"
@@ -294,10 +295,10 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                             onChange={(e) => updateField('gauMethodDetectTimeout', parseInt(e.target.value) || 5)}
                             min={1}
                           />
-                          <span className={styles.fieldHint}>Seconds per OPTIONS request</span>
+                          <span className={styles.fieldHint}>{t('projects.gau.secondsPerOptions')}</span>
                         </div>
                         <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel}>Method Detect Rate Limit</label>
+                          <label className={styles.fieldLabel}>{t('projects.gau.methodDetectRateLimit')}</label>
                           <input
                             type="number"
                             className="textInput"
@@ -308,7 +309,7 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                           <span className={styles.fieldHint}>Requests/second</span>
                         </div>
                         <div className={styles.fieldGroup}>
-                          <label className={styles.fieldLabel}>Method Detect Threads</label>
+                          <label className={styles.fieldLabel}>{t('projects.gau.methodDetectThreads')}</label>
                           <input
                             type="number"
                             className="textInput"
@@ -316,15 +317,15 @@ export function GauSection({ data, updateField, onRun }: GauSectionProps) {
                             onChange={(e) => updateField('gauMethodDetectThreads', parseInt(e.target.value) || 25)}
                             min={1}
                           />
-                          <span className={styles.fieldHint}>Concurrent threads</span>
+                          <span className={styles.fieldHint}>{t('projects.gau.concurrentThreads')}</span>
                         </div>
                       </div>
                     )}
 
                     <div className={styles.toggleRow}>
                       <div>
-                        <span className={styles.toggleLabel}>Filter Dead Endpoints</span>
-                        <p className={styles.toggleDescription}>Exclude URLs returning 404/500/timeout from final results</p>
+                        <span className={styles.toggleLabel}>{t('projects.gau.filterDeadEndpoints')}</span>
+                        <p className={styles.toggleDescription}>{t('projects.gau.filterDeadEndpointsHint')}</p>
                       </div>
                       <Toggle
                         checked={data.gauFilterDeadEndpoints}
