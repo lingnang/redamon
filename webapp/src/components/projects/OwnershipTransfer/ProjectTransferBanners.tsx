@@ -153,20 +153,18 @@ export function ProjectTransferBanners() {
       ))}
       <StepUpModal
         isOpen={accepting !== null}
-        title="Accept the project"
+        title={t('projectTransfer.acceptTitle')}
         message={accepting ? (
           <>
-            You become the owner of &quot;{accepting.project.name}&quot;: its scans, agent runs and AI features spend your keys from now
-            on, and settings that used {personName(accepting.from)}&apos;s own providers or templates are cleared for you to re-pick.
-            The project must have nothing running (no scan, agent or triage run, no queued scan). Confirm with your own password.
+            {t('projectTransfer.acceptMessage').replace('{project}', accepting.project.name).replace('{from}', personName(accepting.from, t))}
           </>
         ) : ''}
-        confirmLabel="Accept"
+        confirmLabel={t('projectTransfer.accept')}
         onConfirm={async (pw) => {
           const offer = accepting!
           await fetchJson(`${base(offer.project.id)}/accept`, {
             method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ stepUpPassword: pw }),
-          }, 'Could not accept the project')
+          }, t('projectTransfer.acceptError'))
           window.dispatchEvent(new Event(PROJECT_TRANSFER_CHANGED_EVENT))
         }}
         onClose={() => setAccepting(null)}
