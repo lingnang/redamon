@@ -4,6 +4,7 @@
  * string the address and the API share, and the words for a person or a value. Pure: no server import.
  */
 import { AUDIT_GROUPS, type AuditGroup } from '@/lib/authz/auditLabels'
+import type { MessageKey } from '@/i18n/messages'
 import type { AuditPerson, AuditTable } from '@/lib/authz/auditReader'
 
 export const TABS: ReadonlyArray<{ id: AuditTable; label: string }> = [
@@ -89,7 +90,20 @@ export function queryOf(view: ViewState, extra: Record<string, string> = {}): st
 
 export const hasFilters = (view: ViewState) => Object.values(view.filters).some((v) => v && v.trim() !== '')
 
-export const GROUP_OPTIONS = Object.entries(AUDIT_GROUPS) as Array<[AuditGroup, string]>
+export const GROUP_OPTIONS = Object.keys(AUDIT_GROUPS) as AuditGroup[]
+export const GROUP_LABEL_KEYS: Readonly<Record<AuditGroup, MessageKey>> = {
+  sharing: 'activity.group.sharing',
+  oversight: 'activity.group.oversight',
+  acting: 'activity.group.acting',
+  project: 'activity.group.project',
+  scans: 'activity.group.scans',
+  findings: 'activity.group.findings',
+  agent: 'activity.group.agent',
+  mcp: 'activity.group.mcp',
+  accounts: 'activity.group.accounts',
+  platform: 'activity.group.platform',
+  system: 'activity.group.system',
+}
 
 /** A person in words, for a cell without a label (a deleted account, the system). */
 export function personText(p: AuditPerson | null): string {
