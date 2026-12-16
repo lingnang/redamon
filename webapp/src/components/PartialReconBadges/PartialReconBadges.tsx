@@ -115,6 +115,7 @@ function BadgeItem({
   onStop: (runId: string) => void
   stopRefusal: string | null
 }) {
+  const { t } = useI18n()
   const isBusy = run.status === 'running' || run.status === 'starting'
   const isStopping = run.status === 'stopping'
 
