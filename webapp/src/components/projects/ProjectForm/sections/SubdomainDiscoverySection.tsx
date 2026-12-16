@@ -169,7 +169,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               </div>
               {data.hackerTargetEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Max</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.max')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
@@ -195,7 +195,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               </div>
               {data.subfinderEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Max</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.max')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
@@ -221,7 +221,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               </div>
               {data.knockpyReconEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Max</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.max')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
@@ -247,7 +247,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               </div>
               {data.amassEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Max</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.max')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
@@ -471,7 +471,7 @@ export function SubdomainDiscoverySection({ data, updateField, onRun }: Subdomai
               </div>
               {data.dnsEnabled && (
                 <>
-                  <span className={styles.toggleRowCompactLabel}>Retries</span>
+                  <span className={styles.toggleRowCompactLabel}>{t('projects.subdomain.retries')}</span>
                   <input
                     type="number"
                     className={`textInput ${styles.toggleRowCompactInput}`}
