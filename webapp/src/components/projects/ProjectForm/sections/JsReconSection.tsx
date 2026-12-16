@@ -837,13 +837,13 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                     </div>
                     {!validateKeysEffective ? (
                       <span className={styles.fieldHint}>
-                        {stealthForcesValidationOff ? 'Ignored in stealth mode, which turns key validation off' : 'Ignored while Validate Discovered Keys is off'}:
-                        {' '}TruffleHog checks no key then, so it keeps every key it finds.
+                        {stealthForcesValidationOff ? t('projects.jsRecon.trufflehogIgnoredStealth') : t('projects.jsRecon.trufflehogIgnoredValidationOff')}:
+                        {' '}{t('projects.jsRecon.trufflehogNoKeyValidation')}
                       </span>
                     ) : (
                       <span className={styles.fieldHint}>
-                        A key JS Recon also found is always kept.
-                        {trufflehogResults.length === 0 && ' Nothing ticked keeps all three.'}
+                        {t('projects.jsRecon.trufflehogAlwaysKeep')}
+                        {trufflehogResults.length === 0 && ` ${t('projects.jsRecon.trufflehogNoneKeepsAll')}`}
                       </span>
                     )}
                   </div>
