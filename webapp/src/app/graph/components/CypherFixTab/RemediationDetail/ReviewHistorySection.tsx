@@ -94,7 +94,9 @@ export const ReviewHistorySection = memo(function ReviewHistorySection({ remedia
           .replace('{files}', String(files.length))
           .replace('{accepted}', String(count('accepted')))
           .replace('{rejected}', String(count('rejected')))
-          .replace('{pending}', String(count('pending')))}
+          .replace('{pending}', String(count('pending')))
+          .replace('{blockWord}', t(proposed === 1 ? 'cypherfix.blockOne' : 'cypherfix.blockMany'))
+          .replace('{fileWord}', t(files.length === 1 ? 'cypherfix.fileOne' : 'cypherfix.fileMany'))}
         {omitted > 0 && `, ${t('cypherfix.omittedHistoryNote').replace('{count}', String(omitted))}`}
       </p>
       {files.map((file, i) => (
