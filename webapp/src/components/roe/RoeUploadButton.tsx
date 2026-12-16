@@ -8,6 +8,7 @@
  * the store and a toast says when it is ready.
  */
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, Upload } from 'lucide-react'
 import { useToast } from '@/components/ui'
 import { FeatureModelLine, useFeatureModelGate } from '@/components/shared/FeatureModelGate'
@@ -32,12 +33,6 @@ export interface RoeUploadButtonProps {
   compact?: boolean
 }
 
-// "Your model" would point a collaborator at a model only the owner can choose or change.
-const OWNER_MODEL_ERRORS: Record<string, string> = {
-  model_required: "The project's owner has not chosen an RoE parsing model; only the owner can choose one",
-  model_unavailable: "The project owner's RoE parsing model could not be used",
-}
-
 function elapsed(since: number | null, now: number): string {
   if (!since) return '0:00'
   const s = Math.max(0, Math.floor((now - since) / 1000))
@@ -47,6 +42,7 @@ function elapsed(since: number | null, now: number): string {
 export function RoeUploadButton({
   storeKey, projectId, hasDocument, currentForDiff, onFileSelected, className, showModelLine = true, compact = false,
 }: RoeUploadButtonProps) {
+  const { t } = useI18n()
   useRoeMounted(storeKey)
   const entry = useRoeEntry(storeKey)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -70,7 +66,7 @@ export function RoeUploadButton({
   const handleFile = async (file: File) => {
     setLocalError(null)
     if (file.size > MAX_FILE_SIZE) {
-      setLocalError(`The file is larger than ${MAX_FILE_SIZE / 1024 / 1024} MB.`)
+      setLocalError(t('roe.upload.fileTooLarge').replace('{size}', String(MAX_FILE_SIZE / 1024 / 1024)))
       return
     }
     // The route reads the "RoE parsing" model itself; on the person's own
