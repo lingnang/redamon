@@ -29,18 +29,15 @@ import styles from './LogsSettingsPanel.module.css'
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 type Row = Record<string, unknown>
 
-const LOAD_FAILED = 'Could not load the logging settings'
-const SAVE_FAILED = 'Could not save the logging settings'
-
 interface LogsSettingsPanelProps {
   projectId: string
   onClose: () => void
 }
 
 /** The panel's words for a failed read; a reason the server gave is kept. */
-function loadFailureText(err: unknown): string {
-  const failure = toApiError(err, LOAD_FAILED)
-  return failure.reason === PROJECT_READ_FAILED ? new ApiError({ ...failure, reason: LOAD_FAILED }).message : failure.message
+function loadFailureText(err: unknown, fallback: string): string {
+  const failure = toApiError(err, fallback)
+  return failure.reason === PROJECT_READ_FAILED ? new ApiError({ ...failure, reason: fallback }).message : failure.message
 }
 
 export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps) {
@@ -79,7 +76,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
         setDraft({})
         setLoadError(null)
       } catch (err) {
-        if (!cancelled) setLoadError(loadFailureText(err))
+        if (!cancelled) setLoadError(loadFailureText(err, t('graph.logsSettings.loadFailed')))
       }
     }
     void load()
@@ -120,7 +117,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
     setSaving(true)
     setSaveError(null)
     try {
-      const saved = await saveProjectFields(projectId, changed, version, SAVE_FAILED)
+      const saved = await saveProjectFields(projectId, changed, version, t('graph.logsSettings.saveFailed'))
       if (!saved.ok) {
         toast.warning(STALE_FIELD_NOTICE)
         const row = await reloadRow()
@@ -133,7 +130,7 @@ export function LogsSettingsPanel({ projectId, onClose }: LogsSettingsPanelProps
       announceProjectWrite(projectId, saved.version, saved.row)
       toast.success(t('graph.logsSettings.saved'))
     } catch (err) {
-      const error = toApiError(err, SAVE_FAILED)
+      const error = toApiError(err, t('graph.logsSettings.saveFailed'))
       setSaveError(error.message)
       // The row was written and only a step after the write failed: read it back, or the next
       // save would be refused as stale.
