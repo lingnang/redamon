@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const isChunkLoadError = (error: Error) =>
   error.name === 'ChunkLoadError' ||
@@ -14,6 +15,8 @@ export default function GraphError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const { t } = useI18n()
+
   useEffect(() => {
     if (isChunkLoadError(error)) {
       window.location.reload()
@@ -46,7 +49,7 @@ export default function GraphError({
           marginBottom: 'var(--space-3)',
         }}
       >
-        Failed to load graph view
+        {t('graphError.title')}
       </h2>
       <p
         style={{
@@ -55,7 +58,7 @@ export default function GraphError({
           maxWidth: '480px',
         }}
       >
-        {error.message || 'An unexpected error occurred while rendering the graph.'}
+        {error.message || t('graphError.unexpected')}
       </p>
       <button
         type="button"
@@ -72,7 +75,7 @@ export default function GraphError({
           transition: 'var(--transition-all)',
         }}
       >
-        Retry
+        {t('appError.retry')}
       </button>
     </div>
   )
