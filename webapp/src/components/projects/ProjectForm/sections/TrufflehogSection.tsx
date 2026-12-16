@@ -92,14 +92,14 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
     // A failed list must not break the whole project form, only say why.
     try {
       const res = await fetch(`/api/trufflehog/${projectId}/profiles`)
-      if (!res.ok) throw await readApiError(res, '{t('projects.trufflehog.loadFailed')}')
+      if (!res.ok) throw await readApiError(res, t('projects.trufflehog.loadFailed'))
       const body = await res.json()
       setProfiles(body.profiles ?? [])
       setListError('')
     } catch (e) {
       setListError(toApiError(e, t('projects.trufflehog.loadFailed')).message)
     }
-  }, [canManageProfiles, projectId])
+  }, [canManageProfiles, projectId, t])
 
   useEffect(() => { void loadProfiles() }, [loadProfiles])
 
@@ -145,7 +145,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source: addingSource, config: {} }),
       })
-      if (!res.ok) { setError((await readApiError(res, '{t('projects.trufflehog.addFailed')}')).message); return }
+      if (!res.ok) { setError((await readApiError(res, t('projects.trufflehog.addFailed'))).message); return }
       body = await res.json().catch(() => ({}))
     } catch (e) {
       setError(toApiError(e, t('projects.trufflehog.addFailed')).message)
@@ -167,7 +167,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ config }),
       })
-      if (!res.ok) failure = (await readApiError(res, '{t('projects.trufflehog.saveFailed')}')).message
+      if (!res.ok) failure = (await readApiError(res, t('projects.trufflehog.saveFailed'))).message
     } catch (e) {
       failure = toApiError(e, t('projects.trufflehog.saveFailed')).message
     }
@@ -184,7 +184,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
     setError('')
     try {
       const res = await fetch(`/api/trufflehog/${projectId}/profiles/${profile.id}`, { method: 'DELETE' })
-      if (!res.ok) setError((await readApiError(res, '{t('projects.trufflehog.removeFailed')}')).message)
+      if (!res.ok) setError((await readApiError(res, t('projects.trufflehog.removeFailed'))).message)
     } catch (e) {
       setError(toApiError(e, t('projects.trufflehog.removeFailed')).message)
     }
@@ -309,10 +309,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 whose consequence needs reading, and squeezed into the label
                 column it wrapped into a wall against the toggle. */}
             <p className={`${styles.toggleDescription} ${styles.toggleDescriptionBelow}`}>
-              When on, RedAmon sends found credentials to their owning services to test whether
-              they are live. This is the highest-value result in an authorised engagement, but it
-              is an ACTIVE behaviour. Use the detector exclude list below to skip services you do
-              not want contacted.
+              {t('projects.trufflehog.verifySecretsHint')}
             </p>
           </div>
 
@@ -393,8 +390,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
               </div>
               {unknownInclude.length > 0 && (
                 <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                  Secret Multiscanner does not know {unknownInclude.join(', ')} and refuses to start. Check the
-                  spelling in the list; names are case-sensitive.
+                  {t('projects.trufflehog.unknownDetectors').replace('{names}', unknownInclude.join(', '))}
                 </span>
               )}
             </div>
@@ -426,8 +422,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
               </div>
               {unknownExclude.length > 0 && (
                 <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                  Secret Multiscanner does not know {unknownExclude.join(', ')} and refuses to start. Check the
-                  spelling in the list; names are case-sensitive.
+                  {t('projects.trufflehog.unknownDetectors').replace('{names}', unknownExclude.join(', '))}
                 </span>
               )}
             </div>
@@ -534,7 +529,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 onChange={(e) => setField(updateField, 'trufflehogArchiveTimeout', e.target.value)}
                 placeholder="e.g. 30s"
               />
-              <span className={styles.fieldHint}>Empty uses the tool&apos;s own default.</span>
+              <span className={styles.fieldHint}>{t('projects.trufflehog.emptyDefaultHint')}</span>
             </div>
           </div>
 
@@ -614,8 +609,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
               />
             </div>
             <p className={`${styles.toggleDescription} ${styles.toggleDescriptionBelow}`}>
-              Let more than one detector verify the same candidate. Louder, and occasionally the
-              only way a shared-format key is attributed to the right service.
+              {t('projects.trufflehog.allowOverlapHint')}
             </p>
           </div>
 
@@ -786,7 +780,7 @@ function ProfileEditor({
           )}
           {missing.length > 0 && (
             <span className={styles.inlineError}>
-              missing {missing.map(m => m.label).join(', ')}
+              {t('projects.trufflehog.missingCredentials').replace('{labels}', missing.map(m => m.label).join(', '))}
             </span>
           )}
         </div>
