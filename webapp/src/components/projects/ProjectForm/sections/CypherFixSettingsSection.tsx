@@ -8,7 +8,7 @@ import { ModelPicker } from '@/components/shared/ModelPicker'
 import { useFeatureModelGate, useSaveFeatureModel } from '@/components/shared/FeatureModelGate'
 import { useModelOptions } from '@/hooks/useModelOptions'
 import { selectFeatureModels, useUserSettings } from '@/hooks/useUserSettings'
-import { getLlmFeature, modelAllowedForFeature, type FeatureId } from '@/lib/llmFeatures'
+import { modelAllowedForFeature, type FeatureId } from '@/lib/llmFeatures'
 import type { Project } from '@prisma/client'
 import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
 import styles from '../ProjectForm.module.css'
@@ -60,7 +60,6 @@ function AccountFeatureModels() {
   return (
     <>
       {ACCOUNT_MODEL_FEATURES.map(featureId => {
-        const feature = getLlmFeature(featureId)
         const value = saved?.[featureId] ?? ''
         return (
           <div key={featureId} className={styles.fieldGroup} data-feature-model-field={featureId}>
