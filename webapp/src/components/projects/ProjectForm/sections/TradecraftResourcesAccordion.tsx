@@ -174,7 +174,7 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
                       {r.type && <span>{TYPE_WORDS[r.type] ?? r.type}</span>}
                       {r.storageMode && <span>{r.storageMode === 'stored' ? t('projects.tradecraft.stored') : t('projects.tradecraft.live')}</span>}
                       {r.pages !== null && <span>{t('projects.tradecraft.pages').replace('{count}', r.pages.toLocaleString(locale))}</span>}
-                      {r.details && <span>{relTime(r.lastRefreshedAt)}</span>}
+                      {r.details && <span>{relTime(r.lastRefreshedAt, Date.now(), locale)}</span>}
                       {r.details && (
                         <button
                           type="button" className="iconButton" aria-expanded={expanded === r.id} aria-label={t('projects.tradecraft.detailsOf').replace('{name}', r.name)}
