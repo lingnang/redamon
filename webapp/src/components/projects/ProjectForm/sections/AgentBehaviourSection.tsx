@@ -316,30 +316,29 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             }
             const crossError =
               fireteamEnabled && maxConcurrent > maxMembers
-                ? 'Max concurrent cannot exceed max members'
+                ? t('projects.agentBehaviour.fireteam.maxConcurrentError')
                 : null
             return (
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Fireteam (multi-agent)</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.fireteam.title')}</h3>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Enable Fireteam</span>
+                    <span className={styles.toggleLabel}>{t('projects.agentBehaviour.fireteam.enable')}</span>
                     <p className={styles.toggleDescription}>
-                      When on, the agent can deploy up to N specialist sub-agents in parallel on independent attack surfaces.
-                      Parent stays in charge of safety approvals and phase transitions.
+                      {t('projects.agentBehaviour.fireteam.enableHint')}
                     </p>
                   </div>
                   <Toggle
                     checked={fireteamEnabled}
                     onChange={(v) => updateField('fireteamEnabled', v)}
-                    aria-label="Enable Fireteam"
+                    aria-label={t('projects.agentBehaviour.fireteam.enable')}
                   />
                 </div>
                 {fireteamEnabled && (
                   <>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Max concurrent members</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.fireteam.maxConcurrent')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -360,10 +359,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('fireteamMaxConcurrent', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>1-8. Upper limit on members in-flight at once.</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.fireteam.maxConcurrentHint')}</span>
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Max members per fireteam</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.fireteam.maxMembers')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -380,12 +379,12 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('fireteamMaxMembers', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>2-8. Hard cap on fireteam size the LLM can request.</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.fireteam.maxMembersHint')}</span>
                       </div>
                     </div>
                     <div className={styles.fieldRow}>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Per-member max iterations</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.fireteam.maxIterations')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -402,10 +401,10 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('fireteamMemberMaxIterations', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>5-50. Each member&apos;s ReAct budget before it exits.</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.fireteam.maxIterationsHint')}</span>
                       </div>
                       <div className={styles.fieldGroup}>
-                        <label className={styles.fieldLabel}>Wave timeout (seconds)</label>
+                        <label className={styles.fieldLabel}>{t('projects.agentBehaviour.fireteam.waveTimeout')}</label>
                         <input
                           type="number"
                           className="textInput"
@@ -422,11 +421,11 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                             updateField('fireteamTimeoutSec', v)
                           }}
                         />
-                        <span className={styles.fieldHint}>60-7200. Hard wall-clock ceiling for the whole fireteam.</span>
+                        <span className={styles.fieldHint}>{t('projects.agentBehaviour.fireteam.waveTimeoutHint')}</span>
                       </div>
                     </div>
                     <div className={styles.fieldGroup}>
-                      <label className={styles.fieldLabel}>Allowed phases</label>
+                      <label className={styles.fieldLabel}>{t('projects.agentBehaviour.fireteam.allowedPhases')}</label>
                       <div className={styles.checkboxGroup}>
                         {(['informational', 'exploitation', 'post_exploitation'] as const).map(p => (
                           <label key={p} className="checkboxLabel">
@@ -436,17 +435,17 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                               checked={allowedPhases.includes(p)}
                               onChange={() => togglePhase(p)}
                             />
-                            {p}
+                            {t(p === 'informational' ? 'projects.agentBehaviour.phase.informational' : p === 'exploitation' ? 'projects.agentBehaviour.phase.exploitation' : 'projects.agentBehaviour.phase.postExpl')}
                           </label>
                         ))}
                       </div>
                       <span className={styles.fieldHint}>
-                        Phases in which the agent may deploy fireteams. Recon (informational) is safe; exploitation/post-exploitation are deeper and usually serial.
+                        {t('projects.agentBehaviour.fireteam.allowedPhasesHint')}
                       </span>
                     </div>
                     <div className={styles.fieldGroup}>
                       <label className={styles.fieldLabel}>
-                        Fireteam propensity: <strong>{propensity}/5</strong>
+                        {t('projects.agentBehaviour.fireteam.propensity')}: <strong>{propensity}/5</strong>
                       </label>
                       <input
                         type="range"
@@ -461,12 +460,12 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                         style={{ width: '100%' }}
                       />
                       <div className={styles.fieldHint} style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)' }}>
-                        <span>1 - only very complex tasks</span>
-                        <span>3 - balanced (default)</span>
-                        <span>5 - deploy aggressively</span>
+                        <span>{t('projects.agentBehaviour.fireteam.propensityLow')}</span>
+                        <span>{t('projects.agentBehaviour.fireteam.propensityBalanced')}</span>
+                        <span>{t('projects.agentBehaviour.fireteam.propensityHigh')}</span>
                       </div>
                       <span className={styles.fieldHint}>
-                        How strongly the agent leans toward deploying a fireteam over single-agent or plan_tools. Injected into the system prompt as a directive the LLM must follow.
+                        {t('projects.agentBehaviour.fireteam.propensityHint')}
                       </span>
                     </div>
                     {crossError && (
