@@ -8,7 +8,7 @@ describe('locale message catalogs', () => {
 
   it('keeps Chinese text out of the English catalog', () => {
     for (const [key, value] of Object.entries(messages.en)) {
-      expect(value, 'English translation for ' + key).not.toMatch(/[\\u3400-\\u9fff]/)
+      expect(value, 'English translation for ' + key).not.toMatch(/[\u3400-\u9fff]/)
     }
   })
 
