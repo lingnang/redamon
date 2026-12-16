@@ -298,6 +298,7 @@ interface JsReconSectionProps {
 }
 
 export function JsReconSection({ data, updateField, projectId, mode, onRun }: JsReconSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const [showCustomFiles, setShowCustomFiles] = useState(false)
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
@@ -972,7 +973,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
 
                   {uploadedFiles.length > 0 && (
                     <div className={styles.itemList}>
-                      <p className={styles.fieldHint}>{uploadedFiles.length} file(s) uploaded ({(uploadedFiles.reduce((sum, f) => sum + f.size, 0) / 1024).toFixed(0)} KB total)</p>
+                      <p className={styles.fieldHint}>{t('projects.jsRecon.uploadedFilesCount').replace('{count}', String(uploadedFiles.length)).replace('{size}', (uploadedFiles.reduce((sum, f) => sum + f.size, 0) / 1024).toFixed(0))}</p>
                       {uploadedFiles.map(f => (
                         <div key={f.name} className={styles.itemRow}>
                           <span style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
