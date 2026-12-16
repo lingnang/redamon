@@ -121,7 +121,7 @@ export function WorkflowNodeModal({
                 onClick={onOpenRoe}
                 style={{ background: 'none', border: 'none', padding: 0, color: 'var(--color-accent, #3b82f6)', cursor: 'pointer', textDecoration: 'underline' }}
               >
-                Upload it in RoE
+                {t('projects.workflow.nodeModal.uploadRoe')}
               </button>{' '}
               {t('projects.workflow.nodeModal.roeFillForm')}
             </p>
