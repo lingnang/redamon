@@ -366,28 +366,28 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                     {e.description && <span className={css.count}>{e.description}</span>}
                     {e.status === 'dropped' && <span className={css.hint}>{t('tradecraft.map.droppedReason').replace('{reason}', e.reason || '')}</span>}
                     <div className={css.actions}>
-                      {e.pageId && <button type="button" className="secondaryButton" onClick={() => void view(e)}>View</button>}
+                      {e.pageId && <button type="button" className="secondaryButton" onClick={() => void view(e)}>{t('tradecraft.map.view')}</button>}
                       {isWebUrl(e.url) && (
                         <a className="secondaryButton" href={e.url} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink size={12} /> Open on the site
+                          <ExternalLink size={12} /> {t('tradecraft.map.openOnSite')}
                         </a>
                       )}
                       {e.pageId && status !== 'blocked' && (
-                        <button type="button" className="secondaryButton" onClick={() => void readNow(e)}>Read now</button>
+                        <button type="button" className="secondaryButton" onClick={() => void readNow(e)}>{t('tradecraft.map.readNow')}</button>
                       )}
                       {curating && status === 'kept' && (
                         <button type="button" className="secondaryButton" onClick={() => setRenaming({ url: e.url, title: e.renamed ? e.title : '' })} disabled={busy}>
-                          Rename
+                          {t('tradecraft.map.rename')}
                         </button>
                       )}
                       {curating && status !== 'blocked' && (
-                        <button type="button" className="secondaryButton" onClick={() => void blockOne(e)} disabled={busy}>Block</button>
+                        <button type="button" className="secondaryButton" onClick={() => void blockOne(e)} disabled={busy}>{t('tradecraft.map.block')}</button>
                       )}
                       {curating && status === 'dropped' && (
-                        <button type="button" className="secondaryButton" onClick={() => void restore(e)} disabled={busy}>Restore</button>
+                        <button type="button" className="secondaryButton" onClick={() => void restore(e)} disabled={busy}>{t('tradecraft.map.restore')}</button>
                       )}
                       {curating && status === 'blocked' && (
-                        <button type="button" className="secondaryButton" onClick={() => void unblock([e.url])} disabled={busy}>Unblock</button>
+                        <button type="button" className="secondaryButton" onClick={() => void unblock([e.url])} disabled={busy}>{t('tradecraft.map.unblock')}</button>
                       )}
                     </div>
                     {viewing?.entry.url === e.url && <PagePanel viewing={viewing} storageMode={resource.storageMode} onReadNow={() => void readNow(e)} />}
@@ -399,7 +399,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
           {load.kind === 'ready' && cursor && (
             <div style={{ marginTop: 8 }}>
               <button type="button" className="secondaryButton" onClick={() => void more()} disabled={moreBusy}>
-                {moreBusy && <Loader2 size={12} className={tc.spin} />} Load more
+                {moreBusy && <Loader2 size={12} className={tc.spin} />} {t('tradecraft.map.loadMore')}
               </button>
             </div>
           )}
