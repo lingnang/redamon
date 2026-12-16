@@ -178,7 +178,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                   <span className={styles.fieldHint}>{t('projects.osint.maxResultsHint').replace('{source}', 'FOFA').replace('{max}', '10 000')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -212,7 +212,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.otxEnabled && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -252,7 +252,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.netlasEnabled && !noKey('netlas') && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -292,7 +292,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.virusTotalEnabled && !noKey('virusTotal') && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -344,7 +344,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                   <span className={styles.fieldHint}>{t('projects.osint.maxResultsHint').replace('{source}', 'ZoomEye').replace('{max}', '10 000')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -384,7 +384,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.criminalIpEnabled && !noKey('criminalIp') && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.workers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -416,7 +416,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
                     className={styles.runPartialButton}
                     title={t('projects.osint.runUncover')}
                   >
-                    <Play size={10} /> Run partial recon
+                    <Play size={10} /> {t('projects.osint.runPartial')}
                   </button>
                 )}
                 <Toggle
@@ -428,7 +428,7 @@ export function OsintEnrichmentSection({ data, updateField, onRun, onRunUncover 
             {data.uncoverEnabled && (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Results</label>
+                  <label className={styles.fieldLabel}>{t('projects.osint.maxResults')}</label>
                   <input
                     type="number"
                     className="textInput"
