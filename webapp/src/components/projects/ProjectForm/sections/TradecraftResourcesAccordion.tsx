@@ -165,11 +165,11 @@ export function TradecraftResourcesAccordion({ projectId, offIds, onChange, inDr
                       <strong>{r.name}</strong>
                       {!r.enabledGlobally ? (
                         <span>
-                          <Lock size={12} /> Disabled in{' '}
+                          <Lock size={12} /> {t('projects.tradecraft.disabledIn')}{' '}
                           <a href={GLOBAL_TRADECRAFT_HREF} {...linkProps}>{t('projects.tradecraft.globalSettings')}</a>
                         </span>
                       ) : r.ownerOnly ? (
-                        <span title="A resource with a login is used only in its owner's own chats"><Lock size={12} /> {t('projects.tradecraft.ownerOnly')}</span>
+                        <span title={t('projects.tradecraft.ownerOnlyHint')}><Lock size={12} /> {t('projects.tradecraft.ownerOnly')}</span>
                       ) : null}
                       {r.type && <span>{TYPE_WORDS[r.type] ?? r.type}</span>}
                       {r.storageMode && <span>{r.storageMode === 'stored' ? t('projects.tradecraft.stored') : t('projects.tradecraft.live')}</span>}
