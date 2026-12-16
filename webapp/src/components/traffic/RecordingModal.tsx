@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Modal, useAlertModal } from '@/components/ui'
 import { ApiError, errorMessage, readApiError, toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface RecordingSummary {
   hasCookie: boolean
@@ -28,7 +29,7 @@ async function callRecording<T>(url: string, init: RequestInit | undefined, fall
   try {
     res = await fetch(url, init)
   } catch (err) {
-    throw toApiError(err, 'Could not reach the server')
+    throw toApiError(err, fallback)
   }
   if (!res.ok) throw await readApiError(res, fallback)
   try {
@@ -44,6 +45,7 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
   projectId: string
   onSaved?: () => void
 }) {
+  const { t } = useI18n()
   const { alertError } = useAlertModal()
   const [phase, setPhase] = useState<'idle' | 'starting' | 'recording' | 'stopped' | 'saving'>('idle')
   const [session, setSession] = useState<RecordingSessionView | null>(null)
@@ -59,35 +61,35 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
     setPhase('starting'); setBlocked(null); setSummary(null)
     try {
       const json = await callRecording<{ session: RecordingSessionView }>(
-        `/api/projects/${projectId}/recording/start`, { method: 'POST' }, 'Could not start recording')
+        `/api/projects/${projectId}/recording/start`, { method: 'POST' }, t('traffic.recording.startFailed'))
       setSession(json.session)
       setPhase('recording')
     } catch (err) { setBlocked(errorMessage(err, 'Could not start recording')); setPhase('idle') }
-  }, [projectId])
+  }, [projectId, t])
 
   // Polling stops only once the stop succeeded: a refused stop leaves the
   // recording live, and its counter must keep moving.
   const stop = useCallback(async () => {
     try {
       const json = await callRecording<{ session: RecordingSessionView | null; summary: RecordingSummary | null }>(
-        `/api/projects/${projectId}/recording/stop`, { method: 'POST' }, 'Could not stop the recording')
+        `/api/projects/${projectId}/recording/stop`, { method: 'POST' }, t('traffic.recording.stopFailed'))
       stopPolling()
       setSession(json.session)
       setSummary(json.summary)
       setPhase('stopped')
     } catch (err) { alertError(errorMessage(err, 'Could not stop the recording')) }
-  }, [projectId, alertError])
+  }, [projectId, alertError, t])
 
   const commit = useCallback(async (save: boolean) => {
     setPhase('saving')
     try {
       await callRecording(`/api/projects/${projectId}/recording/commit`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ save }),
-      }, 'Could not save the recorded session')
+      }, t('traffic.recording.saveFailed'))
       onSaved?.()
       onClose()
     } catch (err) { alertError(errorMessage(err, 'Could not save the recorded session')); setPhase('stopped') }
-  }, [projectId, onClose, onSaved, alertError])
+  }, [projectId, onClose, onSaved, alertError, t])
 
   // Poll the live counter while recording so "nothing captured yet" is visible (G4).
   useEffect(() => {
@@ -95,13 +97,13 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
     pollRef.current = setInterval(async () => {
       try {
         const json = await callRecording<{ session: RecordingSessionView | null; summary: RecordingSummary | null }>(
-          `/api/projects/${projectId}/recording/status`, undefined, 'Live counter not updating')
+          `/api/projects/${projectId}/recording/status`, undefined, t('traffic.recording.counterFailed'))
         setStale(null)
         if (json.session) { setSession(json.session); setSummary(json.summary) }
       } catch (err) { setStale(errorMessage(err, 'Live counter not updating')) }
     }, 3000)
     return stopPolling
-  }, [phase, projectId])
+  }, [phase, projectId, t])
 
   // Closing resets the modal (while rendering, so it reopens clean) and stops the live counter.
   const [wasOpen, setWasOpen] = useState(isOpen)
@@ -126,12 +128,10 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
   const captured = summary && (summary.hasCookie || summary.hasBearer || summary.extraHeaderNames.length > 0)
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="large" title="Record a login">
+    <Modal isOpen={isOpen} onClose={handleClose} size="large" title={t('traffic.recording.title')}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '75vh', overflowY: 'auto', paddingRight: 6 }}>
         <p style={{ margin: 0, color: 'var(--text-tertiary)', fontSize: 13 }}>
-          Point your browser at the capture proxy and log in to the target once. RedAmon
-          extracts the session and offers to save it as this project&apos;s authenticated
-          identity. The raw value is never shown back to you.
+          {t('traffic.recording.intro')}
         </p>
 
         {/* The proxy gate is the usual reason a recording captures nothing: the
@@ -141,21 +141,18 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
           margin: 0, fontSize: 12, color: 'var(--text-secondary)',
           borderLeft: '3px solid #7aa2f7', paddingLeft: 10,
         }}>
-          <strong>Before you start:</strong> HTTP capture must be on, or nothing is
-          recorded. Enable the capture proxy in <strong>Settings → TrafficMind</strong>
-          {' '}(admin), and turn on <strong>HTTP capture</strong> for this project.
+          <strong>{t('traffic.recording.beforeStart')}</strong> {t('traffic.recording.beforeStartBody')} <strong>Settings → TrafficMind</strong> {t('traffic.recording.admin')} <strong>{t('traffic.recording.httpCapture')}</strong>{t('traffic.recording.forProject')}
         </p>
 
         <div style={{ background: 'var(--bg-secondary, rgba(255,255,255,0.03))', borderRadius: 8, padding: 12, fontSize: 13 }}>
-          <div>1. Set your browser&apos;s HTTP(S) proxy to <strong>{PROXY_ADDR}</strong></div>
+          <div>{t('traffic.recording.proxyStep')} <strong>{PROXY_ADDR}</strong></div>
           <div>
-            2. Open <a href="http://mitm.it" target="_blank" rel="noreferrer">http://mitm.it</a> and install the CA
+            {t('traffic.recording.caStep')} <a href="http://mitm.it" target="_blank" rel="noreferrer">http://mitm.it</a> {t('traffic.recording.installCa')}
           </div>
-          <div>3. Browse the target and log in.</div>
-          <div>4. Come back and press <strong>Stop</strong>.</div>
+          <div>{t('traffic.recording.loginStep')}</div>
+          <div>{t('traffic.recording.stopStep')} <strong>{t('traffic.recording.stop')}</strong>.</div>
           <p style={{ marginTop: 8, color: '#e0af68', fontSize: 12 }}>
-            ⚠ Use a clean/dedicated browser profile, browse only the target, and remove the CA when finished. While
-            recording, all of that browser&apos;s traffic is decrypted by the proxy.
+            {t('traffic.recording.safetyNote')}
           </p>
         </div>
 
