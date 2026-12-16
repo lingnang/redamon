@@ -1,7 +1,25 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { messages } from './messages'
 
 describe('locale message catalogs', () => {
+  it('does not define duplicate keys in either source catalog', () => {
+    const source = readFileSync(new URL('./messages.ts', import.meta.url), 'utf8')
+    const chineseStart = source.indexOf("  'zh-CN': {")
+    const chineseEnd = source.lastIndexOf('\\n  },\\n} as const')
+    expect(chineseStart).toBeGreaterThan(0)
+    expect(chineseEnd).toBeGreaterThan(chineseStart)
+
+    const catalogs = [
+      source.slice(source.indexOf('  en: {'), chineseStart),
+      source.slice(chineseStart, chineseEnd),
+    ]
+    for (const catalog of catalogs) {
+      const keys = [...catalog.matchAll(/^\\s*['"]([^'"]+)['"]\\s*:/gm)].map((match) => match[1])
+      expect(new Set(keys).size, 'duplicate keys in locale source').toBe(keys.length)
+    }
+  })
+
   it('keeps the Simplified Chinese catalog in sync with English keys', () => {
     expect(Object.keys(messages['zh-CN']).sort()).toEqual(Object.keys(messages.en).sort())
   })
