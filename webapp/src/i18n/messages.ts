@@ -9236,7 +9236,7 @@ export const messages = {
     'projects.jsluice.urlVerification': "URL Verification",
     'projects.jsluice.verifyUrls': "Verify extracted URLs with httpx",
     'projects.jsluice.verifyUrlsHint': "Drop bundled-library, sourcemap, and static-asset paths via a noise filter, then probe the rest with httpx so only live endpoints reach the graph. Disable to publish every URL jsluice extracts (legacy behavior).",
-    'projects.jsluice.verifyThreads': "验证线程数",
+    'projects.jsluice.verifyThreads': "Verify Threads",
     'projects.jsluice.verifyThreadsHint': "httpx worker threads",
     'projects.jsluice.verifyRate': "Verify Rate Limit (req/s)",
     'projects.jsluice.verifyRateHint': "Cap probes per second to avoid hammering the target",
