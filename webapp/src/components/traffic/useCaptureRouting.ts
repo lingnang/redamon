@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/components/ui'
 import { ApiError, errorMessage, toApiError } from '@/lib/apiError'
 import { announceProjectWrite, versionOf } from '@/lib/projectVersion'
-import { STALE_FIELD_NOTICE, saveProjectFields } from '@/lib/projectFieldSave'
+import { saveProjectFields } from '@/lib/projectFieldSave'
 import { PROJECT_READ_FAILED, fetchProjectRow } from '@/hooks/useProjectRow'
 import { useI18n } from '@/i18n/I18nProvider'
 
