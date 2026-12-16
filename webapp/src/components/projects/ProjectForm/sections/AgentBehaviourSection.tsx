@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, Bot, AlertTriangle, Info } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import { useProject } from '@/providers/ProjectProvider'
@@ -75,6 +76,7 @@ interface AgentBehaviourSectionProps {
 }
 
 export function AgentBehaviourSection({ data, updateField, detectedHostIp }: AgentBehaviourSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const { userId } = useProject()
   // A cleared number input holds '' in the form until blur clamps it, so typing "15" is not
@@ -102,7 +104,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Bot size={16} />
-          Agent Behaviour
+          {t('projects.agentBehaviour.title')}
           <WikiInfoButton target="AgentBehaviour" />
         </h2>
         <ChevronDown
@@ -114,29 +116,29 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Configure the AI agent orchestrator that performs autonomous pentesting. Controls LLM model, phase transitions, payload settings, and safety gates. Tool access per phase is configured in the Tool Matrix tab.
+            {t('projects.agentBehaviour.description')}
           </p>
 
           {/* LLM & Phase Configuration */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>LLM & Phase Configuration</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.phase.title')}</h3>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>LLM Model</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.phase.llmModel')}</label>
                 <ModelPicker
                   userId={userId}
                   value={data.agentOpenaiModel}
                   onChange={(id) => updateField('agentOpenaiModel', id)}
                 />
                 <span className={styles.fieldHint}>
-                  Model used by the agent. Configure providers in Global Settings.
+                  {t('projects.agentBehaviour.phase.modelHint')}
                 </span>
               </div>
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Activate Post-Exploitation Phase</span>
-                <p className={styles.toggleDescription}>Enable post-exploitation after successful exploitation. When disabled, the agent stops after exploitation.</p>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.phase.activatePostExpl')}</span>
+                <p className={styles.toggleDescription}>{t('projects.agentBehaviour.phase.activatePostExplHint')}</p>
               </div>
               <Toggle
                 checked={data.agentActivatePostExplPhase}
@@ -145,61 +147,61 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
             </div>
             <div className={`${styles.fieldRow} ${styles.fieldRowHalf}`}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Post-Exploitation Type</label>
+                <label className={styles.fieldLabel}>{t('projects.agentBehaviour.phase.postExplType')}</label>
                 <select
                   className="select"
                   value={data.agentPostExplPhaseType}
                   onChange={(e) => updateField('agentPostExplPhaseType', e.target.value)}
                 >
-                  <option value="statefull">Stateful</option>
-                  <option value="stateless">Stateless</option>
+                  <option value="statefull">{t('projects.agentBehaviour.phase.stateful')}</option>
+                  <option value="stateless">{t('projects.agentBehaviour.phase.stateless')}</option>
                 </select>
-                <span className={styles.fieldHint}>Stateful keeps Meterpreter/shell sessions between turns</span>
+                <span className={styles.fieldHint}>{t('projects.agentBehaviour.phase.statefulHint')}</span>
               </div>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Informational Phase System Prompt</label>
+              <label className={styles.fieldLabel}>{t('projects.agentBehaviour.phase.informationalPrompt')}</label>
               <textarea
                 className="textarea"
                 value={data.agentInformationalSystemPrompt}
                 onChange={(e) => updateField('agentInformationalSystemPrompt', e.target.value)}
-                placeholder="Custom system prompt for the informational/recon phase..."
+                placeholder={t('projects.agentBehaviour.phase.informationalPlaceholder')}
                 rows={2}
               />
-              <span className={styles.fieldHint}>Injected during the informational phase. Leave empty for default.</span>
+              <span className={styles.fieldHint}>{t('projects.agentBehaviour.phase.informationalHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Exploitation Phase System Prompt</label>
+              <label className={styles.fieldLabel}>{t('projects.agentBehaviour.phase.exploitationPrompt')}</label>
               <textarea
                 className="textarea"
                 value={data.agentExplSystemPrompt}
                 onChange={(e) => updateField('agentExplSystemPrompt', e.target.value)}
-                placeholder="Custom system prompt for the exploitation phase..."
+                placeholder={t('projects.agentBehaviour.phase.exploitationPlaceholder')}
                 rows={2}
               />
-              <span className={styles.fieldHint}>Injected during the exploitation phase. Leave empty for default.</span>
+              <span className={styles.fieldHint}>{t('projects.agentBehaviour.phase.exploitationHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Post-Exploitation Phase System Prompt</label>
+              <label className={styles.fieldLabel}>{t('projects.agentBehaviour.phase.postExplPrompt')}</label>
               <textarea
                 className="textarea"
                 value={data.agentPostExplSystemPrompt}
                 onChange={(e) => updateField('agentPostExplSystemPrompt', e.target.value)}
-                placeholder="Custom system prompt for the post-exploitation phase..."
+                placeholder={t('projects.agentBehaviour.phase.postExplPlaceholder')}
                 rows={2}
               />
-              <span className={styles.fieldHint}>Injected during the post-exploitation phase. Leave empty for default.</span>
+              <span className={styles.fieldHint}>{t('projects.agentBehaviour.phase.postExplHint')}</span>
             </div>
           </div>
 
           {/* Payload Direction */}
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Payload Direction</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.agentBehaviour.payload.title')}</h3>
             <p className={styles.sectionDescription}>
-              <strong>Reverse</strong>: the target connects back to your own Kali sandbox (LHOST + LPORT). <strong>Bind</strong>: your sandbox connects to the target (leave LPORT empty).
+              {t('projects.agentBehaviour.payload.directionDescription')}
             </p>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Tunnel Provider</label>
+              <label className={styles.fieldLabel}>{t('projects.agentBehaviour.payload.tunnelProvider')}</label>
               <select
                 className="select"
                 value={data.agentNgrokTunnelEnabled ? 'ngrok' : data.agentChiselTunnelEnabled ? 'chisel' : 'none'}
@@ -209,46 +211,46 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                   updateField('agentChiselTunnelEnabled', val === 'chisel');
                 }}
               >
-                <option value="none">None (port pool or bind)</option>
-                <option value="ngrok">ngrok (port 4444 - free, no VPS needed)</option>
-                <option value="chisel">chisel (port 4444 - requires a VPS)</option>
+                <option value="none">{t('projects.agentBehaviour.payload.none')}</option>
+                <option value="ngrok">{t('projects.agentBehaviour.payload.ngrok')}</option>
+                <option value="chisel">{t('projects.agentBehaviour.payload.chisel')}</option>
               </select>
               <span className={styles.fieldHint}>
-                {data.agentNgrokTunnelEnabled && `${OWN_TUNNEL_NEEDED} Tunnels port 4444 of your sandbox only (the handler). Stageless payloads required. Web delivery / HTA not supported.`}
-                {data.agentChiselTunnelEnabled && `${OWN_TUNNEL_NEEDED} Requires a chisel server running on your VPS. Tunnels port 4444 of your sandbox only (the handler): no web delivery or HTA. Stageless payloads required.`}
-                {!data.agentNgrokTunnelEnabled && !data.agentChiselTunnelEnabled && NO_TUNNEL_HINT}
+                {data.agentNgrokTunnelEnabled && `${t('projects.agentBehaviour.payload.ownTunnelNeeded')} {t('projects.agentBehaviour.payload.ngrokTunnelHint')}`}
+                {data.agentChiselTunnelEnabled && `${t('projects.agentBehaviour.payload.ownTunnelNeeded')} {t('projects.agentBehaviour.payload.chiselTunnelHint')}`}
+                {!data.agentNgrokTunnelEnabled && !data.agentChiselTunnelEnabled && t('projects.agentBehaviour.payload.noTunnelHint')}
               </span>
             </div>
             {(data.agentNgrokTunnelEnabled || data.agentChiselTunnelEnabled) ? (
               <div className={`${styles.callout} ${styles.calloutInfo}`}>
                 <Info size={14} />
                 <span>
-                  <strong>No manual configuration needed.</strong>{' '}
-                  {data.agentNgrokTunnelEnabled && 'LHOST and LPORT are auto-detected from the ngrok tunnel.'}
-                  {data.agentChiselTunnelEnabled && 'LHOST is derived from the VPS hostname. Only the handler port (4444) is tunneled.'}
+                  <strong>{t('projects.agentBehaviour.payload.noManualConfig')}</strong>{' '}
+                  {data.agentNgrokTunnelEnabled && t('projects.agentBehaviour.payload.ngrokAuto')}
+                  {data.agentChiselTunnelEnabled && t('projects.agentBehaviour.payload.chiselAuto')}
                 </span>
               </div>
             ) : (
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>LHOST (Attacker IP)</label>
+                  <label className={styles.fieldLabel}>{t('projects.agentBehaviour.payload.lhost')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={data.agentLhost}
                     onChange={(e) => updateField('agentLhost', e.target.value)}
-                    placeholder="e.g. 192.168.1.50"
+                    placeholder={t('projects.agentBehaviour.payload.lhostPlaceholder')}
                   />
                   <span className={styles.fieldHint}>{LHOST_HINT}</span>
                   {detectedHostIp && REGEX_IPV4.test(detectedHostIp) && detectedHostIp !== data.agentLhost && (
                     <span className={styles.suggestionRow}>
-                      Detected (default route): {detectedHostIp}
+                      {t('projects.agentBehaviour.payload.detectedHostIp').replace('{ip}', detectedHostIp)}
                       <button
                         type="button"
                         className={styles.suggestionButton}
                         onClick={() => updateField('agentLhost', detectedHostIp)}
                       >
-                        Use this
+                        {t('projects.agentBehaviour.payload.useThis')}
                       </button>
                     </span>
                   )}
@@ -262,12 +264,12 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                     onChange={(e) => updateField('agentLport', e.target.value === '' ? null : parseInt(e.target.value))}
                     min={1}
                     max={65535}
-                    placeholder="Empty = bind mode"
+                    placeholder={t('projects.agentBehaviour.payload.lportPlaceholder')}
                   />
                   <span className={styles.fieldHint}>{LPORT_HINT}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Bind Port on Target</label>
+                  <label className={styles.fieldLabel}>{t('projects.agentBehaviour.payload.bindPort')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -275,16 +277,16 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
                     onChange={(e) => updateField('agentBindPortOnTarget', e.target.value === '' ? null : parseInt(e.target.value))}
                     min={1}
                     max={65535}
-                    placeholder="Empty = ask agent"
+                    placeholder={t('projects.agentBehaviour.payload.bindPortPlaceholder')}
                   />
-                  <span className={styles.fieldHint}>Leave empty if unsure (agent will ask)</span>
+                  <span className={styles.fieldHint}>{t('projects.agentBehaviour.payload.bindPortHint')}</span>
                 </div>
               </div>
             )}
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Payload Use HTTPS</span>
-                <p className={styles.toggleDescription}>Use reverse_https instead of reverse_tcp. Only for reverse payloads.</p>
+                <span className={styles.toggleLabel}>{t('projects.agentBehaviour.payload.useHttps')}</span>
+                <p className={styles.toggleDescription}>{t('projects.agentBehaviour.payload.useHttpsHint')}</p>
               </div>
               <Toggle
                 checked={data.agentPayloadUseHttps}
