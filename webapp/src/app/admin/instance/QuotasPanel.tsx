@@ -138,7 +138,7 @@ export function QuotasPanel({ settings, onSaved }: { settings: InstanceSettingsV
               {freeSets.map((s) => <option key={s.id} value={s.id}>{setName(s.id)}</option>)}
             </select>
             <button type="button" className="secondaryButton" disabled={!addSet} onClick={() => { add('perSet', addSet); setAddSet('') }}>
-              Add set
+              {t('admin.addSet')}
             </button>
           </div>
         )}
