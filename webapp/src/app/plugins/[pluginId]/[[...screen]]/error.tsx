@@ -33,14 +33,14 @@ export default function PluginNavError({ error, reset }: { error: Error & { dige
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/plugins" className={styles.back}>
-          <ArrowLeft size={14} aria-hidden /> Plugins
+          <ArrowLeft size={14} aria-hidden /> {t('nav.plugins')}
         </Link>
       </header>
       <div className={styles.error} role="alert">
         <AlertTriangle size={16} aria-hidden /> {t('plugins.pageError')}
         {error.digest ? ` ${t('plugins.errorReference').replace('{digest}', error.digest)}` : ''}.
         <button type="button" className="secondaryButton" onClick={reset}>
-          Try again
+          {t('plugins.tryAgain')}
         </button>
       </div>
     </main>
