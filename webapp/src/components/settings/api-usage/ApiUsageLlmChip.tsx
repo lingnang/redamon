@@ -9,12 +9,12 @@ import styles from './ApiUsageReportModal.module.css'
 function chipText(r: KeyResult, t: ReturnType<typeof useI18n>['t']): { text: string; tone: string } {
   if (r.outcome === 'usage') {
     const m = r.meters.find(x => x.primary) ?? r.meters[0]
-    if (!m) return { text: t('settings.apiUsageValid'), tone: 'var(--status-success-text)' }
+    if (!m) return { text: t('settings.apiUsageKeyValid'), tone: 'var(--status-success-text)' }
     const text = m.window === 'balance' && m.remaining != null ? `${t('settings.apiUsageBalance')} ${formatAmount(m.remaining, m.unit)}` : meterFigure(m, t)
     const tone = r.health === 'exhausted' ? 'var(--status-error-text)' : r.health === 'low' ? 'var(--status-warning-text)' : 'var(--status-success-text)'
     return { text, tone }
   }
-  if (r.outcome === 'valid_no_usage') return { text: t('settings.apiUsageValid'), tone: 'var(--status-success-text)' }
+  if (r.outcome === 'valid_no_usage') return { text: t('settings.apiUsageKeyValid'), tone: 'var(--status-success-text)' }
   if (r.outcome === 'error') return { text: errorText(r.error?.kind, t).title, tone: 'var(--status-error-text)' }
   return { text: notCheckedText(r.notCheckedReason, t), tone: 'var(--text-secondary)' }
 }
