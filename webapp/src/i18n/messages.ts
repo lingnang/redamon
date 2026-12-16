@@ -9937,7 +9937,7 @@ export const messages = {
     'projects.nuclei.dastNeedsParameters': "DAST pass needs parameterized URLs.",
     'projects.nuclei.dastParametersHint': "Built-in DAST templates fuzz query parameters (path/header/cookie/body fuzzing exists since v3.2 but is rare in stock templates). If resource_enum hasn't produced any URLs containing ?param=value, the DAST pass is skipped automatically and only the detection pass runs. Run Katana / Hakrawler first if you want DAST coverage.",
     'projects.nuclei.dastFilters': "Tag and template filters apply to the detection pass only.",
-    'projects.nuclei.dastGraphqlHint': "若要让检测阶段重点覆盖 GraphQL，可照常设置 Include Tags：graphql、apollo、hasura。该设置只筛选第一轮；第二轮 DAST 仍会对带参数的 URL 不加筛选地运行。",
+    'projects.nuclei.dastGraphqlHint': "To focus the detection pass on GraphQL, set Include Tags to graphql, apollo, and hasura as usual. This filters only pass 1; the DAST pass still runs unfiltered against parameterized URLs.",
     'projects.nuclei.dastCost': "Cost: roughly 2x scan time when DAST is on (the two passes can't share work). Findings from both passes are merged into a single report.",
     'projects.nuclei.advancedOptions': "Advanced Options",
     'projects.nuclei.headlessMode': "Headless Mode",
