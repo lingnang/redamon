@@ -811,7 +811,7 @@ function ProfileEditor({
 
           {missing.length > 0 && (
             <p className={styles.sectionRequirement}>
-              {t('projects.trufflehog.sourceRequires').replace('{source}', src.label).replace('{credentials}', missing.map(m => m.label).join(', '))}
+              {t('projects.trufflehog.sourceRequires').replace('{source}', sourceLabel).replace('{credentials}', missing.map(m => m.label).join(', '))}
             </p>
           )}
 
