@@ -180,10 +180,10 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Shield size={16} />
-          Nuclei Vulnerability Scanner
+          {t('projects.nuclei.sectionTitle')}
           <NodeInfoTooltip section="Nuclei" />
           <WikiInfoButton target="Nuclei" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.nuclei.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.nucleiEnabled && (
@@ -191,9 +191,9 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Nuclei"
+              title={t('projects.nuclei.runNuclei')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.nuclei.runPartialRecon')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -212,14 +212,14 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Template-based vulnerability scanning using ProjectDiscovery&apos;s Nuclei. Runs thousands of security checks against discovered endpoints to identify CVEs, misconfigurations, exposed panels, and other security issues.
+            {t('projects.nuclei.description')}
           </p>
           {data.nucleiEnabled && (
           <>
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Severity Levels</h3>
-            <p className={styles.fieldHint}>Filter vulnerabilities by severity. Exclude &ldquo;info&rdquo; for production scans</p>
-            <TimeEstimate estimate="Critical only: ~70% faster than all severities" />
+            <h3 className={styles.subSectionTitle}>{t('projects.nuclei.severityTitle')}</h3>
+            <p className={styles.fieldHint}>{t('projects.nuclei.severityHint')}</p>
+            <TimeEstimate estimate={t('projects.nuclei.criticalOnlyEstimate')} />
             <div className={styles.checkboxGroup}>
               {SEVERITY_OPTIONS.map(severity => (
                 <label key={severity} className="checkboxLabel">
@@ -229,7 +229,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                     checked={(data.nucleiSeverity ?? []).includes(severity)}
                     onChange={() => toggleSeverity(severity)}
                   />
-                  {severity.charAt(0).toUpperCase() + severity.slice(1)}
+                  {t(`projects.nuclei.severity.${severity}` as MessageKey)}
                 </label>
               ))}
             </div>
@@ -237,7 +237,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Rate Limit</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.rateLimit')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -245,10 +245,10 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 onChange={(e) => updateField('nucleiRateLimit', parseInt(e.target.value) || 100)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Requests/sec. 100-150 for most targets, lower for sensitive systems</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.rateLimitHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Bulk Size</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.bulkSize')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -256,13 +256,13 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 onChange={(e) => updateField('nucleiBulkSize', parseInt(e.target.value) || 25)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Number of hosts to process in parallel</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.bulkSizeHint')}</span>
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Concurrency</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.concurrency')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -270,10 +270,10 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 onChange={(e) => updateField('nucleiConcurrency', parseInt(e.target.value) || 25)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Templates to execute in parallel</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.concurrencyHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Timeout (seconds)</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.timeout')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -281,13 +281,13 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 onChange={(e) => updateField('nucleiTimeout', parseInt(e.target.value) || 10)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Request timeout per template check</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.timeoutHint')}</span>
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Retries</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.retries')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -296,10 +296,10 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 min={0}
                 max={10}
               />
-              <span className={styles.fieldHint}>Retry attempts for failed requests</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.retriesHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Max runtime (seconds)</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.maxRuntime')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -308,13 +308,13 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 min={600}
                 max={604800}
               />
-              <span className={styles.fieldHint}>Wall-clock cap per pass; partial findings are kept (default 24h)</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.maxRuntimeHint')}</span>
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Max errors per host</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.maxHostErrors')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -323,10 +323,10 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 min={1}
                 max={10000}
               />
-              <span className={styles.fieldHint}>Stop probing a host after this many errors (-mhe)</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.maxHostErrorsHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Max Redirects</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.maxRedirects')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -335,48 +335,48 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 min={0}
                 max={50}
               />
-              <span className={styles.fieldHint}>Maximum redirect chain to follow</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.maxRedirectsHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Template Configuration</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.nuclei.templateConfig')}</h3>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Template Folders</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.templateFolders')}</label>
               <div className={styles.fileImportWrap}>
                 <input
                   type="text"
                   className="textInput"
                   value={(data.nucleiTemplates ?? []).join(', ')}
                   onChange={(e) => updateField('nucleiTemplates', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                  placeholder="cves, vulnerabilities, misconfig (empty = all)"
+                  placeholder={t('projects.nuclei.templateFoldersPlaceholder')}
                 />
                 <FileImportButton
                   fieldName="template folders"
                   onImport={(values) => updateField('nucleiTemplates', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>cves, vulnerabilities, misconfiguration, exposures, technologies, default-logins, takeovers</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.templateFoldersHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Exclude Template Paths</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.excludeTemplatePaths')}</label>
               <div className={styles.fileImportWrap}>
                 <input
                   type="text"
                   className="textInput"
                   value={(data.nucleiExcludeTemplates ?? []).join(', ')}
                   onChange={(e) => updateField('nucleiExcludeTemplates', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                  placeholder="http/vulnerabilities/generic/"
+                  placeholder={t('projects.nuclei.excludeTemplatePathsPlaceholder')}
                 />
                 <FileImportButton
                   fieldName="template paths"
                   onImport={(values) => updateField('nucleiExcludeTemplates', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Exclude specific directories or template files by path</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.excludeTemplatePathsHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Custom Template Paths</label>
+              <label className={styles.fieldLabel}>{t('projects.nuclei.customTemplatePaths')}</label>
               <div className={styles.fileImportWrap}>
                 <textarea
                   className="textarea"
@@ -391,16 +391,16 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                   onImport={(values) => updateField('nucleiCustomTemplates', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Add your own templates in addition to the official repository</span>
+              <span className={styles.fieldHint}>{t('projects.nuclei.customTemplatePathsHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Template Tags</h3>
-            <p className={styles.fieldHint}>Filter templates by functionality tags</p>
+            <h3 className={styles.subSectionTitle}>{t('projects.nuclei.templateTags')}</h3>
+            <p className={styles.fieldHint}>{t('projects.nuclei.templateTagsHint')}</p>
             <div className={styles.toggleRow} style={{ marginBottom: 'var(--space-2)', alignItems: 'center' }}>
               <AiToggleLabel
-                label="Use AI for Tag Selection"
+                label={t('projects.nuclei.aiTagSelection')}
                 tooltip={
                   'AI prunes the include-tags list per scan based on detected tech stack ' +
                   '(drops irrelevant tags like wordpress on Node sites, adds tech-specific ' +
@@ -419,7 +419,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             {data.nucleiAiTags && (
               <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
-                <span className={styles.fieldLabel}>Engine</span>
+                <span className={styles.fieldLabel}>{t('projects.nuclei.engine')}</span>
                 <JevEngineControl
                   value={data.nucleiTagsAiUseJev}
                   enabled={data.aiInPipeline && data.nucleiAiTags}
@@ -430,7 +430,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             )}
             <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-4)', marginBottom: 'var(--space-2)' }}>
               <AiToggleLabel
-                label="Use AI to Filter False-Positive Block Pages"
+                label={t('projects.nuclei.aiFalsePositiveFilter')}
                 tooltip={
                   "Augments Nuclei's keyword-based WAF/rate-limit detection. " +
                   "When a finding's response carries a suspicious status code " +
@@ -450,14 +450,14 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             <div className={styles.fieldRow}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Include Tags</label>
+                <label className={styles.fieldLabel}>{t('projects.nuclei.includeTags')}</label>
                 <div className={styles.fileImportWrap}>
                   <input
                     type="text"
                     className="textInput"
                     value={(data.nucleiTags ?? []).join(', ')}
                     onChange={(e) => updateField('nucleiTags', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                    placeholder="cve, xss, sqli, rce (empty = custom templates only)"
+                    placeholder={t('projects.nuclei.includeTagsPlaceholder')}
                     disabled={data.nucleiAiTags}
                     style={data.nucleiAiTags ? { opacity: 0.5 } : undefined}
                   />
@@ -479,31 +479,31 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 </span>
               </div>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Exclude Tags</label>
+                <label className={styles.fieldLabel}>{t('projects.nuclei.excludeTags')}</label>
                 <div className={styles.fileImportWrap}>
                   <input
                     type="text"
                     className="textInput"
                     value={(data.nucleiExcludeTags ?? []).join(', ')}
                     onChange={(e) => updateField('nucleiExcludeTags', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                    placeholder="dos, fuzz"
+                    placeholder={t('projects.nuclei.excludeTagsPlaceholder')}
                   />
                   <FileImportButton
                     fieldName="tags"
                     onImport={(values) => updateField('nucleiExcludeTags', values)}
                   />
                 </div>
-                <span className={styles.fieldHint}>Excluding dos, fuzz is recommended for production scans</span>
+                <span className={styles.fieldHint}>{t('projects.nuclei.excludeTagsHint')}</span>
               </div>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Template Options</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.nuclei.templateOptions')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Auto Update Templates</span>
-                <p className={styles.toggleDescription}>Download latest templates before scan. Adds ~10-30 seconds</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.autoUpdate')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.autoUpdateDescription')}</p>
               </div>
               <Toggle
                 checked={data.nucleiAutoUpdateTemplates}
@@ -514,7 +514,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             <div className={styles.fieldGroup}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-3)' }}>
                 <div>
-                  <span className={styles.fieldLabel}>Custom Templates</span>
+                  <span className={styles.fieldLabel}>{t('projects.nuclei.customTemplates')}</span>
                   <p className={styles.fieldHint}>
                     Templates you upload are yours: other members cannot see, replace or delete them.
                     Instance templates are shared with every member and only an administrator changes them.
@@ -546,7 +546,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
               {deleteError && <p className={styles.inlineError}>{deleteError}</p>}
 
               {customTemplates.length === 0 ? (
-                <p className={styles.itemEmpty}>No custom templates uploaded yet.</p>
+                <p className={styles.itemEmpty}>{t('projects.nuclei.noCustomTemplates')}</p>
               ) : (
                 <div className={styles.itemList}>
                   {customTemplates.map((t) => {
@@ -623,8 +623,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>New Templates Only</span>
-                <p className={styles.toggleDescription}>Only run templates added since last update. Good for daily scans</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.newTemplatesOnly')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.newTemplatesOnlyDescription')}</p>
               </div>
               <Toggle
                 checked={data.nucleiNewTemplatesOnly}
@@ -633,7 +633,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Add DAST Pass</span>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.addDastPass')}</span>
                 <p className={styles.toggleDescription}>Runs a second nuclei pass with <code>-dast</code> on URLs with parameters (XSS, SQLi, SSTI, RCE fuzzing). Additive: your detection pass (CVEs, exposures, custom templates, tags) still runs first.</p>
                 <TimeEstimate estimate="+50-100% scan time (extra DAST pass)" />
               </div>
@@ -659,11 +659,11 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Advanced Options</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.nuclei.advancedOptions')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Headless Mode</span>
-                <p className={styles.toggleDescription}>Use headless browser for JavaScript-rendered pages. Requires Chrome installed</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.headlessMode')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.headlessDescription')}</p>
                 <TimeEstimate estimate="+100-200% scan time (browser rendering)" />
               </div>
               <Toggle
@@ -673,8 +673,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>System DNS Resolvers</span>
-                <p className={styles.toggleDescription}>Use OS DNS instead of nuclei defaults. Better for internal networks</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.systemDnsResolvers')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.systemDnsDescription')}</p>
               </div>
               <Toggle
                 checked={data.nucleiSystemResolvers}
@@ -683,8 +683,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Interactsh</span>
-                <p className={styles.toggleDescription}>Detect blind vulns (SSRF, XXE, RCE) via out-of-band callbacks. Requires internet</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.interactsh')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.interactshDescription')}</p>
               </div>
               <Toggle
                 checked={data.nucleiInteractsh}
@@ -693,8 +693,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Follow Redirects</span>
-                <p className={styles.toggleDescription}>Follow HTTP redirects during template execution</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.followRedirects')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.followRedirectsDescription')}</p>
               </div>
               <Toggle
                 checked={data.nucleiFollowRedirects}
@@ -703,8 +703,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Scan All IPs</span>
-                <p className={styles.toggleDescription}>Scan all resolved IPs, not just hostnames. May find duplicate vulns</p>
+                <span className={styles.toggleLabel}>{t('projects.nuclei.scanAllIps')}</span>
+                <p className={styles.toggleDescription}>{t('projects.nuclei.scanAllIpsDescription')}</p>
               </div>
               <Toggle
                 checked={data.nucleiScanAllIps}
@@ -719,8 +719,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
             keys={['nucleiTakeoverRunTimeout']}
             data={data}
             updateField={updateField}
-            title="Advanced"
-            description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
+            title={t('projects.nuclei.registryAdvanced')}
+            description={t('projects.nuclei.registryDescription')}
           />
         </div>
       )}
