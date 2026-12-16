@@ -360,11 +360,11 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                       {e.pinned && <span className={tc.badge}>{t('tradecraft.map.pinned')}</span>}
                       {e.stored && <span className={tc.badge}>{t('tradecraft.map.stored')}</span>}
                       {[...e.topics, ...e.kinds, ...e.technologies].map(t => (
-                        <button key={t} type="button" className={css.chip} onClick={() => setTag(t)} aria-label={`Filter by the tag ${t}`}>{t}</button>
+                        <button key={t} type="button" className={css.chip} onClick={() => setTag(t)} aria-label={t('tradecraft.map.filterByTag').replace('{tag}', t)}>{t}</button>
                       ))}
                     </div>
                     {e.description && <span className={css.count}>{e.description}</span>}
-                    {e.status === 'dropped' && <span className={css.hint}>dropped{e.reason ? `: ${e.reason}` : ''}</span>}
+                    {e.status === 'dropped' && <span className={css.hint}>{t('tradecraft.map.droppedReason').replace('{reason}', e.reason || '')}</span>}
                     <div className={css.actions}>
                       {e.pageId && <button type="button" className="secondaryButton" onClick={() => void view(e)}>View</button>}
                       {isWebUrl(e.url) && (
