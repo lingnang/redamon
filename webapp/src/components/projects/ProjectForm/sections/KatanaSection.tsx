@@ -9,6 +9,7 @@ import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { TimeEstimate } from '../TimeEstimate'
 import { FileImportButton } from '../FileImportButton'
 import { numericDefault } from '../formDefaults'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -19,6 +20,7 @@ interface KatanaSectionProps {
 }
 
 export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -26,10 +28,10 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Bug size={16} />
-          Katana Web Crawler (DAST)
+          {t('projects.katana.title')}
           <NodeInfoTooltip section="Katana" />
           <WikiInfoButton target="Katana" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.katana.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.katanaEnabled && (
@@ -37,9 +39,9 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Katana Web Crawler"
+              title={t('projects.katana.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.katana.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -58,14 +60,14 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Active web crawling using Katana from ProjectDiscovery. Discovers URLs, endpoints, and parameters by following links and parsing JavaScript. Found URLs with parameters feed into Nuclei DAST mode for vulnerability fuzzing.
+            {t('projects.katana.description')}
           </p>
 
           {data.katanaEnabled && (
             <>
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Crawl Depth</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.crawlDepth')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -74,11 +76,11 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
                 min={1}
                 max={10}
               />
-              <span className={styles.fieldHint}>How many links deep to follow. Higher = more URLs but slower</span>
-              <TimeEstimate estimate="Each level adds ~50% time (depth 3 = ~2x depth 2)" />
+              <span className={styles.fieldHint}>{t('projects.katana.crawlDepthHint')}</span>
+              <TimeEstimate estimate={t('projects.katana.crawlDepthEstimate')} />
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Max URLs</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.maxUrls')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -86,14 +88,14 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
                 onChange={(e) => updateField('katanaMaxUrls', parseInt(e.target.value) || 300000)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Maximum number of URLs to collect per domain</span>
-              <TimeEstimate estimate="300 URLs: ~1-2 min/domain | 1000+: scales linearly" />
+              <span className={styles.fieldHint}>{t('projects.katana.maxUrlsHint')}</span>
+              <TimeEstimate estimate={t('projects.katana.maxUrlsEstimate')} />
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Rate Limit</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.rateLimit')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -101,10 +103,10 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
                 onChange={(e) => updateField('katanaRateLimit', parseInt(e.target.value) || 50)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Requests per second to avoid overloading target</span>
+              <span className={styles.fieldHint}>{t('projects.katana.rateLimitHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Timeout (seconds)</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.timeout')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -112,13 +114,13 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
                 onChange={(e) => updateField('katanaTimeout', parseInt(e.target.value) || 3600)}
                 min={60}
               />
-              <span className={styles.fieldHint}>Overall crawl timeout (default: 60 minutes)</span>
+              <span className={styles.fieldHint}>{t('projects.katana.timeoutHint')}</span>
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Parallelism</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.parallelism')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -127,10 +129,10 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
                 min={1}
                 max={50}
               />
-              <span className={styles.fieldHint}>Number of target URLs to crawl simultaneously</span>
+              <span className={styles.fieldHint}>{t('projects.katana.parallelismHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Concurrency</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.concurrency')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -139,17 +141,17 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
                 min={1}
                 max={50}
               />
-              <span className={styles.fieldHint}>Concurrent fetchers per target URL</span>
+              <span className={styles.fieldHint}>{t('projects.katana.concurrencyHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Options</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.katana.options')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>JavaScript Crawling</span>
-                <p className={styles.toggleDescription}>Parse JS files to find hidden endpoints and API calls. Slower but finds more URLs</p>
-                <TimeEstimate estimate="+50-100% (uses headless browser)" />
+                <span className={styles.toggleLabel}>{t('projects.katana.javascriptCrawling')}</span>
+                <p className={styles.toggleDescription}>{t('projects.katana.javascriptCrawlingHint')}</p>
+                <TimeEstimate estimate={t('projects.katana.javascriptEstimate')} />
               </div>
               <Toggle
                 checked={data.katanaJsCrawl}
@@ -158,8 +160,8 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Parameters Only</span>
-                <p className={styles.toggleDescription}>Only keep URLs with query parameters (?key=value) for DAST fuzzing</p>
+                <span className={styles.toggleLabel}>{t('projects.katana.parametersOnly')}</span>
+                <p className={styles.toggleDescription}>{t('projects.katana.parametersOnlyHint')}</p>
               </div>
               <Toggle
                 checked={data.katanaParamsOnly}
@@ -169,48 +171,48 @@ export function KatanaSection({ data, updateField, onRun }: KatanaSectionProps) 
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Exclude Patterns</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.katana.excludePatterns')}</h3>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>URL Patterns to Exclude</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.urlPatternsExclude')}</label>
               <div className={styles.fileImportWrap}>
                 <textarea
                   className="textarea"
                   value={(data.katanaExcludePatterns ?? []).join('\n')}
                   onChange={(e) => updateField('katanaExcludePatterns', e.target.value.split('\n').filter(Boolean))}
-                  placeholder="/_next/static&#10;.png&#10;.css&#10;/images/"
+                  placeholder={t('projects.katana.excludePlaceholder')}
                   rows={5}
                 />
                 <FileImportButton
                   variant="textarea"
-                  fieldName="exclude patterns"
+                  fieldName={t('projects.katana.excludePatterns')}
                   onImport={(values) => updateField('katanaExcludePatterns', values)}
                 />
               </div>
               <span className={styles.fieldHint}>
-                Skip static assets, images, and CDN URLs. These aren&apos;t vulnerable to injection attacks
+                {t('projects.katana.excludePatternsHint')}
               </span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Custom Headers</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.katana.customHeaders')}</h3>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Request Headers</label>
+              <label className={styles.fieldLabel}>{t('projects.katana.requestHeaders')}</label>
               <div className={styles.fileImportWrap}>
                 <textarea
                   className="textarea"
                   value={(data.katanaCustomHeaders ?? []).join('\n')}
                   onChange={(e) => updateField('katanaCustomHeaders', e.target.value.split('\n').filter(Boolean))}
-                  placeholder="User-Agent: Mozilla/5.0...&#10;Accept: text/html..."
+                  placeholder={t('projects.katana.headersPlaceholder')}
                   rows={3}
                 />
                 <FileImportButton
                   variant="textarea"
-                  fieldName="headers"
+                  fieldName={t('projects.katana.requestHeaders')}
                   onImport={(values) => updateField('katanaCustomHeaders', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Browser-like headers help avoid detection during DAST crawling</span>
+              <span className={styles.fieldHint}>{t('projects.katana.headersHint')}</span>
             </div>
           </div>
             </>
