@@ -537,8 +537,8 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                     const isChecked = selected.includes(template.path)
                     // A stored selection can still be cleared; it cannot be made.
                     const selectBlocked = template.ownership === 'other' && !isChecked
-                    const deleteBlocked = deleteBlockedReason(t, canManageAll, t)
-                    const label = ownershipLabel(t, t)
+                    const deleteBlocked = deleteBlockedReason(template, canManageAll, t)
+                    const label = ownershipLabel(template, t)
                     return (
                       <div key={template.path} className={`${styles.itemRow} ${isChecked ? styles.itemRowOn : ''}`}>
                         <label
@@ -580,7 +580,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                           <button
                             type="button"
                             className="secondaryButton"
-                            onClick={() => handleTemplatePromote(t)}
+                            onClick={() => handleTemplatePromote(template)}
                             title={t('projects.nuclei.promoteTitle').replace('{file}', template.file)}
                           >
                             Make instance
