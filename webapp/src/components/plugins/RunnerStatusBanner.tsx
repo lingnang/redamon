@@ -17,17 +17,6 @@ function unreachableText(runner: PluginsStatus['runner'], t: (key: import('@/i18
   return t('plugins.runnerError').replace('{error}', runner.error ?? '').replace('{detail}', runner.upstreamStatus ? ` (HTTP ${runner.upstreamStatus})` : '')
 }
 
-/** Why the runner is not usable: the reason and the proxy's code, or the runner's own code and status. */
-function unreachableText(runner: PluginsStatus['runner']): string {
-  const known = WHY[runner.error ?? '']
-  if (known) return known
-  if (runner.error === 'runner_unavailable') {
-    const base = UNAVAILABLE[runner.reason ?? ''] ?? 'The plugin runner is not reachable'
-    return `${base}${runner.proxyCode ? ` (${runner.proxyCode})` : runner.reason ? ` (${runner.reason})` : ''}.`
-  }
-  return `The plugin runner answered ${runner.error}${runner.upstreamStatus ? ` (HTTP ${runner.upstreamStatus})` : ''}.`
-}
-
 /**
  * Says when plugin actions cannot run; approved skill versions are data and keep applying
  * (D-21). A status that could not be read is said too: no banner would read as a working runner.
