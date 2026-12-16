@@ -2,6 +2,7 @@
 
 import { useSystemStats, toGB } from '@/hooks/useSystemStats'
 import styles from './SystemMeter.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 function Meter({ label, pct, value, detail, tone }: { label: string; pct: number; value?: string; detail: string; tone?: 'low' | 'mid' | 'high' }) {
   const clamped = Math.min(100, Math.max(0, pct))
@@ -27,12 +28,13 @@ function Meter({ label, pct, value, detail, tone }: { label: string; pct: number
  * tooltip, with what each of the two reserves.
  */
 export function SystemMeter() {
+  const { t } = useI18n()
   const { data, error } = useSystemStats()
   if (!data?.mem) {
     // Say the stats are missing and why, instead of the meters just vanishing.
     return error ? (
       <div className={styles.wrap} title={error.message} aria-label={error.message} role="status">
-        <span className={styles.label}>RAM/CPU unavailable</span>
+        <span className={styles.label}>{t('systemMeter.unavailable')}</span>
       </div>
     ) : null
   }
@@ -53,30 +55,30 @@ export function SystemMeter() {
   const sandboxBytes = m.sandbox_committed ?? 0
   const reserving = [
     m.active_scans
-      ? `${m.active_scans} scan${m.active_scans === 1 ? '' : 's'} reserving ${toGB(Math.max(0, m.committed - sandboxBytes))} GB`
+      ? t(m.active_scans === 1 ? 'systemMeter.scanReservingOne' : 'systemMeter.scanReservingMany').replace('{count}', String(m.active_scans)).replace('{gb}', toGB(Math.max(0, m.committed - sandboxBytes)))
       : null,
-    sandboxes ? `${sandboxes} sandbox${sandboxes === 1 ? '' : 'es'} reserving ${toGB(sandboxBytes)} GB` : null,
+    sandboxes ? t(sandboxes === 1 ? 'systemMeter.sandboxReservingOne' : 'systemMeter.sandboxReservingMany').replace('{count}', String(sandboxes)).replace('{gb}', toGB(sandboxBytes)) : null,
   ].filter(Boolean).join(', ')
   const ramTooltip = [
-    `${toGB(m.available)} GB free of ${toGB(total)} GB (${Math.round(ramPct)}% used)`,
-    `${toGB(m.remaining_for_new)} GB available for a new scan` + (reserving ? ` (${reserving})` : ''),
+    t('systemMeter.freeOf').replace('{available}', toGB(m.available)).replace('{total}', toGB(total)).replace('{percent}', String(Math.round(ramPct))),
+    t('systemMeter.availableForScan').replace('{available}', toGB(m.remaining_for_new)) + (reserving ? ` (${reserving})` : ''),
   ].join('\n')
 
   // Meters only. Queue/scan state lives in the Scans tab on /graph, not
   // behind a click on the RAM/CPU readout.
   return (
     <div className={styles.wrap}>
-      <Meter label="RAM" pct={ramPct} tone="high" value={`${toGB(used)}/${toGB(total, 0)} GB used`} detail={ramTooltip} />
+      <Meter label={t('systemMeter.ram')} pct={ramPct} tone="high" value={t('systemMeter.used').replace('{used}', toGB(used)).replace('{total}', toGB(total, 0))} detail={ramTooltip} />
       {diskTotal > 0 && (
         <Meter
-          label="DISK"
+          label={t('systemMeter.disk')}
           pct={diskPct}
           tone="high"
-          value={`${toGB(diskTotal - diskFree)}/${toGB(diskTotal, 0)} GB used`}
-          detail={`${toGB(diskFree)} GB free of ${toGB(diskTotal)} GB (${Math.round(diskPct)}% used)`}
+          value={t('systemMeter.used').replace('{used}', toGB(diskTotal - diskFree)).replace('{total}', toGB(diskTotal, 0))}
+          detail={t('systemMeter.freeOf').replace('{available}', toGB(diskFree)).replace('{total}', toGB(diskTotal)).replace('{percent}', String(Math.round(diskPct)))}
         />
       )}
-      <Meter label="CPU" pct={cpuPct} tone="high" detail={`${Math.round(cpuPct)}% of ${data.cpu?.cores ?? '?'} cores`} />
+      <Meter label={t('systemMeter.cpu')} pct={cpuPct} tone="high" detail={t('systemMeter.cpuCores').replace('{percent}', String(Math.round(cpuPct))).replace('{cores}', String(data.cpu?.cores ?? '?'))} />
     </div>
   )
 }
