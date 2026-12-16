@@ -8706,7 +8706,7 @@ export const messages = {
     'projects.ipAttribution.runTitle': 'Run IP Attribution',
     'projects.ipAttribution.runPartial': 'Run partial recon',
     'projects.ipAttribution.enable': 'Enable IP Attribution',
-    'projects.ipAttribution.description': '将本次扫描中的每个 IP 标记为共享边缘节点（为多家公司提供服务的 CDN 边缘）、专用节点（其不带 SNI 时呈现的证书覆盖某个目标域名）或未知。此标记不会断言某个 IP 不属于目标：从外部看，云服务商上的真实服务器也可能呈现为通用节点。Vhost/SNI 会跳过共享边缘节点的字典扫描；源站发现不会将其报告为源站；Shodan 和 Netlas 不会在其上写入 CVE；优先级看板也会限制其发现结果的影响范围。CDN 信号来自扫描已有的数据；唯一额外流量是对开放 443 端口的每个 IP 发起一次 TLS 握手。',
+    'projects.ipAttribution.description': 'Tags every IP in the scan as a shared edge (a CDN edge serving many companies), dedicated (the certificate presented without SNI covers a target domain), or unknown. It does not claim that an IP is not the target: a real server at a cloud provider can look generic from the outside. Vhost/SNI skips its wordlist on a shared edge; origin discovery never reports one as an origin; Shodan and Netlas write no CVE on it; and the Priority Board caps the reach of findings on it. CDN signals come from data the scan already holds. The only extra traffic is one TLS handshake per IP with port 443 open.',
     'projects.ipAttribution.maxHandshakes': '每次扫描的最大 TLS 握手次数',
     'projects.ipAttribution.handshakeHint': '对每个开放 443 端口的 IP 执行一次不带 SNI 的握手，按本次授权测试的速率上限进行调度，并且绝不会访问 RoE 排除的主机。设为 0 可关闭握手；隐蔽模式也会执行相同操作。',
     'projects.attackSkills.skill.cve_exploit.name': 'CVE (MSF)',
