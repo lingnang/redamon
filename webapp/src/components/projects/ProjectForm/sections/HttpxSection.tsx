@@ -12,6 +12,7 @@ import { RegistryFields } from '../RegistryFields'
 import { AiToggleLabel } from '../AiToggleLabel'
 import { JevEngineControl } from '../JevEngineControl'
 import { useHasJevProvider } from '@/hooks/useHasJevProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -22,6 +23,7 @@ interface HttpxSectionProps {
 }
 
 export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const jevStatus = useHasJevProvider()
 
@@ -30,10 +32,10 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Globe size={16} />
-          httpx HTTP Probing
+          {t('projects.httpx.title')}
           <NodeInfoTooltip section="Httpx" />
           <WikiInfoButton target="Httpx" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.httpx.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.httpxEnabled && (
@@ -41,9 +43,9 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run httpx HTTP Probing"
+              title={t('projects.httpx.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.httpx.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -62,13 +64,13 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            HTTP probing and fingerprinting using httpx. Validates live web services, extracts metadata like server headers, technologies, and TLS certificates. Integrates Wappalyzer for comprehensive technology detection.
+            {t('projects.httpx.description')}
           </p>
           {data.httpxEnabled && (
           <>
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Threads</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.threads')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -77,10 +79,10 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 min={1}
                 max={200}
               />
-              <span className={styles.fieldHint}>Concurrent HTTP probing threads</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.threadsHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Timeout (seconds)</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.timeout')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -88,13 +90,13 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 onChange={(e) => updateField('httpxTimeout', parseInt(e.target.value) || 10)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Request timeout per URL</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.timeoutHint')}</span>
             </div>
           </div>
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Rate Limit</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.rateLimit')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -102,10 +104,10 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 onChange={(e) => updateField('httpxRateLimit', parseInt(e.target.value) || 50)}
                 min={1}
               />
-              <span className={styles.fieldHint}>Requests/sec. Lower (10-50) avoids WAF detection</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.rateLimitHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Retries</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.retries')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -114,16 +116,16 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 min={0}
                 max={10}
               />
-              <span className={styles.fieldHint}>Retry attempts for failed requests</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.retriesHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Redirects</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.redirects')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Follow Redirects</span>
-                <p className={styles.toggleDescription}>Follow 301/302/307 redirects to final destination</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.followRedirects')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.followRedirectsHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxFollowRedirects}
@@ -132,7 +134,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             {data.httpxFollowRedirects && (
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Max Redirects</label>
+                <label className={styles.fieldLabel}>{t('projects.httpx.maxRedirects')}</label>
                 <input
                   type="number"
                   className="textInput"
@@ -141,18 +143,18 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                   min={1}
                   max={50}
                 />
-                <span className={styles.fieldHint}>Maximum redirect chain depth to prevent loops</span>
+                <span className={styles.fieldHint}>{t('projects.httpx.maxRedirectsHint')}</span>
               </div>
             )}
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Response Probe Options</h3>
-            <p className={styles.fieldHint}>Extract data from HTTP responses for analysis</p>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.responseProbeOptions')}</h3>
+            <p className={styles.fieldHint}>{t('projects.httpx.extractResponseData')}</p>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Status Code</span>
-                <p className={styles.toggleDescription}>HTTP status (200, 404, 500, etc.)</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.statusCode')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.statusCodeHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeStatusCode}
@@ -161,8 +163,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Content Length</span>
-                <p className={styles.toggleDescription}>Response body size in bytes</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.contentLength')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.contentLengthHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeContentLength}
@@ -171,8 +173,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Content Type</span>
-                <p className={styles.toggleDescription}>MIME type (text/html, application/json, etc.)</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.contentType')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.contentTypeHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeContentType}
@@ -181,8 +183,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Page Title</span>
-                <p className={styles.toggleDescription}>HTML title tag content</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.pageTitle')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.pageTitleHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeTitle}
@@ -191,8 +193,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Server Header</span>
-                <p className={styles.toggleDescription}>Web server software (nginx, Apache, IIS, etc.)</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.serverHeader')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.serverHeaderHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeServer}
@@ -201,8 +203,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Response Time</span>
-                <p className={styles.toggleDescription}>Server response latency in milliseconds</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.responseTime')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.responseTimeHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeResponseTime}
@@ -211,8 +213,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Word Count</span>
-                <p className={styles.toggleDescription}>Number of words in response body</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.wordCount')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.wordCountHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeWordCount}
@@ -221,8 +223,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Line Count</span>
-                <p className={styles.toggleDescription}>Number of lines in response body</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.lineCount')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.lineCountHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeLineCount}
@@ -231,9 +233,9 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Technology Detection</span>
-                <p className={styles.toggleDescription}>Detect frameworks, CMS, and libraries (Wappalyzer-based)</p>
-                <TimeEstimate estimate="+10-30% probing time" />
+                <span className={styles.toggleLabel}>{t('projects.httpx.technologyDetection')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.technologyDetectionHint')}</p>
+                <TimeEstimate estimate={t('projects.httpx.technologyEstimate')} />
               </div>
               <Toggle
                 checked={data.httpxProbeTechDetect}
@@ -243,11 +245,11 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Network Information</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.networkInformation')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>IP Address</span>
-                <p className={styles.toggleDescription}>Resolved IPv4/IPv6 address</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.ipAddress')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.ipAddressHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeIp}
@@ -256,8 +258,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>CNAME Records</span>
-                <p className={styles.toggleDescription}>DNS canonical name aliases (reveals CDN/hosting)</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.cnameRecords')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.cnameRecordsHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeCname}
@@ -266,8 +268,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>ASN Information</span>
-                <p className={styles.toggleDescription}>Autonomous System Number and network owner</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.asnInformation')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.asnInformationHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeAsn}
@@ -276,8 +278,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>CDN Detection</span>
-                <p className={styles.toggleDescription}>Identify CDN provider (Cloudflare, Akamai, AWS CloudFront)</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.cdnDetection')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.cdnDetectionHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeCdn}
@@ -287,11 +289,11 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>TLS/SSL Information</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.tlsInformation')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>TLS Information</span>
-                <p className={styles.toggleDescription}>Also probes the hostnames each TLS certificate lists (-tls-probe). Forced off in IP mode and while RoE excluded hosts are set, since those names can be excluded or off the target list.</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.tlsInfo')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.tlsInfoHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeTlsInfo}
@@ -300,8 +302,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>TLS Certificate Grab</span>
-                <p className={styles.toggleDescription}>Extract full certificate data including SANs and chain</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.tlsCertGrab')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.tlsCertGrabHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeTlsGrab}
@@ -311,12 +313,12 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Fingerprinting</h3>
-            <p className={styles.fieldHint}>Unique identifiers for matching similar servers/services</p>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.fingerprinting')}</h3>
+            <p className={styles.fieldHint}>{t('projects.httpx.fingerprintingHint')}</p>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Favicon Hash</span>
-                <p className={styles.toggleDescription}>MMH3 hash for Shodan/Censys correlation</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.faviconHash')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.faviconHashHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxProbeFavicon}
@@ -325,9 +327,9 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>JARM Fingerprint</span>
-                <p className={styles.toggleDescription}>TLS server fingerprint for C2/malware detection</p>
-                <TimeEstimate estimate="+10-50 ms per URL (adds up with many hosts)" />
+                <span className={styles.toggleLabel}>{t('projects.httpx.jarmFingerprint')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.jarmHint')}</p>
+                <TimeEstimate estimate={t('projects.httpx.jarmEstimate')} />
               </div>
               <Toggle
                 checked={data.httpxProbeJarm}
@@ -335,7 +337,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
               />
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Response Hash Algorithm</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.responseHashAlgorithm')}</label>
               <select
                 className="select"
                 value={data.httpxProbeHash}
@@ -346,19 +348,19 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 <option value="sha1">SHA-1</option>
                 <option value="sha512">SHA-512</option>
               </select>
-              <span className={styles.fieldHint}>Hash algorithm for response body fingerprinting</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.responseHashHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>AI Surface Recon</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.aiSurfaceRecon')}</h3>
             <p className={styles.fieldHint}>
               Annotate captured response data against AI vendor catalogues. All hooks are passive (no extra HTTP traffic) and write to BaseURL.is_ai_framework_detected / ai_framework_name / ai_frontend_product_guess.
             </p>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>AI Header Signatures</span>
-                <p className={styles.toggleDescription}>Regex response headers for AI runtime / framework / proxy / SDK-client markers (x-vllm-*, anthropic-ratelimit-*, x-langchain-*, x-litellm-*, cf-aig-*, x-mcp-*, …).</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.aiHeaderSignatures')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.aiHeaderHint')}</p>
               </div>
               <Toggle
                 checked={data.httpProbeAiHeaderScanEnabled ?? true}
@@ -367,8 +369,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>AI Favicon Hash Lookup</span>
-                <p className={styles.toggleDescription}>Match captured favicon MMH3 hash against the AI frontend catalogue (Open WebUI, LibreChat, Flowise, Dify, Gradio, Streamlit, ComfyUI, …). Requires Favicon Hash above to be enabled.</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.aiFaviconHashLookup')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.aiFaviconHint')}</p>
               </div>
               <Toggle
                 checked={data.httpProbeAiFaviconHashEnabled ?? true}
@@ -377,8 +379,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>AI Title Regex</span>
-                <p className={styles.toggleDescription}>Match page title against AI frontend product names. Same products as the favicon catalogue; the title hit fills ai_frontend_product_guess when the favicon hash is unknown.</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.aiTitleRegex')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.aiTitleHint')}</p>
               </div>
               <Toggle
                 checked={data.httpProbeAiTitleDetectionEnabled ?? true}
@@ -387,8 +389,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>AI Wappalyzer Fingerprints</span>
-                <p className={styles.toggleDescription}>Local fingerprint additions for AI frameworks (LangChain JS marker, vLLM cookie, TGI route, …). Rides the existing Wappalyzer pass; no extra requests.</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.aiWappalyzer')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.aiWappalyzerHint')}</p>
               </div>
               <Toggle
                 checked={data.httpProbeAiWappalyzerEnabled ?? true}
@@ -398,11 +400,11 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Response Data</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.responseData')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Include Response Body</span>
-                <p className={styles.toggleDescription}>Store full HTML/JSON body. Required for Wappalyzer. Increases output size</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.includeResponseBody')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.includeResponseBodyHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxIncludeResponse}
@@ -411,8 +413,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             </div>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Include Response Headers</span>
-                <p className={styles.toggleDescription}>Store all headers for security header analysis</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.includeResponseHeaders')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.includeResponseHeadersHint')}</p>
               </div>
               <Toggle
                 checked={data.httpxIncludeResponseHeaders}
@@ -422,18 +424,12 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Page Type (Jev)</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.pageTypeJev')}</h3>
             <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-2)' }}>
               <AiToggleLabel
-                label="Label page types with Jev"
+                label={t('projects.aiHook.httpxJevPageType.label')}
                 tooltip={
-                  'Labels each probed URL as an app, a login wall, a parked domain, a default install ' +
-                  'page, a placeholder or an error page. Jev labels every page and an unsure answer ' +
-                  'is "app"; a deterministic pre-filter supplies the label only where Jev gives no ' +
-                  'answer. Reads the response body when Include Response Body is on, else the title ' +
-                  'and size. The label is written onto the Endpoint in the graph (page_class); what ' +
-                  'gets scanned does not change. Same switch as in the Target tab AI panel. ' +
-                  (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
+                  t('projects.aiHook.httpxJevPageType.description') + (!data.aiInPipeline ? ` ${t('projects.nuclei.enableAiPipelineHint')}` : '')
                 }
               />
               <JevEngineControl
@@ -441,81 +437,81 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 value={data.httpxJevPageType}
                 enabled={data.aiInPipeline}
                 jevStatus={jevStatus}
-                disabledHint='Enable "AI in Pipeline" in the Target tab to turn this on.'
+                disabledHint={t('projects.nuclei.enableAiPipelineHint')}
                 onSelect={(on) => updateField('httpxJevPageType', on)}
               />
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Custom Paths & Headers</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.customPathsHeaders')}</h3>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Additional Paths to Probe</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.additionalPaths')}</label>
               <div className={styles.fileImportWrap}>
                 <textarea
                   className="textarea"
                   value={(data.httpxPaths ?? []).join('\n')}
                   onChange={(e) => updateField('httpxPaths', e.target.value.split('\n').filter(Boolean))}
-                  placeholder="/robots.txt&#10;/.well-known/security.txt&#10;/sitemap.xml"
+                  placeholder={t('projects.httpx.pathsPlaceholder')}
                   rows={3}
                 />
                 <FileImportButton
                   variant="textarea"
-                  fieldName="paths"
+                  fieldName={t('projects.httpx.additionalPaths')}
                   onImport={(values) => updateField('httpxPaths', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Probe these paths on each host (in addition to root)</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.pathsHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Custom Headers</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.customHeaders')}</label>
               <div className={styles.fileImportWrap}>
                 <textarea
                   className="textarea"
                   value={(data.httpxCustomHeaders ?? []).join('\n')}
                   onChange={(e) => updateField('httpxCustomHeaders', e.target.value.split('\n').filter(Boolean))}
-                  placeholder="User-Agent: CustomAgent/1.0&#10;Authorization: Bearer token"
+                  placeholder={t('projects.httpx.headersPlaceholder')}
                   rows={3}
                 />
                 <FileImportButton
                   variant="textarea"
-                  fieldName="headers"
+                  fieldName={t('projects.httpx.customHeaders')}
                   onImport={(values) => updateField('httpxCustomHeaders', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Browser-like headers help avoid WAF/bot detection</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.headersHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Status Code Filters</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.statusCodeFilters')}</h3>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Match Status Codes</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.matchStatusCodes')}</label>
               <div className={styles.fileImportWrap}>
                 <input
                   type="text"
                   className="textInput"
                   value={(data.httpxMatchCodes ?? []).join(', ')}
                   onChange={(e) => updateField('httpxMatchCodes', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                  placeholder="200, 301, 302 (empty = all)"
+                  placeholder={t('projects.httpx.matchCodesPlaceholder')}
                 />
                 <FileImportButton
-                  fieldName="status codes"
+                  fieldName={t('projects.httpx.statusCodeFilters')}
                   validator={(t) => /^\d+$/.test(t)}
                   onImport={(values) => updateField('httpxMatchCodes', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Whitelist: only include hosts returning these codes</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.whitelistHint')}</span>
             </div>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Filter Status Codes</label>
+              <label className={styles.fieldLabel}>{t('projects.httpx.filterStatusCodes')}</label>
               <div className={styles.fileImportWrap}>
                 <input
                   type="text"
                   className="textInput"
                   value={(data.httpxFilterCodes ?? []).join(', ')}
                   onChange={(e) => updateField('httpxFilterCodes', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
-                  placeholder="404, 503"
+                  placeholder={t('projects.httpx.filterCodesPlaceholder')}
                 />
                 <FileImportButton
                   fieldName="status codes"
@@ -523,17 +519,17 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                   onImport={(values) => updateField('httpxFilterCodes', values)}
                 />
               </div>
-              <span className={styles.fieldHint}>Blacklist: exclude hosts returning these codes</span>
+              <span className={styles.fieldHint}>{t('projects.httpx.blacklistHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Wappalyzer Technology Detection</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.wappalyzer')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Enable Wappalyzer</span>
-                <p className={styles.toggleDescription}>Detect CMS plugins, analytics, security tools, and frameworks from HTML</p>
-                <TimeEstimate estimate="+30-50% probing time" />
+                <span className={styles.toggleLabel}>{t('projects.httpx.enableWappalyzer')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.wappalyzerHint')}</p>
+                <TimeEstimate estimate={t('projects.httpx.wappalyzerEstimate')} />
               </div>
               <Toggle
                 checked={data.wappalyzerEnabled}
@@ -544,7 +540,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
               <>
                 <div className={styles.fieldRow}>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Min Confidence (%)</label>
+                    <label className={styles.fieldLabel}>{t('projects.httpx.minConfidence')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -553,10 +549,10 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                       min={0}
                       max={100}
                     />
-                    <span className={styles.fieldHint}>Lower = more detections, more false positives</span>
+                    <span className={styles.fieldHint}>{t('projects.httpx.minConfidenceHint')}</span>
                   </div>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Cache TTL (hours)</label>
+                    <label className={styles.fieldLabel}>{t('projects.httpx.cacheTtl')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -564,13 +560,13 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                       onChange={(e) => updateField('wappalyzerCacheTtlHours', parseInt(e.target.value) || 24)}
                       min={1}
                     />
-                    <span className={styles.fieldHint}>How long to cache tech database (0 = always fresh)</span>
+                    <span className={styles.fieldHint}>{t('projects.httpx.cacheTtlHint')}</span>
                   </div>
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Require HTML Body</span>
-                    <p className={styles.toggleDescription}>Skip non-HTML responses. Recommended for accuracy</p>
+                    <span className={styles.toggleLabel}>{t('projects.httpx.requireHtmlBody')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.httpx.requireHtmlBodyHint')}</p>
                   </div>
                   <Toggle
                     checked={data.wappalyzerRequireHtml}
@@ -579,8 +575,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Auto Update Database</span>
-                    <p className={styles.toggleDescription}>Download latest tech signatures from npm (recommended)</p>
+                    <span className={styles.toggleLabel}>{t('projects.httpx.autoUpdateDatabase')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.httpx.autoUpdateDatabaseHint')}</p>
                   </div>
                   <Toggle
                     checked={data.wappalyzerAutoUpdate}
@@ -588,25 +584,25 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                   />
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>NPM Version</label>
+                  <label className={styles.fieldLabel}>{t('projects.httpx.npmVersion')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={data.wappalyzerNpmVersion}
                     disabled
                   />
-                  <span className={styles.fieldHint}>Wappalyzer package version for tech database</span>
+                  <span className={styles.fieldHint}>{t('projects.httpx.npmVersionHint')}</span>
                 </div>
               </>
             )}
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Banner Grabbing</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.httpx.bannerGrabbing')}</h3>
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Enable Banner Grabbing</span>
-                <p className={styles.toggleDescription}>Detect service versions on non-HTTP ports (SSH, FTP, MySQL, SMTP)</p>
+                <span className={styles.toggleLabel}>{t('projects.httpx.enableBannerGrabbing')}</span>
+                <p className={styles.toggleDescription}>{t('projects.httpx.bannerGrabbingHint')}</p>
               </div>
               <Toggle
                 checked={data.bannerGrabEnabled}
@@ -624,7 +620,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                     onChange={(e) => updateField('bannerGrabTimeout', parseInt(e.target.value) || 5)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Connection timeout per port</span>
+                  <span className={styles.fieldHint}>{t('projects.httpx.bannerTimeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
                   <label className={styles.fieldLabel}>Threads</label>
@@ -635,10 +631,10 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                     onChange={(e) => updateField('bannerGrabThreads', parseInt(e.target.value) || 20)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Concurrent banner grab threads</span>
+                  <span className={styles.fieldHint}>{t('projects.httpx.bannerThreadsHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Banner Length</label>
+                  <label className={styles.fieldLabel}>{t('projects.httpx.maxBannerLength')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -647,7 +643,7 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
                     min={100}
                     max={5000}
                   />
-                  <span className={styles.fieldHint}>Truncate banners longer than this (chars)</span>
+                  <span className={styles.fieldHint}>{t('projects.httpx.maxBannerLengthHint')}</span>
                 </div>
               </div>
             )}
@@ -659,8 +655,8 @@ export function HttpxSection({ data, updateField, onRun }: HttpxSectionProps) {
             keys={['wappalyzerNpmVersion']}
             data={data}
             updateField={updateField}
-            title="Advanced"
-            description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
+            title={t('projects.httpx.advanced')}
+            description={t('projects.httpx.registryDescription')}
           />
         </div>
       )}
