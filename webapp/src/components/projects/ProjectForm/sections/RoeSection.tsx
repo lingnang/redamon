@@ -242,8 +242,7 @@ export function RoeSection({
               <div className={`${styles.callout} ${styles.calloutDanger}`}>
                 <AlertTriangle size={14} />
                 <span>
-                  <strong>No request-rate ceiling.</strong> A third-party engagement needs one, or its
-                  scans will be refused. Set it in Target &amp; Modules &rarr; Engagement limits.
+                  <strong>{t('projects.noRequestRateCeiling')}</strong> {t('projects.thirdPartyRateCeilingRequired')}
                 </span>
               </div>
             )}
