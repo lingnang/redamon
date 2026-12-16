@@ -236,20 +236,20 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
     // React events bubble along the component tree through the portal: an Escape that closed this
     // view must not also close the window it was opened from (the chat drawer's, a form).
     <div onKeyDown={e => { if (e.key === 'Escape') e.stopPropagation() }}>
-      <Modal isOpen onClose={onClose} title={`Map of ${resource.name}`} size="large">
+      <Modal isOpen onClose={onClose} title={t('tradecraft.map.title').replace('{name}', resource.name)} size="large">
         <div data-testid="tc-map-view">
-          {readOnly && <p className={css.hint}>{READ_ONLY_NOTE}</p>}
+          {readOnly && <p className={css.hint}>{t('tradecraft.map.readOnlyNote')}</p>}
           <div className={css.toolbar}>
             {tabs.length > 1 && (
-              <div className={css.tabs} role="group" aria-label="Which pages">
+              <div className={css.tabs} role="group" aria-label={t('tradecraft.map.whichPages')}>
                 {tabs.map(([id, label]) => (
-                  <button key={id} type="button" className={css.tab} aria-pressed={status === id} onClick={() => switchTab(id)}>{label}</button>
+                  <button key={id} type="button" className={css.tab} aria-pressed={status === id} onClick={() => switchTab(id)}>{t(label)}</button>
                 ))}
               </div>
             )}
             <form className={css.grow} onSubmit={search} role="search" style={{ display: 'flex', gap: 6 }}>
               <input
-                className="textInput" aria-label="Search the map" placeholder="Search titles and URLs, e.g. /tag/"
+                className="textInput" aria-label={t('tradecraft.map.searchLabel')} placeholder={t('tradecraft.map.searchPlaceholder')}
                 value={queryDraft} onChange={e => setQueryDraft(e.target.value)} maxLength={200}
               />
               <button type="submit" className="secondaryButton">Search</button>
