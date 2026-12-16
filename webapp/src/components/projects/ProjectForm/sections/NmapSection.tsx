@@ -6,6 +6,7 @@ import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -16,6 +17,7 @@ interface NmapSectionProps {
 }
 
 export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -23,10 +25,10 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Shield size={16} />
-          Nmap Service Detection
+          {t('projects.nmap.title')}
           <NodeInfoTooltip section="Nmap" />
           <WikiInfoButton target="Nmap" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.nmap.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.nmapEnabled && (
@@ -34,9 +36,9 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Nmap Service Detection"
+              title={t('projects.nmap.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.nmap.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -55,16 +57,15 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Deep service version detection (-sV) and NSE vulnerability scripts (--script vuln).
-            Runs after port discovery to identify exact software versions and known CVEs on each open port.
+            {t('projects.nmap.description')}
           </p>
 
           {data.nmapEnabled && (
             <>
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>Version Detection (-sV)</span>
-                  <p className={styles.toggleDescription}>Probe open ports to determine service/version info. Essential for CVE matching.</p>
+                  <span className={styles.toggleLabel}>{t('projects.nmap.versionDetection')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.nmap.versionDescription')}</p>
                 </div>
                 <Toggle
                   checked={data.nmapVersionDetection}
@@ -74,8 +75,8 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>NSE Vulnerability Scripts (--script vuln)</span>
-                  <p className={styles.toggleDescription}>Run Nmap Scripting Engine vulnerability checks (vsftpd backdoor, Log4Shell, etc.). Disabled in stealth mode. In IP mode and while RoE excluded hosts are set, nmap runs with -n and without http-cross-domain-policy, so no script follows a redirect off the target address.</p>
+                  <span className={styles.toggleLabel}>{t('projects.nmap.nseScripts')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.nmap.nseDescription')}</p>
                 </div>
                 <Toggle
                   checked={data.nmapScriptScan}
@@ -85,22 +86,22 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timing Template</label>
+                  <label className={styles.fieldLabel}>{t('projects.nmap.timingTemplate')}</label>
                   <select
                     className="textInput"
                     value={data.nmapTimingTemplate}
                     onChange={(e) => updateField('nmapTimingTemplate', e.target.value)}
                   >
-                    <option value="T1">T1 - Sneaky</option>
-                    <option value="T2">T2 - Polite</option>
-                    <option value="T3">T3 - Normal (default)</option>
-                    <option value="T4">T4 - Aggressive</option>
-                    <option value="T5">T5 - Insane</option>
+                    <option value="T1">{t('projects.nmap.t1')}</option>
+                    <option value="T2">{t('projects.nmap.t2')}</option>
+                    <option value="T3">{t('projects.nmap.t3')}</option>
+                    <option value="T4">{t('projects.nmap.t4')}</option>
+                    <option value="T5">{t('projects.nmap.t5')}</option>
                   </select>
-                  <span className={styles.fieldHint}>Higher = faster but noisier. Stealth mode forces T2.</span>
+                  <span className={styles.fieldHint}>{t('projects.nmap.timingHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Total Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.nmap.totalTimeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -108,13 +109,13 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
                     onChange={(e) => updateField('nmapTimeout', parseInt(e.target.value) || 600)}
                     min={60}
                   />
-                  <span className={styles.fieldHint}>Maximum total scan duration</span>
+                  <span className={styles.fieldHint}>{t('projects.nmap.totalTimeoutHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Per-Host Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{t('projects.nmap.hostTimeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -122,10 +123,10 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
                     onChange={(e) => updateField('nmapHostTimeout', parseInt(e.target.value) || 300)}
                     min={30}
                   />
-                  <span className={styles.fieldHint}>Max time per host before moving on</span>
+                  <span className={styles.fieldHint}>{t('projects.nmap.hostTimeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Parallelism</label>
+                  <label className={styles.fieldLabel}>{t('projects.nmap.parallelism')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -134,14 +135,14 @@ export function NmapSection({ data, updateField, onRun }: NmapSectionProps) {
                     min={1}
                     max={10}
                   />
-                  <span className={styles.fieldHint}>Number of IPs to scan concurrently</span>
+                  <span className={styles.fieldHint}>{t('projects.nmap.parallelismHint')}</span>
                 </div>
               </div>
 
               <div className={styles.toggleRow}>
                 <div>
-                  <span className={styles.toggleLabel}>AI Runtime Version Regex</span>
-                  <p className={styles.toggleDescription}>Regex nmap product/version strings against AI runtimes (Ollama, vLLM, LiteLLM, TGI, Triton, llama.cpp). On match, sets Service.ai_runtime_version so downstream CVE lookups can join against AI library CVE clusters.</p>
+                  <span className={styles.toggleLabel}>{t('projects.nmap.aiRuntimeRegex')}</span>
+                  <p className={styles.toggleDescription}>{t('projects.nmap.aiRuntimeRegexDescription')}</p>
                 </div>
                 <Toggle
                   checked={data.nmapAiVersionRegexEnabled ?? true}
