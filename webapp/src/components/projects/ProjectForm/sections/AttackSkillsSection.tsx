@@ -313,7 +313,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
     ? t('projects.attackSkills.loading')
     : loadError !== null ? `${t('projects.attackSkills.loadFailed')}: ${loadError}. ${t('projects.attackSkills.loadErrorSuffix')}`
       : loadedFor.current !== userId ? t('projects.attackSkills.loading')
-        : userSkills.length >= MAX_SKILLS_PER_USER ? t('projects.attackSkills.limitTooltip').replace('{max}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT)) : undefined
+        : userSkills.length >= MAX_SKILLS_PER_USER ? t('projects.attackSkills.userSkillLimit').replace('{max}', String(MAX_SKILLS_PER_USER)) : undefined
   const uploadDisabled = !userId || !!uploadTitle
   // Two members of one family on at once: the agent sees two versions of the same skill.
   const familyOn = new Map<string, UserSkillDef[]>()
