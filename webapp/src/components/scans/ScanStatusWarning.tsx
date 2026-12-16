@@ -1,6 +1,7 @@
 'use client'
 
 import { AlertTriangle } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from '@/app/graph/components/GraphToolbar/GraphToolbar.module.css'
 
 /**
@@ -9,12 +10,13 @@ import styles from '@/app/graph/components/GraphToolbar/GraphToolbar.module.css'
  * scan had quietly finished.
  */
 export function ScanStatusWarning({ errors = [] }: { errors?: Array<string | null | undefined> }) {
+  const { t } = useI18n()
   const shown = errors.filter((e): e is string => !!e)
   if (shown.length === 0) return null
   return (
     <span className={styles.statusWarning} role="status" title={shown.join('\n')}>
       <AlertTriangle size={12} />
-      <span>Status unavailable</span>
+      <span>{t('graph.scanStatusUnavailable')}</span>
     </span>
   )
 }
