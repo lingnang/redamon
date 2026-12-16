@@ -423,7 +423,7 @@ export function ResourceFormV2({ userId, resource, settings = null, onSaved, onC
           {typeSection === 'docs' && <DocsSection ctx={ctx} indexFound={docsIndexFound} />}
           {typeSection === 'pdf' && <PdfSection ctx={ctx} pages={check?.ok ? check.pdf_pages : null} />}
           {typeSection === 'website' && <WebsiteSection ctx={ctx} sitemapFound={sitemapFound} />}
-          {!typeSection && <span className="formHint">Pick a type, or run Check URL, to see the options of the site&apos;s type.</span>}
+          {!typeSection && <span className="formHint">{t('settings.tradecraft.pickTypeHint')}</span>}
           <AccessSection
             draft={draft.access} onChange={access => setDraft(prev => ({ ...prev, access }))}
             tokenSet={resource?.githubTokenOverride === 'set'}
