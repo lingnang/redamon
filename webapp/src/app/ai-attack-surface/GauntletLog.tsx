@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useStreamBufferView, type StreamBuffer } from '@/lib/streamBuffer'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { AiAttackLogLine } from '@/hooks/useAiAttackSurface'
 import styles from './page.module.css'
 
@@ -14,6 +15,7 @@ const EARLIER_STEP = 1_000
  * 5,000 lines on screen; older ones stay readable through "Show earlier lines".
  */
 export const GauntletLog = memo(function GauntletLog({ buffer }: { buffer: StreamBuffer<AiAttackLogLine> }) {
+  const { t } = useI18n()
   const { items, earlierCount, droppedCount, loadEarlier } = useStreamBufferView(buffer)
   const [earlierWanted, setEarlierWanted] = useState(0)
   // Read during render, just before the current items[0], so the two never overlap or leave a gap.
@@ -36,11 +38,11 @@ export const GauntletLog = memo(function GauntletLog({ buffer }: { buffer: Strea
     <pre className={styles.logs} ref={logsRef}>
       {hiddenEarlier > 0 && (
         <button type="button" className={styles.log_info} onClick={() => setEarlierWanted(n => n + EARLIER_STEP)}>
-          Show earlier lines ({hiddenEarlier.toLocaleString()} more)
+          {t('graph.logLines.showEarlier').replace('{shown}', String(Math.min(hiddenEarlier, EARLIER_STEP))).replace('{hidden}', String(Math.max(0, hiddenEarlier - EARLIER_STEP)))}
         </button>
       )}
       {hiddenEarlier === 0 && droppedCount > 0 && (
-        <div className={styles.log_info}>{droppedCount.toLocaleString()} earlier lines are no longer kept</div>
+        <div className={styles.log_info}>{t('graph.logLines.earlierDropped').replace('{count}', droppedCount.toLocaleString())}</div>
       )}
       {earlier.map((l, i) => (
         <div key={firstShown + i} className={styles[`log_${l.level}`] || styles.log_info}>{l.log}</div>
