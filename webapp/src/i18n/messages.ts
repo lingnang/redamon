@@ -5042,7 +5042,7 @@ export const messages = {
     'disclaimer.checkbox.data-persistence': "I understand all data is stored indefinitely in Neo4j/PostgreSQL with no automatic deletion. I am responsible for cleanup after engagements.",
     'disclaimer.checkbox.ai-agent': "I understand the AI agent operates autonomously and may take unexpected actions including scope drift, service degradation, or unintended exploitation. Approval gates are best-effort safeguards.",
     'disclaimer.checkbox.third-party': "I understand I must comply with licenses of all bundled tools (AGPL-3.0, GPL, MIT, etc.) and applicable regulations including export controls.",
-    'language.chinese': '简体中文',
+    'language.chinese': 'Simplified Chinese',
     'featureModel.settingsReadFailed': "Could not read your settings",
     'featureModel.savedModelReadFailed': "Couldn't read your saved model",
     'featureModel.chooseOneToContinue': "Choose one to continue.",
