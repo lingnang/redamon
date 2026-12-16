@@ -1010,10 +1010,10 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
             <div style={{ fontSize: 'var(--text-sm)', lineHeight: '1.6', color: 'var(--text-primary)' }}>
               <p style={{ marginBottom: '16px' }}>{t(`projects.jsRecon.file.${guideModal}.guideDescription` as MessageKey)}</p>
 
-              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}{t('projects.jsRecon.format')}</h4>
+              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>{t('projects.jsRecon.format')}</h4>
               <p style={{ marginBottom: '16px' }}>{t(`projects.jsRecon.file.${guideModal}.guideFormat` as MessageKey)}</p>
 
-              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}{t('projects.jsRecon.example')}</h4>
+              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>{t('projects.jsRecon.example')}</h4>
               <pre style={{
                 background: 'var(--bg-secondary, #1a1a2e)',
                 padding: '12px 16px',
@@ -1028,7 +1028,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 {guide.example}
               </pre>
 
-              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}{t('projects.jsRecon.howItWorks')}</h4>
+              <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>{t('projects.jsRecon.howItWorks')}</h4>
               <p>{t(`projects.jsRecon.file.${guideModal}.guideHowItWorks` as MessageKey)}</p>
             </div>
           </Modal>
