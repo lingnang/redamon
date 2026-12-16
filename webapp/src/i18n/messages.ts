@@ -10684,6 +10684,8 @@ export const messages = {
     'projects.partialRecon.graphCountsUnknown': "{error}. The graph counts below are unknown, not zero.",
     'projects.partialRecon.staleRoots': "{domains}: no longer a scan root of this project, not scanned; the next full recon removes {count} stale root(s).",
     'projects.partialRecon.noReconData': "{domains}: no recon data yet.",
+    'projects.partialRecon.newOption': 'new',
+    'projects.partialRecon.newOption': '新增',
     'projects.partialRecon.statusUnknown': "Status unknown",
     'projects.partialRecon.apiKeyFallback': "Without this API key, some enrichment capabilities are limited.",
     'projects.partialRecon.missingApiKeyHeading': "Missing API key(s) — results may be limited:",
