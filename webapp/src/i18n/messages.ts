@@ -18636,7 +18636,7 @@ export const messages = {
     'tradecraft.map.dateUnknown': '日期未知',
     'tradecraft.map.pageOne': '1 个页面',
     'tradecraft.map.pagesMany': '{count} 个页面',
-    'tradecraft.map.matchSuffix': ' 个匹配项',
+    'tradecraft.map.matchSuffix': '（匹配）',
     'tradecraft.map.kept': '地图中',
     'tradecraft.map.droppedTab': '已移除',
     'tradecraft.map.blockedTab': '已屏蔽',
