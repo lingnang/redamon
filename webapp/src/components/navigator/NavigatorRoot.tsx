@@ -192,7 +192,7 @@ export function NavigatorRoot() {
     queryFn: async () => {
       const res = await fetch('/api/navigator/status', { cache: 'no-store' })
       // An ApiError carries the status, so a refusal is not retried.
-      if (!res.ok) throw await readApiError(res, 'Could not read the AI Navigator status')
+      if (!res.ok) throw await readApiError(res, t('navigator.statusReadFailed'))
       return (await res.json()) as { enabled: boolean }
     },
     // The answer only matters to someone who may use the Navigator; nobody else polls it.
