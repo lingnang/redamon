@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { ChevronDown, Radar, Play } from 'lucide-react'
 import { Toggle, WikiInfoButton } from '@/components/ui'
 import type { Project } from '@prisma/client'
@@ -16,6 +17,7 @@ interface AiSurfaceReconSectionProps {
 }
 
 export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceReconSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const masterOn = data.aiSurfaceReconEnabled ?? true
 
@@ -24,10 +26,10 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Radar size={16} />
-          AI Surface Recon
+          {t('projects.aiSurface.title')}
           <NodeInfoTooltip section="AiSurfaceRecon" />
           <WikiInfoButton target="AiSurfaceRecon" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{t('projects.toolStatus.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && masterOn && (
@@ -35,9 +37,9 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run AI Surface Recon"
+              title={t('projects.aiSurface.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.runPartialRecon')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -56,14 +58,14 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Active, protocol-aware fingerprinting of AI / LLM / MCP surfaces. Runs after Resource Enumeration and probes only hosts that already show an AI signal. Sends benign shape-probes only (a 1-token chat ping, a protocol handshake, read-only GETs) and detects MCP tool poisoning statically. No jailbreaks, no payloads, no LLM judging.
+            {t('projects.aiSurface.description')}
           </p>
 
           {masterOn && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Per-probe Timeout (s)</label>
+                  <label className={styles.fieldLabel}>{t('projects.aiSurface.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -71,10 +73,10 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
                     onChange={(e) => updateField('aiSurfaceReconTimeout', parseInt(e.target.value) || 10)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>HTTP timeout for each probe</span>
+                  <span className={styles.fieldHint}>{t('projects.aiSurface.timeoutHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Workers</label>
+                  <label className={styles.fieldLabel}>{t('projects.aiSurface.maxWorkers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -82,43 +84,43 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
                     onChange={(e) => updateField('aiSurfaceReconMaxWorkers', parseInt(e.target.value) || 5)}
                     min={1}
                   />
-                  <span className={styles.fieldHint}>Per-host probe concurrency</span>
+                  <span className={styles.fieldHint}>{t('projects.aiSurface.maxWorkersHint')}</span>
                 </div>
               </div>
 
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>User-Agent</label>
+                  <label className={styles.fieldLabel}>{t('projects.aiSurface.userAgent')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={data.aiSurfaceReconUserAgent ?? 'RedAmon-AISurfaceRecon/1.0'}
                     onChange={(e) => updateField('aiSurfaceReconUserAgent', e.target.value)}
                   />
-                  <span className={styles.fieldHint}>UA string sent on every probe</span>
+                  <span className={styles.fieldHint}>{t('projects.aiSurface.userAgentHint')}</span>
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Probe-pack Version</label>
+                  <label className={styles.fieldLabel}>{t('projects.aiSurface.probePackVersion')}</label>
                   <input
                     type="text"
                     className="textInput"
                     value={data.aiSurfaceReconProbePackVersion ?? 'latest'}
                     onChange={(e) => updateField('aiSurfaceReconProbePackVersion', e.target.value)}
                   />
-                  <span className={styles.fieldHint}>Recorded on every annotation</span>
+                  <span className={styles.fieldHint}>{t('projects.aiSurface.probePackVersionHint')}</span>
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Workloads</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.aiSurface.workloads')}</h3>
                 <p className={styles.fieldHint}>
-                  Each workload defaults on. The master toggle gates the whole pass. Stealth mode keeps the passive workloads on but disables MCP tools/list and the vector-DB read and halves concurrency.
+                  {t('projects.aiSurface.workloadsHint')}
                 </p>
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Chat-shape Probes</span>
-                    <p className={styles.toggleDescription}>POSTs a 1-token &quot;ping&quot; to candidate chat paths and classifies the response shape (OpenAI / Anthropic / Ollama / Gemini / LangServe / SSE). Confirms Endpoint.ai_interface_type and streaming support.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.chatShape')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.chatShapeHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconChatShapeProbeEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconChatShapeProbeEnabled', c)} />
@@ -126,8 +128,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>MCP Handshake</span>
-                    <p className={styles.toggleDescription}>Runs the Model Context Protocol initialize handshake (Streamable HTTP + legacy SSE). Captures server name/version, protocol version, advertised capabilities, and auth requirement.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.mcpHandshake')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.mcpHandshakeHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconMcpHandshakeEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconMcpHandshakeEnabled', c)} />
@@ -135,8 +137,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>MCP tools/list Enumeration</span>
-                    <p className={styles.toggleDescription}>After a successful handshake, lists the MCP server tools / resources / prompts and creates a Parameter per tool argument. Off in stealth mode (extra JSON-RPC calls).</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.mcpToolsList')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.mcpToolsListHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconMcpListToolsEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconMcpListToolsEnabled', c)} />
@@ -144,8 +146,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>MCP Tool-Poisoning Scan (YARA)</span>
-                    <p className={styles.toggleDescription}>Statically scans every MCP tool description, input schema, and server instructions with YARA rules for tool poisoning, prompt injection, and data-exfiltration hints. Deterministic, no LLM. Writes Vulnerability findings.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.mcpPoisoning')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.mcpPoisoningHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconMcpYaraEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconMcpYaraEnabled', c)} />
@@ -153,8 +155,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>OpenAPI / Manifest Discovery</span>
-                    <p className={styles.toggleDescription}>Fetches and parses openapi.json / ai-plugin.json / swagger to extract tool-call schemas and capability flags (tools / vision / streaming). Populates Endpoint.ai_tool_schema_ref and Parameter.ai_tool_arg_path.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.openapiDiscovery')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.openapiDiscoveryHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconOpenapiDiscoveryEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconOpenapiDiscoveryEnabled', c)} />
@@ -162,8 +164,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Model-family Guess</span>
-                    <p className={styles.toggleDescription}>Reads /v1/models and /api/tags to infer the served model family (gpt / claude / llama / mistral / qwen / gemini ...). Sets Endpoint.ai_model_family_guess.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.modelFamilyGuess')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.modelFamilyGuessHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconModelListEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconModelListEnabled', c)} />
@@ -171,8 +173,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Julius Fingerprint Pack</span>
-                    <p className={styles.toggleDescription}>Runs the vendored Julius HTTP fingerprint packs to identify the AI service software (Ollama, vLLM, LiteLLM, ...) and promote it to a confirmed Technology node.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.juliusFingerprint')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.juliusFingerprintHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconJuliusProbePackEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconJuliusProbePackEnabled', c)} />
@@ -180,8 +182,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Vector-DB Confirmation Read</span>
-                    <p className={styles.toggleDescription}>Sends one benign read to candidate vector-DB ports (Chroma / Qdrant / Weaviate / Milvus) and promotes the Service to a confirmed Technology(category=ai-vector-db). Off in stealth mode.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.vectorDbRead')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.vectorDbReadHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconVectorDbReadEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconVectorDbReadEnabled', c)} />
@@ -189,8 +191,8 @@ export function AiSurfaceReconSection({ data, updateField, onRun }: AiSurfaceRec
 
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Latency Baseline</span>
-                    <p className={styles.toggleDescription}>Records the p50 latency of the chat-shape ping on each LLM endpoint (piggybacks on the chat probe). Cheap signal for later model fingerprinting.</p>
+                    <span className={styles.toggleLabel}>{t('projects.aiSurface.latencyBaseline')}</span>
+                    <p className={styles.toggleDescription}>{t('projects.aiSurface.latencyBaselineHint')}</p>
                   </div>
                   <Toggle checked={data.aiSurfaceReconLatencyBaselineEnabled ?? true}
                     onChange={(c) => updateField('aiSurfaceReconLatencyBaselineEnabled', c)} />
