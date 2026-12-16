@@ -1,6 +1,7 @@
 'use client'
 
 import { Toggle } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useCaptureRouting } from './useCaptureRouting'
 
 /**
@@ -32,14 +33,15 @@ export function TrafficCaptureToggle({
   showName?: boolean
   size?: 'small' | 'default' | 'large'
 }) {
+  const { t } = useI18n()
   const { enabled, saving, setCapture } = useCaptureRouting({ projectId, projectName, initialEnabled, initialVersion })
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       {showName && (
         <span style={{ fontSize: 13, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-          Enable traffic capture for{' '}
-          <strong style={{ color: 'var(--text-primary)' }}>{projectName || 'this project'}</strong>
+          {t('traffic.enableCaptureFor')}{' '}
+          <strong style={{ color: 'var(--text-primary)' }}>{projectName || t('traffic.thisProject')}</strong>
         </span>
       )}
       <Toggle
@@ -47,7 +49,7 @@ export function TrafficCaptureToggle({
         onChange={setCapture}
         disabled={enabled === null || saving}
         size={size}
-        aria-label={`Toggle traffic capture${projectName ? ` for ${projectName}` : ''}`}
+        aria-label={`${t('traffic.toggleCapture')}${projectName ? `：${projectName}` : ''}`}
       />
     </div>
   )
