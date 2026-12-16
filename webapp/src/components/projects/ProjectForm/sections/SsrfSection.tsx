@@ -5,6 +5,7 @@ import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import { FileImportButton } from '../FileImportButton'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -14,95 +15,95 @@ interface SsrfSectionProps {
 }
 
 export function SsrfSection({ data, updateField }: SsrfSectionProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Configure which SSRF sub-workflows to inject into the agent prompt and tune
-          probe parameters. Disable sections you don&apos;t want the agent to use for this engagement.
+          {t('projects.ssrf.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title="Open Agent Skills wiki page" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title={t('projects.ssrf.wikiTitle')} />
       </div>
 
-      <h3 className={styles.subSectionTitle}>Sub-workflow injection</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.ssrf.subWorkflowInjection')}</h3>
 
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>OOB callback workflow (interactsh)</span>
+            <span className={styles.toggleLabel}>{t('projects.ssrf.oobWorkflow')}</span>
             <p className={styles.toggleDescription}>
-              Adds the blind-SSRF / OOB sub-prompt. Sends DNS and HTTP probes to the configured OOB provider.
+              {t('projects.ssrf.oobDescription')}
             </p>
           </div>
           <Toggle
             checked={data.ssrfOobCallbackEnabled ?? true}
             onChange={(checked) => updateField('ssrfOobCallbackEnabled', checked)}
-            aria-label="OOB callback workflow (interactsh)"
+            aria-label={t('projects.ssrf.oobWorkflow')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Cloud metadata pivots</span>
+            <span className={styles.toggleLabel}>{t('projects.ssrf.cloudMetadata')}</span>
             <p className={styles.toggleDescription}>
-              Allows probing 169.254.169.254, metadata.google.internal, and equivalents. Disable for engagements where cloud-metadata access is forbidden.
+              {t('projects.ssrf.cloudMetadataDescription')}
             </p>
           </div>
           <Toggle
             checked={data.ssrfCloudMetadataEnabled ?? true}
             onChange={(checked) => updateField('ssrfCloudMetadataEnabled', checked)}
-            aria-label="Cloud metadata pivots"
+            aria-label={t('projects.ssrf.cloudMetadata')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Gopher / RCE-chain payloads</span>
+            <span className={styles.toggleLabel}>{t('projects.ssrf.gopherPayloads')}</span>
             <p className={styles.toggleDescription}>
-              Adds gopher://, dict://, file:// and Redis / FastCGI / Docker RCE chain sub-prompts. Disable when RoE forbids RCE escalation.
+              {t('projects.ssrf.gopherDescription')}
             </p>
           </div>
           <Toggle
             checked={data.ssrfGopherEnabled ?? true}
             onChange={(checked) => updateField('ssrfGopherEnabled', checked)}
-            aria-label="Gopher / RCE-chain payloads"
+            aria-label={t('projects.ssrf.gopherPayloads')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>DNS rebinding bypasses</span>
+            <span className={styles.toggleLabel}>{t('projects.ssrf.dnsRebinding')}</span>
             <p className={styles.toggleDescription}>
-              Adds bypasses via 1u.ms, nip.io, rbndr.us. Disable when external DNS-rebind services are off-limits.
+              {t('projects.ssrf.dnsRebindingDescription')}
             </p>
           </div>
           <Toggle
             checked={data.ssrfDnsRebindingEnabled ?? true}
             onChange={(checked) => updateField('ssrfDnsRebindingEnabled', checked)}
-            aria-label="DNS rebinding bypasses"
+            aria-label={t('projects.ssrf.dnsRebinding')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Advanced payload reference + HackerOne precedents</span>
+            <span className={styles.toggleLabel}>{t('projects.ssrf.payloadReference')}</span>
             <p className={styles.toggleDescription}>
-              Injects URL parser confusion payloads, encoding variants, and a HackerOne precedent table (~3 KB extra). Disable for a leaner prompt.
+              {t('projects.ssrf.payloadReferenceDescription')}
             </p>
           </div>
           <Toggle
             checked={data.ssrfPayloadReferenceEnabled ?? true}
             onChange={(checked) => updateField('ssrfPayloadReferenceEnabled', checked)}
-            aria-label="Advanced payload reference + HackerOne precedents"
+            aria-label={t('projects.ssrf.payloadReference')}
           />
         </div>
       </div>
 
-      <h3 className={styles.subSectionTitle}>Probe parameters</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.ssrf.probeParameters')}</h3>
 
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Request Timeout (seconds)</label>
+          <label className={styles.fieldLabel}>{t('projects.ssrf.requestTimeout')}</label>
           <input
             type="number"
             className="textInput"
@@ -112,11 +113,11 @@ export function SsrfSection({ data, updateField }: SsrfSectionProps) {
             max={120}
           />
           <span className={styles.fieldHint}>
-            curl --max-time / --connect-timeout for each SSRF probe. Lower values speed up port-scan loops but may miss slow internal services.
+            {t('projects.ssrf.requestHint')}
           </span>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>OOB Provider</label>
+          <label className={styles.fieldLabel}>{t('projects.ssrf.oobProvider')}</label>
           <input
             type="text"
             className="textInput"
@@ -125,13 +126,13 @@ export function SsrfSection({ data, updateField }: SsrfSectionProps) {
             placeholder="oast.fun"
           />
           <span className={styles.fieldHint}>
-            interactsh-client server. Use a self-hosted instance if oast.fun is blocked.
+            {t('projects.ssrf.oobProviderHint')}
           </span>
         </div>
       </div>
 
       <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel}>Port-scan Ports</label>
+        <label className={styles.fieldLabel}>{t('projects.ssrf.portScanPorts')}</label>
         <div className={styles.fileImportWrap}>
           <input
             type="text"
@@ -141,18 +142,18 @@ export function SsrfSection({ data, updateField }: SsrfSectionProps) {
             placeholder="22,80,443,2375,3306,5432,6379,8080,8500,9200,27017"
           />
           <FileImportButton
-            fieldName="ports"
+            fieldName={t('projects.ssrf.portScanPorts')}
             validator={(t) => /^\d+$/.test(t)}
             onImport={(values) => updateField('ssrfPortScanPorts', values.join(','))}
           />
         </div>
         <span className={styles.fieldHint}>
-          Comma-separated ports to probe via SSRF. Trim for quieter scans, extend for thorough coverage.
+          {t('projects.ssrf.portScanHint')}
         </span>
       </div>
 
       <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel}>Internal CIDR Ranges</label>
+        <label className={styles.fieldLabel}>{t('projects.ssrf.internalCidrs')}</label>
         <div className={styles.fileImportWrap}>
           <input
             type="text"
@@ -162,17 +163,17 @@ export function SsrfSection({ data, updateField }: SsrfSectionProps) {
             placeholder="127.0.0.0/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16"
           />
           <FileImportButton
-            fieldName="CIDR ranges"
+            fieldName={t('projects.ssrf.internalCidrs')}
             onImport={(values) => updateField('ssrfInternalRanges', values.join(','))}
           />
         </div>
         <span className={styles.fieldHint}>
-          Comma-separated CIDR blocks the agent treats as internal. Adjust for orgs using non-standard internal addressing (e.g., 100.64.0.0/10 carrier-grade NAT).
+          {t('projects.ssrf.internalCidrsHint')}
         </span>
       </div>
 
       <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel}>Cloud Providers in Scope</label>
+        <label className={styles.fieldLabel}>{t('projects.ssrf.cloudProviders')}</label>
         <div className={styles.fileImportWrap}>
           <input
             type="text"
@@ -182,19 +183,19 @@ export function SsrfSection({ data, updateField }: SsrfSectionProps) {
             placeholder="aws,gcp,azure,digitalocean,alibaba"
           />
           <FileImportButton
-            fieldName="cloud providers"
+            fieldName={t('projects.ssrf.cloudProviders')}
             onImport={(values) => updateField('ssrfCloudProviders', values.join(','))}
           />
         </div>
         <span className={styles.fieldHint}>
-          Comma-separated cloud providers to include in the metadata-pivots section. Filters which provider endpoint tables ship in the prompt. Ignored when cloud metadata is disabled.
+          {t('projects.ssrf.cloudProvidersHint')}
         </span>
       </div>
 
-      <h3 className={styles.subSectionTitle}>Site-specific internal targets (optional)</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.ssrf.siteSpecificTargets')}</h3>
 
       <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel}>Custom Internal Targets</label>
+        <label className={styles.fieldLabel}>{t('projects.ssrf.customTargets')}</label>
         <div className={styles.fileImportWrap}>
           <textarea
             className={`textarea ${styles.monoTextarea}`}
@@ -205,12 +206,12 @@ export function SsrfSection({ data, updateField }: SsrfSectionProps) {
           />
           <FileImportButton
             variant="textarea"
-            fieldName="internal targets"
+            fieldName={t('projects.ssrf.customTargets')}
             onImport={(values) => updateField('ssrfCustomInternalTargets', values.join('\n'))}
           />
         </div>
         <span className={styles.fieldHint}>
-          One hostname or IP[:port] per line. Injected into the prompt so the agent prioritizes these alongside the generic loopback / RFC1918 sweep.
+          {t('projects.ssrf.customTargetsHint')}
         </span>
       </div>
     </div>
