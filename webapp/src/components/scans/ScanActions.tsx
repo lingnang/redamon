@@ -2,6 +2,7 @@
 
 import { Download, Loader2, Shield, Github, Pause, Square } from 'lucide-react'
 import type { ScanControls } from '@/hooks/useScanControls'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useToast } from '@/components/ui'
 import { ScanStatusWarning } from './ScanStatusWarning'
 import { useRefusal } from '@/hooks/useRefusal'
@@ -31,6 +32,7 @@ export function ScanActions({
   /** The project's Stealth Mode, which bars GVM the same way the graph does. */
   stealthMode?: boolean
 }) {
+  const { t } = useI18n()
   const { gvm, githubHunt, trufflehog } = scans
   const toast = useToast()
   const blocked = Boolean(disabledReason)
@@ -43,8 +45,8 @@ export function ScanActions({
     disabledReason ? disabledReason
     : gvmRefusal ? gvmRefusal
     : !gvm.isAvailable ? gvm.unavailableReason
-    : stealthMode && !gvm.isPaused ? 'GVM scanning is disabled in Stealth Mode (generates ~50,000 active probes per target)'
-    : !scans.hasReconData && !gvm.isPaused ? 'Run recon first'
+    : stealthMode && !gvm.isPaused ? t('graph.gvmDisabledStealth')
+    : !scans.hasReconData && !gvm.isPaused ? t('graph.runReconFirst')
     : ''
 
   return (
@@ -55,7 +57,7 @@ export function ScanActions({
           className={styles.downloadButton}
           onClick={() => void scans.downloadReconJSON().then(error => { if (error) toast.error(error) })}
           disabled={!scans.hasReconData || blocked}
-          title={disabledReason || (scans.hasReconData ? 'Download Recon JSON' : scans.reconDataError || 'No data available')}
+          title={disabledReason || (scans.hasReconData ? t('graph.downloadReconJson') : scans.reconDataError || t('graph.noDataAvailable'))}
         >
           <Download size={14} />
         </button>
@@ -69,19 +71,19 @@ export function ScanActions({
           disabled={Boolean(gvmBlockedReason) || gvm.isRunning}
           title={
             gvmBlockedReason ||
-            (gvm.isStopping ? 'Stopping...'
-              : gvm.isRunning ? 'GVM scan in progress...'
-              : gvm.isPaused ? 'Resume GVM Scan'
-              : 'Start GVM Vulnerability Scan')
+            (gvm.isStopping ? t('graph.stopping')
+              : gvm.isRunning ? t('graph.gvmInProgress')
+              : gvm.isPaused ? t('graph.resumeGvmScan')
+              : t('graph.startGvmScan'))
           }
         >
           {gvm.isRunning ? <Loader2 size={14} className={styles.spinner} /> : <Shield size={14} />}
           <span>
-            {gvm.isStopping ? 'Stopping...'
-              : gvm.isPausing ? 'Pausing...'
-              : gvm.isBusy ? 'Scanning...'
-              : gvm.isPaused ? 'Resume'
-              : 'GVM Scan'}
+            {gvm.isStopping ? t('graph.stopping')
+              : gvm.isPausing ? t('graph.pausing')
+              : gvm.isBusy ? t('graph.scanning')
+              : gvm.isPaused ? t('graph.resume')
+              : t('graph.gvmScan')}
           </span>
         </button>
 
@@ -91,7 +93,7 @@ export function ScanActions({
             className={styles.pauseButton}
             onClick={() => void gvm.pauseGvm()}
             disabled={gvm.isPausing || !!gvmRefusal}
-            title={gvmRefusal || (gvm.isPausing ? 'Pausing...' : 'Pause GVM Scan')}
+            title={gvmRefusal || (gvm.isPausing ? t('graph.pausing') : t('graph.pauseGvmScan'))}
           >
             <Pause size={14} />
           </button>
@@ -103,7 +105,7 @@ export function ScanActions({
             className={styles.stopButton}
             onClick={() => void gvm.stopGvm()}
             disabled={gvm.isStopping || !!gvmRefusal}
-            title={gvmRefusal || 'Stop GVM Scan'}
+            title={gvmRefusal || t('graph.stopGvmScan')}
           >
             <Square size={14} />
           </button>
@@ -114,7 +116,7 @@ export function ScanActions({
           className={styles.downloadButton}
           onClick={gvm.download}
           disabled={!gvm.hasData || gvm.isRunning || blocked}
-          title={disabledReason || (gvm.hasData ? 'Download GVM JSON' : gvm.dataError || 'No data available')}
+          title={disabledReason || (gvm.hasData ? t('graph.downloadGvmJson') : gvm.dataError || t('graph.noDataAvailable'))}
         >
           <Download size={14} />
         </button>
@@ -125,12 +127,12 @@ export function ScanActions({
           type="button"
           className={`${styles.githubHuntButton} ${(githubHunt.isActive || trufflehog.isActive) ? styles.githubHuntButtonActive : ''}`}
           onClick={scans.toggleOtherScans}
-          title="Other Scans (GitHub Hunt, Secret Multiscanner, Supply Chain)"
+          title={t('graph.otherScansTitle')}
         >
           {(githubHunt.isRunning || trufflehog.isRunning)
             ? <Loader2 size={14} className={styles.spinner} />
             : <Github size={14} />}
-          <span>{(githubHunt.isBusy || trufflehog.isRunning) ? 'Scanning...' : 'Other Scans'}</span>
+          <span>{(githubHunt.isBusy || trufflehog.isRunning) ? t('graph.scanning') : t('graph.otherScans')}</span>
         </button>
       </div>
 
