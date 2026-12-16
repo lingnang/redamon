@@ -23,8 +23,8 @@ const TYPE_WORDS: Readonly<Record<string, string>> = {
   'mkdocs-wiki': 'mkdocs-wiki', 'sphinx-docs': 'docs', gitbook: 'gitbook', 'github-repo': 'github-repo',
   'cve-poc-db': 'cve archive', pdf: 'pdf', 'agentic-crawl': 'website',
 }
-const MAP_SOURCE: Readonly<Record<number, string>> = {
-  1: 'the map made before 2.0, not ingested by 2.0 yet', 2: 'converted from the map made before 2.0', 3: 'ingested by 2.0',
+const MAP_SOURCE: Readonly<Record<number, MessageKey>> = {
+  1: 'projects.tradecraft.mapBefore20', 2: 'projects.tradecraft.mapConverted', 3: 'projects.tradecraft.mapIngested',
 }
 
 type Load =
@@ -219,14 +219,15 @@ function LibrarianHeader({ view }: { view: ProjectTradecraftView }) {
 
 const SPEC_ORDER = new Map(SETTINGS.map((s, i) => [s.key, i]))
 
-function settingText(key: string, value: unknown): string {
-  if (typeof value === 'boolean') return value ? 'on' : 'off'
-  if (Array.isArray(value)) return value.length ? value.join(', ') : 'none'
+function settingText(key: string, value: unknown, t?: (key: MessageKey) => string, locale = 'en'): string {
+  if (typeof value === 'boolean') return t ? t(value ? 'projects.tradecraft.on' : 'projects.tradecraft.off') : value ? 'on' : 'off'
+  if (Array.isArray(value)) return value.length ? value.join(', ') : t ? t('projects.tradecraft.none') : 'none'
   if (typeof value === 'number') {
     const unit = settingDef(key)?.unit
-    return unit ? `${value.toLocaleString('en-US')} ${unit}` : value.toLocaleString('en-US')
+    const formatted = value.toLocaleString(locale)
+    return unit ? `${formatted} ${unit}` : formatted
   }
-  if (typeof value === 'string') return value || 'none'
+  if (typeof value === 'string') return value || (t ? t('projects.tradecraft.none') : 'none')
   return JSON.stringify(value)
 }
 
@@ -235,55 +236,56 @@ function settingText(key: string, value: unknown): string {
  * follows it), marked when it is not the spec's default; a key this version no longer knows
  * comes last, by its name.
  */
-export function ingestedWithRows(values: Record<string, unknown>): { key: string; text: string; changed: boolean }[] {
+export function ingestedWithRows(values: Record<string, unknown>, t?: (key: MessageKey) => string, locale = 'en'): { key: string; text: string; changed: boolean }[] {
   return Object.keys(values)
     .sort((a, b) => (SPEC_ORDER.get(a) ?? Infinity) - (SPEC_ORDER.get(b) ?? Infinity) || a.localeCompare(b))
     .map(key => {
       const def = settingDef(key)
       const changed = !!def && canonicalJson(values[key]) !== canonicalJson(def.default)
-      return { key, changed, text: `${def ? `${def.label} (${key})` : key}: ${settingText(key, values[key])}${changed ? ' (changed)' : ''}` }
+      return { key, changed, text: `${def ? `${def.label} (${key})` : key}: ${settingText(key, values[key], t, locale)}${changed ? ` (${t ? t('projects.tradecraft.changed') : 'changed'})` : ''}` }
     })
 }
 
 function Details({ row, linkProps, onPages }: { row: ProjectResourceRow; linkProps: Record<string, string>; onPages?: () => void }) {
+  const { t, locale } = useI18n()
   const d = row.details!
   const report = d.report
-  const ingestedWith = ingestedWithRows(d.ingestedWith)
+  const ingestedWith = ingestedWithRows(d.ingestedWith, t, locale)
   const changedCount = ingestedWith.filter(s => s.changed).length
   return (
     <dl className={styles.sectionDescription} data-testid={`details-${row.id}`} style={{ margin: '6px 0 0 44px', display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '2px 12px' }}>
       <dt>URL</dt><dd>{d.url}</dd>
-      <dt>Pages from</dt><dd>{MAP_SOURCE[d.mapVersion] ?? 'unknown'}</dd>
-      {d.stale && <><dt>Stale</dt><dd>Ingested with older settings</dd></>}
-      <dt>Focus</dt><dd>{Object.keys(d.focus).length ? 'Focused' : 'Everything'}</dd>
-      <dt>Summary</dt>
-      <dd>{d.summary === null ? 'Not shown while acting as the owner: it was built from pages behind a login' : (d.summary || 'none yet')}{d.summarySource === 'manual' ? ' (written by the owner)' : ''}</dd>
+      <dt>{t('projects.tradecraft.pagesFrom')}</dt><dd>{t(MAP_SOURCE[d.mapVersion] ?? 'projects.tradecraft.unknown')}</dd>
+      {d.stale && <><dt>{t('projects.tradecraft.stale')}</dt><dd>{t('projects.tradecraft.ingestedOlder')}</dd></>}
+      <dt>{t('projects.tradecraft.focus')}</dt><dd>{Object.keys(d.focus).length ? t('projects.tradecraft.focused') : t('projects.tradecraft.everything')}</dd>
+      <dt>{t('projects.tradecraft.summary')}</dt>
+      <dd>{d.summary === null ? t('projects.tradecraft.summaryHidden') : (d.summary || t('projects.tradecraft.noneYet'))}{d.summarySource === 'manual' ? ` (${t('projects.tradecraft.writtenByOwner')})` : ''}</dd>
       {report && (
         <>
-          <dt>Report</dt>
+          <dt>{t('projects.tradecraft.report')}</dt>
           <dd><IngestionReport report={report} /></dd>
         </>
       )}
-      <dt>Ingested with</dt>
+      <dt>{t('projects.tradecraft.ingestedWith')}</dt>
       <dd>
         {ingestedWith.length ? (
           <details>
             <summary>
-              {ingestedWith.length} setting{ingestedWith.length === 1 ? '' : 's'}, {changedCount} changed from the defaults
+              {t('projects.tradecraft.ingestedSettings').replace('{count}', String(ingestedWith.length)).replace('{changed}', String(changedCount))}
             </summary>
             <ul data-testid={`ingested-with-${row.id}`} style={{ margin: '2px 0 0', paddingLeft: 16 }}>
               {ingestedWith.map(s => <li key={s.key}>{s.text}</li>)}
             </ul>
           </details>
-        ) : 'not ingested by 2.0 yet'}
+         ) : t('projects.tradecraft.notIngested')}
       </dd>
-      <dt>Login</dt><dd>{d.hasLogin ? 'Has a login' : 'No login'}</dd>
-      {d.lastError && <><dt>Last error</dt><dd>{d.lastError}</dd></>}
+      <dt>{t('projects.tradecraft.login')}</dt><dd>{d.hasLogin ? t('projects.tradecraft.hasLogin') : t('projects.tradecraft.noLogin')}</dd>
+      {d.lastError && <><dt>{t('projects.tradecraft.lastError')}</dt><dd>{d.lastError}</dd></>}
       <dt />
       <dd style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         {/* The Map view, read-only (§3.4): its routes answer the account's own content only. */}
-        {onPages && <button type="button" className="secondaryButton" onClick={onPages}><List size={12} /> Pages</button>}
-        <a href={editInGlobalHref(row.id)} {...linkProps}><ExternalLink size={12} /> Edit in Global Settings</a>
+        {onPages && <button type="button" className="secondaryButton" onClick={onPages}><List size={12} /> {t('projects.tradecraft.pagesButton')}</button>}
+        <a href={editInGlobalHref(row.id)} {...linkProps}><ExternalLink size={12} /> {t('projects.tradecraft.editGlobal')}</a>
       </dd>
     </dl>
   )
