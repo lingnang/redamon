@@ -10,6 +10,7 @@ import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { AiToggleLabel } from '../AiToggleLabel'
 import { JevEngineControl } from '../JevEngineControl'
 import { useHasJevProvider } from '@/hooks/useHasJevProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -28,6 +29,7 @@ interface SerializedScanSectionProps {
  * against, so we surface a warning rather than block (plan §4.1).
  */
 export function SerializedScanSection({ data, updateField, onRun }: SerializedScanSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const jevStatus = useHasJevProvider()
 
@@ -57,9 +59,9 @@ export function SerializedScanSection({ data, updateField, onRun }: SerializedSc
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Binary size={16} />
-          Serialized Object Scan
+          {t('projects.serializedScan.title')}
           <NodeInfoTooltip section="SerializedScan" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.serializedScan.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && enabled && (
@@ -67,16 +69,16 @@ export function SerializedScanSection({ data, updateField, onRun }: SerializedSc
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Serialized Object Scan"
+              title={t('projects.serializedScan.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.serializedScan.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
             <Toggle
               checked={enabled}
               onChange={(checked) => updateField('serializedScanEnabled' as keyof FormData, checked as never)}
-              aria-label="Enable Serialized Object Scan"
+              aria-label={t('projects.serializedScan.title')}
             />
           </div>
           <ChevronDown size={16} className={`${styles.sectionIcon} ${isOpen ? styles.sectionIconOpen : ''}`} />
@@ -86,27 +88,15 @@ export function SerializedScanSection({ data, updateField, onRun }: SerializedSc
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Scans the response headers, Set-Cookie values, enumerated parameters and crawled form fields the
-            pipeline already holds for serialized-object signatures: native Java, polymorphic JSON
-            (Jackson/FastJSON), XMLDecoder, XStream, SnakeYAML, PHP, Python pickle, .NET BinaryFormatter /
-            ViewState, Ruby Marshal and Hessian. It is passive and in-memory, sends no extra traffic and never
-            deserializes anything. Each format a value carries becomes one info-severity candidate, which the
-            agent&apos;s deserialization skill confirms with a non-destructive oracle (out-of-band callback,
-            timing or error differential).
+            {t('projects.serializedScan.description')}
           </p>
 
           {enabled && (
           <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-2)' }}>
             <AiToggleLabel
-              label="Rank candidates with Jev"
+              label={t('projects.serializedScan.rankCandidates')}
               tooltip={
-                'Jev is asked, per distinct flagged blob, which serialization format it is and how ' +
-                'likely it is to be an attacker-reachable sink. Both land on the candidate, and the ' +
-                "agent's deserialization skill confirms the most reachable first. It never drops a " +
-                'candidate or changes the format the signatures matched; without a Jev provider selected, or for ' +
-                'a blob Jev cannot answer, the candidates stay exactly as the signatures flagged ' +
-                'them. Same switch as in the Target tab AI panel. ' +
-                (!data.aiInPipeline ? 'Enable "AI in Pipeline" in the Target tab to use this.' : '')
+                t('projects.serializedScan.rankTooltip') + (!data.aiInPipeline ? ` ${t('projects.nuclei.enableAiPipelineHint')}` : '')
               }
             />
             <JevEngineControl
@@ -114,7 +104,7 @@ export function SerializedScanSection({ data, updateField, onRun }: SerializedSc
               value={data.serializedScanJevRank}
               enabled={data.aiInPipeline}
               jevStatus={jevStatus}
-              disabledHint='Enable "AI in Pipeline" in the Target tab to turn this on.'
+              disabledHint={t('projects.nuclei.enableAiPipelineHint')}
               onSelect={(on) => updateField('serializedScanJevRank', on)}
             />
           </div>
@@ -122,22 +112,13 @@ export function SerializedScanSection({ data, updateField, onRun }: SerializedSc
 
           {enabled && !deserSkillOn && (
             <p className={`${styles.fieldHint} ${styles.fieldHintCaution}`} role="alert">
-              <strong>Half a cycle.</strong> This module only FLAGS candidates (info severity). The agent&apos;s
-              built-in <strong>Insecure Deserialization</strong> skill is what CONFIRMS them with the
-              non-destructive oracle and promotes the real ones. It is currently OFF, so every hit will
-              sit as an unconfirmed lead. Enable it under AI Agent &gt; Attack Skills for the full detect to confirm
-              cycle.
+              <strong>{t('projects.serializedScan.halfCycleTitle')}</strong> {t('projects.serializedScan.halfCycleBody')}
             </p>
           )}
 
           {enabled && captureOff && (
             <p className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-              Works best with TrafficMind (HTTP capture) enabled: the agent needs captured request traffic to
-              confirm candidates. Enable it under Scan Modules &gt; Traffic capture, or on the{' '}
-              <Link href="/traffic" style={{ color: 'var(--accent-primary)', fontWeight: 500 }}>
-                TrafficMind
-              </Link>{' '}
-              page. Detection still runs without it, but with a thinner corpus.
+              {t('projects.serializedScan.captureHint')}
             </p>
           )}
         </div>
