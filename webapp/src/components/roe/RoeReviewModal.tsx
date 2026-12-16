@@ -124,6 +124,7 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
 export function RoeReviewModal({
   review, target, projectId, file, unsavedKeys = [], onClose, onApplyToForm, onApplied, onReviewChanged,
 }: RoeReviewModalProps) {
+  const { t, locale } = useI18n()
   const [busySaving, setBusySaving] = useState(false)
   const [error, setError] = useState<RoeApiError | null>(null)
   const [staleNotice, setStaleNotice] = useState(false)
