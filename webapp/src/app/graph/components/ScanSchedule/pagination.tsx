@@ -6,6 +6,7 @@
  * cannot change - each table shows at most 30 rows and pages through the rest.
  */
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './ScanScheduleTable.module.css'
 
 /** Rows shown per page. Fixed by design; not user-adjustable. */
@@ -42,6 +43,7 @@ export function Pager({
   total: number
   onPage: (p: number) => void
 }) {
+  const { t } = useI18n()
   // Nothing to page through: a single page fits entirely, so no controls.
   if (total <= PAGE_SIZE) return null
   return (
@@ -51,21 +53,21 @@ export function Pager({
         className={styles.pagerBtn}
         disabled={page <= 0}
         onClick={() => onPage(page - 1)}
-        aria-label="Previous page"
+        aria-label={t('scans.pagination.previous')}
       >
-        ‹ Prev
+        ‹ {t('scans.pagination.previousShort')}
       </button>
       <span className={styles.pagerLabel}>
-        Page {page + 1} of {pageCount} · {total} total
+        {t('scans.pagination.pageOfTotal').replace('{page}', String(page + 1)).replace('{pages}', String(pageCount)).replace('{total}', total.toLocaleString())}
       </span>
       <button
         type="button"
         className={styles.pagerBtn}
         disabled={page >= pageCount - 1}
         onClick={() => onPage(page + 1)}
-        aria-label="Next page"
+        aria-label={t('scans.pagination.next')}
       >
-        Next ›
+        {t('scans.pagination.nextShort')} ›
       </button>
     </div>
   )
