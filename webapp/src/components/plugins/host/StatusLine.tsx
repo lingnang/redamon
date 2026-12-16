@@ -8,7 +8,7 @@ export function Loading({ label }: { label?: string }) {
   const { t } = useI18n()
   return (
     <div className={styles.loading}>
-      <Loader2 size={14} className={styles.spin} aria-hidden /> {label}
+      <Loader2 size={14} className={styles.spin} aria-hidden /> {label ?? t('plugins.host.loading')}
     </div>
   )
 }
