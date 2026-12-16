@@ -14,6 +14,7 @@ import { GITHUB_DOT_COM, hostHint, parseOwnerTarget } from '@/lib/github/ownerTa
 import { RegistryFields } from '../RegistryFields'
 import { announceProjectWrite } from '@/lib/projectVersion'
 import { readApiError, toApiError } from '@/lib/apiError'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -82,6 +83,7 @@ function formatSize(bytes: number): string {
 export function SupplyChainScanSection({
   data, updateField, projectId, mode = 'edit', actions,
 }: SupplyChainScanSectionProps) {
+  const { t: tr } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const [file, setFile] = useState<UploadedFile | null>(null)
   const [busy, setBusy] = useState(false)
@@ -108,7 +110,7 @@ export function SupplyChainScanSection({
     setLoading(true)
     try {
       const res = await fetch(`/api/supply-chain/${projectId}/upload`)
-      if (!res.ok) throw await readApiError(res, 'Could not list the uploaded file')
+      if (!res.ok) throw await readApiError(res, tr('projects.supplyChain.listFailed'))
       const body = await res.json()
       setFile((body.files || [])[0] || null)
       setListError(null)
@@ -188,12 +190,12 @@ export function SupplyChainScanSection({
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <PackageSearch size={16} />
-          Supply Chain Scanner
+          {tr('projects.supplyChain.title')}
           <WikiInfoButton target="SupplyChainScan" />
           {/* The OSV verdict is offline, but reaching a repo or enumerating an
               org talks to GitHub, so only the upload path is truly passive. */}
           <span className={source === 'upload' ? styles.badgePassive : styles.badgeActive}>
-            {source === 'upload' ? 'Passive' : 'Active'}
+            {source === 'upload' ? tr('projects.supplyChain.passive') : tr('projects.supplyChain.active')}
           </span>
         </h2>
         {actions}
@@ -203,13 +205,11 @@ export function SupplyChainScanSection({
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Audit an SBOM / lockfile, or a GitHub repository, against the offline OSV database for
-            known-malicious (MAL) and known-vulnerable packages. The OSV verdict is fully offline.
-            The scan itself is started from Other Scans; the input it reads is set here.
+            {tr('projects.supplyChain.description')}
           </p>
 
-          <h3 className={styles.subSectionTitle}>Scan input</h3>
-          <div className={styles.inputSourceToggle} role="radiogroup" aria-label="Supply-chain scan input source">
+          <h3 className={styles.subSectionTitle}>{tr('projects.supplyChain.scanInput')}</h3>
+          <div className={styles.inputSourceToggle} role="radiogroup" aria-label={tr('projects.supplyChain.inputSource')}>
             <button
               type="button"
               role="radio"
@@ -218,7 +218,7 @@ export function SupplyChainScanSection({
               className={`${styles.inputSourceOption} ${source === 'upload' ? styles.inputSourceOptionActive : ''}`}
             >
               <FileText size={13} />
-              <span>Uploaded SBOM / lockfile</span>
+              <span>{tr('projects.supplyChain.uploadSource')}</span>
             </button>
             <button
               type="button"
@@ -228,7 +228,7 @@ export function SupplyChainScanSection({
               className={`${styles.inputSourceOption} ${source === 'github' ? styles.inputSourceOptionActive : ''}`}
             >
               <Github size={13} />
-              <span>GitHub repository</span>
+              <span>{tr('projects.supplyChain.githubRepo')}</span>
             </button>
             <button
               type="button"
@@ -238,7 +238,7 @@ export function SupplyChainScanSection({
               className={`${styles.inputSourceOption} ${source === 'org' ? styles.inputSourceOptionActive : ''}`}
             >
               <Building2 size={13} />
-              <span>GitHub organization</span>
+              <span>{tr('projects.supplyChain.githubOrg')}</span>
             </button>
           </div>
 
@@ -246,7 +246,7 @@ export function SupplyChainScanSection({
             {source === 'upload' ? (
               !canUpload ? (
                 <p className={styles.sectionRequirement}>
-                  Save the project first, then upload the SBOM / lockfile to scan here.
+                  {tr('projects.supplyChain.saveFirst')}
                 </p>
               ) : (
                 <>
@@ -258,7 +258,7 @@ export function SupplyChainScanSection({
                       onChange={onFilePicked}
                       disabled={busy}
                       style={{ display: 'none' }}
-                      aria-label="Upload SBOM or lockfile"
+                      aria-label={tr('projects.supplyChain.uploadAria')}
                     />
                     <button
                       type="button"
@@ -268,7 +268,7 @@ export function SupplyChainScanSection({
                       onClick={() => fileInputRef.current?.click()}
                     >
                       {busy ? <Loader2 size={13} className={styles.spinner} /> : <Upload size={13} />}
-                      <span>{file ? 'Replace file' : 'Upload file'}</span>
+                      <span>{file ? tr('projects.supplyChain.replaceFile') : tr('projects.supplyChain.uploadFile')}</span>
                     </button>
 
                     {loading ? (
@@ -286,7 +286,7 @@ export function SupplyChainScanSection({
                           disabled={busy}
                           onClick={() => void removeFile()}
                           aria-label={`Remove ${file.name}`}
-                          title="Remove"
+                          title={tr('projects.supplyChain.remove')}
                         >
                           <Trash2 size={12} />
                         </button>
@@ -296,16 +296,14 @@ export function SupplyChainScanSection({
                     )}
                   </div>
                   <p className={styles.fieldHint}>
-                    CycloneDX / SPDX SBOMs and lockfiles (package-lock.json, yarn.lock, poetry.lock,
-                    go.sum, Gemfile.lock, ...). Max 10 MB. Uploading is immediate and a new upload
-                    replaces the current file. No API key is needed for an upload.
+                    {tr('projects.supplyChain.uploadHint')}
                   </p>
                 </>
               )
             ) : source === 'org' ? (
               <>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel} htmlFor="sc-org">Organization or user</label>
+                  <label className={styles.fieldLabel} htmlFor="sc-org">{tr('projects.supplyChain.orgLabel')}</label>
                   <input
                     id="sc-org"
                     type="text"
@@ -316,47 +314,36 @@ export function SupplyChainScanSection({
                   />
                   {orgInvalid && (
                     <span className={styles.fieldHintWarning}>
-                      An organization or user name (letters, digits and dashes, 39 characters max),
-                      or its URL - github.com, or a GitHub Enterprise host you configured in Global
-                      Settings.
+                      {tr('projects.supplyChain.orgInvalid')}
                     </span>
                   )}
                   <p className={styles.fieldHint}>
-                    Enumerates the account&apos;s repos and queues one supply-chain scan per repo,
-                    which run as capacity frees up (follow them in Scans &rarr; Scan queue). Queue
-                    the batch from the Supply Chain Scanner card in Other Scans. Works for a user or
-                    an org you belong to; you only ever see your own repos, never another
-                    user&apos;s private ones.
+                    {tr('projects.supplyChain.orgDescription')}
                   </p>
                 </div>
                 <p className={styles.fieldHint}>
-                  What you type decides which credential is used, both set under Credentials below:
+                  {tr('projects.supplyChain.credentialChoice')}
                 </p>
                 <ul className={styles.inputHintList}>
                   <li>
-                    An org name or a github.com URL uses the Supply Chain GitHub Token. Public repos
-                    don&apos;t need it; private repos do, and it lifts the anonymous rate limit.
+                    {tr('projects.supplyChain.orgTokenHint')}
                   </li>
                   <li>
-                    A GitHub Enterprise URL (e.g. https://ghe.example.com/orgs/acme-corp) uses the
-                    GitHub Enterprise Token. That host must first be registered as the GitHub
-                    Enterprise Host (the allowlist).
+                    {tr('projects.supplyChain.enterpriseTokenHint')}
                   </li>
                   <li>
-                    Any other host is refused before anything runs; no token is sent and no
-                    connection is made.
+                    {tr('projects.supplyChain.otherHostRefused')}
                   </li>
                 </ul>
                 <p className={styles.fieldHint}>
-                  The two tokens are never swapped. If the matching one is missing, the scan runs
-                  anonymously (public repos only).
+                  {tr('projects.supplyChain.tokenFallback')}
                 </p>
               </>
             ) : (
               <>
                 <div className={styles.fieldRow}>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor="sc-repo-url">Repository</label>
+                    <label className={styles.fieldLabel} htmlFor="sc-repo-url">{tr('projects.supplyChain.repoLabel')}</label>
                     <input
                       id="sc-repo-url"
                       type="text"
@@ -367,32 +354,29 @@ export function SupplyChainScanSection({
                     />
                     {repoInvalid && (
                       <span className={styles.fieldHintWarning}>
-                        Must be a repository as owner/repo, or its https URL on github.com or a GitHub
-                        Enterprise host set as the GitHub Enterprise Host under Credentials below.
+                        {tr('projects.supplyChain.repoInvalid')}
                       </span>
                     )}
                   </div>
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor="sc-repo-ref">Branch / tag</label>
+                    <label className={styles.fieldLabel} htmlFor="sc-repo-ref">{tr('projects.supplyChain.branchLabel')}</label>
                     <input
                       id="sc-repo-ref"
                       type="text"
                       className="textInput"
-                      placeholder="default branch"
+                      placeholder={tr('projects.supplyChain.defaultBranch')}
                       value={repoRef}
                       onChange={(e) => setField(updateField, 'supplyChainRepoRef', e.target.value)}
                     />
                     {refInvalid && (
                       <span className={styles.fieldHintWarning}>
-                        Branch/tag contains characters git does not allow.
+                        {tr('projects.supplyChain.refInvalid')}
                       </span>
                     )}
                   </div>
                 </div>
                 <p className={styles.fieldHint}>
-                  The repository is cloned shallowly inside the scan sandbox and its lockfiles are
-                  audited. Public repos clone anonymously; private ones use the Supply Chain GitHub
-                  Token, set under Credentials below.
+                  {tr('projects.supplyChain.repoDescription')}
                 </p>
               </>
             )}
@@ -406,9 +390,9 @@ export function SupplyChainScanSection({
           {source !== 'upload' && (
             <>
               <div className={styles.groupHeader}>
-                <h3 className={styles.subSectionTitle}>Credentials</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.supplyChain.credentials')}</h3>
                 <p className={styles.fieldHint}>
-                  Only needed to reach a private repository or to lift the anonymous rate limit.
+                  {tr('projects.supplyChain.credentialsHint')}
                 </p>
               </div>
               <div className={styles.credentialStack}>
@@ -423,8 +407,8 @@ export function SupplyChainScanSection({
             keys={['supplyChainDeepAnalysisEnabled', 'supplyChainEcosystems', 'supplyChainOrgDeepAnalysisEnabled', 'supplyChainOrgIncludeArchived', 'supplyChainOrgIncludeForks', 'supplyChainOrgMaxRepos', 'supplyChainOrgRef', 'supplyChainRepoScope']}
             data={data}
             updateField={updateField}
-            title="Advanced"
-            description="Settings this tool accepts that have no dedicated control. Bounds, options and descriptions come from the settings registry, so they are the same ones the API enforces."
+            title={tr('projects.supplyChain.advanced')}
+            description="{tr('projects.supplyChain.advancedDescription')}"
           />
         </div>
       )}
