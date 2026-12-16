@@ -3,6 +3,7 @@
 import type { Project } from '@prisma/client'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -12,18 +13,18 @@ interface PhishingSectionProps {
 }
 
 export function PhishingSection({ data, updateField }: PhishingSectionProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Configure SMTP settings for social engineering simulation email delivery. The agent uses these when sending
-          payloads or documents via email. Leave empty to be asked at runtime.
+          {t('projects.phishing.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Project-Settings-Reference#social-engineering-simulation" title="Open Social Engineering wiki section" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Project-Settings-Reference#social-engineering-simulation" title={t('projects.phishing.wikiTitle')} />
       </div>
 
       <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel}>SMTP Configuration (optional)</label>
+        <label className={styles.fieldLabel}>{t('projects.phishing.smtpConfig')}</label>
         <textarea
           className={`textarea ${styles.monoTextarea}`}
           value={data.phishingSmtpConfig ?? ''}
@@ -32,8 +33,7 @@ export function PhishingSection({ data, updateField }: PhishingSectionProps) {
           rows={6}
         />
         <span className={styles.fieldHint}>
-          Free-text SMTP settings injected into the agent prompt for social engineering email delivery.
-          The agent reads this as-is when the social engineering simulation skill is active.
+          {t('projects.phishing.smtpHint')}
         </span>
       </div>
     </div>
