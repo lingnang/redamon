@@ -285,10 +285,7 @@ export function SourceCodeSection({ data, projectId, readOnly = false }: Props) 
       ? { kind, path, excludes: excludeList }
       : { kind, owner: repo, ref, subpath, excludes: excludeList }
     const ok = await confirm(
-      <span>
-        The code is copied into a snapshot outside the project folder, indexed, and summarised once by the project&apos;s
-        agent model <b>{model || tr('projects.sourceCode.noneSet')}</b>. White-box conversations send it to that model while they read it.
-      </span>,
+      <span>{tr('projects.sourceCode.attachConfirmBody').replace('{model}', model || tr('projects.sourceCode.noneSet'))}</span>,
       status?.source ? tr('projects.sourceCode.replaceTitle') : tr('projects.sourceCode.attachTitle'),
       { confirmLabel: status?.source ? tr('projects.sourceCode.replaceSnapshot') : tr('projects.sourceCode.attachSnapshot') },
     )
