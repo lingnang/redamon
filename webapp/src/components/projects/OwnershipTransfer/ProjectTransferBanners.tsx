@@ -113,13 +113,13 @@ export function ProjectTransferBanners() {
         </div>
       ))}
       {feed.outgoing.map((o) => (
-        <div key={o.id} role="status" aria-label={`Ownership of ${o.project.name} offered`} className={styles.banner}>
+        <div key={o.id} role="status" aria-label={t('projectTransfer.outgoingAria').replace('{project}', o.project.name)} className={styles.banner}>
           <ArrowRightLeft size={14} className={styles.icon} aria-hidden />
           <span className={styles.text}>
-            You offered <strong>{o.project.name}</strong> to <strong>{personName(o.to)}</strong> until {untilDate(o.expiresAt)}; it
-            moves when they accept, and you {o.oldOwnerRole === 'co-owner' ? 'then stay on as a co-owner' : 'then leave the project'}.
-            {o.status === 'failed' && ` The last attempt did not complete (${o.error ?? 'failed'}).`}
-            {o.graphMayBeSplit && ` ${SPLIT_NOTE('cancel')}`}
+            You offered <strong>{o.project.name}</strong> to <strong>{personName(o.to, t)}</strong> until {untilDate(o.expiresAt, locale)}; it
+            {t('projectTransfer.outgoingOffer').replace('{project}', o.project.name).replace('{to}', personName(o.to, t)).replace('{date}', untilDate(o.expiresAt, locale)).replace('{role}', ownRoleText(o.oldOwnerRole, t))}
+            {o.status === 'failed' && ` ${t('projectTransfer.lastAttemptFailed').replace('{error}', o.error ?? t('projectTransfer.failed'))}`}
+            {o.graphMayBeSplit && ` ${splitNote('cancel', t)}`}
           </span>
           {!readOnly && o.status !== 'in_progress' && (
             <button
