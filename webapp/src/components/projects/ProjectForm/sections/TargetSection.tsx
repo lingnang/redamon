@@ -579,20 +579,20 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                               className={firstOfOrg < i ? styles.previewTableMuted : undefined}
                               style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}
                             >
-                              {g.orgDomain}{firstOfOrg < i && ` (shared with #${firstOfOrg + 1})`}
+                              {g.orgDomain}{firstOfOrg < i && ` (${tr('projects.target.sharedWith')} #${firstOfOrg + 1})`}
                             </td>
                             <td style={{ padding: '6px 8px', whiteSpace: 'nowrap' }}>
                               {g.mode === 'enumerate'
-                                ? <span className={styles.enumBadge}>FULL ENUMERATION</span>
-                                : <span className={styles.previewTableMuted}>EXACT</span>}
+                                ? <span className={styles.enumBadge}>{tr('projects.target.fullEnumeration')}</span>
+                                : <span className={styles.previewTableMuted}>{tr('projects.target.exact')}</span>}
                             </td>
                             <td className={styles.previewTableMuted} style={{ padding: '6px 8px' }}>
                               {g.mode === 'enumerate' ? (
                                 <>
-                                  everything found under {g.scanRoot}
-                                  {g.exactHosts.map(h => <div key={h}>{h} seeded</div>)}
+                                  {tr('projects.target.everythingFoundUnder').replace('{root}', g.scanRoot)}
+                                  {g.exactHosts.map(h => <div key={h}>{tr('projects.target.seeded').replace('{host}', h)}</div>)}
                                   {g.notes.map(n => (
-                                    <div key={n.entry}><code>{n.entry}</code> covered by <code>{n.coveredBy}</code></div>
+                                    <div key={n.entry}><code>{n.entry}</code> {tr('projects.target.coveredBy')} <code>{n.coveredBy}</code></div>
                                   ))}
                                 </>
                               ) : g.entries.join(', ')}
@@ -604,7 +604,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                                     type="checkbox"
                                     checked={g.includeRoot}
                                     onChange={(e) => handleGroupRootToggle(g.scanRoot, e.target.checked)}
-                                    aria-label={`Also scan ${g.scanRoot} itself`}
+                                    aria-label={tr('projects.target.alsoScanRoot').replace('{root}', g.scanRoot)}
                                   />
                                 </label>
                               ) : (
@@ -625,21 +625,16 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                     </table>
                   </div>
                   <p className={styles.fieldHint}>
-                    Groups run top to bottom, one at a time, in a single scan.
+                    {tr('projects.target.groupsRunOrder')}
                   </p>
                   {wildcardGroupCount > 0 && (
                     <div className={`${styles.callout} ${styles.calloutWarning}`}>
                       <AlertTriangle size={16} />
                       <span>
                         <strong>
-                          {wildcardGroupCount} scope group{wildcardGroupCount === 1 ? '' : 's'} will be
-                          fully enumerated.
+                          {tr('projects.target.scopeGroupsFullyEnumerated').replace('{count}', String(wildcardGroupCount))}
                         </strong>{' '}
-                        Subdomain discovery runs for {wildcardGroupCount === 1 ? 'it' : 'each of them'}{' '}
-                        (crt.sh, Subfinder, Amass, Knockpy, puredns) and the whole pipeline then runs
-                        over everything found, so this scan may take <strong>many hours</strong> and
-                        will grow the graph substantially. The hostname and scope-group limits count
-                        the list you typed, not what enumeration discovers.
+                        {tr('projects.target.fullEnumerationWarning').replace('{tools}', 'crt.sh, Subfinder, Amass, Knockpy, puredns')}
                       </span>
                     </div>
                   )}
@@ -656,7 +651,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                         <li key={i.entry}><code>{i.entry}</code>: {INVALID_REASON_TEXT[i.reason]}</li>
                       ))}
                     </ul>
-                    Remove or correct {batchResult.invalid.length === 1 ? 'it' : 'them'} to continue.
+                    {tr('projects.target.removeInvalidEntries').replace('{count}', String(batchResult.invalid.length))}
                   </span>
                 </div>
               )}
@@ -665,10 +660,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 <div className={`${styles.callout} ${styles.calloutDanger}`}>
                   <ShieldAlert size={16} />
                   <span>
-                    <strong>Target permanently blocked: {batchBlocked.domain}.</strong> Government,
-                    military, educational and international organization domains are always
-                    blocked and cannot be scanned, regardless of guardrail settings. Remove that
-                    entry to continue.
+                    <strong>{tr('projects.target.permanentlyBlocked').replace('{domain}', batchBlocked.domain)}</strong> {tr('projects.target.permanentlyBlockedHint')}
                   </span>
                 </div>
               )}
@@ -679,7 +671,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
           {ipMode && (
             <div className={styles.fieldGroup}>
               <label className={`${styles.fieldLabel} ${styles.fieldLabelRequired}`}>
-                Target IPs / CIDRs
+                {tr('projects.target.ipsLabel')}
               </label>
               <div className={styles.fileImportWrap}>
                 <textarea
@@ -701,8 +693,8 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               </div>
               <span className={styles.fieldHint}>
                 {isLocked
-                  ? 'Target IPs are locked after project creation. Create a new project to change them.'
-                  : 'Enter one IP or CIDR per line, or comma-separated. IPv4, IPv6, and CIDR ranges supported. Max /24 (256 hosts).'}
+                  ? tr('projects.target.ipsLockedHint')
+                  : tr('projects.target.ipsInputHint')}
               </span>
 
               {/* Private/local target detected: public OSINT + subdomain enumeration
@@ -713,15 +705,10 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   <span>
                     <strong>
                       {ipTargetClass === 'mixed'
-                        ? 'Some targets are on a private / local network.'
-                        : 'These targets are on a private / local network.'}
+                        ? tr('projects.target.privateTargetsMixed')
+                        : tr('projects.target.privateTargetsAll')}
                     </strong>{' '}
-                    Public lookups (Shodan, Censys, crt.sh, WHOIS, subdomain enumeration)
-                    return nothing for private / RFC1918 addresses, so leaving them on just
-                    wastes time. For local network or Active Directory testing, select the
-                    {' '}<strong>Internal Network &amp; Active Directory</strong> recon preset,
-                    which turns those off and focuses the scan on internal services
-                    (SMB, LDAP, Kerberos, RDP, WinRM, databases).
+                    {tr('projects.target.privateTargetsHint')}
                   </span>
                 </div>
               )}
@@ -746,8 +733,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                 }}
               />
               <span className={styles.fieldHint}>
-                Every name not scanned is saved with the reason (see the graph and the log). A hostname
-                is scanned only when every address it resolves to is one of the target IPs.
+                {tr('projects.target.hostnamePolicyHint')}
               </span>
 
               {hostnameMode === 'record_filter' && (
@@ -775,9 +761,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   <div className={`${styles.callout} ${styles.calloutDanger}`} role="note">
                     <ShieldAlert size={16} />
                     <span>
-                      <strong>Every hostname found on your IPs will be scanned</strong>, including sites
-                      you may not own (shared hosting). CDN edge addresses are always skipped. Use this
-                      only for servers that are entirely yours. Not available for third-party engagements.
+                      <strong>{tr('projects.target.scanAllHostnamesWarning')}</strong>
                     </span>
                   </div>
                   <label className="checkboxLabel">
@@ -788,11 +772,11 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                       aria-describedby={scanAllConfirmed ? undefined : `${hostnameLabelId}-confirm`}
                       onChange={(e) => updateField('ipHostnameScanAllConfirmed', e.target.checked)}
                     />
-                    I confirm every site hosted on these IPs is in scope.
+                    {tr('projects.target.confirmAllHostnames')}
                   </label>
                   {!scanAllConfirmed && (
                     <span className={styles.fieldHintWarning} id={`${hostnameLabelId}-confirm`}>
-                      Required to save: Record + scan all needs this confirmation.
+                      {tr('projects.target.confirmAllHostnamesRequired')}
                     </span>
                   )}
                 </>
@@ -801,7 +785,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
               {(hostnameMode === 'record_filter' || hostnameMode === 'scan_all') && (
                 <details className={styles.ipHostnameAdvanced}>
                   <summary>{tr('projects.advancedPerRunLimits')}</summary>
-                  <label className={styles.fieldLabel} htmlFor="ipHostnameMaxScanned">Most hostnames scanned per run</label>
+                  <label className={styles.fieldLabel} htmlFor="ipHostnameMaxScanned">{tr('projects.target.maxHostnamesPerRun')}</label>
                   <input
                     id="ipHostnameMaxScanned"
                     type="number"
@@ -813,7 +797,7 @@ export function TargetSection({ data, updateField, mode = 'create', savedScope, 
                   />
                   {hostnameMode === 'record_filter' && (
                     <>
-                      <label className={styles.fieldLabel} htmlFor="ipHostnamePassiveMaxNames">Passive search: most names kept per run</label>
+                      <label className={styles.fieldLabel} htmlFor="ipHostnamePassiveMaxNames">{tr('projects.target.passiveMaxNamesPerRun')}</label>
                       <input
                         id="ipHostnamePassiveMaxNames"
                         type="number"
