@@ -272,7 +272,7 @@ export function SupplyChainScanSection({
                     </button>
 
                     {loading ? (
-                      <span className={styles.fieldHint}>Loading current input...</span>
+                      <span className={styles.fieldHint}>{tr('projects.supplyChain.loadingInput')}</span>
                     ) : listError ? (
                       <span className={styles.fieldHintWarning} role="alert">{listError}</span>
                     ) : file ? (
@@ -292,7 +292,7 @@ export function SupplyChainScanSection({
                         </button>
                       </div>
                     ) : (
-                      <span className={styles.fieldHint}>No file uploaded yet.</span>
+                      <span className={styles.fieldHint}>{tr('projects.supplyChain.noFile')}</span>
                     )}
                   </div>
                   <p className={styles.fieldHint}>
