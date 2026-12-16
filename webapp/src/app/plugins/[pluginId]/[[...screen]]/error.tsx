@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, ArrowLeft } from 'lucide-react'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 const isChunkLoadError = (error: Error) =>
   error.name === 'ChunkLoadError' ||
@@ -16,6 +17,8 @@ const isChunkLoadError = (error: Error) =>
  * the screen to the webapp's log line.
  */
 export default function PluginNavError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const { t } = useI18n()
+
   useEffect(() => {
     if (isChunkLoadError(error)) {
       window.location.reload()
@@ -34,8 +37,8 @@ export default function PluginNavError({ error, reset }: { error: Error & { dige
         </Link>
       </header>
       <div className={styles.error} role="alert">
-        <AlertTriangle size={16} aria-hidden /> This plugin page could not be loaded
-        {error.digest ? ` (error reference ${error.digest}; the webapp log has the details)` : ''}.
+        <AlertTriangle size={16} aria-hidden /> {t('plugins.pageError')}
+        {error.digest ? ` ${t('plugins.errorReference').replace('{digest}', error.digest)}` : ''}.
         <button type="button" className="secondaryButton" onClick={reset}>
           Try again
         </button>
