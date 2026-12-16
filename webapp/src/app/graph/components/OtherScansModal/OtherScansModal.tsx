@@ -409,7 +409,7 @@ function OpenOtherScansModal({
                 : missing.length
                 ? (credentialKeys.readOnly
                   ? `${t('scans.projectOwnerMissingKeys')} ${missing.map(m => m.label).join(', ')}`
-                  : `${t('scans.setKeysBelow')} ${missing.map(m => m.label).join(', ')}`)
+                  : t('scans.setKeysBelow').replace('{keys}', missing.map(m => m.label).join(', ')))
                 : invalid ? t('scans.sourceNotConfigured')
                 : scanBlocked ? blockedTitle : ''
 

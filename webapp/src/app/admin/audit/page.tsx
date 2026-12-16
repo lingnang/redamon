@@ -105,7 +105,7 @@ export default function AdminAuditPage() {
       const total = res.headers.get('x-audit-export-total') ?? rows
       setExported(res.headers.get('x-audit-export-truncated') === 'true'
         ? t('admin.exportTruncated').replace('{rows}', rows).replace('{total}', total)
-        : t('admin.exportedRows').replace('{rows}', rows))
+        : t(rows === '1' ? 'admin.exportedOneRow' : 'admin.exportedRows').replace('{rows}', rows))
     } catch (err) {
       await alertError(toApiError(err, t('admin.exportAuditFailed')).message, t('admin.exportFailed'))
     } finally {
@@ -117,7 +117,7 @@ export default function AdminAuditPage() {
   const fields = TAB_FILTERS[view.table]
   const tabLabels = { audit: t('admin.auditTab'), act_as: t('admin.actAsTab'), fireteam: t('admin.fireteamTab') }
   const fieldLabels: Record<FilterKey, string> = {
-    actor: t('admin.actor'), onBehalfOf: t('admin.onBehalfOf'), target: t('admin.target'), targetType: t('admin.targetType'),
+    actor: view.table === 'act_as' ? t('admin.actAsAdmin') : t('admin.actor'), onBehalfOf: t('admin.onBehalfOf'), target: t('admin.target'), targetType: t('admin.targetType'),
     project: t('admin.projectId'), action: t('admin.action'), group: t('admin.kind'), from: t('admin.from'), to: t('admin.to'),
   }
   const fieldHints: Partial<Record<FilterKey, string>> = {
@@ -165,7 +165,7 @@ export default function AdminAuditPage() {
       </div>
 
       <div role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${view.table}`} className={styles.panel}>
-        <form className={usersStyles.filters} onSubmit={submit} role="search" aria-label={`${t('admin.filterRows')} ${tabLabel}`}>
+        <form className={usersStyles.filters} onSubmit={submit} role="search" aria-label={view.table === 'audit' ? t('admin.filterAuditRows') : `${t('admin.filterRows')} ${tabLabel}`}>
           {fields.map((f) => (
             <div key={f.key} className={usersStyles.filter}>
               <label className={pageStyles.label} htmlFor={`${uid}-${f.key}`}>{fieldLabels[f.key]}</label>
@@ -209,7 +209,7 @@ export default function AdminAuditPage() {
           ) : (
             <>
               <p className={usersStyles.count} aria-live="polite">
-                {t('admin.showingRows')} {shown.rows.length}{list.hasNextPage ? `（${t('admin.moreBelow')}）` : ''}
+                {t(shown.rows.length === 1 ? 'admin.showingOneRow' : 'admin.showingRows').replace('{count}', String(shown.rows.length))}{list.hasNextPage ? ` ${t('admin.moreBelow')}` : ''}
               </p>
               <AuditRows table={shown.last.table} entries={shown.rows} onOpen={setSelected} />
               {list.hasNextPage && (

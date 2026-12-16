@@ -294,8 +294,8 @@ export function ReconDeltaTable({ projectId, versions, isDark = true }: ReconDel
           <div className={styles.tabs} role="tablist">
             {([
               ['added', `${t('graph.reconDelta.new')} (${data.totals.added})`],
-              ['removed', `${t('graph.reconDelta.removed')} (${data.totals.removed})`],
-              ['changed', `${t('graph.reconDelta.changed')} (${data.totals.changed})`],
+              ['removed', `${t('graph.reconDelta.removedTab')} (${data.totals.removed})`],
+              ['changed', `${t('graph.reconDelta.changedTab')} (${data.totals.changed})`],
               ['links', `${t('graph.reconDelta.relationships')} (${data.totals.addedLinks + data.totals.removedLinks})`],
               ['security', `${t('graph.reconDelta.security')} (${securityCount})`],
               ['overlay', t('graph.reconDelta.graphOverlay')],

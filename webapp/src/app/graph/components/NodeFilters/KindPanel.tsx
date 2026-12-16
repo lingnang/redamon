@@ -73,6 +73,13 @@ export function KindPanel({
   const ge = partial ? '≥ ' : ''
   const loadingCounts = previewState === 'loading' && !preview
   const verb = mode === 'allowlist' ? t('graph.nodeFilters.mutedKeptByNoRule') : t('graph.nodeFilters.muted')
+  const wouldMessage = t('graph.nodeFilters.wouldBeMuted')
+  const countParts = wouldMessage.split(/(\{would\}|\{scanned\}|\{verb\})/g)
+  const countValues: Record<string, string> = {
+    '{would}': `${ge}${would.toLocaleString()}`,
+    '{scanned}': `${ge}${scanned.toLocaleString()}`,
+    '{verb}': verb,
+  }
   const bigShare = scanned > 0 && would / scanned > 0.5
   const missing = Object.entries(preview?.missing ?? {}).filter(([, n]) => n > 0)
 
@@ -104,7 +111,9 @@ export function KindPanel({
           <span>{t('graph.nodeFilters.counting')}</span>
         ) : preview ? (
           <>
-            <span>{t('graph.nodeFilters.wouldBeMuted').replace('{would}', `${ge}${would.toLocaleString()}`).replace('{scanned}', `${ge}${scanned.toLocaleString()}`).replace('{verb}', verb)}</span>
+            <span>{countParts.map((part, i) => part in countValues
+              ? <span key={i}>{countValues[part]}</span>
+              : part)}</span>
             {preview.guarded > 0 && (
               <span title={t('graph.nodeFilters.guardedHint')}>
                 · {t('graph.nodeFilters.keptByGuards').replace('{count}', preview.guarded.toLocaleString())} <Info size={10} />

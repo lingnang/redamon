@@ -135,7 +135,7 @@ export function NucleiTemplatesPanel() {
                         type="button"
                         className="secondaryButton"
                         disabled={busy !== null}
-                        aria-label={`${t('admin.promoteNucleiTemplate')} ${template.path}`}
+                        aria-label={t('admin.promoteNucleiTemplateNamed').replace('{path}', template.path)}
                         onClick={() => act(template, 'promote')}
                       >
                         {t('admin.promoteNucleiTemplate')}
