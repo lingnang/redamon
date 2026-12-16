@@ -104,7 +104,7 @@ export function AgentBehaviourSection({ data, updateField, detectedHostIp }: Age
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Bot size={16} />
-          {t('projects.agentBehaviour.title')}
+          {t('assistant.agentBehaviour')}
           <WikiInfoButton target="AgentBehaviour" />
         </h2>
         <ChevronDown
