@@ -115,11 +115,11 @@ export function SupplyChainScanSection({
       setFile((body.files || [])[0] || null)
       setListError(null)
     } catch (e) {
-      setListError(toApiError(e, 'Could not list the uploaded file').message)
+      setListError(toApiError(e, tr('projects.supplyChain.listUploadedFailed')).message)
     } finally {
       setLoading(false)
     }
-  }, [canUpload, projectId])
+  }, [canUpload, projectId, tr])
 
   useEffect(() => { void loadFiles() }, [loadFiles])
 
@@ -137,7 +137,7 @@ export function SupplyChainScanSection({
       form.append('file', picked)
       const res = await fetch(`/api/supply-chain/${projectId}/upload`, { method: 'POST', body: form })
       if (!res.ok) {
-        setError((await readApiError(res, 'Upload failed')).message)
+        setError((await readApiError(res, tr('projects.supplyChain.uploadFailed'))).message)
         return
       }
       const body = await res.json().catch(() => ({}))
@@ -148,7 +148,7 @@ export function SupplyChainScanSection({
       announceProjectWrite(projectId, body.projectUpdatedAt)
       await loadFiles()
     } catch (err) {
-      setError(toApiError(err, 'Upload failed').message)
+      setError(toApiError(err, tr('projects.supplyChain.uploadFailed')).message)
     } finally {
       setBusy(false)
     }
@@ -165,7 +165,7 @@ export function SupplyChainScanSection({
       // A failed delete leaves the file (and the project's pointer to it) in
       // place, so the field must keep naming it.
       if (!res.ok) {
-        setError((await readApiError(res, 'Could not remove the file')).message)
+        setError((await readApiError(res, tr('projects.supplyChain.removeFailed'))).message)
         await loadFiles()
         return
       }
@@ -173,7 +173,7 @@ export function SupplyChainScanSection({
       setField(updateField, 'supplyChainSbomFile', '')
       await loadFiles()
     } catch (e) {
-      setError(toApiError(e, 'Could not remove the file').message)
+      setError(toApiError(e, tr('projects.supplyChain.removeFailed')).message)
     } finally {
       setBusy(false)
     }
@@ -285,7 +285,7 @@ export function SupplyChainScanSection({
                           className={styles.removeButton}
                           disabled={busy}
                           onClick={() => void removeFile()}
-                          aria-label={`Remove ${file.name}`}
+                          aria-label={tr('projects.supplyChain.removeAria').replace('{name}', file.name)}
                           title={tr('projects.supplyChain.remove')}
                         >
                           <Trash2 size={12} />
@@ -408,7 +408,7 @@ export function SupplyChainScanSection({
             data={data}
             updateField={updateField}
             title={tr('projects.supplyChain.advanced')}
-            description="{tr('projects.supplyChain.advancedDescription')}"
+            description={tr('projects.supplyChain.advancedDescription')}
           />
         </div>
       )}
