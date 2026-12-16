@@ -4650,7 +4650,6 @@ export const messages = {
     'layout.projectSelector.selectUser': "Select a user to view projects",
     'layout.projectSelector.noProjects': "No projects yet",
     'layout.projectSelector.newProject': "New Project",
-    'layout.projectSelector.manageProjects': "Manage Projects",
     'layout.userSelector.userNotSwitched': "User not switched",
     'layout.userSelector.sessionReadFailed': "Your session could not be read",
     'layout.userSelector.serverError': "Could not reach the server: {error}. Retry reloads the page.",
@@ -10894,7 +10893,6 @@ export const messages = {
     'layout.projectSelector.selectUser': "请选择用户以查看项目",
     'layout.projectSelector.noProjects': "暂无项目",
     'layout.projectSelector.newProject': "新建项目",
-    'layout.projectSelector.manageProjects': "管理项目",
 
     'settings.mcpTokens.learnMoreKaliShell': '在此使用 Shell 意味着什么',
 
