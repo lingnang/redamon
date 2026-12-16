@@ -670,7 +670,7 @@ function DecisionSection({
                   {' '}{t('triage.detail.sameAsTargetGone')}
                 </span>
               )}
-              {standing.muted && <span className={styles.muted}> (muted)</span>}
+              {standing.muted && <span className={styles.muted}> {t('triage.detail.mutedSuffix')}</span>}
             </p>
           )}
           {standing && demonstrated && (
