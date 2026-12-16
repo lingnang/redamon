@@ -2,14 +2,32 @@
  * The words the ownership transfer screens share (step 5.12): who a person is, what a transfer does,
  * and what the new owner is told about the findings their own scans will create (OQ-R8, default).
  */
-import type { ClearedSetting, TransferPerson } from '@/lib/authz/ownershipTransfer'
+import type { ClearedSetting, TransferPerson, OldOwnerRole } from '@/lib/authz/ownershipTransfer'
+import type { MessageKey } from '@/i18n/messages'
+type Translate = (key: MessageKey) => string
 
 /** Fired after an offer is made, accepted, declined, cancelled or a re-pick list dismissed: screens read again. */
 export const PROJECT_TRANSFER_CHANGED_EVENT = 'redamon:project-transfer-changed'
 
-export function personName(p: TransferPerson | null | undefined): string {
-  if (!p) return 'someone'
-  return p.name && p.email ? `${p.name} (${p.email})` : p.name || p.email || 'an account that no longer exists'
+export function personName(p: TransferPerson | null | undefined, t?: Translate): string {
+  if (!p) return t ? t('projectTransfer.someone') : 'someone'
+  return p.name && p.email ? `${p.name} (${p.email})` : p.name || p.email || (t ? t('projectTransfer.noLongerExists') : 'an account that no longer exists')
+}
+
+export function roleText(role: OldOwnerRole, t: Translate): string {
+  return t(role === 'co-owner' ? 'projectTransfer.roleRecipientCoOwner' : 'projectTransfer.roleRecipientLeave')
+}
+
+export function ownRoleText(role: OldOwnerRole, t: Translate): string {
+  return t(role === 'co-owner' ? 'projectTransfer.roleOwnerCoOwner' : 'projectTransfer.roleOwnerLeave')
+}
+
+export function findingIdsNote(t: Translate): string {
+  return t('projectTransfer.findingIdsNote')
+}
+
+export function splitNote(undo: 'decline' | 'cancel', t: Translate): string {
+  return t('projectTransfer.splitNote').replace('{undo}', undo === 'decline' ? t('projectTransfer.decline') : t('projectTransfer.cancelLabel'))
 }
 
 /** What the old owner does after the transfer, said of them (the recipient's banner). */
@@ -45,5 +63,5 @@ export function clearedLine(c: ClearedSetting): string {
   return c.values && c.values.length ? `${c.label}: ${c.values.join(', ')}` : c.label
 }
 
-export const untilDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+export const untilDate = (iso: string, locale = 'en') =>
+  new Date(iso).toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' })
