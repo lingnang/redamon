@@ -102,7 +102,7 @@ export function EditAccountModal({ isOpen, row, onClose, onSaved }: Props) {
             aria-describedby={`${uid}-email-hint`}
           />
           <span id={`${uid}-email-hint`} className={pageStyles.hint}>
-            The person signs in with the new address and is told about the change at their next sign-in.
+            {t('admin.signInEmailChangeNotice')}
           </span>
         </div>
         {needsPassword && (
