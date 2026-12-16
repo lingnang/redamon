@@ -174,6 +174,7 @@ export function resizeFits(start: PanelPlacement, handle: ResizeHandle, launcher
 }
 
 export function NavigatorRoot() {
+  const { t } = useI18n()
   const auth = useContext(AuthContext)
   const pathname = usePathname() ?? '/'
   const router = useRouter()
