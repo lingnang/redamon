@@ -4,6 +4,7 @@ import { memo, useCallback } from 'react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { AlertTriangle, Settings, Play, Loader2 } from 'lucide-react'
 import { useRefusal } from '@/hooks/useRefusal'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './WorkflowView.module.css'
 
 interface ToolNodeData {
@@ -31,6 +32,7 @@ interface ToolNodeData {
 }
 
 function ToolNodeComponent({ data }: NodeProps) {
+  const { t } = useI18n()
   const {
     toolId,
     label,
@@ -84,7 +86,7 @@ function ToolNodeComponent({ data }: NodeProps) {
       className={`${styles.toolNode} ${!enabled ? styles.toolNodeDisabled : ''} ${chainBroken ? styles.toolNodeBroken : ''} ${highlighted ? styles.toolNodeHighlighted : ''} ${dimmed ? styles.toolNodeDimmed : ''}`}
       style={{ borderLeftColor: groupColor }}
       onClick={handleClick}
-      title={chainBroken ? `${label} requires ${starvedInputs.join(', ')} data but no active tool is producing ${starvedInputs.length > 1 ? 'them' : 'it'}. Enable a tool that generates ${starvedInputs.join('/')} to fix this.` : undefined}
+      title={chainBroken ? t('projects.workflow.toolNode.chainBroken').replace('{label}', label).replace('{inputs}', starvedInputs.join(', ')).replace('{outputs}', starvedInputs.join('/')) : undefined}
     >
       <Handle type="target" position={Position.Left} className={styles.handle} />
 
@@ -100,7 +102,7 @@ function ToolNodeComponent({ data }: NodeProps) {
               type="button"
               className={`${styles.toolToggle} ${enabled ? styles.toolToggleOn : ''}`}
               onClick={handleToggle}
-              aria-label={`${enabled ? 'Disable' : 'Enable'} ${label}`}
+              aria-label={`${t(enabled ? 'projects.workflow.toolNode.disable' : 'projects.workflow.toolNode.enable')} ${label}`}
               disabled={toggleLocked}
               title={toggleLocked ? toggleLockReason : undefined}
               style={toggleLocked ? { cursor: 'not-allowed', opacity: 0.5 } : undefined}
@@ -112,16 +114,16 @@ function ToolNodeComponent({ data }: NodeProps) {
         {(badge || idle || isNew) && (
           <div className={styles.toolNodeBadges}>
             {(badge === 'active' || badge === 'both') && (
-              <span className={styles.badgeActive}>Active</span>
+              <span className={styles.badgeActive}>{t('projects.workflow.toolNode.active')}</span>
             )}
             {(badge === 'passive' || badge === 'both') && (
-              <span className={styles.badgePassive}>Passive</span>
+              <span className={styles.badgePassive}>{t('projects.workflow.toolNode.passive')}</span>
             )}
             {isNew && (
-              <span className={styles.badgeNew}>New!</span>
+              <span className={styles.badgeNew}>{t('projects.workflow.toolNode.new')}</span>
             )}
             {idle && (
-              <span className={styles.badgeIdle} title="No documents configured and Auto-discover is off">Idle</span>
+              <span className={styles.badgeIdle} title={t('projects.workflow.toolNode.idleHint')}>{t('projects.workflow.toolNode.idle')}</span>
             )}
           </div>
         )}
@@ -131,7 +133,7 @@ function ToolNodeComponent({ data }: NodeProps) {
         isRunningPartial ? (
           <span
             className={`${styles.partialReconPlay} ${styles.partialReconRunning}`}
-            title="Partial recon running..."
+            title={t('projects.workflow.toolNode.partialRunning')}
           >
             <Loader2 size={12} className={styles.partialReconSpinner} />
           </span>
@@ -148,7 +150,7 @@ function ToolNodeComponent({ data }: NodeProps) {
           <span
             className={styles.partialReconPlay}
             onClick={handlePlayClick}
-            title="Run partial recon"
+            title={t('projects.workflow.toolNode.runPartial')}
           >
             <Play size={12} fill="currentColor" />
           </span>
