@@ -6,7 +6,7 @@ describe('locale message catalogs', () => {
   it('does not define duplicate keys in either source catalog', () => {
     const source = readFileSync(new URL('./messages.ts', import.meta.url), 'utf8')
     const chineseStart = source.indexOf("  'zh-CN': {")
-    const chineseEnd = source.lastIndexOf('\\n  },\\n} as const')
+    const chineseEnd = source.lastIndexOf('\n  },\n} as const')
     expect(chineseStart).toBeGreaterThan(0)
     expect(chineseEnd).toBeGreaterThan(chineseStart)
 
@@ -15,7 +15,7 @@ describe('locale message catalogs', () => {
       source.slice(chineseStart, chineseEnd),
     ]
     for (const catalog of catalogs) {
-      const keys = [...catalog.matchAll(/^\\s*['"]([^'"]+)['"]\\s*:/gm)].map((match) => match[1])
+      const keys = [...catalog.matchAll(/^\s*['"]([^'"]+)['"]\s*:/gm)].map((match) => match[1])
       expect(new Set(keys).size, 'duplicate keys in locale source').toBe(keys.length)
     }
   })
