@@ -1342,8 +1342,7 @@ function OpenPartialReconModal({
         )}
         {toolTakesSubdomains && ipTargets != null && !namesScanned && !ipModeRefused && (
           <div style={noteStyle} data-testid="partial-recon-ip-names-off">
-            Typed hostnames are not taken with Hostnames on target IPs set to{' '}
-            {ipHostnameModeLabel(hostnameMode)}: no hostname is a target, only the target IPs.
+            {t('projects.partialRecon.typedHostnamesNote').replace('{mode}', ipHostnameModeLabel(hostnameMode))}
           </div>
         )}
 
@@ -1351,7 +1350,7 @@ function OpenPartialReconModal({
         {hasSubdomainInput && (
           <div>
             <div style={labelStyle}>
-              {ipTargets != null ? t('projects.partialRecon.customHostnames') : t('projects.partialRecon.customSubdomains')} (optional, one per line)
+              {ipTargets != null ? t('projects.partialRecon.customHostnames') : t('projects.partialRecon.customSubdomains')} {t('projects.partialRecon.optionalOnePerLine')}
             </div>
             <textarea
               value={customSubdomains}
@@ -1365,13 +1364,12 @@ function OpenPartialReconModal({
             {subdomainValidation.errors.length > 0 ? (
               <div style={errorListStyle}>
                 {subdomainValidation.errors.map((err, i) => (
-                  <div key={i} style={errorLineStyle}>Line {err.line}: {err.error}</div>
+                  <div key={i} style={errorLineStyle}>{t('projects.partialRecon.lineError').replace('{line}', String(err.line)).replace('{error}', err.error)}</div>
                 ))}
               </div>
             ) : ipTargets != null ? (
               <div style={hintStyle} data-testid="partial-recon-ip-names-recheck">
-                Re-checked at run time: every address the name resolves to must be one of your target IPs
-                (Hostnames on target IPs: {ipHostnameModeLabel(hostnameMode)}).
+                {t('projects.partialRecon.typedHostnamesNote').replace('{mode}', ipHostnameModeLabel(hostnameMode))}
               </div>
             ) : (
               <div style={hintStyle}>{t('projects.partialRecon.dnsResolvedHint')}</div>
@@ -1393,7 +1391,7 @@ function OpenPartialReconModal({
             {ipValidation.errors.length > 0 ? (
               <div style={errorListStyle}>
                 {ipValidation.errors.map((err, i) => (
-                  <div key={i} style={errorLineStyle}>Line {err.line}: {err.error}</div>
+                  <div key={i} style={errorLineStyle}>{t('projects.partialRecon.lineError').replace('{line}', String(err.line)).replace('{error}', err.error)}</div>
                 ))}
               </div>
             ) : (
@@ -1424,7 +1422,7 @@ function OpenPartialReconModal({
                   <option value="">{t('projects.partialRecon.genericUserInput')}</option>
                   {attachToOptions.map(opt => (
                     <option key={opt.value} value={opt.value}>
-                      {opt.label}{opt.source === 'custom' ? ' (new)' : ''}
+                      {opt.label}{opt.source === 'custom' ? ` (${t('projects.partialRecon.newOption')})` : ''}
                     </option>
                   ))}
                 </select>
@@ -1452,7 +1450,7 @@ function OpenPartialReconModal({
             {portValidation.errors.length > 0 ? (
               <div style={errorListStyle}>
                 {portValidation.errors.map((err, i) => (
-                  <div key={i} style={errorLineStyle}>Line {err.line}: {err.error}</div>
+                  <div key={i} style={errorLineStyle}>{t('projects.partialRecon.lineError').replace('{line}', String(err.line)).replace('{error}', err.error)}</div>
                 ))}
               </div>
             ) : (
@@ -1493,7 +1491,7 @@ function OpenPartialReconModal({
             {urlValidation.errors.length > 0 ? (
               <div style={errorListStyle}>
                 {urlValidation.errors.map((err, i) => (
-                  <div key={i} style={errorLineStyle}>Line {err.line}: {err.error}</div>
+                  <div key={i} style={errorLineStyle}>{t('projects.partialRecon.lineError').replace('{line}', String(err.line)).replace('{error}', err.error)}</div>
                 ))}
               </div>
             ) : (
