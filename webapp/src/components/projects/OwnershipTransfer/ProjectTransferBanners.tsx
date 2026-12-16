@@ -85,18 +85,18 @@ export function ProjectTransferBanners() {
   return (
     <div className={styles.slot}>
       {feed.incoming.map((o) => (
-        <div key={o.id} role="status" aria-label={`Ownership of ${o.project.name} offered to you`} className={styles.banner}>
+        <div key={o.id} role="status" aria-label={t('projectTransfer.incomingAria').replace('{project}', o.project.name)} className={styles.banner}>
           <ArrowRightLeft size={14} className={styles.icon} aria-hidden />
           <span className={styles.text}>
-            <strong>{personName(o.from)}</strong> offers you ownership of <strong>{o.project.name}</strong> until {untilDate(o.expiresAt)};
-            they {ROLE_TEXT[o.oldOwnerRole]}.
-            {o.status === 'failed' && ` The last attempt did not complete (${o.error ?? 'failed'}): you can accept again.`}
-            {o.status === 'in_progress' && ' The transfer is in progress.'}
-            {o.graphMayBeSplit && ` ${SPLIT_NOTE('decline')}`}
+            <strong>{personName(o.from, t)}</strong> offers you ownership of <strong>{o.project.name}</strong> until {untilDate(o.expiresAt, locale)};
+            {t('projectTransfer.incomingOffer').replace('{from}', personName(o.from, t)).replace('{project}', o.project.name).replace('{date}', untilDate(o.expiresAt, locale)).replace('{role}', roleText(o.oldOwnerRole, t))}
+            {o.status === 'failed' && ` ${t('projectTransfer.lastAttemptAgain').replace('{error}', o.error ?? t('projectTransfer.failed'))}`}
+            {o.status === 'in_progress' && ` ${t('projectTransfer.inProgress')}`}
+            {o.graphMayBeSplit && ` ${splitNote('decline', t)}`}
           </span>
           {!readOnly && o.status !== 'in_progress' && (
             <>
-              <button type="button" className={styles.action} disabled={busy} onClick={() => setAccepting(o)}>Accept</button>
+              <button type="button" className={styles.action} disabled={busy} onClick={() => setAccepting(o)}>{t('projectTransfer.accept')}</button>
               <button
                 type="button"
                 className={styles.action}
