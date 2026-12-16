@@ -304,8 +304,7 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
             <div className={css.confirm} role="alertdialog" aria-label={t('tradecraft.map.confirmBlockLabel')}>
               {confirming.kind === 'matching' && confirming.changed && <span className={css.error}>{confirming.changed}.</span>}
               <span>
-                Block {pages(confirming.kind === 'selected' ? confirming.urls.length : confirming.count)}
-                {confirming.kind === 'matching' ? ` matching "${[query, tag && `tag ${tag}`].filter(Boolean).join(', ')}"` : ''}? {BLOCK_NOTE}
+                {t('tradecraft.map.confirmBlock').replace('{pages}', pages(confirming.kind === 'selected' ? confirming.urls.length : confirming.count)).replace('{matching}', confirming.kind === 'matching' ? t('tradecraft.map.matchingFilter').replace('{filter}', [query, tag && `${t('tradecraft.map.tagPrefix')} ${tag}`].filter(Boolean).join(', ')) : '').replace('{note}', t('tradecraft.map.blockNote'))}
               </span>
               <button type="button" className="secondaryButton" onClick={() => setConfirming(null)} disabled={busy}>{t('tradecraft.map.cancel')}</button>
               <button type="button" className="primaryButton" onClick={confirmBlock} disabled={busy}>
@@ -316,19 +315,19 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
           {notice && <div className={css.notice} role="status">{notice}</div>}
           {actionError && <div className={css.error} role="alert">{actionError}</div>}
 
-          {load.kind === 'loading' && <div className={tc.state}>Loading the map…</div>}
-          {load.kind === 'denied' && <div className={tc.state} role="alert">You cannot see this map: {load.text}.</div>}
+          {load.kind === 'loading' && <div className={tc.state}>{t('tradecraft.map.loading')}</div>}
+          {load.kind === 'denied' && <div className={tc.state} role="alert">{t('tradecraft.map.cannotSeeMap').replace('{reason}', load.text)}</div>}
           {load.kind === 'error' && (
             <div className={tc.state} role="alert">
-              {load.text}.{' '}<button type="button" className="textButton" onClick={reload}>Retry</button>
+              {load.text}.{' '}<button type="button" className="textButton" onClick={reload}>{t('tradecraft.map.retry')}</button>
             </div>
           )}
           {load.kind === 'ready' && entries.length === 0 && (
             <div className={tc.state}>
-              {query || tag ? 'No page matches the search.'
-                : status === 'blocked' ? 'No page is blocked.'
-                  : status === 'dropped' ? 'The focus dropped no page.'
-                    : 'No pages in the map yet: refresh the resource to build it.'}
+              {query || tag ? t('tradecraft.map.noPageMatches')
+                : status === 'blocked' ? t('tradecraft.map.noPageBlocked')
+                  : status === 'dropped' ? t('tradecraft.map.focusDroppedNoPage')
+                    : t('tradecraft.map.noPagesYet')}
             </div>
           )}
           {load.kind === 'ready' && entries.length > 0 && (
