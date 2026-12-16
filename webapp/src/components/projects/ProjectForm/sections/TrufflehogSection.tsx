@@ -68,6 +68,7 @@ const setField = (
 ) => updateField(key as keyof FormData, value as FormData[keyof FormData])
 
 export function TrufflehogSection({ data, updateField, projectId, mode = 'edit', actions }: TrufflehogSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   const [profiles, setProfiles] = useState<TrufflehogProfile[]>([])
   const [addingSource, setAddingSource] = useState('')
@@ -91,7 +92,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
     // A failed list must not break the whole project form, only say why.
     try {
       const res = await fetch(`/api/trufflehog/${projectId}/profiles`)
-      if (!res.ok) throw await readApiError(res, 'Could not load the sources')
+      if (!res.ok) throw await readApiError(res, '{t('projects.trufflehog.loadFailed')}')
       const body = await res.json()
       setProfiles(body.profiles ?? [])
       setListError('')
@@ -144,7 +145,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ source: addingSource, config: {} }),
       })
-      if (!res.ok) { setError((await readApiError(res, 'Could not add the source')).message); return }
+      if (!res.ok) { setError((await readApiError(res, '{t('projects.trufflehog.addFailed')}')).message); return }
       body = await res.json().catch(() => ({}))
     } catch (e) {
       setError(toApiError(e, 'Could not add the source').message)
@@ -166,7 +167,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ config }),
       })
-      if (!res.ok) failure = (await readApiError(res, 'Could not save the source')).message
+      if (!res.ok) failure = (await readApiError(res, '{t('projects.trufflehog.saveFailed')}')).message
     } catch (e) {
       failure = toApiError(e, 'Could not save the source').message
     }
@@ -183,7 +184,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
     setError('')
     try {
       const res = await fetch(`/api/trufflehog/${projectId}/profiles/${profile.id}`, { method: 'DELETE' })
-      if (!res.ok) setError((await readApiError(res, 'Could not remove the source')).message)
+      if (!res.ok) setError((await readApiError(res, '{t('projects.trufflehog.removeFailed')}')).message)
     } catch (e) {
       setError(toApiError(e, 'Could not remove the source').message)
     }
@@ -199,12 +200,12 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Search size={16} />
-          Secret Multiscanner
+          {t('projects.trufflehog.title')}
           <WikiInfoButton target="Trufflehog" />
           {/* Dynamic, not a fixed "Passive": with verification on, the scanner
               authenticates to third-party services with credentials it found. */}
           <span className={verifies ? styles.badgeActive : styles.badgePassive}>
-            {verifies ? 'Active' : 'Passive'}
+            {verifies ? t('projects.trufflehog.active') : t('projects.trufflehog.passive')}
           </span>
         </h2>
         {actions}
@@ -217,18 +218,16 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Deep secret scanning with 700+ detectors across 14 sources — git hosts, container
-            registries, Hugging Face, object storage, CI systems and more. Each configured source
-            runs as its own scan, and several can run at the same time.
+            {t('projects.trufflehog.description')}
           </p>
 
           {/* ---- Per-source profiles. First: the sources ARE the scan, and
                   the options below only modulate them. ---- */}
-          <h3 className={styles.subSectionTitle ?? styles.fieldLabel}>Sources</h3>
+          <h3 className={styles.subSectionTitle ?? styles.fieldLabel}>{t('projects.trufflehog.sources')}</h3>
 
           {!canManageProfiles ? (
             <p className={styles.sectionRequirement}>
-              Save the project first, then add the sources to scan here.
+              {t('projects.trufflehog.saveFirst')}
             </p>
           ) : (
             <>
@@ -248,7 +247,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
 
               {!listError && profiles.length === 0 && (
                 <p className={styles.fieldHint}>
-                  No sources configured yet. Add one below to make it startable from Other Scans.
+                  {t('projects.trufflehog.noSources')}
                 </p>
               )}
 
@@ -270,9 +269,9 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                     className="select"
                     value={addingSource}
                     onChange={(e) => setAddingSource(e.target.value)}
-                    aria-label="Add a source"
+                    aria-label={t('projects.trufflehog.addSource')}
                   >
-                    <option value="">Add a source…</option>
+                    <option value="">{t('projects.trufflehog.addSource')}</option>
                     {unconfigured.map(id => (
                       <option key={id} value={id}>{TRUFFLEHOG_SOURCES[id].label}</option>
                     ))}
@@ -283,7 +282,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                     onClick={addProfile}
                     disabled={!addingSource}
                   >
-                    <Plus size={14} /> Add source
+                    <Plus size={14} /> {t('projects.trufflehog.addSourceButton')}
                   </button>
                 </div>
               )}
@@ -291,8 +290,8 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
           )}
 
           <div className={styles.groupHeader}>
-            <h3 className={styles.subSectionTitle ?? styles.fieldLabel}>Shared options</h3>
-            <p className={styles.fieldHint}>Applied to every source above.</p>
+            <h3 className={styles.subSectionTitle ?? styles.fieldLabel}>{t('projects.trufflehog.sharedOptions')}</h3>
+            <p className={styles.fieldHint}>{t('projects.trufflehog.sharedOptionsHint')}</p>
           </div>
 
           {/* ---- The verification switch: always visible, never gated behind a
@@ -300,7 +299,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                   found at all. ---- */}
           <div className={styles.toggleBlock}>
             <div className={styles.toggleBlockHead}>
-              <span className={styles.toggleLabel}>Verify secrets against live APIs</span>
+              <span className={styles.toggleLabel}>{t('projects.trufflehog.verifySecrets')}</span>
               <Toggle
                 checked={verifies}
                 onChange={(checked) => setField(updateField, 'trufflehogNoVerification', !checked)}
@@ -321,7 +320,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
               detector lists below need the full width for pasted names. */}
           <div className={styles.optionRow}>
             <div className={styles.fieldGroup} style={{ flex: 1, minWidth: 0 }}>
-              <label className={styles.fieldLabel}>Result types</label>
+              <label className={styles.fieldLabel}>{t('projects.trufflehog.resultTypes')}</label>
               <div className={styles.checkboxGroup}>
                 {RESULT_TYPES.map(rt => (
                   <label
@@ -335,19 +334,17 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                       disabled={!verifies}
                       onChange={() => toggleResultType(rt.value)}
                     />
-                    {rt.label}
+                    {t((({ verified: 'projects.trufflehog.resultVerified', unverified: 'projects.trufflehog.resultUnverified', unknown: 'projects.trufflehog.resultUnknown', filtered_unverified: 'projects.trufflehog.resultFiltered' } as Record<string, MessageKey>)[rt.value] ?? 'projects.trufflehog.resultUnknown'))}
                   </label>
                 ))}
               </div>
               <span className={styles.fieldHint}>
-                {verifies
-                  ? 'Which statuses to report. Orthogonal to the switch above.'
-                  : 'Disabled while verification is off — nothing is checked, so every finding is unverified.'}
+                {verifies ? t('projects.trufflehog.resultTypesHint') : t('projects.trufflehog.resultTypesOffHint')}
               </span>
             </div>
 
             <div className={styles.fieldGroup} style={{ width: '110px', flexShrink: 0 }}>
-              <label className={styles.fieldLabel} htmlFor="trufflehog-concurrency">Concurrency</label>
+              <label className={styles.fieldLabel} htmlFor="trufflehog-concurrency">{t('projects.trufflehog.concurrency')}</label>
               <input
                 id="trufflehog-concurrency"
                 type="number"
@@ -373,7 +370,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
           <div className={styles.optionRow}>
             <div className={styles.fieldGroup} style={{ flex: 1, minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-include-detectors">
-                Include detectors
+                {t('projects.trufflehog.includeDetectors')}
               </label>
               <input
                 id="trufflehog-include-detectors"
@@ -384,14 +381,14 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 placeholder="AWS,Github,Slack"
               />
               <div className={styles.detectorHintRow}>
-                <span className={styles.fieldHint}>Comma-separated. Leave empty for all.</span>
+                <span className={styles.fieldHint}>{t('projects.trufflehog.commaSeparatedHint')}</span>
                 <button
                   type="button"
                   className={styles.browseButton}
                   onClick={() => setPicker(picker === 'include' ? null : 'include')}
                   aria-expanded={picker === 'include'}
                 >
-                  <List size={12} /> Browse all {TRUFFLEHOG_DETECTOR_COUNT}
+                  <List size={12} /> {t('projects.trufflehog.browseAll').replace('{count}', String(TRUFFLEHOG_DETECTOR_COUNT))}
                 </button>
               </div>
               {unknownInclude.length > 0 && (
@@ -404,7 +401,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
 
             <div className={styles.fieldGroup} style={{ flex: 1, minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-exclude-detectors">
-                Exclude detectors
+                {t('projects.trufflehog.excludeDetectors')}
               </label>
               <input
                 id="trufflehog-exclude-detectors"
@@ -416,7 +413,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
               />
               <div className={styles.detectorHintRow}>
                 <span className={styles.fieldHint}>
-                  Takes precedence over include. An excluded detector is never contacted.
+                  {t('projects.trufflehog.excludePrecedenceHint')}
                 </span>
                 <button
                   type="button"
@@ -453,21 +450,21 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                   stack rather than scroll, so they stay usable at phone width. */}
           <div className={styles.toggleBlock}>
             <div className={styles.toggleBlockHead}>
-              <span className={styles.toggleLabel}>Run the secret multiscanner</span>
+              <span className={styles.toggleLabel}>{t('projects.trufflehog.runScanner')}</span>
               <Toggle
                 checked={Boolean(get(data, 'trufflehogEnabled'))}
                 onChange={(checked) => setField(updateField, 'trufflehogEnabled', checked)}
               />
             </div>
             <p className={`${styles.toggleDescription} ${styles.toggleDescriptionBelow}`}>
-              Off, the profiles above are kept and nothing runs.
+              {t('projects.trufflehog.runScannerOffHint')}
             </p>
           </div>
 
           <div className={styles.optionRow}>
             <div className={styles.fieldGroup} style={{ flex: '1 1 240px', minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-archive-depth">
-                Archive depth
+                {t('projects.trufflehog.archiveDepth')}
               </label>
               <input
                 id="trufflehog-archive-depth"
@@ -481,12 +478,12 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 )}
               />
               <span className={styles.fieldHint}>
-                How many nested archives to open. 0 opens none.
+                {t('projects.trufflehog.archiveDepthHint')}
               </span>
             </div>
             <div className={styles.fieldGroup} style={{ flex: '1 1 240px', minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-decode-depth">
-                Decode depth
+                {t('projects.trufflehog.decodeDepth')}
               </label>
               <input
                 id="trufflehog-decode-depth"
@@ -505,7 +502,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 }}
               />
               <span className={styles.fieldHint}>
-                How many layers of base64 and friends to unwrap.
+                {t('projects.trufflehog.decodeDepthHint')}
               </span>
             </div>
           </div>
@@ -513,7 +510,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
           <div className={styles.optionRow}>
             <div className={styles.fieldGroup} style={{ flex: '1 1 240px', minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-archive-size">
-                Archive max size
+                {t('projects.trufflehog.archiveMaxSize')}
               </label>
               <input
                 id="trufflehog-archive-size"
@@ -523,11 +520,11 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 onChange={(e) => setField(updateField, 'trufflehogArchiveMaxSize', e.target.value)}
                 placeholder="e.g. 250MB"
               />
-              <span className={styles.fieldHint}>Empty uses the tool&apos;s own default.</span>
+              <span className={styles.fieldHint}>{t('projects.trufflehog.emptyDefaultHint')}</span>
             </div>
             <div className={styles.fieldGroup} style={{ flex: '1 1 240px', minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-archive-timeout">
-                Archive timeout
+                {t('projects.trufflehog.archiveTimeout')}
               </label>
               <input
                 id="trufflehog-archive-timeout"
@@ -544,7 +541,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
           <div className={styles.optionRow}>
             <div className={styles.fieldGroup} style={{ flex: '1 1 240px', minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-detector-timeout">
-                Detector timeout
+                {t('projects.trufflehog.detectorTimeout')}
               </label>
               <input
                 id="trufflehog-detector-timeout"
@@ -555,12 +552,12 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 placeholder="e.g. 10s"
               />
               <span className={styles.fieldHint}>
-                How long one detector may spend verifying a candidate.
+                {t('projects.trufflehog.detectorTimeoutHint')}
               </span>
             </div>
             <div className={styles.fieldGroup} style={{ flex: '1 1 240px', minWidth: 0 }}>
               <label className={styles.fieldLabel} htmlFor="trufflehog-filter-entropy">
-                Entropy filter
+                {t('projects.trufflehog.entropyFilter')}
               </label>
               <input
                 id="trufflehog-filter-entropy"
@@ -571,14 +568,14 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
                 placeholder="e.g. 3.0"
               />
               <span className={styles.fieldHint}>
-                Drop candidates below this Shannon entropy. Empty keeps them all.
+                {t('projects.trufflehog.entropyHint')}
               </span>
             </div>
           </div>
 
           <div className={styles.toggleBlock}>
             <div className={styles.toggleBlockHead}>
-              <span className={styles.toggleLabel}>Skip archives</span>
+              <span className={styles.toggleLabel}>{t('projects.trufflehog.skipArchives')}</span>
               <Toggle
                 checked={Boolean(get(data, 'trufflehogForceSkipArchives'))}
                 onChange={(checked) => setField(updateField, 'trufflehogForceSkipArchives', checked)}
@@ -587,7 +584,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
           </div>
           <div className={styles.toggleBlock}>
             <div className={styles.toggleBlockHead}>
-              <span className={styles.toggleLabel}>Skip binaries</span>
+              <span className={styles.toggleLabel}>{t('projects.trufflehog.skipBinaries')}</span>
               <Toggle
                 checked={Boolean(get(data, 'trufflehogForceSkipBinaries'))}
                 onChange={(checked) => setField(updateField, 'trufflehogForceSkipBinaries', checked)}
@@ -596,19 +593,19 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
           </div>
           <div className={styles.toggleBlock}>
             <div className={styles.toggleBlockHead}>
-              <span className={styles.toggleLabel}>Drop unverified JWTs</span>
+              <span className={styles.toggleLabel}>{t('projects.trufflehog.dropUnverifiedJwts')}</span>
               <Toggle
                 checked={Boolean(get(data, 'trufflehogDropUnverifiedJwt'))}
                 onChange={(checked) => setField(updateField, 'trufflehogDropUnverifiedJwt', checked)}
               />
             </div>
             <p className={`${styles.toggleDescription} ${styles.toggleDescriptionBelow}`}>
-              A JWT nobody could verify is usually an expired token in a test fixture.
+              {t('projects.trufflehog.dropUnverifiedJwtsHint')}
             </p>
           </div>
           <div className={styles.toggleBlock}>
             <div className={styles.toggleBlockHead}>
-              <span className={styles.toggleLabel}>Allow overlapping verification</span>
+              <span className={styles.toggleLabel}>{t('projects.trufflehog.allowOverlap')}</span>
               <Toggle
                 checked={Boolean(get(data, 'trufflehogAllowVerificationOverlap'))}
                 onChange={(checked) => setField(
