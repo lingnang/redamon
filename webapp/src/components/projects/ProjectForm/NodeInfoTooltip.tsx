@@ -1,6 +1,7 @@
 'use client'
 
 import { Waypoints } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { Tooltip } from '@/components/ui'
 import { SECTION_NODE_MAP, SECTION_INPUT_MAP, SECTION_ENRICH_MAP } from './nodeMapping'
 import { INPUT_LOGIC_TOOLTIPS } from './WorkflowView/inputLogicTooltips'
@@ -11,6 +12,7 @@ interface NodeInfoTooltipProps {
 }
 
 export function NodeInfoTooltip({ section }: NodeInfoTooltipProps) {
+  const { t } = useI18n()
   const inputNodes = SECTION_INPUT_MAP[section] ?? []
   const outputNodes = SECTION_NODE_MAP[section] ?? []
   const enrichNodes = SECTION_ENRICH_MAP[section] ?? []
@@ -22,7 +24,7 @@ export function NodeInfoTooltip({ section }: NodeInfoTooltipProps) {
     <div className={styles.nodeInfoContent}>
       {inputNodes.length > 0 && (
         <>
-          <span className={styles.nodeInfoLabel}>Consumes</span>
+          <span className={styles.nodeInfoLabel} >{t('projects.nodeInfo.consumes')}</span>
           <div className={styles.nodeInfoPills}>
             {inputNodes.map(node => (
               <span key={node} className={styles.nodeInfoPillInput}>{node}</span>
@@ -32,7 +34,7 @@ export function NodeInfoTooltip({ section }: NodeInfoTooltipProps) {
       )}
       {outputNodes.length > 0 && (
         <>
-          <span className={styles.nodeInfoLabel}>Produces</span>
+          <span className={styles.nodeInfoLabel} >{t('projects.nodeInfo.produces')}</span>
           <div className={styles.nodeInfoPills}>
             {outputNodes.map(node => (
               <span key={node} className={styles.nodeInfoPill}>{node}</span>
@@ -42,7 +44,7 @@ export function NodeInfoTooltip({ section }: NodeInfoTooltipProps) {
       )}
       {enrichNodes.length > 0 && (
         <>
-          <span className={styles.nodeInfoLabel}>Enriches</span>
+          <span className={styles.nodeInfoLabel} >{t('projects.nodeInfo.enriches')}</span>
           <div className={styles.nodeInfoPills}>
             {enrichNodes.map(node => (
               <span key={node} className={styles.nodeInfoPillEnrich}>{node}</span>
