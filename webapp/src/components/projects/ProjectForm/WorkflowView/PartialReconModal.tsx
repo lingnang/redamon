@@ -1193,30 +1193,30 @@ function OpenPartialReconModal({
             backgroundColor: 'rgba(234, 179, 8, 0.08)', border: '1px solid rgba(234, 179, 8, 0.2)',
           }}>
             {(isNmap || isTlsx)
-              ? 'No ports found in graph. Run Naabu first to discover open ports, or provide custom targets below.'
+              ? t('projects.partialRecon.noGraphTargetsPorts')
               : isHttpx
-              ? 'No subdomains or ports found in graph. Run Subdomain Discovery + Port Scanning first, or provide custom subdomains below.'
+              ? t('projects.partialRecon.noGraphTargetsHttpx')
               : toolId === 'JsRecon'
-              ? 'No BaseURLs or Endpoints found in graph. Run HTTP Probing (Httpx) and Resource Enumeration (Katana/Hakrawler) first, or provide custom URLs below.'
+              ? t('projects.partialRecon.noGraphTargetsJs')
               : toolId === 'ZapAjaxSpider'
-              ? 'No BaseURLs or Endpoints found in graph. Run HTTP Probing (Httpx) first, enable endpoint seeding after prior crawling, or provide custom URLs below.'
+              ? t('projects.partialRecon.noGraphTargetsZap')
               : isNuclei
-              ? 'No BaseURLs or Endpoints found in graph. Run HTTP Probing (Httpx) and Resource Enumeration first, or provide custom URLs below.'
+              ? t('projects.partialRecon.noGraphTargetsNuclei')
               : isResourceEnum
-              ? 'No BaseURLs found in graph. Run HTTP Probing (Httpx) first to discover live URLs, or provide custom URLs below.'
+              ? t('projects.partialRecon.noGraphTargetsResource')
               : isArjun
-              ? 'No BaseURLs or Endpoints found in graph. Run Resource Enumeration (Katana/Hakrawler) first, or provide custom URLs below.'
+              ? t('projects.partialRecon.noGraphTargetsArjun')
               : isRouteExposure
-              ? 'No BaseURLs or Endpoints found in graph. Run HTTP Probing (Httpx) and Resource Enumeration first, or provide custom URLs below.'
+              ? t('projects.partialRecon.noGraphTargetsNuclei')
               : isSecurityChecks
-              ? 'No IPs, subdomains, or BaseURLs found in graph. Run Subdomain Discovery and HTTP Probing first to populate the graph.'
+              ? t('projects.partialRecon.noGraphTargetsSecurity')
               : toolId === 'Shodan'
-              ? 'No IPs found in graph. Run Subdomain Discovery first to populate IPs, or provide custom IPs below.'
+              ? t('projects.partialRecon.noGraphTargetsShodan')
               : toolId === 'OsintEnrichment'
-              ? 'No IPs found in graph. Run Subdomain Discovery first to populate IPs for OSINT enrichment.'
+              ? t('projects.partialRecon.noGraphTargetsOsint')
               : toolId === 'IpAttribution'
-              ? 'No IPs found in graph. Run a scan first: IP attribution tags the IPs already in the graph.'
-              : 'No IPs found in graph. Run Subdomain Discovery first to populate the graph, or provide custom targets below.'}
+              ? t('projects.partialRecon.noGraphTargetsAttribution')
+              : t('projects.partialRecon.noGraphTargetsDefault')}
           </div>
         )}
         {noTargetsToScan && (
@@ -1232,7 +1232,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            {`${isTlsx ? 'TLS Certificate Grab' : 'Nmap'} requires ports to scan. Provide custom ports below or enable graph targets (which include existing ports from Naabu/Masscan).`}
+            {t('projects.partialRecon.nmapNeedsPorts').replace('{tool}', isTlsx ? 'TLS 证书抓取' : 'Nmap')}
           </div>
         )}
         {httpxNoPorts && !noTargetsToScan && (
@@ -1249,15 +1249,15 @@ function OpenPartialReconModal({
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
             {toolId === 'OpenAPI'
-              ? 'OpenAPI needs a document URL or graph BaseURLs. Provide a specification URL below or enable graph targets.'
+              ? t('projects.partialRecon.openApiNeedsUrls')
               : toolId === 'Jsluice'
-              ? 'Jsluice requires URLs to analyze. Provide custom URLs below or enable graph targets (which include existing Endpoints from Katana/Hakrawler).'
+              ? t('projects.partialRecon.jsluiceNeedsUrls')
               : toolId === 'JsRecon'
-              ? 'JS Recon requires URLs to analyze for JavaScript files. Provide custom URLs below or enable graph targets (which include existing BaseURLs + Endpoints).'
+              ? t('projects.partialRecon.jsReconNeedsUrls')
               : toolId === 'ZapAjaxSpider'
-              ? 'ZAP Ajax Spider requires URLs to crawl. Provide custom URLs below or enable graph targets (BaseURLs, plus Endpoints when endpoint seeding is configured).'
+              ? t('projects.partialRecon.zapNeedsUrls')
               : isNuclei
-              ? 'Nuclei works best with BaseURLs/Endpoints from prior phases. With only Subdomains it falls back to scanning http:// and https:// on default ports. Provide custom URLs below or enable graph targets.'
+              ? t('projects.partialRecon.nucleiNeedsUrls')
               : `${toolId} requires URLs to process. Provide custom URLs below or enable graph targets (which include existing BaseURLs from Httpx).`}
           </div>
         )}
@@ -1351,7 +1351,7 @@ function OpenPartialReconModal({
         {hasSubdomainInput && (
           <div>
             <div style={labelStyle}>
-              {ipTargets != null ? 'Custom hostnames' : 'Custom subdomains'} (optional, one per line)
+              {ipTargets != null ? t('projects.partialRecon.customHostnames') : t('projects.partialRecon.customSubdomains')} (optional, one per line)
             </div>
             <textarea
               value={customSubdomains}
@@ -1398,10 +1398,10 @@ function OpenPartialReconModal({
               </div>
             ) : (
               <div style={hintStyle}>{isTlsx
-                ? 'IPv4, IPv6, or CIDR ranges (/24-/32). Each open non-HTTP port gets one TLS handshake (graph + custom).'
+                ? t('projects.partialRecon.ipTlsxHint')
                 : isNmap || isHttpx
-                ? 'IPv4, IPv6, or CIDR ranges (/24-/32). Will be probed on all ports (graph + custom).'
-                : 'IPv4, IPv6, or CIDR ranges (/24-/32)'}</div>
+                ? t('projects.partialRecon.ipNmapHttpxHint')
+                : t('projects.partialRecon.ipGenericHint')}</div>
             )}
 
             {/* Dropdown: associate IPs to subdomain */}
@@ -1430,8 +1430,8 @@ function OpenPartialReconModal({
                 </select>
                 <div style={hintStyle}>
                   {ipAttachTo
-                    ? `IPs will be linked to ${ipAttachTo} via RESOLVES_TO`
-                    : 'IPs will be tracked via a UserInput node (no subdomain link)'}
+                    ? t('projects.partialRecon.ipAttachToHint').replace('{target}', ipAttachTo)
+                    : t('projects.partialRecon.ipUserInputHint')}
                 </div>
               </div>
             )}
@@ -1498,22 +1498,22 @@ function OpenPartialReconModal({
               </div>
             ) : (
               <div style={hintStyle}>{toolId === 'OpenAPI'
-                ? 'Full URLs of specification documents (http/https). Each is fetched as a document, even with Auto-discover off.'
+                ? t('projects.partialRecon.openApiUrlsHint')
                 : isArjun
-                ? 'Full endpoint URLs to test for hidden query/body parameters (e.g. /api/users, /login, /admin/settings).'
+                ? t('projects.partialRecon.arjunUrlsHint')
                 : toolId === 'Jsluice'
-                ? 'Full URLs to JS files. Will be downloaded and analyzed for hidden endpoints and secrets.'
+                ? t('projects.partialRecon.jsluiceUrlsHint')
                 : toolId === 'JsRecon'
-                ? 'Full URLs to JS files or pages containing JS. Will be downloaded and analyzed for secrets, endpoints, source maps, and more.'
+                ? t('projects.partialRecon.jsReconUrlsHint')
                 : isNuclei
-                ? 'Full URLs (http/https). Will be scanned for vulnerabilities, misconfigurations, and CVEs.'
+                ? t('projects.partialRecon.nucleiUrlsHint')
                 : isGraphql
-                ? 'GraphQL endpoint URLs (e.g. /graphql, /api/graphql). Bypasses auto-discovery and tests these directly via introspection + graphql-cop checks.'
+                ? t('projects.partialRecon.graphqlUrlsHint')
                 : isWebCachePoison
-                ? 'Full URLs (http/https) to test for cache poisoning. Only cacheable URLs are probed; tests use benign canaries in isolated cache buckets.'
+                ? t('projects.partialRecon.webCacheUrlsHint')
                 : isRouteExposure
-                ? 'Full URLs (http/https). Each is requested with GET, without credentials and logged in, together with the routes generated next to it.'
-                : 'Full URLs (http/https). Will be crawled to discover endpoints and parameters.'}</div>
+                ? t('projects.partialRecon.routeUrlsHint')
+                : t('projects.partialRecon.genericUrlsHint')}</div>
             )}
 
             {/* Dropdown: associate URLs to BaseURL. Not for OpenAPI, whose
@@ -1543,8 +1543,8 @@ function OpenPartialReconModal({
                 </select>
                 <div style={hintStyle}>
                   {urlAttachTo
-                    ? `Discovered endpoints will be linked to ${urlAttachTo}`
-                    : 'URLs will be tracked via a UserInput node (no BaseURL link)'}
+                    ? t('projects.partialRecon.endpointsLinked').replace('{target}', urlAttachTo)
+                    : t('projects.partialRecon.urlsUserInputHint')}
                 </div>
               </div>
             )}
