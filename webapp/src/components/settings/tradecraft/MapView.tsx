@@ -359,8 +359,8 @@ export function MapView({ userId, resource, readOnly = false, onClose }: {
                       {e.source && <span>{t('tradecraft.map.sourcePrefix')} {e.source}</span>}
                       {e.pinned && <span className={tc.badge}>{t('tradecraft.map.pinned')}</span>}
                       {e.stored && <span className={tc.badge}>{t('tradecraft.map.stored')}</span>}
-                      {[...e.topics, ...e.kinds, ...e.technologies].map(t => (
-                        <button key={t} type="button" className={css.chip} onClick={() => setTag(t)} aria-label={t('tradecraft.map.filterByTag').replace('{tag}', t)}>{t}</button>
+                      {[...e.topics, ...e.kinds, ...e.technologies].map(tagValue => (
+                        <button key={tagValue} type="button" className={css.chip} onClick={() => setTag(tagValue)} aria-label={t('tradecraft.map.filterByTag').replace('{tag}', tagValue)}>{tagValue}</button>
                       ))}
                     </div>
                     {e.description && <span className={css.count}>{e.description}</span>}
