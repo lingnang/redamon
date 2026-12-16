@@ -277,57 +277,55 @@ export function RoeReviewModal({
         {currentDocument && (
           <p className={styles.meta}>
             {t('roe.review.currentDocument').replace('{name}', currentDocument.name)}
-            {currentDocument.appliedAt && ` ${t('roe.document.appliedAt').replace('{date}', new Date(currentDocument.appliedAt).toLocaleString(locale))}`}
+            {currentDocument.appliedAt && `, ${t('roe.document.appliedAt').replace('{date}', new Date(currentDocument.appliedAt).toLocaleString(locale))}`}
             . {t('roe.review.keptInHistory')}
           </p>
         )}
 
         {deleted && (
           <div className={styles.noticeDanger} role="alert">
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />This project was deleted</div>
-            Nothing was applied.
+            <div className={styles.noticeTitle} ><AlertTriangle size={16} />{t('roe.review.projectDeleted')}</div>
+            {t('roe.review.nothingApplied')}
           </div>
         )}
         {staleNotice && !deleted && (
           <div className={styles.noticeInfo} role="status">
-            <div className={styles.noticeTitle}><Info size={16} />The project changed while you were reviewing</div>
-            The review below was rebuilt against the project as it is now. Check it, then confirm again.
+            <div className={styles.noticeTitle} ><Info size={16} />{t('roe.review.projectChanged')}</div>
+            {t('roe.review.rebuiltReview')}
           </div>
         )}
         {error && !deleted && (
           <div className={styles.noticeDanger} role="alert">
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />Not applied</div>
+            <div className={styles.noticeTitle} ><AlertTriangle size={16} />{t('roe.review.notApplied')}</div>
             {error.error}
             {error.keys && error.keys.length > 0 && <> (<code>{error.keys.join(', ')}</code>)</>}
-            {error.code === 'roe_busy' && <> The review re-checks every few seconds and enables the confirm once the work stops.</>}
+            {error.code === 'roe_busy' && <> {t('roe.review.busyReviewHint')}</>}
           </div>
         )}
 
         {busy && (
           <div className={styles.noticeDanger} role="status">
-            <div className={styles.noticeTitle}><Clock size={16} />Running work keeps the current RoE</div>
+            <div className={styles.noticeTitle} ><Clock size={16} />{t('roe.review.runningKeepsRoe')}</div>
             {busy.verified === false
-              ? `Running scans could not be checked (${busy.what}). Confirming is disabled until they can.`
-              : `Confirming is disabled while ${busy.what}. Stop it from the graph page toolbar or wait for it to finish; this re-checks every few seconds.`}
+              ? t('roe.review.busyUnverified').replace('{what}', busy.what)
+              : t('roe.review.busyVerified').replace('{what}', busy.what)}
           </div>
         )}
         {thirdParty?.needsAuthorization && (
           <div className={styles.noticeDanger} role="status">
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />This widens a third-party engagement</div>
-            Record an authorization for the new document first, with the MCP tool
-            {' '}<code>attach_engagement_authorization</code> (documentKind <code>roe_document</code>), then upload it again.
-            A document that only tightens the engagement needs none.
+            <div className={styles.noticeTitle} ><AlertTriangle size={16} />{t('roe.review.thirdPartyWiden')}</div>
+            {t('roe.review.authorizationRequired')} <code>attach_engagement_authorization</code> {t('roe.review.authorizationSuffix')}
           </div>
         )}
         {thirdParty?.ceilingMissing && (
           <div className={styles.noticeDanger} role="status">
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />A third-party engagement must keep a rate ceiling</div>
-            This would leave it with none, so it cannot be applied.
+            <div className={styles.noticeTitle} ><AlertTriangle size={16} />{t('roe.review.thirdPartyCeiling')}</div>
+            {t('roe.review.ceilingMissing')}
           </div>
         )}
         {previews?.schedulesToPause === null && (
           <div className={styles.noticeDanger} role="status">
-            The scan schedules could not be checked against this RoE, so confirming is disabled. Try again shortly.
+            {t('roe.review.schedulesCheckFailed')}
           </div>
         )}
         {previews?.schedulesToPause && previews.schedulesToPause.length > 0 && (
