@@ -200,7 +200,7 @@ export function KiterunnerSection({ data, updateField, onRun }: KiterunnerSectio
                       placeholder={t('projects.kiterunner.matchPlaceholder')}
                     />
                     <FileImportButton
-                      fieldName="status codes"
+                      fieldName={t('projects.kiterunner.statusCodes')}
                       validator={(t) => /^\d+$/.test(t)}
                       onImport={(values) => updateField('kiterunnerMatchStatus', values.map(v => parseInt(v)).filter(n => !isNaN(n)))}
                     />
