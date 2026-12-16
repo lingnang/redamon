@@ -351,7 +351,7 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
     try {
       const resp = await fetch(`/api/users/${userId}/attack-skills/${skillId}`)
       if (!resp.ok) {
-        alertError((await readApiError(resp, 'Failed to download the skill')).message)
+        alertError((await readApiError(resp, t('projects.attackSkills.downloadFailed'))).message)
         return
       }
       const skill = await resp.json()
@@ -364,9 +364,9 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
       URL.revokeObjectURL(url)
     } catch (err) {
       console.error('Failed to download skill:', err)
-      alertError(toApiError(err, 'Failed to download the skill').message)
+      alertError(toApiError(err, t('projects.attackSkills.downloadFailed')).message)
     }
-  }, [userId, alertError])
+  }, [userId, alertError, t])
 
   const importCommunityAgentSkills = useCallback(async () => {
     if (!userId || importing) return
@@ -420,16 +420,16 @@ export function AttackSkillsSection({ data, updateField, projectId, onOpenRoe, i
 
       showAlert(
         importSummary(result, t) + updateLine +
-        (newlyImported.length - leftOff > 0 ? ` ${newlyImported.length - leftOff} new skill(s) are enabled for this project.` : '') +
-        (leftOff ? ` ${leftOff} were left off: a project can use at most ${MAX_ENABLED_USER_SKILLS_PER_PROJECT} of your skills.` : '')
+        (newlyImported.length - leftOff > 0 ? ` ${t('projects.attackSkills.newSkillsEnabled').replace('{count}', String(newlyImported.length - leftOff))}` : '') +
+        (leftOff ? ` ${t('projects.attackSkills.skillsLeftOff').replace('{count}', String(leftOff)).replace('{max}', String(MAX_ENABLED_USER_SKILLS_PER_PROJECT))}` : '')
       )
     } catch (err) {
       console.error('Failed to import community skills:', err)
-      alertError(toApiError(err, 'Failed to import community skills').message)
+      alertError(toApiError(err, t('projects.attackSkills.communityImportFailed')).message)
     } finally {
       setImporting(false)
     }
-  }, [userId, importing, userSkills, config, updateField, alertError, showAlert, showConfirm])
+  }, [userId, importing, userSkills, config, updateField, alertError, showAlert, showConfirm, t])
 
   return (
     <>
