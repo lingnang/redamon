@@ -3290,6 +3290,8 @@ export const messages = {
     'projects.agentBehaviour.limits.planMaxParallelTools': 'Plan Max Parallel Tools',
     'projects.agentBehaviour.limits.planMaxParallelToolsHint': 'Concurrent tools per plan wave (root + fireteam); extras are queued.',
     'projects.agentBehaviour.findings.title': 'Agent Findings',
+        'projects.agentBehaviour.lhostHint': 'The address of the RedAmon host that the target can reach (its LAN or public IP). Never your Kali sandbox’s own 10.214.x address: no target reaches it. Leave empty for bind mode.',
+    'projects.agentBehaviour.lportHint': 'Not used as LPORT: with a port pool the agent uses your sandbox’s own port; with a tunnel, the tunnel’s; with neither, only bind payloads work. Leave it empty.'
     'projects.agentBehaviour.findings.promotionLabel': 'Add Agent Findings to the Priority Board',
     'projects.agentBehaviour.findings.promotionHint': 'A weakness the agent confirms or exploits in a chat, on a host already found by recon, also becomes a finding on the Priority Board. It is ranked and reported alongside scanner findings and marked as found by the agent. When off, chat findings stay in the session; existing board findings remain.',
     'projects.agentBehaviour.approval.title': 'Approval Gates',
@@ -13352,6 +13354,8 @@ export const messages = {
     'projects.agentBehaviour.limits.planMaxParallelTools': '计划最大并行工具数',
     'projects.agentBehaviour.limits.planMaxParallelToolsHint': '每个计划波次（主智能体 + Fireteam）可并发运行的工具数；超出的任务将排队。',
     'projects.agentBehaviour.findings.title': '智能体发现项',
+        'projects.agentBehaviour.lhostHint': '目标能够访问的 RedAmon 主机地址（局域网或公网 IP）。不要填写 Kali 沙盒自身的 10.214.x 地址：目标无法访问该地址。绑定模式下请留空。',
+    'projects.agentBehaviour.lportHint': '此字段不会用作 LPORT：配置端口池时，智能体使用沙盒自身端口；使用隧道时，使用隧道端口；两者都未配置时，仅支持绑定载荷。请留空。'
     'projects.agentBehaviour.findings.promotionLabel': '将智能体发现项添加到优先级看板',
     'projects.agentBehaviour.findings.promotionHint': '智能体在对话中确认或利用的弱点，如果位于侦察已发现的主机上，也会成为优先级看板中的发现项。该发现项会与扫描器结果一起排序和报告，并标记为由智能体发现。关闭后，对话中的发现项仅保留在会话中；看板上已有的发现项不会删除。',
     'projects.agentBehaviour.approval.title': '审批关卡',
