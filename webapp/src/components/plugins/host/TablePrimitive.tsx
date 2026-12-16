@@ -7,10 +7,12 @@ import { ErrorBox, Loading, Message } from './StatusLine'
 import { useRowActions } from './useRowActions'
 import { usePagedSource } from './useSource'
 import styles from './host.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type TableNode = Extract<ScreenNode, { type: 'table' }>
 
 export function TablePrimitive({ node }: { node: TableNode }) {
+  const { t } = useI18n()
   const src = usePagedSource(node.source)
   const rows = useRowActions(src.reload)
   const hasActions = !!node.rowActions && node.rowActions.length > 0
@@ -21,7 +23,7 @@ export function TablePrimitive({ node }: { node: TableNode }) {
       {rows.message && <Message message={rows.message} />}
       {src.status === 'loading' && <Loading />}
       {src.status === 'error' && <ErrorBox message={src.error ?? ''} />}
-      {src.status === 'ready' && src.items.length === 0 && <div className={styles.empty}>{node.emptyText || 'Nothing to show.'}</div>}
+      {src.status === 'ready' && src.items.length === 0 && <div className={styles.empty}>{node.emptyText || t('plugins.hostTable.empty')}</div>}
       {src.status === 'ready' && src.items.length > 0 && (
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -30,7 +32,7 @@ export function TablePrimitive({ node }: { node: TableNode }) {
                 {node.columns.map((c) => (
                   <th key={c.field}>{c.label ?? c.field}</th>
                 ))}
-                {hasActions && <th aria-label="Actions" />}
+                {hasActions && <th aria-label={t('plugins.hostTable.actions')} />}
               </tr>
             </thead>
             <tbody>
@@ -53,7 +55,7 @@ export function TablePrimitive({ node }: { node: TableNode }) {
       {src.moreError && <ErrorBox message={src.moreError} />}
       {src.status === 'ready' && src.hasMore && (
         <button type="button" className="secondaryButton" onClick={src.loadMore} disabled={src.loadingMore}>
-          {src.loadingMore ? 'Loading…' : 'Load more'}
+          {src.loadingMore ? t('plugins.hostTable.loading') : t('plugins.hostTable.loadMore')}
         </button>
       )}
     </section>
