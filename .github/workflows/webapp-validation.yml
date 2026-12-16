@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: webapp-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-webapp:
     name: Type check, lint, tests, and production build
