@@ -747,6 +747,8 @@ function ProfileEditor({
   // key that has since been set from the shortcut below. Re-filter against live
   // state or the card keeps saying "missing" until the whole form reloads.
   const missing = (profile.missingCredentials ?? []).filter(m => !keys.isSet(m.settingsKey))
+  const sourceLabel = t(`projects.trufflehog.source.${profile.source}.label` as MessageKey)
+  const sourceDescription = t(`projects.trufflehog.source.${profile.source}.description` as MessageKey)
   const sweepMode = String(config.mode ?? 'assets') === 'sweep'
 
   const update = (key: string, value: unknown) => {
@@ -772,7 +774,7 @@ function ProfileEditor({
     <div id={`trufflehog-source-${src.id}`} className={styles.subSection}>
       <div className={styles.sourceCardHead} onClick={onToggle}>
         <div className={styles.sourceCardHeading}>
-          <strong className={styles.sourceCardTitle}>{src.label}</strong>
+          <strong className={styles.sourceCardTitle}>{sourceLabel}</strong>
           {errors.length > 0 && (
             <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
               {t('projects.trufflehog.needsConfiguration')}
@@ -788,7 +790,7 @@ function ProfileEditor({
           type="button"
           className={styles.removeButton}
           onClick={(e) => { e.stopPropagation(); onDelete() }}
-          aria-label={t("projects.trufflehog.removeSource").replace("{source}", src.label)}
+          aria-label={t("projects.trufflehog.removeSource").replace("{source}", sourceLabel)}
         >
           <Trash2 size={14} />
         </button>
@@ -796,7 +798,7 @@ function ProfileEditor({
 
       {expanded && (
         <div className={styles.sourceCardBody}>
-          <p className={styles.fieldHint}>{src.description}</p>
+          <p className={styles.fieldHint}>{sourceDescription}</p>
 
           {/* The one thing an operator cannot discover from the fields: WHICH
               folder on the host these local targets are read from. */}
@@ -862,6 +864,7 @@ function FieldInput({
   disabled: boolean
   onChange: (value: unknown) => void
 }) {
+  const { t } = useI18n()
   // Without this the label is a bare sibling of its control: unreachable for a
   // screen reader, and for anything that addresses a field by its name.
   const inputId = useId()
@@ -872,7 +875,7 @@ function FieldInput({
     return (
       <div className={styles.toggleRow} style={{ opacity: disabled ? 0.5 : 1 }}>
         <div>
-          <span className={styles.toggleLabel}>{field.label}</span>
+          <span className={styles.toggleLabel}>{t(`projects.trufflehog.field.${field.key}.label` as MessageKey)}</span>
           {field.hint && <p className={styles.toggleDescription}>{field.hint}</p>}
         </div>
         {/* The label is a sibling span, not a <label>, so without this the
@@ -882,7 +885,7 @@ function FieldInput({
           checked={Boolean(value)}
           onChange={onChange}
           disabled={disabled}
-          aria-label={field.label}
+          aria-label={t(`projects.trufflehog.field.${field.key}.label` as MessageKey)}
         />
       </div>
     )
@@ -891,7 +894,7 @@ function FieldInput({
   return (
     <div className={styles.fieldGroup} style={{ opacity: disabled ? 0.5 : 1 }}>
       <label className={styles.fieldLabel} htmlFor={inputId}>
-        {field.label}{field.required ? ' *' : ''}
+        {t(`projects.trufflehog.field.${field.key}.label` as MessageKey)}{field.required ? ' *' : ''}
       </label>
 
       {field.type === 'select' ? (
@@ -904,7 +907,7 @@ function FieldInput({
         >
           <option value="">{t('projects.trufflehog.select')}</option>
           {(field.options ?? []).map(o => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>{t(`projects.trufflehog.field.${field.key}.option.${o.value}` as MessageKey)}</option>
           ))}
         </select>
       ) : field.type === 'pathfile' || field.type === 'textarea' ? (
