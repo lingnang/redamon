@@ -387,7 +387,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 />
                 <FileImportButton
                   variant="textarea"
-                  fieldName="template paths"
+                  fieldName={t('projects.nuclei.customTemplatePaths')}
                   onImport={(values) => updateField('nucleiCustomTemplates', values)}
                 />
               </div>
@@ -458,9 +458,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                     <>{t('projects.nuclei.tagsChosenByAi')}</>
                   ) : (
                     <>
-                      Popular: cve, xss, sqli, rce, lfi, ssrf, xxe, ssti.
-                      <strong> Empty</strong> means the built-in 8000-template pool will <em>not</em> run -
-                      only the custom templates you select below. If both are empty, the detection pass is skipped.
+                      {t('projects.nuclei.popularTags')} {t('projects.nuclei.emptyTagWarning')}
                     </>
                   )}
                 </span>
@@ -476,7 +474,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                     placeholder={t('projects.nuclei.excludeTagsPlaceholder')}
                   />
                   <FileImportButton
-                    fieldName="tags"
+                    fieldName={t('projects.nuclei.templateTags')}
                     onImport={(values) => updateField('nucleiExcludeTags', values)}
                   />
                 </div>
@@ -503,9 +501,7 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 <div>
                   <span className={styles.fieldLabel}>{t('projects.nuclei.customTemplates')}</span>
                   <p className={styles.fieldHint}>
-                    Templates you upload are yours: other members cannot see, replace or delete them.
-                    Instance templates are shared with every member and only an administrator changes them.
-                    Check templates to include in this project&apos;s scans.
+                    {t('projects.nuclei.customTemplatesDescription')}
                   </p>
                 </div>
                 <input
@@ -536,56 +532,56 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                 <p className={styles.itemEmpty}>{t('projects.nuclei.noCustomTemplates')}</p>
               ) : (
                 <div className={styles.itemList}>
-                  {customTemplates.map((t) => {
+                  {customTemplates.map((template) => {
                     const selected = data.nucleiSelectedCustomTemplates ?? []
-                    const isChecked = selected.includes(t.path)
+                    const isChecked = selected.includes(template.path)
                     // A stored selection can still be cleared; it cannot be made.
-                    const selectBlocked = t.ownership === 'other' && !isChecked
+                    const selectBlocked = template.ownership === 'other' && !isChecked
                     const deleteBlocked = deleteBlockedReason(t, canManageAll, t)
                     const label = ownershipLabel(t, t)
                     return (
-                      <div key={t.path} className={`${styles.itemRow} ${isChecked ? styles.itemRowOn : ''}`}>
+                      <div key={template.path} className={`${styles.itemRow} ${isChecked ? styles.itemRowOn : ''}`}>
                         <label
                           style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1, cursor: selectBlocked ? 'not-allowed' : 'pointer' }}
                           title={selectBlocked ? t('projects.nuclei.notSelectable') : undefined}
                         >
                           <input
                             type="checkbox"
-                            aria-label={t('projects.nuclei.useTemplate').replace('{file}', t.file)}
+                            aria-label={t('projects.nuclei.useTemplate').replace('{file}', template.file)}
                             disabled={selectBlocked}
                             checked={isChecked}
                             onChange={() => {
                               const current = data.nucleiSelectedCustomTemplates ?? []
                               if (isChecked) {
-                                updateField('nucleiSelectedCustomTemplates', current.filter(p => p !== t.path))
+                                updateField('nucleiSelectedCustomTemplates', current.filter(p => p !== template.path))
                               } else {
-                                updateField('nucleiSelectedCustomTemplates', [...current, t.path])
+                                updateField('nucleiSelectedCustomTemplates', [...current, template.path])
                               }
                             }}
                           />
-                          <span className={`${styles.sevBadge} ${styles.sev}`} data-sev={t.severity}>
-                            {t.severity}
+                          <span className={`${styles.sevBadge} ${styles.sev}`} data-sev={template.severity}>
+                            {template.severity}
                           </span>
                           <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {t.id}
+                            {template.id}
                           </span>
-                          {t.name && (
+                          {template.name && (
                             <span className={styles.itemMeta} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                              - {t.name}
+                              - {template.name}
                             </span>
                           )}
                           {label && (
-                            <span className={styles.itemMeta} data-ownership={t.ownership} style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+                            <span className={styles.itemMeta} data-ownership={template.ownership} style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                               · {label}
                             </span>
                           )}
                         </label>
-                        {canManageAll && (t.ownership === 'own' || t.ownership === 'other') && (
+                        {canManageAll && (template.ownership === 'own' || template.ownership === 'other') && (
                           <button
                             type="button"
                             className="secondaryButton"
                             onClick={() => handleTemplatePromote(t)}
-                            title={t('projects.nuclei.promoteTitle').replace('{file}', t.file)}
+                            title={t('projects.nuclei.promoteTitle').replace('{file}', template.file)}
                           >
                             Make instance
                           </button>
@@ -593,10 +589,10 @@ export function NucleiSection({ data, updateField, onRun }: NucleiSectionProps) 
                         <button
                           type="button"
                           className={styles.removeButton}
-                          onClick={() => handleTemplateDelete(t.path)}
+                          onClick={() => handleTemplateDelete(template.path)}
                           disabled={deleteBlocked !== null}
-                          aria-label={deleteBlocked ? t('projects.nuclei.cannotDeleteTemplate').replace('{file}', t.file).replace('{reason}', deleteBlocked) : t('projects.nuclei.deleteTemplate').replace('{file}', t.file)}
-                          title={deleteBlocked ?? `Delete ${t.file}`}
+                          aria-label={deleteBlocked ? t('projects.nuclei.cannotDeleteTemplate').replace('{file}', template.file).replace('{reason}', deleteBlocked) : t('projects.nuclei.deleteTemplate').replace('{file}', template.file)}
+                          title={deleteBlocked ?? t('projects.nuclei.deleteTemplate').replace('{file}', template.file)}
                           style={deleteBlocked ? { opacity: 0.4, cursor: 'not-allowed' } : undefined}
                         >
                           <Trash2 size={13} />
