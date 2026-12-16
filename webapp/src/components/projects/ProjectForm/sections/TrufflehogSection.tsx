@@ -97,7 +97,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
       setProfiles(body.profiles ?? [])
       setListError('')
     } catch (e) {
-      setListError(toApiError(e, 'Could not load the sources').message)
+      setListError(toApiError(e, t('projects.trufflehog.loadFailed')).message)
     }
   }, [canManageProfiles, projectId])
 
@@ -148,7 +148,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
       if (!res.ok) { setError((await readApiError(res, '{t('projects.trufflehog.addFailed')}')).message); return }
       body = await res.json().catch(() => ({}))
     } catch (e) {
-      setError(toApiError(e, 'Could not add the source').message)
+      setError(toApiError(e, t('projects.trufflehog.addFailed')).message)
       return
     }
     setAddingSource('')
@@ -169,7 +169,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
       })
       if (!res.ok) failure = (await readApiError(res, '{t('projects.trufflehog.saveFailed')}')).message
     } catch (e) {
-      failure = toApiError(e, 'Could not save the source').message
+      failure = toApiError(e, t('projects.trufflehog.saveFailed')).message
     }
     if (failure) {
       // The card keeps what was typed (it owns its edits), so the list goes back
@@ -186,7 +186,7 @@ export function TrufflehogSection({ data, updateField, projectId, mode = 'edit',
       const res = await fetch(`/api/trufflehog/${projectId}/profiles/${profile.id}`, { method: 'DELETE' })
       if (!res.ok) setError((await readApiError(res, '{t('projects.trufflehog.removeFailed')}')).message)
     } catch (e) {
-      setError(toApiError(e, 'Could not remove the source').message)
+      setError(toApiError(e, t('projects.trufflehog.removeFailed')).message)
     }
     await loadProfiles()
   }
@@ -641,6 +641,7 @@ function DetectorPicker({
   onToggle: (name: string) => void
   onClose: () => void
 }) {
+  const { t } = useI18n()
   const [query, setQuery] = useState('')
   const [copied, setCopied] = useState(false)
   const shown = filterDetectors(query)
@@ -662,28 +663,28 @@ function DetectorPicker({
     <div className={styles.detectorPicker}>
       <div className={styles.detectorPickerHead}>
         <strong className={styles.detectorPickerTitle}>
-          Detectors to {target}
+          {t(target === 'include' ? 'projects.trufflehog.detectorsToInclude' : 'projects.trufflehog.detectorsToExclude')}
         </strong>
         <input
           type="text"
           className="textInput"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder="Filter, e.g. aws"
+          placeholder={t('projects.trufflehog.filterDetectors')}
           style={{ flex: 1, minWidth: '120px' }}
-          aria-label="Filter detectors"
+          aria-label={t('projects.trufflehog.filterDetectors')}
         />
         <span className={styles.fieldHint} style={{ whiteSpace: 'nowrap' }}>
-          {shown.length} of {TRUFFLEHOG_DETECTOR_COUNT}
+          {t('projects.trufflehog.detectorCount').replace('{shown}', String(shown.length)).replace('{total}', String(TRUFFLEHOG_DETECTOR_COUNT))}
         </span>
         <button type="button" className={styles.browseButton} onClick={copyAll}>
-          {copied ? <Check size={12} /> : null} {copied ? 'Copied' : 'Copy shown'}
+          {copied ? <Check size={12} /> : null} {copied ? t('projects.trufflehog.copied') : t('projects.trufflehog.copyShown')}
         </button>
         <button
           type="button"
           className={styles.browseButton}
           onClick={onClose}
-          aria-label="Close the detector list"
+          aria-label={t('projects.trufflehog.closeDetectorList')}
         >
           <X size={12} />
         </button>
@@ -698,19 +699,19 @@ function DetectorPicker({
               type="button"
               className={`${styles.detectorChip} ${on ? styles.detectorChipOn : ''}`}
               onClick={() => onToggle(name)}
-              title={on ? `Remove ${name}` : `Add ${name}`}
+              title={on ? t('projects.trufflehog.removeDetector').replace('{name}', name) : t('projects.trufflehog.addDetector').replace('{name}', name)}
             >
               {name}
             </button>
           )
         })}
         {shown.length === 0 && (
-          <span className={styles.fieldHint}>No detector matches that filter.</span>
+          <span className={styles.fieldHint}>{t('projects.trufflehog.noDetectorMatches')}</span>
         )}
       </div>
 
       <span className={styles.fieldHint}>
-        Click a name to add or remove it. Names are case-sensitive, exactly as shown.
+        {t('projects.trufflehog.detectorPickerHint')}
       </span>
     </div>
   )
@@ -726,6 +727,7 @@ function ProfileEditor({
   onDelete: () => void
   keys: CredentialKeysApi
 }) {
+  const { t } = useI18n()
   const src = TRUFFLEHOG_SOURCES[profile.source]
   // The card's state follows the profile IDENTITY (the parent keys it on
   // `profile.id`), never `profile.config`.
@@ -779,7 +781,7 @@ function ProfileEditor({
           <strong className={styles.sourceCardTitle}>{src.label}</strong>
           {errors.length > 0 && (
             <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-              needs configuration
+              {t('projects.trufflehog.needsConfiguration')}
             </span>
           )}
           {missing.length > 0 && (
@@ -792,7 +794,7 @@ function ProfileEditor({
           type="button"
           className={styles.removeButton}
           onClick={(e) => { e.stopPropagation(); onDelete() }}
-          aria-label={`Remove the ${src.label} source`}
+          aria-label={t("projects.trufflehog.removeSource").replace("{source}", src.label)}
         >
           <Trash2 size={14} />
         </button>
@@ -806,17 +808,14 @@ function ProfileEditor({
               folder on the host these local targets are read from. */}
           {localFolder && (
             <p className={styles.localTargetNote}>
-              Local target, no network needed. Put the files in{' '}
-              <code>{localFolder}</code> on the machine running RedAmon, then name
-              them below. The folder is mounted read-only into the scan; a name
-              with a slash or <code>..</code> in it is refused.
+              {t('projects.trufflehog.localTargetPrefix')} 
+              <code>{localFolder}</code> {t('projects.trufflehog.localTargetSuffix')}
             </p>
           )}
 
           {missing.length > 0 && (
             <p className={styles.sectionRequirement}>
-              {src.label} requires {missing.map(m => m.label).join(', ')}. Set it below; until then this source
-              cannot start.
+              {t('projects.trufflehog.sourceRequires').replace('{source}', src.label).replace('{credentials}', missing.map(m => m.label).join(', '))}
             </p>
           )}
 
@@ -909,7 +908,7 @@ function FieldInput({
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">Select…</option>
+          <option value="">{t('projects.trufflehog.select')}</option>
           {(field.options ?? []).map(o => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
