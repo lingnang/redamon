@@ -6,7 +6,14 @@
  * expect throws "Invalid Chai property: toBeInTheDocument".
  */
 import '@testing-library/jest-dom/vitest'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
+
+// The application defaults to Simplified Chinese. Existing component tests
+// assert the original English copy, so give each test a deterministic English
+// preference; tests for the language switcher can still change it explicitly.
+beforeEach(() => {
+  window.localStorage.setItem('redamon-locale', 'en')
+})
 
 // The Kali sandbox lifecycle hooks (group 1, src/lib/sandbox/lifecycle.ts) call the recon
 // orchestrator after every access loss, project deletion, emergency stop and RBAC sweep; a test that
