@@ -55,6 +55,9 @@ jobs:
       - name: TypeScript type check
         run: npm run type-check
 
+      - name: Prepare test database
+        run: npx prisma db push --skip-generate
+
       - name: ESLint
         run: npm run lint
 
