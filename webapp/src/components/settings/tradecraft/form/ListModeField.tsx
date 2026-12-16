@@ -1,6 +1,7 @@
 'use client'
 
 import { useId } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { ListMode, SettingValue } from '@/lib/tradecraft/settingsSpec'
 import { ListField } from '../dialog/SettingField'
 import { formatValue } from '../dialog/draft'
@@ -16,6 +17,7 @@ type TextOverride = { mode: ListMode; text: string }
  */
 export function ListModeField({ def, inherited, value, onChange, error, hint }: OverrideFieldProps) {
   const id = useId()
+  const { t } = useI18n()
   const isText = def.type === 'string'
   const overridden = value !== undefined && value !== null
   const current = (overridden ? value : null) as ListOverride | TextOverride | null
@@ -26,16 +28,16 @@ export function ListModeField({ def, inherited, value, onChange, error, hint }: 
       <div className={css.fieldHead}>
         <label className={css.fieldLabel} htmlFor={id}>{def.label}</label>
         <label className={css.overrideToggle}>
-          <input type="checkbox" className="checkbox" aria-label={`Override ${def.label}`} checked={overridden} onChange={e => onChange(e.target.checked ? start() : undefined)} />
+          <input type="checkbox" className="checkbox" aria-label={t('settings.tradecraft.overrideField').replace('{field}', def.label)} checked={overridden} onChange={e => onChange(e.target.checked ? start() : undefined)} />
           Override
         </label>
       </div>
-      <span className={css.inheritedValue}>Using your setting: {formatValue(def, inherited as SettingValue)}</span>
+      <span className={css.inheritedValue}>{t('settings.tradecraft.usingYourSetting').replace('{value}', formatValue(def, inherited as SettingValue))}</span>
       {current && (
         <>
           <div className={css.radioRow} role="radiogroup" aria-label={`${def.label}: add or replace`}>
-            <label className={css.checkLine}><input type="radio" className="radio" checked={current.mode === 'add'} onChange={() => setMode('add')} /> Add to mine</label>
-            <label className={css.checkLine}><input type="radio" className="radio" checked={current.mode === 'replace'} onChange={() => setMode('replace')} /> Replace mine</label>
+            <label className={css.checkLine}><input type="radio" className="radio" checked={current.mode === 'add'} onChange={() => setMode('add')} /> {t('settings.tradecraft.listMode.add')}</label>
+            <label className={css.checkLine}><input type="radio" className="radio" checked={current.mode === 'replace'} onChange={() => setMode('replace')} /> {t('settings.tradecraft.listMode.replace')}</label>
           </div>
           {isText ? (
             <textarea
