@@ -289,6 +289,43 @@ export const TOOL_DESCRIPTIONS: Record<string, string> = {
     '(type=waf_bypass, source=origin_discovery) -- duplicates are updated, not recreated.',
 }
 
+const TOOL_DESCRIPTIONS_ZH: Record<string, string> = {
+  WebCachePoison: "检测在线 URL 上的 Web 缓存投毒和缓存欺骗。使用 WCVS 广度引擎，并通过隔离缓存探针、框架假设、持久性检查和置信度评分确认结果；确认项合并为 Vulnerability 节点。",
+  SerializedScan: "被动检查响应头、Set-Cookie 和参数中的序列化对象特征，覆盖 Java、JSON、XML、PHP、Python、.NET、Ruby 等格式。不会反序列化，也不会主动发送探测流量；命中项作为漏洞候选合并到图谱。",
+  RouteExposure: "请求图谱中的路由及生成的内部、管理、调试路径、.git/.env、备份文件和旧 API 路径。默认不带凭据，并在有认证配置时使用登录态；仅发送 GET/HEAD，不请求会改变状态的路径。",
+  SubdomainDiscovery: "并行使用 crt.sh、HackerTarget、Subfinder、Amass 和 Knockpy 发现子域名，通过 Puredns 过滤通配符，再解析 A、AAAA、MX、NS、TXT、SOA、CNAME 等 DNS 记录并合并到现有图谱。",
+  Naabu: "使用基于 Docker 的 Naabu 扫描已发现的 IP 和子域名，识别开放端口。目标默认来自图谱，也可在下方添加自定义主机；端口和服务节点会合并到现有图谱。",
+  Masscan: "使用原始 SYN 数据包对大型网络执行高速端口扫描。目标默认来自此前发现阶段的 IP，也可添加自定义 IP；端口和服务节点会合并到现有图谱。",
+  Nmap: "对 Naabu 已发现的端口运行 Nmap 服务版本识别（-sV）和 NSE 漏洞脚本。目标来自图谱，也可添加自定义子域名或 IP；端口、服务、技术、漏洞和 CVE 节点会合并到现有图谱。",
+  Tlsx: "通过一次 TLS 握手获取每个开放非 HTTP 端口的证书，包括 SMTPS、IMAPS、LDAPS 和其他 TLS 端口。证书节点、IP HAS_CERTIFICATE 关系、SAN 主机名关联和服务 TLS 状态会合并到图谱，不会因此创建新的子域名。",
+  Httpx: "使用 httpx 探测已发现端口和子域名上的 HTTP 服务，识别在线服务、技术栈、SSL/TLS 证书和响应元数据。目标来自图谱，也可添加自定义子域名；BaseURL、证书、技术和响应头节点会合并到现有图谱。",
+  Katana: "使用 Katana 对已发现的 BaseURL 进行爬取，发现端点、参数和表单。目标来自此前 HTTP 探测结果，也可添加自定义 URL；Endpoint、Parameter、BaseURL 和 ExternalDomain 节点会合并到现有图谱。",
+  OpenAPI: "导入 Swagger 2.0 和 OpenAPI 3.0/3.1 文档中声明的端点，不会调用文档中声明的业务操作。读取项目配置的文档，并可自动发现更多规范；自定义 URL 必须位于项目范围内。",
+  ZapAjaxSpider: "使用 OWASP ZAP Ajax Spider 驱动浏览器爬取，执行 JavaScript 和 SPA 交互，以发现静态爬虫可能遗漏的 API 端点。可从图谱 BaseURL 启动，也可添加自定义 URL；会使用项目配置的自定义请求头和 Cookie。",
+  Hakrawler: "使用基于 Docker 的 Hakrawler 对 BaseURL 执行轻量级网页爬取，发现端点和链接。目标来自此前 HTTP 探测结果，也可添加自定义 URL；相关节点会合并到现有图谱。",
+  Jsluice: "使用 jsluice（Bishop Fox）静态分析 JavaScript 文件，提取隐藏 API 端点、路径、查询参数和秘密信息（如 AWS 密钥和 API 令牌）。目标来自此前爬取结果，也可添加自定义 URL。",
+  Gau: "从 Wayback Machine、Common Crawl、OTX 和 URLScan 等网页存档中被动发现 URL。查询目标域名及已发现子域名的历史 URL，不会直接接触目标；结果合并到现有图谱。",
+  ParamSpider: "从 Wayback Machine 被动发现参数。查询目标域名及已发现子域名中包含查询参数的历史 URL；端点、参数、BaseURL 和外部域名节点会合并到现有图谱。",
+  Arjun: "使用 Arjun 对已发现端点测试约 25,000 个常见参数名，发现隐藏的查询参数和请求体参数，例如调试参数、管理功能和隐藏 API 输入。目标来自图谱，也可添加自定义 URL。",
+  Ffuf: "使用字典对 BaseURL 执行目录和文件路径模糊测试，以发现隐藏端点。目标来自此前 HTTP 探测结果，也可添加自定义 URL；Endpoint、BaseURL 和 ExternalDomain 节点会合并到现有图谱。",
+  Kiterunner: "使用 Assetnote 的 Kiterunner 进行 API 端点字典枚举，使用 Swagger/OpenAPI 派生字典测试 BaseURL，发现隐藏 REST API 路由（包括 POST/PUT/DELETE）。目标来自图谱，也可添加自定义 URL。",
+  IpAttribution: "根据图谱中的 CDN 信号，并对开放 443 端口的 IP 执行一次不带 SNI 的 TLS 握手，将 IP 重新标记为共享边缘、专用 IP 或未知。只更新现有 IP 节点，不创建节点；隐蔽模式下关闭探测。",
+  EndpointAiClassifier: "重新运行 AI 表面分类器，检查图谱中所有 Endpoint 和 Parameter，标记 AI 接口类型、RAG 摄取路径，以及可能受到提示注入影响的参数。只对已有数据进行模式匹配，不向目标发送流量。",
+  AiSurfaceRecon: "对图谱中已有的 AI/LLM/MCP 表面重新执行主动探测，确认聊天端点、执行 MCP 握手和工具枚举、解析 OpenAPI/ai-plugin 清单、推测模型家族并确认向量数据库。仅探测已有 AI 信号的主机，使用无害结构探针。",
+  JsRecon: "全面分析 JavaScript 资源，执行秘密信息检测、端点提取、Source Map 发现、依赖混淆检查、DOM Sink 分析和框架识别。目标来自图谱，也可添加自定义 URL；秘密信息、端点和 JS Recon 发现会合并到现有图谱。",
+  SupplyChainRecon: "对目标执行黑盒供应链审计，从 Source Map、模块导入和 HTTP 探测得到的技术栈推断其实际使用的 npm 包，并使用本地 OSV 数据库进行判定。全程被动离线，复用 JS Recon 已下载的文件，不产生额外目标流量。",
+  Nuclei: "使用模板检测 CVE、错误配置、暴露面板和 Web 应用漏洞。目标由图谱中可用来源合并去重生成；可添加自定义 URL。DAST 模式只加载带 fuzz 指令的模板并跳过检测类模板；结果合并为漏洞、CVE 和相关图谱节点。",
+  SubdomainTakeover: "分层检测子域名接管风险：运行 Subjack，根据 DNS CNAME/NS/MX 指纹识别易受接管的服务，并使用 Nuclei 接管专用模板检查在线 URL。跨工具去重、评分后写入 Vulnerability 节点。",
+  VhostSni: "通过两种精心构造的 curl 探针，在每个目标 IP 上发现隐藏虚拟主机：L7 覆盖 HTTP Host，L4 使用 --resolve 强制 TLS SNI。候选主机名来自图谱、证书 SAN、CNAME 和内置/自定义字典；异常响应会生成漏洞节点。",
+  GraphqlScan: "主动扫描 GraphQL 安全问题，从 BaseURL、Endpoint 和 JS 发现结果中定位 GraphQL 端点，测试 introspection 暴露、提取 Schema、检测敏感字段和 Mutation/代理漏洞，并运行原生扫描器与 graphql-cop 检查。",
+  SecurityChecks: "对已发现基础设施执行安全检查，包括直接 IP 访问、TLS/SSL 证书过期、安全响应头、认证配置、DNS 安全、暴露服务和应用安全。目标来自图谱；漏洞节点会合并到现有图谱。",
+  Shodan: "通过 Shodan API（或免费的 InternetDB 回退）被动补充 IP 情报，包括地理位置、操作系统、ISP、开放端口、服务横幅、反向 DNS 主机名和已知 CVE。结果合并到现有图谱。",
+  Urlscan: "使用 URLScan.io 历史扫描数据进行被动 OSINT 信息补充，发现额外子域名、IP、ASN、域名年龄、TLS 证书、服务器技术和截图，并为已有 BaseURL 补充截图及端点/参数节点。",
+  Uncover: "使用 ProjectDiscovery Uncover 同时查询 Shodan、Censys、FOFA、ZoomEye、Netlas、CriminalIP 等被动搜索引擎，发现与目标域名相关的 IP、子域名、开放端口和 URL，并合并到现有图谱。",
+  OsintEnrichment: "并行调用 Censys、FOFA、OTX、Netlas、VirusTotal、ZoomEye 和 CriminalIP 等 API，对已发现 IP 补充端口、服务、证书、威胁情报、恶意软件关联、DNS 记录和漏洞信息。只有配置有效 API 密钥的子工具会运行。",
+  OriginDiscovery: "查找 CDN 或 WAF 后方的真实源站。候选来源包括非 CDN 子域名、SPF/MX 记录、证书透明度、互联网扫描器 favicon 哈希和 DNS 历史；过滤私有、内部及 RoE 排除地址后，直接比较候选源站与前置站点的页面、TLS 证书和响应头。确认的源站会合并为 IP 和漏洞节点。",
+}
+
 // --- Validation helpers ---
 
 const IPV4_RE = /^(\d{1,3}\.){3}\d{1,3}$/
@@ -1073,7 +1110,7 @@ function OpenPartialReconModal({
 
         {/* Tools info */}
         <div style={{ fontSize: '11px', color: 'var(--text-secondary, #94a3b8)', lineHeight: '1.6' }}>
-          {TOOL_DESCRIPTIONS[toolId] || 'Runs this pipeline phase independently and merges results into the existing graph.'}
+          {(locale === 'zh-CN' ? TOOL_DESCRIPTIONS_ZH[toolId] : TOOL_DESCRIPTIONS[toolId]) || t('projects.partialRecon.defaultDescription')}
         </div>
 
         {toolId === 'OpenAPI' && openapiRows.length > 0 && (
