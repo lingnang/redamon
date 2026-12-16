@@ -131,7 +131,7 @@ export function JobProgressModal({
       done.current = true
       setView(cancelled)
     } catch (e) {
-      setCancelError(`${failureText(e, t('plugins.job.cancelFailed'))}; it may still be running.`)
+      setCancelError(`${failureText(e, t('plugins.job.cancelFailed'))}; ${t('plugins.job.stillRunning')}`)
     }
   }, [job.jobId, t])
 
