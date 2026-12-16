@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Play, Loader2, ArrowRight, Upload, FileText, Trash2, Info } from 'lucide-react'
 import { Modal, Tooltip, WikiInfoButton } from '@/components/ui'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   type IpTargetMatcher, type ProjectRoots, type TypedHostnamePolicy, admitsPartialHost, ipModeRefusal, ipTargetMatcher,
   typedHostnameRefusal,
@@ -460,6 +461,7 @@ function OpenPartialReconModal({
   openapiSources,
   ipTargets,
 }: PartialReconModalProps) {
+  const { t } = useI18n()
   const [graphInputs, setGraphInputs] = useState<GraphInputs | null>(null)
   // The SAVED project's row, which the settings page holds current (every write reaches it): no
   // request when it is fresh. Unread or unreadable, both reads below are null.
@@ -1075,7 +1077,7 @@ function OpenPartialReconModal({
 
         {toolId === 'OpenAPI' && openapiRows.length > 0 && (
           <div style={noteStyle} data-testid="openapi-source-status">
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>Configured documents</div>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>{t('projects.partialRecon.configuredDocuments')}</div>
             {openapiRows.map((row, i) => (
               <div key={row.id ?? i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                 {/* The location only: a query string can carry a token. */}
@@ -1315,7 +1317,7 @@ function OpenPartialReconModal({
                 (Hostnames on target IPs: {ipHostnameModeLabel(hostnameMode)}).
               </div>
             ) : (
-              <div style={hintStyle}>Will be DNS-resolved and added to the graph as Subdomain nodes</div>
+              <div style={hintStyle}>{t('projects.partialRecon.dnsResolvedHint')}</div>
             )}
           </div>
         )}
@@ -1323,7 +1325,7 @@ function OpenPartialReconModal({
         {/* === Section B - Custom IPs === */}
         {hasIpInput && (
           <div>
-            <div style={labelStyle}>Custom IPs (optional, one per line)</div>
+            <div style={labelStyle}>{t('projects.partialRecon.customIps')}</div>
             <textarea
               value={customIps}
               onChange={e => setCustomIps(e.target.value)}
@@ -1348,7 +1350,7 @@ function OpenPartialReconModal({
             {/* Dropdown: associate IPs to subdomain */}
             {customIps.trim() && ipValidation.errors.length === 0 && (
               <div style={{ marginTop: '8px' }}>
-                <div style={labelStyle}>Associate IPs to</div>
+                <div style={labelStyle}>{t('projects.partialRecon.associateIpsTo')}</div>
                 <select
                   value={ipAttachTo || ''}
                   onChange={e => setIpAttachTo(e.target.value || null)}
@@ -1362,7 +1364,7 @@ function OpenPartialReconModal({
                     fontSize: '12px',
                   }}
                 >
-                  <option value="">-- Generic (UserInput) --</option>
+                  <option value="">{t('projects.partialRecon.genericUserInput')}</option>
                   {attachToOptions.map(opt => (
                     <option key={opt.value} value={opt.value}>
                       {opt.label}{opt.source === 'custom' ? ' (new)' : ''}
@@ -1382,7 +1384,7 @@ function OpenPartialReconModal({
         {/* === Section C - Custom Ports (Nmap / Httpx) === */}
         {hasPortInput && (
           <div>
-            <div style={labelStyle}>Custom ports (optional, one per line)</div>
+            <div style={labelStyle}>{t('projects.partialRecon.customPorts')}</div>
             <textarea
               value={customPorts}
               onChange={e => setCustomPorts(e.target.value)}
@@ -1397,7 +1399,7 @@ function OpenPartialReconModal({
                 ))}
               </div>
             ) : (
-              <div style={hintStyle}>Port numbers 1-65535. Scanned on all target IPs (graph + custom).</div>
+              <div style={hintStyle}>{t('projects.partialRecon.portNumbersHint')}</div>
             )}
           </div>
         )}
@@ -1416,7 +1418,7 @@ function OpenPartialReconModal({
         {/* === Section D - Custom URLs (resource enum: Katana, Hakrawler) === */}
         {hasUrlInput && (
           <div>
-            <div style={labelStyle}>Custom URLs (optional, one per line)</div>
+            <div style={labelStyle}>{t('projects.partialRecon.customUrls')}</div>
             <textarea
               value={customUrls}
               onChange={e => setCustomUrls(e.target.value)}
@@ -1462,7 +1464,7 @@ function OpenPartialReconModal({
                 endpoints go under the server each document declares. */}
             {toolId !== 'OpenAPI' && customUrls.trim() && urlValidation.errors.length === 0 && (
               <div style={{ marginTop: '8px' }}>
-                <div style={labelStyle}>Associate URLs to</div>
+                <div style={labelStyle}>{t('projects.partialRecon.associateUrlsTo')}</div>
                 <select
                   value={urlAttachTo || ''}
                   onChange={e => setUrlAttachTo(e.target.value || null)}
@@ -1496,10 +1498,9 @@ function OpenPartialReconModal({
         {/* === Section E - JS File Upload (JsRecon only) === */}
         {toolId === 'JsRecon' && projectId && (
           <div>
-            <div style={labelStyle}>Upload JS files (optional)</div>
+            <div style={labelStyle}>{t('projects.partialRecon.uploadJsFiles')}</div>
             <div style={{ fontSize: '10px', color: 'var(--text-muted, #64748b)', marginBottom: '6px' }}>
-              Upload .js, .mjs, .map, or .json files directly (from Burp Suite, mobile APKs, DevTools, or authenticated areas).
-              These are analyzed alongside any URLs above.
+              {t('projects.partialRecon.uploadJsFilesHint')}
             </div>
             <input
               ref={jsFileInputRef}
@@ -1561,7 +1562,7 @@ function OpenPartialReconModal({
         {/* SubdomainDiscovery: which roots to enumerate */}
         {isSubdomainDiscovery && !loadingInputs && !ipModeRefused && (domains.length > 1 || (domains.length === 1 && enumerableDomains.length === 0)) && (
           <div>
-            <div style={labelStyle}>Scan roots to enumerate</div>
+            <div style={labelStyle}>{t('projects.partialRecon.scanRoots')}</div>
             <div
               data-testid="partial-recon-discovery-list"
               style={{
@@ -1589,12 +1590,12 @@ function OpenPartialReconModal({
                       style={{ accentColor: '#3b82f6', flexShrink: 0 }}
                     />
                     <span style={{ fontFamily: 'monospace', overflowWrap: 'anywhere', minWidth: 0 }}>{root}</span>
-                    {!enumerable && <span style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>listed hosts only</span>}
+                    {!enumerable && <span style={{ fontSize: '10px', whiteSpace: 'nowrap' }}>{t('projects.partialRecon.listedHostsOnly')}</span>}
                   </label>
                 )
               })}
             </div>
-            <div style={hintStyle}>Only an enumerated scope group (a *.name entry) runs subdomain discovery; a listed group scans exactly its hosts.</div>
+            <div style={hintStyle}>{t('projects.partialRecon.scanRootsHint')}</div>
           </div>
         )}
         {isSubdomainDiscovery && !loadingInputs && !ipModeRefused && domains.length > 0 && runDomains.length === 0 && (
@@ -1614,19 +1615,19 @@ function OpenPartialReconModal({
             border: '1px solid var(--border-color, #334155)',
           }}>
             <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary, #94a3b8)', marginBottom: '2px' }}>
-              Additional scans (override project settings)
+              {t('projects.partialRecon.additionalScans')}
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
               <input type="checkbox" checked={nucleiCveLookup} onChange={e => setNucleiCveLookup(e.target.checked)} style={{ accentColor: '#3b82f6' }} />
-              <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>CVE Lookup (enrich findings with NVD/Vulners data)</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>{t('projects.partialRecon.cveLookup')}</span>
             </label>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
               <input type="checkbox" checked={nucleiMitre} onChange={e => setNucleiMitre(e.target.checked)} style={{ accentColor: '#3b82f6' }} />
-              <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>MITRE ATT&CK Mapping (map vulnerabilities to techniques)</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>{t('projects.partialRecon.mitreMapping')}</span>
             </label>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
               <input type="checkbox" checked={nucleiSecurityChecks} onChange={e => setNucleiSecurityChecks(e.target.checked)} style={{ accentColor: '#3b82f6' }} />
-              <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>Security Checks (TLS, headers, direct IP access, DNS)</span>
+              <span style={{ fontSize: '12px', color: 'var(--text-primary, #e2e8f0)' }}>{t('projects.partialRecon.securityChecks')}</span>
             </label>
           </div>
         )}
