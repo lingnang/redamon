@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/providers/AuthProvider'
 import { holdsConsolePermission } from '@/app/admin/consoleSections'
 import styles from './page.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /**
  * With RBAC_GOVERNANCE_ENABLED on the user directory lives in the admin console (step 6.1, OQ-44):
@@ -15,6 +16,7 @@ import styles from './page.module.css'
  * With the switch off nothing moves. A layout, so the page itself is unchanged.
  */
 export default function UsersLayout({ children }: { children: ReactNode }) {
+  const { t } = useI18n()
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user, isLoading, capabilities } = useAuth()
@@ -33,6 +35,6 @@ export default function UsersLayout({ children }: { children: ReactNode }) {
     router.replace(`${target}${query ? `?${query}` : ''}${window.location.hash}`)
   }, [target, query, router])
 
-  if (target) return <div className={styles.page}><p className={styles.empty} role="status">Opening the IAM console…</p></div>
+  if (target) return <div className={styles.page}><p className={styles.empty} role="status">{t('admin.openingIamConsole')}</p></div>
   return <>{children}</>
 }
