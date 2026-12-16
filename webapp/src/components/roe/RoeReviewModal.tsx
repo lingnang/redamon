@@ -369,35 +369,35 @@ export function RoeReviewModal({
           </div>
         )}
 
-        <Group title={mode === 'remove' ? 'Set' : 'Set by the new document'} rows={setRows} />
+        <Group title={mode === 'remove' ? t('roe.review.set') : t('roe.review.setByNew')} rows={setRows} />
         <Group
-          title={mode === 'remove' ? 'Reset to default' : 'Reset to default (the new document is silent on them)'}
+          title={mode === 'remove' ? t('roe.review.resetDefault') : t('roe.review.resetSilent')}
           rows={resetRows}
         />
-        <Group title="Restored (only the previous document set them)" rows={restoreRows} />
+        <Group title={t('roe.review.restored')} rows={restoreRows} />
         {keptRows.length > 0 && (
           <div className={styles.group}>
-            <h4 className={styles.groupTitle}>Kept: changed after the previous document ({keptRows.length})</h4>
-            <p className={styles.meta}>Someone changed these after the previous document applied, so they stay as they are.</p>
+            <h4 className={styles.groupTitle}>{t('roe.review.keptTitle').replace('{count}', String(keptRows.length))}</h4>
+            <p className={styles.meta}>{t('roe.review.keptBody')}</p>
             <Rows rows={keptRows} />
           </div>
         )}
 
         {rejected.length > 0 && (
           <div className={styles.notice}>
-            <div className={styles.noticeTitle}><AlertTriangle size={16} />{rejected.length} value{rejected.length === 1 ? '' : 's'} refused</div>
+            <div className={styles.noticeTitle}><AlertTriangle size={16} />{rejected.length === 1 ? t('roe.review.refusedOne') : t('roe.review.refusedMany').replace('{count}', String(rejected.length))}</div>
             <ul className={styles.noticeList}>
               {rejected.map(r => (
-                <li key={r.key}><code>{r.key}</code>{r.value !== null && r.value !== undefined && <> = <Value value={r.value} label="Value" /></>} — {r.why}</li>
+                <li key={r.key}><code>{r.key}</code>{r.value !== null && r.value !== undefined && <> = <Value value={r.value} label={t('roe.review.value')} /></>} — {r.why}</li>
               ))}
             </ul>
           </div>
         )}
         {(ignored.length > 0 || unknownKeys.length > 0) && (
           <p className={styles.meta} style={{ opacity: 0.8 }}>
-            Ignored, because no setting a document may write matches them:{' '}
+            {t('roe.review.ignored')}{' '}
             <code>{[...ignored, ...unknownKeys].join(', ')}</code>. The engagement&apos;s target is among these by
-            design: a scope document configures this project, it does not re-point it.
+            {t('roe.review.ignoredSuffix')}
           </p>
         )}
       </div>
