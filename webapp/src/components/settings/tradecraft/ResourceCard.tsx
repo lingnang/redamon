@@ -88,7 +88,7 @@ export function ResourceCard({ userId, resource: r, busy = false, onRefresh, onC
             </button>
           ) : (
             <button type="button" className="secondaryButton" onClick={() => onRefresh(r)} disabled={busy}>
-              {busy ? <Loader2 size={12} className={css.spin} /> : <RotateCw size={12} / >} {t('settings.refresh')}
+              {busy ? <Loader2 size={12} className={css.spin} /> : <RotateCw size={12} />} {t('settings.refresh')}
             </button>
           )}
           <button type="button" className="secondaryButton" onClick={() => setMapOpen(true)} aria-label={t('settings.mapOf').replace('{name}', r.name)}>
