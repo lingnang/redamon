@@ -9,6 +9,7 @@ import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { AiToggleLabel } from '../AiToggleLabel'
 import { JevEngineControl } from '../JevEngineControl'
 import { useHasJevProvider } from '@/hooks/useHasJevProvider'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -20,6 +21,7 @@ interface SecurityChecksSectionProps {
 
 export function SecurityChecksSection({ data, updateField, onRun }: SecurityChecksSectionProps) {
   const jevStatus = useHasJevProvider()
+  const { t: tr } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -27,10 +29,10 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <ShieldCheck size={16} />
-          Security Checks
+          {tr('projects.securityChecks.title')}
           <NodeInfoTooltip section="SecurityChecks" />
           <WikiInfoButton target="SecurityChecks" />
-          <span className={styles.badgeActive}>Active</span>
+          <span className={styles.badgeActive}>{tr('projects.securityChecks.active')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.securityCheckEnabled && (
@@ -38,9 +40,9 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Security Checks"
+              title={tr('projects.securityChecks.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {tr('projects.securityChecks.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -59,14 +61,14 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Run custom security validation checks on discovered findings. Includes header analysis, SSL/TLS configuration review, and other automated security assessments to verify and contextualize vulnerabilities.
+            {tr('projects.securityChecks.description')}
           </p>
 
           {data.securityCheckEnabled && (
             <>
               <div className={styles.fieldRow}>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Timeout (seconds)</label>
+                  <label className={styles.fieldLabel}>{tr('projects.securityChecks.timeout')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -76,7 +78,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                   />
                 </div>
                 <div className={styles.fieldGroup}>
-                  <label className={styles.fieldLabel}>Max Workers</label>
+                  <label className={styles.fieldLabel}>{tr('projects.securityChecks.maxWorkers')}</label>
                   <input
                     type="number"
                     className="textInput"
@@ -89,30 +91,30 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Direct IP Access</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.directIp')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Check Direct IP HTTP</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.directIpHttp')}</span>
                   <Toggle
                     checked={data.securityCheckDirectIpHttp}
                     onChange={(checked) => updateField('securityCheckDirectIpHttp', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Check Direct IP HTTPS</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.directIpHttps')}</span>
                   <Toggle
                     checked={data.securityCheckDirectIpHttps}
                     onChange={(checked) => updateField('securityCheckDirectIpHttps', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Check IP API Exposed</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.ipApi')}</span>
                   <Toggle
                     checked={data.securityCheckIpApiExposed}
                     onChange={(checked) => updateField('securityCheckIpApiExposed', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Check WAF Bypass</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.wafBypass')}</span>
                   <Toggle
                     checked={data.securityCheckWafBypass}
                     onChange={(checked) => updateField('securityCheckWafBypass', checked)}
@@ -120,7 +122,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-4)' }}>
                   <AiToggleLabel
-                    label="Use AI for WAF Classification"
+                    label={tr('projects.securityChecks.wafAiLabel')}
                     tooltip={
                       'Augments the static WAF/CDN header-token check. When the ' +
                       'static list misses (modern WAFs strip or rebrand their ' +
@@ -141,7 +143,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 {data.wafAiClassifier && (
                   <div className={styles.toggleRow} style={{ alignItems: 'center', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-                    <span className={styles.fieldLabel}>Engine</span>
+                    <span className={styles.fieldLabel}>{tr('projects.securityChecks.engine')}</span>
                     <JevEngineControl
                       value={data.wafAiUseJev}
                       enabled={data.aiInPipeline && data.wafAiClassifier}
@@ -153,9 +155,9 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>TLS/SSL</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.tls')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Check TLS Expiring Soon</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsExpiring')}</span>
                   <Toggle
                     checked={data.securityCheckTlsExpiringSoon}
                     onChange={(checked) => updateField('securityCheckTlsExpiringSoon', checked)}
@@ -163,7 +165,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 {data.securityCheckTlsExpiringSoon && (
                   <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel}>Expiry Warning Days</label>
+                    <label className={styles.fieldLabel}>{tr('projects.securityChecks.expiryDays')}</label>
                     <input
                       type="number"
                       className="textInput"
@@ -176,90 +178,86 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 )}
                 {/* Certificate-data hygiene checks (tlsx/httpx, zero extra network cost). */}
                 <div className={styles.toggleDescription} style={{ marginBottom: '6px' }}>
-                  Derived from certificates already captured, so they cost no extra
-                  requests. If you also enable the Nuclei <code>ssl</code> tag, expect
-                  some duplication: a Nuclei SSL finding and a security-check finding
-                  for the same weakness are stored as separate findings and are not
-                  merged.
+                  {tr('projects.securityChecks.certHygiene')}
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Expired Certificate</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsExpired')}</span>
                   <Toggle checked={data.securityCheckTlsExpired}
                     onChange={(checked) => updateField('securityCheckTlsExpired', checked)} />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Self-Signed Certificate</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsSelfSigned')}</span>
                   <Toggle checked={data.securityCheckTlsSelfSigned}
                     onChange={(checked) => updateField('securityCheckTlsSelfSigned', checked)} />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Hostname Mismatch</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsHostname')}</span>
                   <Toggle checked={data.securityCheckTlsHostnameMismatch}
                     onChange={(checked) => updateField('securityCheckTlsHostnameMismatch', checked)} />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Weak TLS Version (SSLv3/TLS 1.0/1.1)</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsWeakVersion')}</span>
                   <Toggle checked={data.securityCheckTlsWeakVersion}
                     onChange={(checked) => updateField('securityCheckTlsWeakVersion', checked)} />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Weak Cipher (RC4/3DES/NULL/EXPORT)</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsWeakCipher')}</span>
                   <Toggle checked={data.securityCheckTlsWeakCipher}
                     onChange={(checked) => updateField('securityCheckTlsWeakCipher', checked)} />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Overbroad Wildcard Certificate</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.tlsWildcard')}</span>
                   <Toggle checked={data.securityCheckTlsWildcardOverbroad}
                     onChange={(checked) => updateField('securityCheckTlsWildcardOverbroad', checked)} />
                 </div>
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Security Headers</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.headers')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing Referrer-Policy</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingReferrer')}</span>
                   <Toggle
                     checked={data.securityCheckMissingReferrerPolicy}
                     onChange={(checked) => updateField('securityCheckMissingReferrerPolicy', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing Permissions-Policy</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingPermissions')}</span>
                   <Toggle
                     checked={data.securityCheckMissingPermissionsPolicy}
                     onChange={(checked) => updateField('securityCheckMissingPermissionsPolicy', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing COOP</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingCoop')}</span>
                   <Toggle
                     checked={data.securityCheckMissingCoop}
                     onChange={(checked) => updateField('securityCheckMissingCoop', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing CORP</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingCorp')}</span>
                   <Toggle
                     checked={data.securityCheckMissingCorp}
                     onChange={(checked) => updateField('securityCheckMissingCorp', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing COEP</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingCoep')}</span>
                   <Toggle
                     checked={data.securityCheckMissingCoep}
                     onChange={(checked) => updateField('securityCheckMissingCoep', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing Cache-Control</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingCache')}</span>
                   <Toggle
                     checked={data.securityCheckCacheControlMissing}
                     onChange={(checked) => updateField('securityCheckCacheControlMissing', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>CSP Unsafe Inline</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.cspInline')}</span>
                   <Toggle
                     checked={data.securityCheckCspUnsafeInline}
                     onChange={(checked) => updateField('securityCheckCspUnsafeInline', checked)}
@@ -268,30 +266,30 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Authentication</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.authentication')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Login Without HTTPS</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.loginNoHttps')}</span>
                   <Toggle
                     checked={data.securityCheckLoginNoHttps}
                     onChange={(checked) => updateField('securityCheckLoginNoHttps', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Session Cookie No Secure</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.sessionNoSecure')}</span>
                   <Toggle
                     checked={data.securityCheckSessionNoSecure}
                     onChange={(checked) => updateField('securityCheckSessionNoSecure', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Session Cookie No HttpOnly</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.sessionNoHttpOnly')}</span>
                   <Toggle
                     checked={data.securityCheckSessionNoHttponly}
                     onChange={(checked) => updateField('securityCheckSessionNoHttponly', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Basic Auth Without TLS</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.basicAuthNoTls')}</span>
                   <Toggle
                     checked={data.securityCheckBasicAuthNoTls}
                     onChange={(checked) => updateField('securityCheckBasicAuthNoTls', checked)}
@@ -300,30 +298,30 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>DNS Security</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.dns')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing SPF Record</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingSpf')}</span>
                   <Toggle
                     checked={data.securityCheckSpfMissing}
                     onChange={(checked) => updateField('securityCheckSpfMissing', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing DMARC Record</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingDmarc')}</span>
                   <Toggle
                     checked={data.securityCheckDmarcMissing}
                     onChange={(checked) => updateField('securityCheckDmarcMissing', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Missing DNSSEC</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.missingDnssec')}</span>
                   <Toggle
                     checked={data.securityCheckDnssecMissing}
                     onChange={(checked) => updateField('securityCheckDnssecMissing', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Zone Transfer Enabled</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.zoneTransfer')}</span>
                   <Toggle
                     checked={data.securityCheckZoneTransfer}
                     onChange={(checked) => updateField('securityCheckZoneTransfer', checked)}
@@ -332,37 +330,37 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Exposed Services</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.exposedServices')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Admin Ports Exposed</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.adminPorts')}</span>
                   <Toggle
                     checked={data.securityCheckAdminPortExposed}
                     onChange={(checked) => updateField('securityCheckAdminPortExposed', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Database Exposed</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.database')}</span>
                   <Toggle
                     checked={data.securityCheckDatabaseExposed}
                     onChange={(checked) => updateField('securityCheckDatabaseExposed', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Redis No Auth</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.redisNoAuth')}</span>
                   <Toggle
                     checked={data.securityCheckRedisNoAuth}
                     onChange={(checked) => updateField('securityCheckRedisNoAuth', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Kubernetes API Exposed</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.kubernetesApi')}</span>
                   <Toggle
                     checked={data.securityCheckKubernetesApiExposed}
                     onChange={(checked) => updateField('securityCheckKubernetesApiExposed', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>SMTP Open Relay</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.smtpRelay')}</span>
                   <Toggle
                     checked={data.securityCheckSmtpOpenRelay}
                     onChange={(checked) => updateField('securityCheckSmtpOpenRelay', checked)}
@@ -371,16 +369,16 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Application</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.application')}</h3>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>Insecure Form Action</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.insecureForm')}</span>
                   <Toggle
                     checked={data.securityCheckInsecureFormAction}
                     onChange={(checked) => updateField('securityCheckInsecureFormAction', checked)}
                   />
                 </div>
                 <div className={styles.toggleRow}>
-                  <span className={styles.toggleLabel}>No Rate Limiting</span>
+                  <span className={styles.toggleLabel}>{tr('projects.securityChecks.noRateLimit')}</span>
                   <Toggle
                     checked={data.securityCheckNoRateLimiting}
                     onChange={(checked) => updateField('securityCheckNoRateLimiting', checked)}
@@ -389,14 +387,13 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
               </div>
 
               <div className={styles.subSection}>
-                <h3 className={styles.subSectionTitle}>Page Content</h3>
+                <h3 className={styles.subSectionTitle}>{tr('projects.securityChecks.pageContent')}</h3>
                 <p className={styles.toggleDescription}>
-                  Checks the live page titles, server names and certificates httpx and tlsx already
-                  collected. No extra requests.
+                  {tr('projects.securityChecks.pageContentDescription')}
                 </p>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Open Consoles Without Login</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.openConsoles')}</span>
                     <p className={styles.toggleDescription}>{'Live consoles that show their content without asking to log in: Jupyter, Jenkins, Ray, Spark, Flink, Airflow, Mongo Express, phpMyAdmin, Selenium, Prometheus and others.'}</p>
                   </div>
                   <Toggle
@@ -406,7 +403,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Debug Pages</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.debugPages')}</span>
                     <p className={styles.toggleDescription}>{'Live debug and error pages that show code or settings: Werkzeug, Django, Laravel, Symfony, Rails, phpinfo, Apache server-status.'}</p>
                   </div>
                   <Toggle
@@ -416,7 +413,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Unfinished Installers</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.unfinishedInstallers')}</span>
                     <p className={styles.toggleDescription}>{'Live install pages anyone can complete to take over the site: WordPress, Joomla, Drupal, Gitea, TYPO3, PrestaShop and others.'}</p>
                   </div>
                   <Toggle
@@ -426,7 +423,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Development Servers</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.developmentServers')}</span>
                     <p className={styles.toggleDescription}>{"Live sites answered by a development server that is not built for the internet: Werkzeug, Python's built-in server, WEBrick."}</p>
                   </div>
                   <Toggle
@@ -436,7 +433,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Directory Listings</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.directoryListings')}</span>
                     <p className={styles.toggleDescription}>{'Live pages that list every file in a folder ("Index of /").'}</p>
                   </div>
                   <Toggle
@@ -446,7 +443,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Defaced Pages</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.defacedPages')}</span>
                     <p className={styles.toggleDescription}>{'Live pages whose title says "Hacked by…".'}</p>
                   </div>
                   <Toggle
@@ -456,7 +453,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Takeover Error Pages</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.takeoverErrorPages')}</span>
                     <p className={styles.toggleDescription}>{'Live hosts showing a cloud provider\'s "deleted service" page. Turn on Subdomain Takeover for the full verdict.'}</p>
                   </div>
                   <Toggle
@@ -466,7 +463,7 @@ export function SecurityChecksSection({ data, updateField, onRun }: SecurityChec
                 </div>
                 <div className={styles.toggleRow}>
                   <div>
-                    <span className={styles.toggleLabel}>Test or Default Certificates</span>
+                    <span className={styles.toggleLabel}>{tr('projects.securityChecks.testCertificates')}</span>
                     <p className={styles.toggleDescription}>{"Live hosts using a Let's Encrypt staging certificate or the default certificate of Kubernetes Ingress or Traefik: a test deployment or an unconfigured host."}</p>
                   </div>
                   <Toggle
