@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useId, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useOptionalAlertModal } from '@/components/ui'
 import { StepUpModal } from '@/components/auth/StepUpModal'
 import { fetchJson, toApiError } from '@/lib/apiError'
 import type { OldOwnerRole, TransferView } from '@/lib/authz/ownershipTransfer'
 import type { ShareView } from '@/lib/authz/projectShares'
-import { FINDING_IDS_NOTE, OWN_ROLE_TEXT, PROJECT_TRANSFER_CHANGED_EVENT, SPLIT_NOTE, personName, untilDate } from './transferText'
+import { PROJECT_TRANSFER_CHANGED_EVENT, findingIdsNote, ownRoleText, personName, splitNote, untilDate } from './transferText'
 import styles from '@/components/sharing/ShareDialog.module.css'
 
 interface TransferSectionProps {
@@ -36,6 +37,7 @@ const eligible = (s: ShareView) => !s.expired && (s.user.status === null || s.us
  * declines from their banner. An open offer is shown with its end date and can be cancelled.
  */
 export function TransferSection({ project, shares, readOnly }: TransferSectionProps) {
+  const { t, locale } = useI18n()
   const alerts = useOptionalAlertModal()
   const ids = { title: useId(), to: useId(), role: useId() }
   const base = `/api/projects/${encodeURIComponent(project.id)}/transfer`
@@ -47,13 +49,13 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
 
   const load = useCallback(async () => {
     try {
-      const body = await fetchJson<{ role: string; offer: TransferView | null }>(base, undefined, 'Could not read the ownership transfer')
+      const body = await fetchJson<{ role: string; offer: TransferView | null }>(base, undefined, t('projectTransfer.loadFailed'))
       setState(body.role === 'owner' ? { kind: 'ready', offer: body.offer } : { kind: 'hidden' })
     } catch (err) {
       const apiError = toApiError(err, 'Could not read the ownership transfer')
       setState(apiError.status === 404 ? { kind: 'hidden' } : { kind: 'error', message: apiError.message })
     }
-  }, [base])
+  }, [base, t])
 
   useEffect(() => {
     void load()
@@ -65,14 +67,14 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
   if (state.kind === 'hidden') return null
   const candidates = (shares ?? []).filter(eligible)
   const chosen = candidates.find((s) => s.user.id === toUserId) ?? null
-  const chosenName = chosen ? personName({ id: chosen.user.id, name: chosen.user.name, email: chosen.user.email }) : ''
+  const chosenName = chosen ? personName({ id: chosen.user.id, name: chosen.user.name, email: chosen.user.email }, t) : ''
 
   async function cancel(offer: TransferView) {
-    const title = 'Cancel the transfer'
-    if (!(await alerts?.confirm(`Cancel the offer of "${project.name}" to ${personName(offer.to)}? You stay its owner.`, title, { confirmLabel: 'Cancel the offer' }))) return
+    const title = t('projectTransfer.cancelTitle')
+    if (!(await alerts?.confirm(t('projectTransfer.cancelConfirm').replace('{project}', project.name).replace('{to}', personName(offer.to, t)), title, { confirmLabel: t('projectTransfer.cancelLabel') }))) return
     setBusy(true)
     try {
-      await fetchJson(`${base}/cancel`, { method: 'POST', headers: JSON_HEADERS, body: '{}' }, 'Could not cancel the transfer')
+      await fetchJson(`${base}/cancel`, { method: 'POST', headers: JSON_HEADERS, body: '{}' }, t('projectTransfer.cancelError'))
     } catch (err) {
       void alerts?.alertError(toApiError(err, 'Could not cancel the transfer').message, title)
     } finally {
@@ -83,13 +85,13 @@ export function TransferSection({ project, shares, readOnly }: TransferSectionPr
 
   return (
     <section className={styles.section} aria-labelledby={ids.title}>
-      <h3 id={ids.title} className={styles.sectionTitle}>Transfer ownership</h3>
+      <h3 id={ids.title} className={styles.sectionTitle}>{t('projectTransfer.sectionTitle')}</h3>
       {state.kind === 'loading' ? (
-        <p className={styles.hint} role="status">Loading the transfer state...</p>
+        <p className={styles.hint} role="status">{t('projectTransfer.loading')}</p>
       ) : state.kind === 'error' ? (
         <div className={styles.error} role="alert">
           <span>{state.message}</span>
-          <button type="button" className={styles.linkButton} onClick={() => { setState({ kind: 'loading' }); void load() }}>Retry</button>
+          <button type="button" className={styles.linkButton} onClick={() => { setState({ kind: 'loading' }); void load() }} >{t('projectTransfer.retry')}</button>
         </div>
       ) : state.offer ? (
         <div className={styles.callout} role="status" aria-label="Ownership transfer offered">
