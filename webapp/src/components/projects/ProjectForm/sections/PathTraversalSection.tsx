@@ -4,6 +4,7 @@ import type { Project } from '@prisma/client'
 import { Toggle } from '@/components/ui/Toggle/Toggle'
 import { WikiInfoButton } from '@/components/ui/WikiInfoButton'
 import styles from '../ProjectForm.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -14,85 +15,81 @@ interface PathTraversalSectionProps {
 }
 
 export function PathTraversalSection({ data, updateField, onOpenRoe }: PathTraversalSectionProps) {
+  const { t } = useI18n()
   return (
     <div className={styles.skillSettings}>
       <div className={styles.skillSettingsHead}>
         <p className={styles.sectionDescription}>
-          Configure which Path Traversal / LFI / RFI sub-workflows to inject into the agent
-          prompt and tune probe parameters. Disable sub-sections you don&apos;t want for this engagement.
+          {t('projects.pathTraversal.description')}
         </p>
-        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title="Open Agent Skills wiki page" />
+        <WikiInfoButton target="https://github.com/samugit83/redamon/wiki/Agent-Skills" title={t('projects.pathTraversal.wikiTitle')} />
       </div>
 
-      <h3 className={styles.subSectionTitle}>Sub-workflow injection</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.pathTraversal.subWorkflowInjection')}</h3>
 
       <div>
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>OOB callback workflow (interactsh)</span>
+            <span className={styles.toggleLabel}>{t('projects.pathTraversal.oobWorkflow')}</span>
             <p className={styles.toggleDescription}>
-              Adds the RFI / blind-LFI sub-prompt. Sends DNS and HTTP probes to the configured OOB provider.
-              Disable when external callbacks are forbidden.
+              {t('projects.pathTraversal.oobDescription')}
             </p>
           </div>
           <Toggle
             checked={data.pathTraversalOobCallbackEnabled ?? true}
             onChange={(checked) => updateField('pathTraversalOobCallbackEnabled', checked)}
-            aria-label="OOB callback workflow (interactsh)"
+            aria-label={t('projects.pathTraversal.oobWorkflow')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>PHP wrappers + log poisoning sub-section</span>
+            <span className={styles.toggleLabel}>{t('projects.pathTraversal.phpWrappers')}</span>
             <p className={styles.toggleDescription}>
-              Adds php://filter, data://, expect://, zip:// payloads and the log-poisoning chain.
-              Disable for non-PHP targets to reduce prompt bloat.
+              {t('projects.pathTraversal.phpDescription')}
             </p>
           </div>
           <Toggle
             checked={data.pathTraversalPhpWrappersEnabled ?? true}
             onChange={(checked) => updateField('pathTraversalPhpWrappersEnabled', checked)}
-            aria-label="PHP wrappers + log poisoning sub-section"
+            aria-label={t('projects.pathTraversal.phpWrappers')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Archive extraction (Zip Slip) write tests</span>
+            <span className={styles.toggleLabel}>{t('projects.pathTraversal.archiveExtraction')}</span>
             <p className={styles.toggleDescription}>
-              Allows the agent to upload crafted ZIP / TAR archives whose entries escape the destination
-              directory. WRITES files to the target filesystem -- enable only with explicit RoE permission.
+              {t('projects.pathTraversal.archiveDescription')}
             </p>
           </div>
           <Toggle
             checked={data.pathTraversalArchiveExtractionEnabled ?? false}
             onChange={(checked) => updateField('pathTraversalArchiveExtractionEnabled', checked)}
-            aria-label="Archive extraction (Zip Slip) write tests"
+            aria-label={t('projects.pathTraversal.archiveExtraction')}
           />
         </div>
 
         <div className={styles.toggleRow}>
           <div>
-            <span className={styles.toggleLabel}>Bypass + encoding payload reference table</span>
+            <span className={styles.toggleLabel}>{t('projects.pathTraversal.payloadReference')}</span>
             <p className={styles.toggleDescription}>
-              Injects the encoding / dot-trick / wrapper / parser-mismatch payload reference and the
-              real-world precedents table (~3 KB extra). Disable for a leaner prompt.
+              {t('projects.pathTraversal.payloadDescription')}
             </p>
           </div>
           <Toggle
             checked={data.pathTraversalPayloadReferenceEnabled ?? true}
             onChange={(checked) => updateField('pathTraversalPayloadReferenceEnabled', checked)}
-            aria-label="Bypass + encoding payload reference table"
+            aria-label={t('projects.pathTraversal.payloadReference')}
           />
         </div>
       </div>
 
-      <h3 className={styles.subSectionTitle}>Probe parameters</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.pathTraversal.probeParameters')}</h3>
 
       <div className={styles.fieldRow}>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>Request Timeout (seconds)</label>
+          <label className={styles.fieldLabel}>{t('projects.pathTraversal.requestTimeout')}</label>
           <input
             type="number"
             className="textInput"
@@ -102,12 +99,11 @@ export function PathTraversalSection({ data, updateField, onOpenRoe }: PathTrave
             max={120}
           />
           <span className={styles.fieldHint}>
-            curl --max-time / --connect-timeout for each traversal probe. Lower values speed up
-            fuzzing loops but may miss slow file-read sinks.
+            {t('projects.pathTraversal.requestHint')}
           </span>
         </div>
         <div className={styles.fieldGroup}>
-          <label className={styles.fieldLabel}>OOB Provider</label>
+          <label className={styles.fieldLabel}>{t('projects.pathTraversal.oobProvider')}</label>
           <input
             type="text"
             className="textInput"
@@ -116,24 +112,22 @@ export function PathTraversalSection({ data, updateField, onOpenRoe }: PathTrave
             placeholder="oast.fun"
           />
           <span className={styles.fieldHint}>
-            interactsh-client server. Use a self-hosted instance if oast.fun is blocked. Only used
-            when the OOB callback workflow is enabled.
+            {t('projects.pathTraversal.oobProviderHint')}
           </span>
         </div>
       </div>
 
-      <h3 className={styles.subSectionTitle}>Route exposure findings</h3>
+      <h3 className={styles.subSectionTitle}>{t('projects.pathTraversal.routeExposureFindings')}</h3>
       {data.routeExposureEnabled ? (
         <div>
           <div className={styles.toggleRow}>
             <div>
-              <span className={styles.toggleLabel}>Reconstruct exposed .git repositories</span>
+              <span className={styles.toggleLabel}>{t('projects.pathTraversal.reconstructGit')}</span>
               <p className={styles.toggleDescription}>
-                Rebuilds a repository from an exposed .git the Route Exposure scan found, counts the secrets in it
-                and deletes it. Off by default.
+                {t('projects.pathTraversal.reconstructGitDescription')}
               </p>
               <p className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                Needs data exfiltration allowed in{' '}
+                {t('projects.pathTraversal.needsExfiltration')}{' '}
                 {onOpenRoe ? (
                   <button
                     type="button"
@@ -141,10 +135,10 @@ export function PathTraversalSection({ data, updateField, onOpenRoe }: PathTrave
                     style={{ background: 'none', border: 0, padding: 0, color: 'var(--accent-primary)',
                              fontWeight: 500, cursor: 'pointer' }}
                   >
-                    Rules of Engagement
+                    {t('projects.pathTraversal.roe')}
                   </button>
                 ) : (
-                  <>Rules of Engagement</>
+                  <>{t('projects.pathTraversal.roe')}</>
                 )}
                 .
               </p>
@@ -152,26 +146,26 @@ export function PathTraversalSection({ data, updateField, onOpenRoe }: PathTrave
             <Toggle
               checked={data.pathTraversalGitReconstructEnabled ?? false}
               onChange={(checked) => updateField('pathTraversalGitReconstructEnabled', checked)}
-              aria-label="Reconstruct exposed .git repositories"
+              aria-label={t('projects.pathTraversal.reconstructGit')}
             />
           </div>
           <div className={styles.toggleRow}>
             <div>
-              <span className={styles.toggleLabel}>Validate secrets found in exposed files</span>
+              <span className={styles.toggleLabel}>{t('projects.pathTraversal.validateSecrets')}</span>
               <p className={styles.toggleDescription}>
-                Checks each secret with one identity-only call to its provider, which sees the call. Off by default.
+                {t('projects.pathTraversal.validateSecretsDescription')}
               </p>
             </div>
             <Toggle
               checked={data.pathTraversalValidateSecretsEnabled ?? false}
               onChange={(checked) => updateField('pathTraversalValidateSecretsEnabled', checked)}
-              aria-label="Validate secrets found in exposed files"
+              aria-label={t('projects.pathTraversal.validateSecrets')}
             />
           </div>
         </div>
       ) : (
         <p className={styles.fieldHint}>
-          These apply to files the Route Exposure scan finds. Enable it in Vulnerability Scanning.
+          {t('projects.pathTraversal.routeExposureOff')}
         </p>
       )}
     </div>
