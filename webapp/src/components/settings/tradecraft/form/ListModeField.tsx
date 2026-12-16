@@ -29,13 +29,13 @@ export function ListModeField({ def, inherited, value, onChange, error, hint }: 
         <label className={css.fieldLabel} htmlFor={id}>{def.label}</label>
         <label className={css.overrideToggle}>
           <input type="checkbox" className="checkbox" aria-label={t('settings.tradecraft.overrideField').replace('{field}', def.label)} checked={overridden} onChange={e => onChange(e.target.checked ? start() : undefined)} />
-          Override
+          {t('settings.tradecraft.override')}
         </label>
       </div>
       <span className={css.inheritedValue}>{t('settings.tradecraft.usingYourSetting').replace('{value}', formatValue(def, inherited as SettingValue))}</span>
       {current && (
         <>
-          <div className={css.radioRow} role="radiogroup" aria-label={`${def.label}: add or replace`}>
+          <div className={css.radioRow} role="radiogroup" aria-label={t('settings.tradecraft.listMode.ariaLabel').replace('{field}', def.label)}>
             <label className={css.checkLine}><input type="radio" className="radio" checked={current.mode === 'add'} onChange={() => setMode('add')} /> {t('settings.tradecraft.listMode.add')}</label>
             <label className={css.checkLine}><input type="radio" className="radio" checked={current.mode === 'replace'} onChange={() => setMode('replace')} /> {t('settings.tradecraft.listMode.replace')}</label>
           </div>
