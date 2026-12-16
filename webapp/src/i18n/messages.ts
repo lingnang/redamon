@@ -4688,6 +4688,8 @@ export const messages = {
     'layout.nav.soon': "Soon",
     'layout.update.whatsNew': "What's New",
     'layout.update.copyCommand': "Copy command",
+        'layout.loading.page': 'Loading the page…',
+    'layout.loading.projectSettings': 'Loading the project settings…',
     'layout.update.available': "Update Available",
     'layout.update.changelog': "Changelog",
     'layout.update.later': "Later",
@@ -10616,6 +10618,8 @@ export const messages = {
 
     'layout.update.whatsNew': "更新内容",
     'layout.update.copyCommand': "复制命令",
+        'layout.loading.page': '正在加载页面…',
+    'layout.loading.projectSettings': '正在加载项目设置…',
     'layout.update.available': "有可用更新",
     'layout.update.changelog': "更新日志",
     'layout.update.later': "稍后",
