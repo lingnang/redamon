@@ -10,6 +10,8 @@ import { ipHostnameOverrides } from '@/lib/ipHostnameOverrides'
 import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { IP_HOSTNAME_SECTION_LABEL, ipHostnameModeLabel } from '../ipHostnameModes'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 type FormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'>
 
@@ -20,6 +22,7 @@ interface ShodanSectionProps {
 }
 
 export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(true)
   // In a collaborator's form these are the project owner's keys, whose scans these are (step 5.7).
   const keys = useCredentialKeys()
@@ -35,10 +38,10 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <Radar size={16} />
-          Shodan Enrichment
+          {t('projects.shodan.title')}
           <NodeInfoTooltip section="Shodan" />
           <WikiInfoButton target="Shodan" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.shodan.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && data.shodanEnabled && (
@@ -46,9 +49,9 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Shodan Enrichment"
+              title={t('projects.shodan.run')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.shodan.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
@@ -67,11 +70,7 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Passive internet-wide OSINT enrichment using the Shodan API. Runs after domain discovery,
-            before port scanning. Enriches IP nodes with geolocation, services, and known vulnerabilities
-            without sending any traffic to your targets. If no API key is configured or the key is on the
-            free tier, Host Lookup, Reverse DNS, and Passive CVEs automatically fall back to
-            Shodan&apos;s InternetDB (free, no key required) which provides ports, hostnames, CPEs, CVEs, and tags.
+            {t('projects.shodan.description')}
           </p>
 
           {data.shodanEnabled && (
@@ -79,14 +78,14 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
           {noKey && (
             <div className={`${styles.callout} ${styles.calloutInfo}`}>
               <Info size={16} />
-              No Shodan API key configured - Host Lookup, Reverse DNS, and Passive CVEs will use InternetDB (free fallback: ports, hostnames, CPEs, CVEs, tags). For full data (geolocation, banners, services) and Domain DNS, add your key below.
+              {t('projects.shodan.noKeyNotice')}
             </div>
           )}
           <CredentialShortcut settingsKey="shodanApiKey" keys={keys} optional />
 
           <div className={styles.fieldRow}>
             <div className={styles.fieldGroup}>
-              <label className={styles.fieldLabel}>Workers</label>
+              <label className={styles.fieldLabel}>{t('projects.shodan.workers')}</label>
               <input
                 type="number"
                 className="textInput"
@@ -95,19 +94,19 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
                 min={1}
                 max={20}
               />
-              <span className={styles.fieldHint}>Parallel IP lookup workers</span>
+              <span className={styles.fieldHint}>{t('projects.shodan.workersHint')}</span>
             </div>
           </div>
 
           <div className={styles.subSection}>
-            <h3 className={styles.subSectionTitle}>Pipeline Features</h3>
+            <h3 className={styles.subSectionTitle}>{t('projects.shodan.pipelineFeatures')}</h3>
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Host Lookup</span>
+                <span className={styles.toggleLabel}>{t('projects.shodan.hostLookup')}</span>
                 <p className={styles.toggleDescription}>
-                  Query each discovered IP for OS, ISP, organization, geolocation, open ports, service banners, and known vulnerabilities.
-                  {noKey && <em> (InternetDB fallback: ports, hostnames, CPEs, CVEs, tags - no geo/banners)</em>}
+                  {t('projects.shodan.hostLookupHint')}
+                  {noKey && <em> ({t('projects.shodan.internetDbFallback')})</em>}
                 </p>
               </div>
               <Toggle
@@ -118,15 +117,15 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Reverse DNS</span>
+                <span className={styles.toggleLabel}>{t('projects.shodan.reverseDns')}</span>
                 <p className={styles.toggleDescription}>
-                  Discover hostnames that resolve to known IPs. Can reveal additional subdomains not found by standard enumeration.
+                  {t('projects.shodan.reverseDnsHint')}
                   {data.ipMode === true && !reverseDnsForced && (
-                    <> In this IP project the names are recorded on their IP and scanned only if {IP_HOSTNAME_SECTION_LABEL} selects them.</>
+                    <> {t('projects.shodan.ipProjectNamesHint').replace('{section}', t('projects.hostnamesOnTargetIps'))}</>
                   )}
-                  {noKey && <em> (InternetDB fallback)</em>}
+                  {noKey && <em> ({t('projects.shodan.internetDbFallbackShort')})</em>}
                   {reverseDnsForced && (
-                    <> Off: forced by {IP_HOSTNAME_SECTION_LABEL} ({ipHostnameModeLabel(data.ipHostnameMode)}).</>
+                    <> {t('projects.shodan.forcedOffHint').replace('{section}', t('projects.hostnamesOnTargetIps')).replace('{mode}', t(`projects.ipHostname.mode.${data.ipHostnameMode === 'record_only' ? 'recordOnly' : data.ipHostnameMode === 'record_filter' ? 'recordFilter' : data.ipHostnameMode === 'scan_all' ? 'scanAll' : 'ipOnly'}.label` as MessageKey))}</>
                   )}
                 </p>
               </div>
@@ -134,15 +133,15 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
                 checked={reverseDnsForced ? reverseDnsForced.value : data.shodanReverseDns}
                 onChange={(checked) => updateField('shodanReverseDns', checked)}
                 disabled={!!reverseDnsForced}
-                aria-label="Reverse DNS"
+                aria-label={t('projects.shodan.reverseDnsAria')}
               />
             </div>
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Domain DNS</span>
+                <span className={styles.toggleLabel}>{t('projects.shodan.domainDns')}</span>
                 <p className={styles.toggleDescription}>
-                  Enumerate subdomains and DNS records via Shodan&apos;s DNS database. <em>(Requires paid Shodan plan + API key)</em>
+                  {t('projects.shodan.domainDnsHint')} <em>({t('projects.shodan.requiresPaid')})</em>
                 </p>
               </div>
               <Toggle
@@ -154,9 +153,9 @@ export function ShodanSection({ data, updateField, onRun }: ShodanSectionProps) 
 
             <div className={styles.toggleRow}>
               <div>
-                <span className={styles.toggleLabel}>Passive CVEs</span>
+                <span className={styles.toggleLabel}>{t('projects.shodan.passiveCves')}</span>
                 <p className={styles.toggleDescription}>
-                  Extract known CVEs associated with discovered IPs from Shodan&apos;s vulnerability database. No active scanning required.
+                  {t('projects.shodan.passiveCvesHint')}
                   {noKey && <em> (InternetDB fallback)</em>}
                 </p>
               </div>
