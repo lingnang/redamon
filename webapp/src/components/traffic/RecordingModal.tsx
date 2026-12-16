@@ -141,7 +141,7 @@ export function RecordingModal({ isOpen, onClose, projectId, onSaved }: {
           margin: 0, fontSize: 12, color: 'var(--text-secondary)',
           borderLeft: '3px solid #7aa2f7', paddingLeft: 10,
         }}>
-          <strong>{t('traffic.recording.beforeStart')}</strong> {t('traffic.recording.beforeStartBody')} <strong>Settings → TrafficMind</strong> {t('traffic.recording.admin')} <strong>{t('traffic.recording.httpCapture')}</strong>{t('traffic.recording.forProject')}
+          <strong>{t('traffic.recording.beforeStart')}</strong> {t('traffic.recording.beforeStartBody')} <strong>{t('nav.settings')} → TrafficMind</strong> {t('traffic.recording.admin')} <strong>{t('traffic.recording.httpCapture')}</strong>{t('traffic.recording.forProject')}
         </p>
 
         <div style={{ background: 'var(--bg-secondary, rgba(255,255,255,0.03))', borderRadius: 8, padding: 12, fontSize: 13 }}>
