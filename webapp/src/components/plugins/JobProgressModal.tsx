@@ -91,7 +91,7 @@ export function JobProgressModal({
           timer = setTimeout(tick, pollMs * 2 ** failures)
           return
         }
-        setFatal(`${failureText(e, 'Lost contact with the job')}; it may still be running.`)
+        setFatal(`${failureText(e, t('plugins.job.lostContact'))}; ${t('plugins.job.stillRunning')}`)
         return
       }
       failures = 0
@@ -131,7 +131,7 @@ export function JobProgressModal({
       done.current = true
       setView(cancelled)
     } catch (e) {
-      setCancelError(`${failureText(e, 'The job could not be cancelled')}; it may still be running.`)
+      setCancelError(`${failureText(e, t('plugins.job.cancelFailed'))}; it may still be running.`)
     }
   }, [job.jobId, t])
 
@@ -225,7 +225,7 @@ export function JobProgressModal({
             )}
             {view && (
               <div className={styles.jobElapsed}>
-                Elapsed <span>{elapsed(view.createdAt, nowMs)}</span>
+                {t('plugins.job.elapsed')} <span>{elapsed(view.createdAt, nowMs)}</span>
               </div>
             )}
             {cancelError && <div className={styles.jobError} role="alert">{cancelError}</div>}
