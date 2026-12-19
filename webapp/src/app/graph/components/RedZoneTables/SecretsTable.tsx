@@ -166,7 +166,7 @@ function SecretCell({ row }: { row: SecretRow }) {
     return (
       <span className={rowStyles.secretStack}>
         <SecretValue value={row.secretValue} />
-        {row.pairedSecret && <SecretValue label="secret" value={row.pairedSecret} />}
+        {row.pairedSecret && <SecretValue label={t('graph.secretsTable.columns.secret')} value={row.pairedSecret} />}
       </span>
     )
   }
@@ -213,6 +213,14 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
   const localizedColumns = useMemo(() => COLUMNS.map(column => ({
     ...column, header: columnLabels[column.key] ? t(columnLabels[column.key]!) : column.header,
   })), [t])
+  const localizedExportColumns = useMemo(() => EXPORT_COLUMNS.map(column => {
+    const key = column.key === 'secretValue'
+      ? 'graph.secretsTable.columns.secret'
+      : column.key === 'pairedSecret'
+        ? 'graph.secretsTable.columns.pairedSecret'
+        : columnLabels[column.key]
+    return { ...column, header: key ? t(key) : column.header }
+  }), [t])
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
     rows: searched, columns: localizedColumns, projectId, slug: 'secrets',
   })
@@ -223,12 +231,12 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
     rows.length > 0
       ? {
           rows: sortedRows,
-          sheetName: 'Secrets',
+          sheetName: t('graph.secretsTable.title'),
           fileSlug: 'redzone-secrets',
-          columns: EXPORT_COLUMNS,
+          columns: localizedExportColumns,
         }
       : undefined,
-    [sortedRows, rows.length],
+    [sortedRows, rows.length, localizedExportColumns, t],
   )
 
   return (
