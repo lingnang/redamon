@@ -193,7 +193,7 @@ export const SharedInfraTable = memo(function SharedInfraTable({ projectId }: Pr
                   <Truncated text={[r.asn, r.country].filter(Boolean).join(' · ')} max={140} />
                 </td>
                 <td><UpdatedAtCell value={r.updatedAt} /></td>
-                <td><MuteNodeButton name={r.clusterKey} graphId={r.nodeId} label={r.clusterType === 'ip' ? 'IP' : 'Certificate'} /></td>
+                <td><MuteNodeButton name={r.clusterKey} graphId={r.nodeId} label={r.clusterType === 'ip' ? t('graph.redZone.common.ip') : t('graph.redZone.common.certificate')} /></td>
               </tr>
             )
           })}
@@ -202,7 +202,7 @@ export const SharedInfraTable = memo(function SharedInfraTable({ projectId }: Pr
       {limit < filtered.length && (
         <div className={rowStyles.loadMoreBar}>
           <button className={rowStyles.loadMoreBtn} onClick={() => setLimit(l => l + PAGE_SIZE)}>
-            Showing {sliced.length} of {filtered.length} - Load more
+            {t('graph.secretsTable.showingCount').replace('{shown}', String(sliced.length)).replace('{total}', String(filtered.length))}
           </button>
         </div>
       )}
