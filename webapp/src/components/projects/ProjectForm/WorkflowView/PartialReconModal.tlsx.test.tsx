@@ -56,8 +56,19 @@ function renderModal(toolId: string) {
   )
 }
 
-afterEach(cleanup)
-beforeEach(() => { vi.stubGlobal('fetch', mockFetch(3, 7)) })
+let previousLocale: string | null = null
+
+beforeEach(() => {
+  previousLocale = window.localStorage.getItem('redamon-locale')
+  vi.stubGlobal('fetch', mockFetch(3, 7))
+})
+
+afterEach(() => {
+  cleanup()
+  if (previousLocale === null) window.localStorage.removeItem('redamon-locale')
+  else window.localStorage.setItem('redamon-locale', previousLocale)
+  vi.unstubAllGlobals()
+})
 
 describe('PartialReconModal — Tlsx inputs', () => {
   test('offers the Custom IPs control', async () => {
