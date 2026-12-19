@@ -600,7 +600,7 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
         hasWorkAfterApproval = false
         const parts = [`**${tRef.current('assistant.phaseTransitionRequest')}:** ${phaseText(data.from_phase)} → ${phaseText(data.to_phase)}`]
         if (data.reason) parts.push(`\n**${tRef.current('assistant.reasonLabel')}:** ${data.reason}`)
-        if (data.planned_actions?.length) parts.push(`\n**${tRef.current('assistant.plannedActions')}:**\n${data.planned_actions.map((a: string) => `- ${a}`).join('\n')}`)
+        if (data.planned_actions?.length) parts.push(`\n**${tRef.current('assistant.plannedActions')}**\n${data.planned_actions.map((a: string) => `- ${a}`).join('\n')}`)
         if (data.risks?.length) parts.push(`\n**${tRef.current('assistant.risksLabel')}:**\n${data.risks.map((r: string) => `- ${r}`).join('\n')}`)
         return {
           type: 'message',
