@@ -367,7 +367,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         }
         if (ft.status_counts && Object.keys(ft.status_counts).length > 0) {
           const counts = Object.entries(ft.status_counts)
-            .map(([k, v]) => `${v} ${({ success: t('assistant.export.statusSuccess'), error: t('assistant.export.statusError'), failed: t('assistant.export.statusError'), running: t('assistant.export.running'), partial: t('assistant.export.statusPartial'), stopped: t('assistant.export.statusStopped') } as Record<string, string>)[k] ?? k}`).join(' · ')
+            .map(([k, v]) => `${v} ${({ success: t('assistant.export.statusCountSuccess'), error: t('assistant.export.statusCountError'), failed: t('assistant.export.statusCountFailed'), running: t('assistant.export.statusCountRunning'), partial: t('assistant.export.statusCountPartial'), stopped: t('assistant.export.statusCountStopped') } as Record<string, string>)[k] ?? k}`).join(' · ')
           lines.push(`**${t('assistant.export.statusCounts')}:** ${counts}`)
           lines.push('')
         }
