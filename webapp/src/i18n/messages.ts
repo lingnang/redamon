@@ -11573,7 +11573,7 @@ export const messages = {
     'cypherfix.phase.grouping': 'Grouping findings by fix',
     'cypherfix.phase.reviewing': 'Reviewing the evidence',
     'cypherfix.phase.writing_remediations': 'Writing fix items',
-    'cypherfix.phase.publishing': 'Publishing the results'
+    'cypherfix.phase.publishing': 'Publishing the results',
     'graph.webInit.columns.baseUrl': 'Base URL',
     'graph.webInit.columns.subdomain': 'Subdomain',
     'graph.webInit.columns.scheme': 'Scheme',
@@ -11603,7 +11603,7 @@ export const messages = {
     'graph.supplyChainSca.columns.feedRevision': 'Feed revision',
     'graph.supplyChainSca.node.maliciousFinding': 'Malicious package finding',
     'graph.supplyChainSca.node.package': 'Package',
-    'graph.supplyChainSca.node.vulnerability': 'Vulnerability'
+    'graph.supplyChainSca.node.vulnerability': 'Vulnerability',
     'graph.redZone.takeover.confirmations': 'Confirmations',
     'graph.webInit.columns.meta': '{count} BaseURLs with auth endpoints or header/auth findings',
     'graph.redZone.threatIntel.meta': '{domains} domains · {ips} IPs flagged',
@@ -23324,7 +23324,7 @@ export const messages = {
     'cypherfix.phase.grouping': '正在按修复方案归类发现项',
     'cypherfix.phase.reviewing': '正在审核证据',
     'cypherfix.phase.writing_remediations': '正在生成修复项',
-    'cypherfix.phase.publishing': '正在发布结果'
+    'cypherfix.phase.publishing': '正在发布结果',
     'graph.webInit.columns.baseUrl': '基础 URL',
     'graph.webInit.columns.subdomain': '子域名',
     'graph.webInit.columns.scheme': '协议',
@@ -23354,7 +23354,7 @@ export const messages = {
     'graph.supplyChainSca.columns.feedRevision': '情报源版本',
     'graph.supplyChainSca.node.maliciousFinding': '恶意软件包发现项',
     'graph.supplyChainSca.node.package': '软件包',
-    'graph.supplyChainSca.node.vulnerability': '漏洞'
+    'graph.supplyChainSca.node.vulnerability': '漏洞',
     'graph.redZone.takeover.confirmations': '确认次数',
     'graph.webInit.columns.meta': '{count} 个基础 URL 存在认证端点或安全响应头/认证相关发现',
     'graph.redZone.threatIntel.meta': '{domains} 个域名 · {ips} 个 IP 已标记',
