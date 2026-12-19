@@ -11605,6 +11605,7 @@ export const messages = {
     'graph.redZone.takeover.verdict.manualReview': 'Manual review',
     'insights.chartExploitLikelihood': 'Exploit likelihood (L)',
     'insights.chartImpact': 'Impact (I)',
+    'graph.redZone.common.domain': 'Domain',
   },
 
   'zh-CN': {
@@ -23338,6 +23339,7 @@ export const messages = {
     'graph.redZone.takeover.verdict.manualReview': '需人工复核',
     'insights.chartExploitLikelihood': '利用可能性 (L)',
     'insights.chartImpact': '影响程度 (I)',
+    'graph.redZone.common.domain': '域名',
   },
 } as const
 
