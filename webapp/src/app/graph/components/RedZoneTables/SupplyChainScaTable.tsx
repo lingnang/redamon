@@ -420,7 +420,7 @@ const SCA_COLUMN_KEYS: Record<string, MessageKey> = {
   Description: 'graph.supplyChainSca.columns.description',
 }
 
-const SHEET_LABEL: Record<SheetKey, MessageKey> = [
+const SHEET_LABEL: Record<SheetKey, MessageKey> = {
   verdicts: 'graph.supplyChainSca.tabs.verdicts',
   packages: 'graph.supplyChainSca.tabs.packages',
   advisories: 'graph.supplyChainSca.tabs.advisories',
