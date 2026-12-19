@@ -872,8 +872,8 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                   {showCustomFiles && (
                     <>
                       <p className={styles.sectionDescription} style={{ marginTop: '8px' }}>
-                        Upload custom files to extend the built-in detection patterns. These are additive and do not replace defaults.
-                        Click the <HelpCircle size={11} style={{ display: 'inline', verticalAlign: 'middle' }} /> icon next to each type for format details and examples.
+                        {t('projects.jsRecon.uploadCustomFilesDescription')}
+                        {' '}{t('projects.jsRecon.clickHelpHint')} <HelpCircle size={11} style={{ display: 'inline', verticalAlign: 'middle' }} />
                       </p>
 
                       {uploadError && (
@@ -913,7 +913,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                               style={{ fontSize: 'var(--text-xs)', padding: '4px 10px' }}
                             >
                               {isUploading ? <Loader2 size={12} className={styles.spin} /> : <Upload size={12} />}
-                              {' '}Upload
+                              {' '}{t('graph.fs.upload')}
                             </button>
                             {customFiles[key] && (
                               <>
