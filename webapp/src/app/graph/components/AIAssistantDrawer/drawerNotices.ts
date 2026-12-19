@@ -9,7 +9,8 @@ import type { MessageKey } from '@/i18n/messages'
 
 type Translator = (key: MessageKey) => string
 
-const ENGLISH_MESSAGES: Partial<Record<MessageKey, string>> = 'assistant.sessionDelete.agentStop': 'its agent could not be stopped and may still be running ({cause})',
+const ENGLISH_MESSAGES: Partial<Record<MessageKey, string>> = {
+  'assistant.sessionDelete.agentStop': 'its agent could not be stopped and may still be running ({cause})',
   'assistant.sessionDelete.agentLogs': 'its agent logs could not be deleted ({cause})',
   'assistant.sessionDelete.graphNodes': 'its attack-chain nodes could not be removed from the graph ({cause})',
   'assistant.sessionDelete.summary': 'Session deleted, but {warnings}.',
@@ -21,6 +22,7 @@ const ENGLISH_MESSAGES: Partial<Record<MessageKey, string>> = 'assistant.session
   'assistant.sessionDelete.pronounMany': 'them',
   'assistant.sessionDelete.keptShared': '{items} kept: another session also found {pronoun}.',
   'assistant.sessionDelete.keptProtected': '{items} kept: a person recorded a verdict, a mute or a fix item on {pronoun}.',
+}
 
 const english: Translator = key => ENGLISH_MESSAGES[key] ?? key
 
