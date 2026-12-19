@@ -1,6 +1,7 @@
 /** Lists add to or replace the account's (§6.1, R-132). */
 import { describe, test, expect, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { I18nProvider } from '@/i18n/I18nProvider'
 import { settingDef } from '@/lib/tradecraft/settingsSpec'
 import { ListModeField } from './ListModeField'
 import { Harness, latest } from '../__testing__/formHarness'
@@ -30,6 +31,21 @@ describe('ListModeField', () => {
     expect(latest.overrides).toEqual({ 'knownTypes.githubFileTypes': { mode: 'replace', items: ['.yml'] } })
     fireEvent.click(screen.getByRole('button', { name: 'Remove .yml' }))
     expect(latest.overrides).toEqual({ 'knownTypes.githubFileTypes': { mode: 'replace', items: [] } })
+  })
+
+  test('renders translated labels and help in Simplified Chinese', async () => {
+    window.localStorage.setItem('redamon-locale', 'zh-CN')
+    const def = settingDef('knownTypes.githubFileTypes')!
+    render(
+      <I18nProvider>
+        <Harness>
+          {ctx => <ListModeField def={def} inherited={inheritedOf(ctx, def)} value={ctx.overrides[def.key]} onChange={v => ctx.setOverride(def.key, v)} userId="user-1" />}
+        </Harness>
+      </I18nProvider>,
+    )
+    await waitFor(() => expect(screen.getByText('GitHub 文件类型')).toBeInTheDocument())
+    expect(screen.getByText('指定仓库地图中包含哪些文件类型，例如 .md、.txt、.rst、.py、.yml。')).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: '覆盖 GitHub 文件类型' })).toBeInTheDocument()
   })
 
   test('a text in list mode: the summary instructions', () => {
