@@ -141,7 +141,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
     } catch (err) {
       // A 404 means the skill was deleted, which no retry fixes; the status tells it apart.
       const reason = t('assistant.skillLoadFailed').replace('{skill}', skillName ? `Chat Skill '${skillName}'` : 'Chat Skill')
-      addSystemMessage(`${formatApiError({ ...toApiError(err, reason), reason })} ${t('assistant.tryAgain')}`)
+      addSystemMessage(`${formatApiError({ ...toApiError(err, reason), reason })}. ${t('assistant.tryAgain')}`)
       return null
     }
 
