@@ -1,6 +1,8 @@
 'use client'
 
 import { createContext, useContext, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import type { Project } from '@prisma/client'
 
 import { field, type RegistryField } from '@/lib/reconSettings/registry'
@@ -93,12 +95,11 @@ export function humanise(key: string, tool: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-function hint(spec: RegistryField): string {
-  const parts = [spec.meaning.trim()]
-  if (spec.zero_means === 'unlimited') {
-    parts.push('0 means UNLIMITED here, so it is the fastest value and not the safest.')
-  }
-  if (spec.roe_capped) parts.push('Capped to the engagement rate ceiling at scan start.')
+function hint(name: string, spec: RegistryField, t: (key: MessageKey) => string): string {
+  const translated = t(`projects.registryField.${name}.hint` as MessageKey)
+  const parts = [translated || spec.meaning.trim()]
+  if (spec.zero_means === 'unlimited') parts.push(t('projects.registryField.zeroUnlimited'))
+  if (spec.roe_capped) parts.push(t('projects.registryField.roeCapped'))
   return parts.join(' ')
 }
 
@@ -111,13 +112,15 @@ function OneField({
   updateField: RegistryFieldsProps['updateField']
   readOnly: boolean
 }) {
+  const { t } = useI18n()
   const row = data as unknown as Record<string, unknown>
   const value = row[name]
   // An emptied number box keeps its draft while the person types and takes the
   // registry default on blur. Writing 0 at once refused the save on every field
   // whose minimum is above 0, and silently meant "disabled" where 0 means that.
   const [draft, setDraft] = useState<string | null>(null)
-  const label = humanise(name, spec.tool)
+  const translatedLabel = t(`projects.registryField.${name}.label` as MessageKey)
+  const label = translatedLabel || humanise(name, spec.tool)
   const id = `registry-field-${name}`
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const set = (v: unknown) => updateField(name as any, v as any)
@@ -126,7 +129,7 @@ function OneField({
     <div className={styles.fieldGroup} style={{ minWidth: 0 }}>
       <label className={styles.fieldLabel} htmlFor={id}>{label}</label>
       {input}
-      <span className={styles.fieldHint}>{hint(spec)}</span>
+      <span className={styles.fieldHint}>{hint(name, spec, t)}</span>
     </div>
   )
 
