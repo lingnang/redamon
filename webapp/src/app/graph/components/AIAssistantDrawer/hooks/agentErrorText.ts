@@ -29,6 +29,18 @@ const KIND_HINTS: Record<string, string> = {
   request_too_large: "The request is larger than the provider's per-minute limit for this account. Use a plan or model with a higher limit.",
 }
 
+export interface AgentErrorLabels {
+  providerHttp: string
+  http: string
+  waited: string
+}
+
+const DEFAULT_LABELS: AgentErrorLabels = {
+  providerHttp: 'provider HTTP {status}',
+  http: 'HTTP {status}',
+  waited: 'waited {seconds} s',
+}
+
 const httpStatus = (v: unknown): number | null =>
   typeof v === 'number' && Number.isInteger(v) && v >= 100 && v <= 599 ? v : null
 
@@ -36,6 +48,7 @@ export function agentErrorText(
   payload: AgentErrorPayload | null | undefined,
   fallback = 'Agent error',
   kindHints: Record<string, string> = KIND_HINTS,
+  labels: AgentErrorLabels = DEFAULT_LABELS,
 ): string {
   const p = payload ?? {}
   const message = typeof p.message === 'string' && p.message.trim() ? p.message.trim() : fallback
@@ -43,12 +56,12 @@ export function agentErrorText(
   if (typeof p.code === 'string' && CODE.test(p.code)) parts.push(p.code)
   if (typeof p.error_class === 'string' && CLASS_NAME.test(p.error_class)) parts.push(p.error_class)
   const provider = httpStatus(p.provider_status)
-  if (provider) parts.push(`provider HTTP ${provider}`)
+  if (provider) parts.push(labels.providerHttp.replace('{status}', String(provider)))
   const http = httpStatus(p.http_status)
-  if (http) parts.push(`HTTP ${http}`)
+  if (http) parts.push(labels.http.replace('{status}', String(http)))
   const waited = p.rate_limit_waited_s
   if (typeof waited === 'number' && Number.isInteger(waited) && waited > 0 && waited <= 86_400) {
-    parts.push(`waited ${waited} s`)
+    parts.push(labels.waited.replace('{seconds}', String(waited)))
   }
   const text = parts.length ? `${message} (${parts.join(' · ')})` : message
   const hint = typeof p.provider_error_kind === 'string' && Object.hasOwn(kindHints, p.provider_error_kind)
