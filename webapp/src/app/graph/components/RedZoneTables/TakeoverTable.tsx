@@ -90,8 +90,13 @@ const VERDICT_CLASS: Record<string, string> = {
 }
 
 function VerdictChip({ verdict }: { verdict: string }) {
+  const { t } = useI18n()
   const cls = VERDICT_CLASS[verdict] || rowStyles.sevInfo
-  return <span className={`${rowStyles.sevBadge} ${cls}`}>{verdict.replace('_', ' ')}</span>
+  const label = verdict === 'confirmed' ? t('graph.redZone.takeover.verdict.confirmed')
+    : verdict === 'likely' ? t('graph.redZone.takeover.verdict.likely')
+      : verdict === 'manual_review' ? t('graph.redZone.takeover.verdict.manualReview')
+        : verdict.replace('_', ' ')
+  return <span className={`${rowStyles.sevBadge} ${cls}`}>{label}</span>
 }
 
 interface Props { projectId: string | null }
@@ -127,7 +132,7 @@ export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
 
   const meta =
     data?.meta && rows.length
-      ? `${data.meta.confirmed ?? 0} confirmed / ${data.meta.likely ?? 0} likely / ${data.meta.manualReview ?? 0} manual`
+      ? t('graph.redZone.takeover.meta').replace('{confirmed}', String(data.meta.confirmed ?? 0)).replace('{likely}', String(data.meta.likely ?? 0)).replace('{manual}', String(data.meta.manualReview ?? 0))
       : undefined
 
   return (
