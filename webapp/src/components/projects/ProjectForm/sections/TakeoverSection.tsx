@@ -331,7 +331,7 @@ export function TakeoverSection({ data, updateField, onRun }: TakeoverSectionPro
             data={data}
             updateField={updateField}
             title={t('projects.takeover.advanced')}
-            description="{t('projects.takeover.advancedDescription')}"
+            description={t('projects.takeover.advancedDescription')}
           />
         </div>
       )}
