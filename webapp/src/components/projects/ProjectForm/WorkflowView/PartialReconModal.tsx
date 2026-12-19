@@ -1232,7 +1232,7 @@ function OpenPartialReconModal({
             fontSize: '11px', color: '#f87171', lineHeight: '1.5', padding: '8px 12px', borderRadius: '6px',
             backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)',
           }}>
-            {t('projects.partialRecon.nmapNeedsPorts').replace('{tool}', isTlsx ? 'TLS 证书抓取' : 'Nmap')}
+            {t('projects.partialRecon.nmapNeedsPorts').replace('{tool}', isTlsx ? t('projects.tlsx.title') : 'Nmap')}
           </div>
         )}
         {httpxNoPorts && !noTargetsToScan && (

@@ -16,9 +16,10 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render as renderUnwrapped, screen, cleanup, fireEvent } from '@testing-library/react'
 import { PartialReconModal } from './PartialReconModal'
 import { QueryProvider } from '@/providers/QueryProvider'
+import { I18nProvider } from '@/i18n/I18nProvider'
 
 // The modal reads the saved project row through the app's query client.
-const render = (ui: Parameters<typeof renderUnwrapped>[0]) => renderUnwrapped(ui, { wrapper: QueryProvider })
+const render = (ui: Parameters<typeof renderUnwrapped>[0]) => renderUnwrapped(<I18nProvider>{ui}</I18nProvider>, { wrapper: QueryProvider })
 
 vi.mock('@/providers/ProjectProvider', async orig => ({
   ...(await orig<typeof import('@/providers/ProjectProvider')>()),
@@ -103,6 +104,22 @@ describe('PartialReconModal — Tlsx shares Nmap\'s port-dependent guards', () =
     vi.stubGlobal('fetch', mockFetch(3, 0))
     renderModal('Tlsx')
     expect((await screen.findAllByText(/No ports found in graph/i)).length).toBeGreaterThan(0)
+  })
+
+  test('the port guard uses the saved Chinese TLS title', async () => {
+    window.localStorage.setItem('redamon-locale', 'zh-CN')
+    vi.stubGlobal('fetch', mockFetch(3, 7))
+    renderModal('Tlsx')
+
+    const label = await screen.findByText(/扫描时包含图谱中已有的目标/)
+    const checkbox = label.closest('label')!.querySelector('input[type="checkbox"]') as HTMLInputElement
+    fireEvent.click(checkbox)
+
+    const ipBox = document.querySelector('textarea[placeholder^="192.168.1.1"]') as HTMLTextAreaElement
+    fireEvent.change(ipBox, { target: { value: '192.88.98.10' } })
+
+    const warning = await screen.findByText(/需要端口才能扫描/)
+    expect(warning.textContent).toContain('TLS 证书抓取')
   })
 
   test('the port guard names the TLS grab, not Nmap', async () => {
