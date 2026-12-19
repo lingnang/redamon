@@ -359,7 +359,14 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         const ft = item as FireteamItem
         const time = ft.timestamp.toLocaleTimeString(locale)
         const wall = ft.wall_clock_seconds !== undefined ? ` · ${ft.wall_clock_seconds.toFixed(1)}${t('assistant.export.seconds')}` : ''
-        lines.push(`### ${t('assistant.export.fireteam')} - ${ft.members.length} ${t('assistant.export.members')}  \`${time}\`  [${ft.status === 'success' ? t('assistant.export.statusSuccess') : ft.status === 'error' ? t('assistant.export.statusError') : ft.status === 'partial' ? t('assistant.export.statusPartial') : ft.status === 'stopped' ? t('assistant.export.statusStopped') : ft.status.toUpperCase()}${wall}]`)
+        const fireteamStatusLabel = ({
+          running: t('assistant.export.statusCountRunning'),
+          completed: t('assistant.export.statusSuccess'),
+          timeout: t('assistant.export.statusTimeout'),
+          cancelled: t('assistant.export.statusCancelled'),
+          failed: t('assistant.export.statusCountFailed'),
+        } as Record<FireteamItem['status'], string>)[ft.status]
+        lines.push(`### ${t('assistant.export.fireteam')} - ${ft.members.length} ${t('assistant.export.members')}  \`${time}\`  [${fireteamStatusLabel}${wall}]`)
         lines.push('')
         if (ft.plan_rationale) {
           lines.push(`> ${ft.plan_rationale}`)
@@ -372,7 +379,16 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
           lines.push('')
         }
         ft.members.forEach(m => {
-          lines.push(`#### ${t('assistant.export.member')}: ${m.name}  \`${m.member_id}\`  [${m.status === 'success' ? t('assistant.export.statusSuccess') : m.status === 'error' ? t('assistant.export.statusError') : m.status === 'partial' ? t('assistant.export.statusPartial') : m.status === 'stopped' ? t('assistant.export.statusStopped') : m.status.toUpperCase()}]`)
+          const memberStatusLabel = ({
+            running: t('assistant.export.statusCountRunning'),
+            success: t('assistant.export.statusSuccess'),
+            partial: t('assistant.export.statusPartial'),
+            timeout: t('assistant.export.statusTimeout'),
+            needs_confirmation: t('assistant.export.statusNeedsConfirmation'),
+            cancelled: t('assistant.export.statusCancelled'),
+            error: t('assistant.export.statusError'),
+          } as Record<typeof m.status, string>)[m.status]
+          lines.push(`#### ${t('assistant.export.member')}: ${m.name}  \`${m.member_id}\`  [${memberStatusLabel}]`)
           lines.push('')
           if (m.task) {
             lines.push(`> ${m.task}`)
