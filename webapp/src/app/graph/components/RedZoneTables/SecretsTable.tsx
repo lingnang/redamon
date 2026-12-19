@@ -193,17 +193,7 @@ function SecretCell({ row }: { row: SecretRow }) {
   return <span className={rowStyles.nullCell}>-</span>
 }
 
-interface Props { projectId: string | null }
-
-export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
-  const { t } = useI18n()
-  const { data, isLoading, error, refetch } = useRedZoneTable<SecretRow>('secrets', projectId)
-  const [search, setSearch] = useState('')
-  const [limit, setLimit] = useState(PAGE_SIZE)
-
-  const rows = useMemo(() => data?.rows ?? [], [data])
-  const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
-  const columnLabels: Partial<Record<string, MessageKey>> = {
+const COLUMN_LABELS: Partial<Record<string, MessageKey>> = {
     nodeId: 'graph.nodeId.header',
     origin: 'graph.secretsTable.columns.origin', trufflehogSource: 'graph.secretsTable.columns.source',
     asset: 'graph.secretsTable.columns.asset', location: 'graph.secretsTable.columns.location',
@@ -215,8 +205,19 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
     jsFileUrl: 'graph.secretsTable.columns.parentJsFile', baseUrl: 'graph.secretsTable.columns.baseUrl',
     subdomain: 'graph.secretsTable.columns.subdomain', updatedAt: 'graph.secretsTable.columns.updated',
   }
+
+interface Props { projectId: string | null }
+
+export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
+  const { t } = useI18n()
+  const { data, isLoading, error, refetch } = useRedZoneTable<SecretRow>('secrets', projectId)
+  const [search, setSearch] = useState('')
+  const [limit, setLimit] = useState(PAGE_SIZE)
+
+  const rows = useMemo(() => data?.rows ?? [], [data])
+  const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
   const localizedColumns = useMemo(() => COLUMNS.map(column => ({
-    ...column, header: columnLabels[column.key] ? t(columnLabels[column.key]!) : column.header,
+    ...column, header: COLUMN_LABELS[column.key] ? t(columnLabels[column.key]!) : column.header,
   })), [t])
   const localizedExportColumns = useMemo(() => EXPORT_COLUMNS.map(column => {
     const key = column.key === 'secretValue'
