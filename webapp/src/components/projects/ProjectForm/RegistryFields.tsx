@@ -201,7 +201,7 @@ function OneField({
         className="textInput"
         value={list.join(', ')}
         readOnly={readOnly}
-        placeholder="comma separated"
+        placeholder={t('projects.registryField.listPlaceholder')}
         onChange={e => {
           const parts = e.target.value.split(',').map(s => s.trim()).filter(Boolean)
           set(spec.type === 'number-list' ? parts.map(Number).filter(Number.isFinite) : parts)
