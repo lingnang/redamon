@@ -200,7 +200,7 @@ export const DnsEmailTable = memo(function DnsEmailTable({ projectId }: Props) {
               <td><NumCell value={r.otxPulseCount} /></td>
               <td><Truncated text={r.registrar} max={160} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.domain} graphId={r.nodeId} label="Domain" /></td>
+              <td><MuteNodeButton name={r.domain} graphId={r.nodeId} label={t('graph.redZone.common.domain')} /></td>
             </tr>
           ))}
         </tbody>
