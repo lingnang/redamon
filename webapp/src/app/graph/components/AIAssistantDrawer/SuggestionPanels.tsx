@@ -6,6 +6,36 @@ import { INFORMATIONAL_GROUPS, EXPLOITATION_GROUPS, POST_EXPLOITATION_GROUPS } f
 import styles from './AIAssistantDrawer.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
+const SUGGESTION_GROUP_KEYS = {
+  attackSurface: 'assistant.suggestionGroup.attackSurface',
+  vulnerabilityAnalysis: 'assistant.suggestionGroup.vulnerabilityAnalysis',
+  technologyIntelligence: 'assistant.suggestionGroup.technologyIntelligence',
+  webApplicationRecon: 'assistant.suggestionGroup.webApplicationRecon',
+  networkRecon: 'assistant.suggestionGroup.networkRecon',
+  credentialExposure: 'assistant.suggestionGroup.credentialExposure',
+  tlsSecurity: 'assistant.suggestionGroup.tlsSecurity',
+  osintResearch: 'assistant.suggestionGroup.osintResearch',
+  shodanDork: 'assistant.suggestionGroup.shodanDork',
+  activeVerification: 'assistant.suggestionGroup.activeVerification',
+  cveExploit: 'assistant.suggestionGroup.cveExploit',
+  credentialTesting: 'assistant.suggestionGroup.credentialTesting',
+  webApplicationAttacks: 'assistant.suggestionGroup.webApplicationAttacks',
+  availabilityTesting: 'assistant.suggestionGroup.availabilityTesting',
+  insecureDeserialization: 'assistant.suggestionGroup.insecureDeserialization',
+  pathTraversal: 'assistant.suggestionGroup.pathTraversal',
+  brokenAccessControl: 'assistant.suggestionGroup.brokenAccessControl',
+  httpRequestSmuggling: 'assistant.suggestionGroup.httpRequestSmuggling',
+  xmlExternalEntity: 'assistant.suggestionGroup.xmlExternalEntity',
+  cryptographicAttacks: 'assistant.suggestionGroup.cryptographicAttacks',
+  manualExploitation: 'assistant.suggestionGroup.manualExploitation',
+  credentialHarvesting: 'assistant.suggestionGroup.credentialHarvesting',
+  privilegeEscalation: 'assistant.suggestionGroup.privilegeEscalation',
+  lateralMovement: 'assistant.suggestionGroup.lateralMovement',
+  dataAccessVerification: 'assistant.suggestionGroup.dataAccessVerification',
+  persistenceAssessment: 'assistant.suggestionGroup.persistenceAssessment',
+  systemEnumeration: 'assistant.suggestionGroup.systemEnumeration',
+} as const
+
 interface SuggestionPanelsProps {
   isConnected: boolean
   setInputValue: (v: string) => void
@@ -39,7 +69,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   className={`${styles.templateSubGroupHeader} ${openInfoSubGroup === group.id ? styles.templateSubGroupHeaderOpen : ''}`}
                   onClick={() => setOpenInfoSubGroup(prev => prev === group.id ? null : group.id)}
                 >
-                  <span>{group.title}</span>
+                  <span>{t(SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS] ?? 'assistant.informational')}</span>
                   <ChevronDown size={12} className={styles.templateSubGroupChevron} />
                 </button>
                 {openInfoSubGroup === group.id && (
