@@ -83,7 +83,7 @@ export function useApiKeyModal(userId: string) {
       void invalidateUserSettings(queryClient, userId)
     } catch (err) {
       // The modal stays open with the key typed in, so a retry needs no retyping.
-      alertError(toApiError(err, `Could not save the ${info.label} key`).message, 'API key not saved')
+      alertError(toApiError(err, t('assistant.apiKeySaveFailed').replace('{provider}', info.label)).message, t('assistant.apiKeyNotSaved'))
     } finally {
       setApiKeySaving(false)
     }
