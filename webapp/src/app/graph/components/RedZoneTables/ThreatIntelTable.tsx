@@ -95,6 +95,7 @@ function GradeChip({ grade }: { grade: string | null }) {
 /** Module-level: the filter profiles are keyed off these, and a fresh array
  *  literal per render would re-profile every row. */
 const THREAT_INTEL_COLUMN_KEYS: Record<string, MessageKey> = {
+  nodeId: 'graph.nodeId.header', updatedAt: 'graph.secretsTable.columns.updated',
   assetType: 'graph.redZone.threatIntel.header1', asset: 'graph.redZone.threatIntel.header2',
   vtMaliciousCount: 'graph.redZone.threatIntel.header3', vtSuspiciousCount: 'graph.redZone.threatIntel.header3',
   vtReputation: 'graph.redZone.threatIntel.header4', vtTags: 'graph.redZone.threatIntel.header10',
