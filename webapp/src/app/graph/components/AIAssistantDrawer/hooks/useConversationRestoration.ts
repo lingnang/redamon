@@ -545,7 +545,15 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
           id: msg.id,
           role: 'assistant',
           content: tRef.current('assistant.processingRequestFailed'),
-          error: agentErrorText(data),
+          error: agentErrorText(data, tRef.current('agent.error.fallback'), {
+            rate_limited: tRef.current('agent.error.rateLimitedHint'),
+            quota_exhausted: tRef.current('agent.error.quotaExhaustedHint'),
+            request_too_large: tRef.current('agent.error.requestTooLargeHint'),
+          }, {
+            providerHttp: tRef.current('agent.error.providerHttp'),
+            http: tRef.current('agent.error.http'),
+            waited: tRef.current('agent.error.waited'),
+          }),
           timestamp: new Date(msg.createdAt),
         } as Message
       } else if (msg.type === 'task_complete') {
