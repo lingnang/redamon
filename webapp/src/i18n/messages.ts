@@ -11603,6 +11603,8 @@ export const messages = {
     'graph.redZone.takeover.verdict.confirmed': 'Confirmed',
     'graph.redZone.takeover.verdict.likely': 'Likely',
     'graph.redZone.takeover.verdict.manualReview': 'Manual review',
+    'insights.chartExploitLikelihood': 'Exploit likelihood (L)',
+    'insights.chartImpact': 'Impact (I)',
   },
 
   'zh-CN': {
@@ -23334,6 +23336,8 @@ export const messages = {
     'graph.redZone.takeover.verdict.confirmed': '已确认',
     'graph.redZone.takeover.verdict.likely': '很可能',
     'graph.redZone.takeover.verdict.manualReview': '需人工复核',
+    'insights.chartExploitLikelihood': '利用可能性 (L)',
+    'insights.chartImpact': '影响程度 (I)',
   },
 } as const
 
