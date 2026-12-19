@@ -219,7 +219,7 @@ export function TlsxSection({ data, updateField, onRun }: TlsxSectionProps) {
             data={data}
             updateField={updateField}
             title={t('projects.tlsx.advanced')}
-            description="{t('projects.tlsx.advancedDescription')}"
+            description={t('projects.tlsx.advancedDescription')}
           />
         </div>
       )}
