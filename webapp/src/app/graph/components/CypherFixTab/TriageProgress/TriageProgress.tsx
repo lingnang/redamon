@@ -3,17 +3,25 @@
 import { memo } from 'react'
 import { Loader2, CheckCircle, AlertCircle, X, Brain, CircleStop, Info } from 'lucide-react'
 import {
-  PUBLISHING_STOP_REFUSAL,
   TRIAGE_PHASES,
   TRIAGE_PHASE_LABELS,
-  triagePhaseLabel,
   type TriagePhase,
   type TriageFindingPayload,
 } from '@/lib/cypherfix-types'
 import styles from './TriageProgress.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 export const PHASE_LABELS = TRIAGE_PHASE_LABELS
+
+const LOCALIZED_PHASE_KEYS: Record<TriagePhase, MessageKey> = {
+  authorizing: 'cypherfix.phase.authorizing',
+  scoring: 'cypherfix.phase.scoring',
+  grouping: 'cypherfix.phase.grouping',
+  reviewing: 'cypherfix.phase.reviewing',
+  writing_remediations: 'cypherfix.phase.writing_remediations',
+  publishing: 'cypherfix.phase.publishing',
+}
 
 interface TriageProgressProps {
   isVisible: boolean
@@ -61,7 +69,7 @@ export const TriageProgress = memo(function TriageProgress({
   const isError = status === 'error'
   const isStopped = status === 'stopped'
   const isPublishing = phase === 'publishing'
-  const phaseLabel = phase ? triagePhaseLabel(phase) : t('cypherfix.starting')
+  const phaseLabel = phase ? t(LOCALIZED_PHASE_KEYS[phase]) : t('cypherfix.starting')
   const phaseIndex = phase ? TRIAGE_PHASES.indexOf(phase) : -1
 
   return (
@@ -93,7 +101,7 @@ export const TriageProgress = memo(function TriageProgress({
                 className={styles.stopBtn}
                 onClick={onStop}
                 disabled={isPublishing}
-                title={isPublishing ? PUBLISHING_STOP_REFUSAL : t('cypherfix.stopRunNothingPublished')}
+                title={isPublishing ? t('cypherfix.publishingStopRefusal') : t('cypherfix.stopRunNothingPublished')}
               >
                 {t('cypherfix.stop')}
               </button>
@@ -125,7 +133,7 @@ export const TriageProgress = memo(function TriageProgress({
                   className={`${styles.step} ${styles[`step_${state}`] ?? ''}`}
                   aria-current={state === 'current' ? 'step' : undefined}
                 >
-                  {TRIAGE_PHASE_LABELS[step]}
+                  {t(LOCALIZED_PHASE_KEYS[step])}
                 </li>
               )
             })}
