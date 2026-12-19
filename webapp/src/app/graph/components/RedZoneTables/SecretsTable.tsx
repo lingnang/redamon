@@ -204,6 +204,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
   const rows = useMemo(() => data?.rows ?? [], [data])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
   const columnLabels: Partial<Record<string, MessageKey>> = {
+    nodeId: 'graph.nodeId.header',
     origin: 'graph.secretsTable.columns.origin', trufflehogSource: 'graph.secretsTable.columns.source',
     asset: 'graph.secretsTable.columns.asset', location: 'graph.secretsTable.columns.location',
     secretType: 'graph.secretsTable.columns.type', keyType: 'graph.secretsTable.columns.category',
