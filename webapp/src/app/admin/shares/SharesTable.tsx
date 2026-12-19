@@ -35,7 +35,7 @@ function Person({ person, link }: { person: { id: string; name: string; email: s
  * row on the Projects page.
  */
 export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, caption, onRevoked }: SharesTableProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const collaboratorStatus = (status: string) => status === 'active' ? t('admin.active')
     : status === 'invited' ? t('admin.invited')
       : status === 'disabled' ? t('admin.disabled') : status
@@ -64,10 +64,10 @@ export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, 
               </td>
               <td className={pageStyles.td}>{shareLevelLabel(s.access, s.toggles, { read: t('admin.read'), readWrite: t('admin.readWrite'), rawData: t('admin.rawData'), runScans: t('admin.runScans'), useAgent: t('admin.useAgent'), exploitationShells: t('admin.exploitationShells'), manage: t('admin.manageCoOwner'), unknownLevel: t('admin.unknownAccessLevel') })}</td>
               <td className={pageStyles.td}>
-                {s.expiresAt ? <time dateTime={s.expiresAt}>{whenLabel(s.expiresAt, t('admin.never'))}</time> : t('admin.never')}
+                {s.expiresAt ? <time dateTime={s.expiresAt}>{whenLabel(s.expiresAt, t('admin.never'), locale)}</time> : t('admin.never')}
                 {s.expired && <span className={pageStyles.badgeWarn}> {t('admin.expired')}</span>}
               </td>
-              <td className={pageStyles.td}><time dateTime={s.createdAt}>{whenLabel(s.createdAt, '')}</time></td>
+              <td className={pageStyles.td}><time dateTime={s.createdAt}>{whenLabel(s.createdAt, '', locale)}</time></td>
               {canRevoke && (
                 <td className={pageStyles.td}>
                   <ForcedAction
