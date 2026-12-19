@@ -216,6 +216,14 @@ const SUGGESTION_LABEL_KEYS = {
   'Proof of access (web server)': 'assistant.suggestionLabel.proofOfAccessWebServer',
 } as const
 
+const SUGGESTION_SECTION_KEYS = {
+  'Known CVE Availability Tests': 'assistant.suggestionSection.knownCveAvailabilityTests',
+  'HTTP Application Testing': 'assistant.suggestionSection.httpApplicationTesting',
+  'Layer 4 Flooding': 'assistant.suggestionSection.layer4Flooding',
+  'Application Logic DoS': 'assistant.suggestionSection.applicationLogicDos',
+  'Single-Request Crash': 'assistant.suggestionSection.singleRequestCrash',
+} as const
+
 interface SuggestionPanelsProps {
   isConnected: boolean
   setInputValue: (v: string) => void
@@ -256,7 +264,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   <div className={styles.templateSubGroupItems}>
                     {group.items.map((section, i) => (
                       <React.Fragment key={i}>
-                        {section.osLabel && <span className={styles.templateOsLabel}>{section.osLabel}</span>}
+                        {section.osLabel && <span className={styles.templateOsLabel}>{SUGGESTION_SECTION_KEYS[section.osLabel as keyof typeof SUGGESTION_SECTION_KEYS] ? t(SUGGESTION_SECTION_KEYS[section.osLabel as keyof typeof SUGGESTION_SECTION_KEYS]) : section.osLabel}</span>}
                         {section.suggestions.map((s, j) => (
                           <button key={j} className={styles.suggestion} onClick={() => setInputValue(s.prompt)} disabled={!isConnected}>
                             {SUGGESTION_LABEL_KEYS[s.label as keyof typeof SUGGESTION_LABEL_KEYS] ? t(SUGGESTION_LABEL_KEYS[s.label as keyof typeof SUGGESTION_LABEL_KEYS]) : s.label}
@@ -298,7 +306,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   <div className={styles.templateSubGroupItems}>
                     {group.items.map((section, i) => (
                       <React.Fragment key={i}>
-                        {section.osLabel && <span className={styles.templateOsLabel}>{section.osLabel}</span>}
+                        {section.osLabel && <span className={styles.templateOsLabel}>{SUGGESTION_SECTION_KEYS[section.osLabel as keyof typeof SUGGESTION_SECTION_KEYS] ? t(SUGGESTION_SECTION_KEYS[section.osLabel as keyof typeof SUGGESTION_SECTION_KEYS]) : section.osLabel}</span>}
                         {section.suggestions.map((s, j) => (
                           <button key={j} className={styles.suggestion} onClick={() => setInputValue(s.prompt)} disabled={!isConnected}>
                             {SUGGESTION_LABEL_KEYS[s.label as keyof typeof SUGGESTION_LABEL_KEYS] ? t(SUGGESTION_LABEL_KEYS[s.label as keyof typeof SUGGESTION_LABEL_KEYS]) : s.label}
@@ -340,7 +348,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   <div className={styles.templateSubGroupItems}>
                     {group.items.map((section, i) => (
                       <React.Fragment key={i}>
-                        {section.osLabel && <span className={styles.templateOsLabel}>{section.osLabel}</span>}
+                        {section.osLabel && <span className={styles.templateOsLabel}>{SUGGESTION_SECTION_KEYS[section.osLabel as keyof typeof SUGGESTION_SECTION_KEYS] ? t(SUGGESTION_SECTION_KEYS[section.osLabel as keyof typeof SUGGESTION_SECTION_KEYS]) : section.osLabel}</span>}
                         {section.suggestions.map((s, j) => (
                           <button key={j} className={styles.suggestion} onClick={() => setInputValue(s.prompt)} disabled={!isConnected}>
                             {SUGGESTION_LABEL_KEYS[s.label as keyof typeof SUGGESTION_LABEL_KEYS] ? t(SUGGESTION_LABEL_KEYS[s.label as keyof typeof SUGGESTION_LABEL_KEYS]) : s.label}
