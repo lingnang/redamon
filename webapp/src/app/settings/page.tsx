@@ -1482,7 +1482,7 @@ function GlobalSettings() {
             {/* Uncover group */}
             <div style={{ borderTop: '1px solid var(--border-secondary)', marginTop: '0.75rem', paddingTop: '0.75rem' }}>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600 }}>
-                Uncover (Multi-Engine Search)
+                {t('settings.uncoverMultiEngineSearch')}
               </p>
             </div>
             <SecretField
@@ -2151,7 +2151,10 @@ function SecretField({
         {label}
         {badges?.map(badge => (
           <span key={badge} style={BADGE_STYLES[badge] || BADGE_STYLES['AI Agent']}>
-            {badge}
+            {badge === 'AI Agent' ? t('settings.badge.aiAgent')
+              : badge === 'Recon Pipeline' ? t('settings.badge.reconPipeline')
+                : badge === 'Standalone + Uncover' ? t('settings.badge.standaloneUncover')
+                  : badge}
           </span>
         ))}
       </label>
