@@ -188,7 +188,7 @@ export const KillChainTable = memo(function KillChainTable({ projectId }: Props)
                 ) : <span className={rowStyles.nullCell}>-</span>}
               </td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.techName || r.cveId} graphId={r.nodeId} label="Technology" /></td>
+              <td><MuteNodeButton name={r.techName || r.cveId} graphId={r.nodeId} label={t('graph.aiTables.node.technology')} /></td>
             </tr>
           ))}
         </tbody>
