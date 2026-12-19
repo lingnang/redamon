@@ -19,7 +19,6 @@ export function TypeBadge({ type }: { type: DirectoryRow['accountType'] }) {
   return <span className={`${pageStyles.badge} ${TYPE_TONE[type]}`}>{label}</span>
 }
 
-export const STATUS_LABEL: Record<string, string> = { active: 'Active', invited: 'Invited', disabled: 'Disabled' }
 const STATUS_TONE: Record<string, string> = {
   active: pageStyles.badgeYes,
   invited: pageStyles.badgeStandard,
@@ -30,7 +29,7 @@ export function StatusCell({ status, mustChange }: { status: string; mustChange:
   const { t } = useI18n()
   return (
     <span className={pageStyles.cellStack}>
-      <span className={`${pageStyles.badge} ${STATUS_TONE[status] ?? pageStyles.badgeStandard}`}>{status === 'active' ? t('admin.active') : status === 'invited' ? t('admin.invited') : status === 'disabled' ? t('admin.disabled') : status}</span>
+      <span className={`${pageStyles.badge} ${STATUS_TONE[status] ?? pageStyles.badgeStandard}`}>{status === 'active' ? t('admin.active') : status === 'invited' ? t('admin.invited') : status === 'disabled' ? t('admin.disabled') : t('admin.unknownStatus').replace('{status}', status)}</span>
       {mustChange && <span className={`${pageStyles.badge} ${pageStyles.badgeWarn}`}>{t('admin.mustChangePassword')}</span>}
     </span>
   )
