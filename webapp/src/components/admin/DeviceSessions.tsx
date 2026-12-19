@@ -65,10 +65,9 @@ export function describeUserAgent(ua: string | null, unknown = 'Unknown browser'
   return browser ?? os ?? unknown
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString()
-
 export function DeviceSessions({ listUrl, revokeUrl, subject, stepUp = false }: Props) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
+  const when = (iso: string) => new Date(iso).toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')
   const { dangerConfirm, alertError, alertWarning } = useAlertModal()
   const [items, setItems] = useState<DeviceSessionItem[] | null>(null)
   const [loadError, setLoadError] = useState<ApiError | null>(null)
