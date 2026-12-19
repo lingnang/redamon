@@ -50,7 +50,7 @@ import {
   type ColumnKind,
 } from '../../utils/columnFilters'
 import { UPDATED_AT_KEY, UpdatedAtCell, nodeUpdatedAt } from '../RedZoneTables/updatedAt'
-import { NODE_ID_HEADER, NODE_ID_KEY, NodeIdCell, formatNodeId } from '../RedZoneTables/nodeId'
+import { NODE_ID_KEY, NodeIdCell, formatNodeId } from '../RedZoneTables/nodeId'
 import { GraphNodeMuteButton } from '../MuteNode'
 import { matchesSearch, updatedMsOf } from './rowKeys'
 import styles from './DataTable.module.css'
@@ -78,16 +78,16 @@ const cellValue: CellAccessor<TableRow> = (row, columnId) => {
   }
 }
 
-const FILTERABLE_COLUMNS = [
-  { columnId: NODE_ID_KEY, label: NODE_ID_HEADER },
-  { columnId: 'type', label: 'Type' },
-  { columnId: 'name', label: 'Name' },
-  { columnId: 'properties', label: 'Props' },
-  { columnId: 'connectionsIn', label: 'In' },
-  { columnId: 'connectionsOut', label: 'Out' },
-  { columnId: 'totalConns', label: 'Conns' },
-  { columnId: UPDATED_AT_KEY, label: 'Updated' },
-]
+const FILTERABLE_COLUMN_KEYS = [
+  { columnId: NODE_ID_KEY, labelKey: 'graph.dataTable.nodeId' },
+  { columnId: 'type', labelKey: 'graph.dataTable.type' },
+  { columnId: 'name', labelKey: 'graph.dataTable.name' },
+  { columnId: 'properties', labelKey: 'graph.dataTable.props' },
+  { columnId: 'connectionsIn', labelKey: 'graph.dataTable.in' },
+  { columnId: 'connectionsOut', labelKey: 'graph.dataTable.out' },
+  { columnId: 'totalConns', labelKey: 'graph.dataTable.connections' },
+  { columnId: UPDATED_AT_KEY, labelKey: 'graph.dataTable.updated' },
+] as const
 
 interface AdvancedFilterValue {
   filter: ColumnFilter
@@ -181,9 +181,13 @@ export const DataTable = memo(function DataTable({
   // both come from them, and a saved filter with no profile would narrow the
   // table while the UI showed nothing.
   const filtersArmed = panelOpened || Object.keys(colFilters).length > 0
+  const filterableColumns = useMemo(
+    () => FILTERABLE_COLUMN_KEYS.map(c => ({ columnId: c.columnId, label: t(c.labelKey) })),
+    [t],
+  )
   const profiles = useMemo(
-    () => (filtersArmed ? FILTERABLE_COLUMNS.map(c => profileColumn(c.columnId, c.label, rows, cellValue)) : []),
-    [filtersArmed, rows]
+    () => (filtersArmed ? filterableColumns.map(c => profileColumn(c.columnId, c.label, rows, cellValue)) : []),
+    [filtersArmed, filterableColumns, rows],
   )
   const kinds = useMemo(() => {
     const m: Record<string, ColumnKind> = {}
