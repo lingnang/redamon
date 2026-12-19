@@ -22,6 +22,8 @@ import { reconcileTimeline } from './timelineReconcile'
 import { settleRunningTools } from './toolCardState'
 import { saveProjectSession, getProjectSession } from '../sessionMemory'
 import { agentErrorText } from './agentErrorText'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 /** The read-only session on screen (step 5.8): who wrote it, for the notice in place of the composer. */
 export interface ReadOnlyConversationView {
@@ -247,6 +249,17 @@ export function ownConversationFor(list: Conversation[], sessionId: string): Con
 }
 
 export function useConversationRestoration(deps: ConversationRestorationDeps) {
+  const { t } = useI18n()
+  const tRef = useRef(t)
+  useLayoutEffect(() => { tRef.current = t }, [t])
+  const phaseText = (phase: string | null | undefined) => {
+    const keys: Record<string, MessageKey> = {
+      informational: 'assistant.phaseInformational',
+      exploitation: 'assistant.phaseExploitation',
+      post_exploitation: 'assistant.phasePostExploitation',
+    }
+    return phase && keys[phase] ? tRef.current(keys[phase]) : phase || '?'
+  }
   const {
     loadConversation, deleteConversation, fetchConversations,
     onSwitchSession, primeTicket, onRefetchGraph,
@@ -531,7 +544,7 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
           type: 'message',
           id: msg.id,
           role: 'assistant',
-          content: 'An error occurred while processing your request.',
+          content: tRef.current('assistant.processingRequestFailed'),
           error: agentErrorText(data),
           timestamp: new Date(msg.createdAt),
         } as Message
@@ -576,7 +589,7 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
             type: 'message',
             id: msg.id,
             role: 'assistant',
-            content: `**Phase:** ${phase}` + (data.iteration_count ? ` - Step ${data.iteration_count}` : ''),
+            content: `**${tRef.current('assistant.phaseLabel')}:** ${phaseText(phase)}` + (data.iteration_count ? ` - ${tRef.current('assistant.stepLabel')} ${data.iteration_count}` : ''),
             phase,
             timestamp: new Date(msg.createdAt),
           } as Message
@@ -585,10 +598,10 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
       } else if (msg.type === 'approval_request') {
         lastApprovalRequest = data as ApprovalRequestPayload
         hasWorkAfterApproval = false
-        const parts = [`**Phase Transition Request:** ${data.from_phase || '?'} → ${data.to_phase || '?'}`]
-        if (data.reason) parts.push(`\n**Reason:** ${data.reason}`)
-        if (data.planned_actions?.length) parts.push(`\n**Planned Actions:**\n${data.planned_actions.map((a: string) => `- ${a}`).join('\n')}`)
-        if (data.risks?.length) parts.push(`\n**Risks:**\n${data.risks.map((r: string) => `- ${r}`).join('\n')}`)
+        const parts = [`**${tRef.current('assistant.phaseTransitionRequest')}:** ${phaseText(data.from_phase)} → ${phaseText(data.to_phase)}`]
+        if (data.reason) parts.push(`\n**${tRef.current('assistant.reasonLabel')}:** ${data.reason}`)
+        if (data.planned_actions?.length) parts.push(`\n**${tRef.current('assistant.plannedActions')}:**\n${data.planned_actions.map((a: string) => `- ${a}`).join('\n')}`)
+        if (data.risks?.length) parts.push(`\n**${tRef.current('assistant.risksLabel')}:**\n${data.risks.map((r: string) => `- ${r}`).join('\n')}`)
         return {
           type: 'message',
           id: msg.id,
@@ -615,9 +628,9 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
       } else if (msg.type === 'question_request') {
         lastQuestionRequest = data as QuestionRequestPayload
         hasWorkAfterQuestion = false
-        const qParts = [`**Agent Question:** ${data.question || ''}`]
+        const qParts = [`**${tRef.current('assistant.agentQuestion')}:** ${data.question || ''}`]
         if (data.context) qParts.push(`\n> ${data.context}`)
-        if (data.options?.length) qParts.push(`\n**Options:**\n${data.options.map((o: string) => `- ${o}`).join('\n')}`)
+        if (data.options?.length) qParts.push(`\n**${tRef.current('assistant.optionsLabel')}:**\n${data.options.map((o: string) => `- ${o}`).join('\n')}`)
         return {
           type: 'message',
           id: msg.id,
@@ -633,7 +646,7 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
           type: 'message',
           id: msg.id,
           role: 'user',
-          content: `Answer: ${data.answer || ''}`,
+          content: `${tRef.current('assistant.answerLabel')}: ${data.answer || ''}`,
           timestamp: new Date(msg.createdAt),
         } as Message
       } else if (msg.type === 'tool_confirmation_request') {
@@ -1306,12 +1319,12 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
       if (restoreTokenRef.current !== token) {
         // Overtaken by another restore or session change: nothing to open or to say.
       } else if (list instanceof ApiError) {
-        notifyError?.(`Could not open the chat: ${list.message}`)
+        notifyError?.(tRef.current('assistant.openChatFailed').replace('{reason}', list.message))
       } else if (conv) {
         setShowHistory(false)
         await handleSelectConversation(conv, { token })
       } else {
-        notifyError?.('That chat is not one of your sessions in this project, or it was deleted.')
+        notifyError?.(tRef.current('assistant.chatNotOwnedOrDeleted'))
       }
       restoreDone(token)
       onPendingChatOpenConsumed?.()
@@ -1393,7 +1406,7 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
       const list = await listHolding((rows) => rows.some((c) => c.id === savedId))
       if (restoreTokenRef.current !== token) return
       if (list instanceof ApiError) {
-        notifyError?.(`Could not reopen your last session: ${list.message}`)
+        notifyError?.(tRef.current('assistant.reopenLastSessionFailed').replace('{reason}', list.message))
       }
       let match = Array.isArray(list) ? list.find((c) => c.id === savedId) : undefined
       // The saved session may be older than the list's newest rows: asked for by itself before a new chat.
