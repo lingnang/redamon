@@ -136,7 +136,7 @@ export const BlastRadiusTable = memo(function BlastRadiusTable({ projectId }: Pr
               <td><NumCell value={r.ipCount} /></td>
               <td><ListCell items={r.topCveIds} max={3} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.techName} graphId={r.nodeId} label="Technology" /></td>
+              <td><MuteNodeButton name={r.techName} graphId={r.nodeId} label={t('graph.aiTables.node.technology')} /></td>
             </tr>
           ))}
         </tbody>
