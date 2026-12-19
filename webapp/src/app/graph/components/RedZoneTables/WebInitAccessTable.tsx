@@ -174,7 +174,7 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
   return (
     <RedZoneTableShell
       title={t('graph.redZone.webInitAccess.title')}
-      meta={rows.length ? `${rows.length} BaseURLs with auth endpoints or header/auth findings` : undefined}
+      meta={rows.length ? t('graph.webInit.columns.meta').replace('{count}', String(rows.length)) : undefined}
       search={search}
       onSearchChange={setSearch}
       searchPlaceholder={t('graph.redZone.webInitAccess.search')}
