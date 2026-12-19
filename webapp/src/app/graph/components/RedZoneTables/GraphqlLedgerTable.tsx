@@ -160,7 +160,7 @@ export const GraphqlLedgerTable = memo(function GraphqlLedgerTable({ projectId }
               <td><ListCell items={r.vulnTypes} max={3} /></td>
               <td><Truncated text={r.sensitiveFieldsSample} max={260} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.endpointUrl || r.path || ''} graphId={r.nodeId} label="Endpoint" /></td>
+              <td><MuteNodeButton name={r.endpointUrl || r.path || ''} graphId={r.nodeId} label={t('graph.aiTables.columns.endpoint')} /></td>
             </tr>
           ))}
         </tbody>
