@@ -184,6 +184,8 @@ describe('F-02/F-04/F-14/F-18/F-19/F-20 paths never consult compat', () => {
         const full = path.join(dir, name)
         if (statSync(full).isDirectory()) { if (name !== '__testing__') walk(full); continue }
         if (!/\.(ts|tsx|mjs|js)$/.test(name) || /\.test\.(ts|tsx)$/.test(name)) continue
+        // Translation catalogs contain these identifiers as user-facing copy, not executable switch reads.
+        if (full.endsWith(path.join('i18n', 'messages.ts'))) continue
         const text = readFileSync(full, 'utf8')
         if (text.includes('sharedToolsCompat') || text.includes('REDAMON_SHARED_TOOLS_COMPAT')) readers.push(path.relative(src, full))
       }
