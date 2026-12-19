@@ -177,7 +177,7 @@ export const NetInitAccessTable = memo(function NetInitAccessTable({ projectId }
               <td><UpdatedAtCell value={r.updatedAt} /></td>
               {/* A vuln row points at its Vulnerability when it is alone and at
                   the IP otherwise, which only the server can tell apart. */}
-              <td><MuteNodeButton name={`${r.ipAddress}:${r.port ?? ''}`} graphId={r.nodeId} label={r.origin === 'port' ? 'Port' : undefined} /></td>
+              <td><MuteNodeButton name={`${r.ipAddress}:${r.port ?? ''}`} graphId={r.nodeId} label={r.origin === 'port' ? t('graph.aiTables.columns.port') : undefined} /></td>
             </tr>
           ))}
         </tbody>
