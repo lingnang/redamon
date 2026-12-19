@@ -80,9 +80,13 @@ const SECRET_ORIGIN_KEYS: Partial<Record<string, MessageKey>> = {
   ChainFinding: 'graph.secretsTable.origin.chainFinding',
 }
 
-function secretNodeLabel(origin: string, t: ReturnType<typeof useI18n>['t']): string {
-  const key = SECRET_ORIGIN_KEYS[origin === 'JsReconFinding' ? 'Secret' : origin]
+function secretOriginLabel(origin: string, t: ReturnType<typeof useI18n>['t']): string {
+  const key = SECRET_ORIGIN_KEYS[origin]
   return key ? t(key) : origin
+}
+
+function secretNodeLabel(origin: string, t: ReturnType<typeof useI18n>['t']): string {
+  return secretOriginLabel(origin === 'JsReconFinding' ? 'Secret' : origin, t)
 }
 
 const VALIDATION_KEYS: Partial<Record<string, MessageKey>> = {
@@ -295,7 +299,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
               <td>{r.confidence != null ? <span className={rowStyles.numCell}>{String(r.confidence)}</span> : <span className={rowStyles.nullCell}>-</span>}</td>
               <td><SeverityBadge severity={normalizeSeverity(r.severity)} /></td>
               <td><ValidationChip status={r.validationStatus} origin={r.origin} /></td>
-              <td><span className={rowStyles.listChip}>{secretNodeLabel(r.origin, t)}</span></td>
+              <td><span className={rowStyles.listChip}>{secretOriginLabel(r.origin, t)}</span></td>
               <td>{r.trufflehogSource || r.sourceModule
                 ? <span className={rowStyles.listChip}>{r.trufflehogSource || r.sourceModule}</span>
                 : <span className={rowStyles.nullCell}>-</span>}</td>
