@@ -158,7 +158,11 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
   const localizedSheetColumns = useMemo(() => sheet.columns.map(c => ({
     ...c, header: AI_COLUMN_HEADER_KEYS[c.header] ? t(AI_COLUMN_HEADER_KEYS[c.header]) : c.header,
   })), [sheet, t])
-  const columns = useMemo(() => [NODE_ID_CELL, ...localizedSheetColumns, UPDATED_AT_CELL], [localizedSheetColumns])
+  const columns = useMemo(() => [
+    { ...NODE_ID_CELL, header: t('graph.nodeId.header') },
+    ...localizedSheetColumns,
+    { ...UPDATED_AT_CELL, header: t('graph.secretsTable.columns.updated') },
+  ], [localizedSheetColumns, t])
   const allRows = useMemo(() => (data?.sheets?.[sheet.key] as Record<string, unknown>[]) ?? [], [data, sheet.key])
   const searched = useMemo(() => filterRowsByText(allRows, search), [allRows, search])
   // Each sheet has its own columns, so it filters - and remembers its filters -
