@@ -11608,6 +11608,9 @@ export const messages = {
     'graph.redZone.common.domain': 'Domain',
     'graph.redZone.common.ip': 'IP',
     'graph.redZone.common.certificate': 'Certificate',
+    'redzone.yes': 'Yes',
+    'redzone.no': 'No',
+    'redzone.unknown': 'Unknown',
   },
 
   'zh-CN': {
@@ -23344,6 +23347,9 @@ export const messages = {
     'graph.redZone.common.domain': '域名',
     'graph.redZone.common.ip': 'IP 地址',
     'graph.redZone.common.certificate': '证书',
+    'redzone.yes': '是',
+    'redzone.no': '否',
+    'redzone.unknown': '未知',
   },
 } as const
 
