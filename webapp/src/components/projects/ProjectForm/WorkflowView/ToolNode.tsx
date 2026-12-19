@@ -5,6 +5,7 @@ import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { AlertTriangle, Settings, Play, Loader2 } from 'lucide-react'
 import { useRefusal } from '@/hooks/useRefusal'
 import { useI18n } from '@/i18n/I18nProvider'
+import { workflowToolLabel } from './workflowDefinition'
 import styles from './WorkflowView.module.css'
 
 interface ToolNodeData {
@@ -35,7 +36,6 @@ function ToolNodeComponent({ data }: NodeProps) {
   const { t } = useI18n()
   const {
     toolId,
-    label,
     enabled,
     enabledField,
     badge,
@@ -56,6 +56,7 @@ function ToolNodeComponent({ data }: NodeProps) {
     toggleLockReason,
   } = data as unknown as ToolNodeData
   // The partial-recon route asks recon:partial (route manifest).
+  const displayLabel = workflowToolLabel(toolId, t)
   const partialRefusal = useRefusal('recon:partial')
   const partialRefused = partialRefusal !== null
 
@@ -86,13 +87,13 @@ function ToolNodeComponent({ data }: NodeProps) {
       className={`${styles.toolNode} ${!enabled ? styles.toolNodeDisabled : ''} ${chainBroken ? styles.toolNodeBroken : ''} ${highlighted ? styles.toolNodeHighlighted : ''} ${dimmed ? styles.toolNodeDimmed : ''}`}
       style={{ borderLeftColor: groupColor }}
       onClick={handleClick}
-      title={chainBroken ? t('projects.workflow.toolNode.chainBroken').replace('{label}', label).replace('{inputs}', starvedInputs.join(', ')).replace('{outputs}', starvedInputs.join('/')) : undefined}
+      title={chainBroken ? t('projects.workflow.toolNode.chainBroken').replace('{label}', displayLabel).replace('{inputs}', starvedInputs.join(', ')).replace('{outputs}', starvedInputs.join('/')) : undefined}
     >
       <Handle type="target" position={Position.Left} className={styles.handle} />
 
       <div className={styles.toolNodeContent}>
         <div className={styles.toolNodeHeader}>
-          <span className={styles.toolNodeLabel}>{label}</span>
+          <span className={styles.toolNodeLabel}>{displayLabel}</span>
           <div className={styles.toolNodeActions}>
             {chainBroken && (
               <AlertTriangle size={12} className={styles.warningIcon} />
@@ -102,7 +103,7 @@ function ToolNodeComponent({ data }: NodeProps) {
               type="button"
               className={`${styles.toolToggle} ${enabled ? styles.toolToggleOn : ''}`}
               onClick={handleToggle}
-              aria-label={`${t(enabled ? 'projects.workflow.toolNode.disable' : 'projects.workflow.toolNode.enable')} ${label}`}
+              aria-label={`${t(enabled ? 'projects.workflow.toolNode.disable' : 'projects.workflow.toolNode.enable')} ${displayLabel}`}
               disabled={toggleLocked}
               title={toggleLocked ? toggleLockReason : undefined}
               style={toggleLocked ? { cursor: 'not-allowed', opacity: 0.5 } : undefined}
