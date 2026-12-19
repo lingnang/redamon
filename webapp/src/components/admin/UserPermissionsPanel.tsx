@@ -80,9 +80,9 @@ function ListError({ error }: { error: ApiError }) {
   return permission ? <ForbiddenNotice permission={permission} /> : <div className={pageStyles.error} role="alert">{error.message}</div>
 }
 
-const localTime = (iso: string) => new Date(iso).toLocaleString()
-const overrideText = (o: OverrideView, labels: { grant: string; deny: string; until: string; noExpiry: string }) =>
-  `${o.effect === 'grant' ? labels.grant : labels.deny} ${o.permission}${o.expiresAt ? ` ${labels.until} ${localTime(o.expiresAt)}` : `, ${labels.noExpiry}`}${o.reason ? ` (${o.reason})` : ''}`
+const localTime = (iso: string, locale: 'en' | 'zh-CN') => new Date(iso).toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')
+const overrideText = (o: OverrideView, labels: { grant: string; deny: string; until: string; noExpiry: string }, locale: 'en' | 'zh-CN') =>
+  `${o.effect === 'grant' ? labels.grant : labels.deny} ${o.permission}${o.expiresAt ? ` ${labels.until} ${localTime(o.expiresAt, locale)}` : `, ${labels.noExpiry}`}${o.reason ? ` (${o.reason})` : ''}`
 
 /**
  * One account's permissions on the Users page (step 3.13; PE-15, PE-16, UI-12): its member sets
@@ -94,7 +94,7 @@ const overrideText = (o: OverrideView, labels: { grant: string; deny: string; un
  * password first (the server's step-up). The server decides; its refusal is shown as it came.
  */
 export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermissionsPanelProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const errors = useMemo(() => ({ readAccount: t('admin.couldNotReadPermissions'), listSets: t('admin.couldNotListPermissionSets'), listProfiles: t('admin.couldNotListAdminProfiles') }), [t])
   const uid = useId()
   const queryClient = useQueryClient()
@@ -366,7 +366,7 @@ export function UserPermissionsPanel({ user, selfId, onChanged }: UserPermission
                 <li key={o.permission} className={styles.row}>
                   <span>
                     {o.effect === 'grant' ? t('admin.grant') : t('admin.deny')} <code className={styles.permission}>{o.permission}</code>
-                    {o.expiresAt ? ` ${t('admin.until')} ${localTime(o.expiresAt)}` : `, ${t('admin.noExpiry')}`}
+                    {o.expiresAt ? ` ${t('admin.until')} ${localTime(o.expiresAt, locale)}` : `, ${t('admin.noExpiry')}`}
                     {o.reason ? `: ${o.reason}` : ''}
                     {liftRefused && <span className={styles.refusal}> {t('admin.cannotLiftDeny')}</span>}
                   </span>
@@ -581,7 +581,7 @@ function ReviewChanges({ uid, edits, diff, inactive, setName, profileName }: {
           <ul className={styles.changeList}>
             {edits.setsAdded.map((id) => <li key={`sa-${id}`} className={styles.changeAdd} >{t('admin.setInReview')} <strong>{setName(id)}</strong> {t('admin.ticked')}</li>)}
             {edits.setsRemoved.map((id) => <li key={`sr-${id}`} className={styles.changeRemove} >{t('admin.setInReview')} <strong>{setName(id)}</strong> {t('admin.unticked')}</li>)}
-            {edits.overridesAdded.map((o) => <li key={`oa-${o.permission}`} className={styles.changeAdd}>{t('admin.overrideAdded')}: {overrideText(o, overrideLabels)}</li>)}
+            {edits.overridesAdded.map((o) => <li key={`oa-${o.permission}`} className={styles.changeAdd}>{t('admin.overrideAdded')}: {overrideText(o, overrideLabels, locale)}</li>)}
             {edits.overridesChanged.map((o) => <li key={`oc-${o.permission}`} className={styles.changeEdit}>{t('admin.overrideChanged')}: {overrideText(o, overrideLabels)}</li>)}
             {edits.overridesRemoved.map((o) => <li key={`or-${o.permission}`} className={styles.changeRemove}>{t('admin.overrideRemoved')}: {overrideText(o, overrideLabels)}</li>)}
             {edits.profile && (
