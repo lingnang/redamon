@@ -166,7 +166,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
 
     addSystemMessage(t('assistant.skillActivated').replace('{name}', fullSkill.name).replace('{category}', fullSkill.category))
     return fullSkill
-  }, [userId, isLoading, sendSkillInject, addSystemMessage, setActiveSkill, conversationId, updateConvMeta])
+  }, [userId, isLoading, sendSkillInject, addSystemMessage, setActiveSkill, conversationId, updateConvMeta, t])
 
   // Handle /skill command
   const handleSkillCommand = useCallback(async (args: string) => {
@@ -187,7 +187,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
     try {
       skills = await fetchJson<ChatSkillSummary[]>(`/api/users/${userId}/chat-skills`, undefined, t('assistant.chatSkillsFetchFailed'))
     } catch (err) {
-      addSystemMessage(`${formatApiError({ ...toApiError(err, 'Failed to fetch chat skills'), reason: 'Failed to fetch chat skills' })}. Please try again.`)
+      addSystemMessage(`${formatApiError({ ...toApiError(err, t('assistant.chatSkillsFetchFailed')), reason: t('assistant.chatSkillsFetchFailed') })} ${t('assistant.tryAgain')}`)
       return
     }
 
@@ -319,7 +319,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
     }
   }, [userId, isLoading, addSystemMessage, setActiveSkill, activateSkill,
       conversationId, projectId, sessionId, createConversation, setConversationId,
-      setChatItems, setIsLoading, sendQuery, sendGuidance, saveMessage, updateConvMeta, chatItems])
+      setChatItems, setIsLoading, sendQuery, sendGuidance, saveMessage, updateConvMeta, chatItems, t])
 
   // Start a node-scoped conversation: sends the wrapped node context + the
   // user's request as the very first message of a fresh session. Mirrors the
@@ -474,7 +474,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
       setTimeout(() => { isProcessingApproval.current = false }, 1000)
     }
   }, [modificationText, sendApproval, awaitingApproval, approvalRequest, answerUndo,
-      setAwaitingApproval, setApprovalRequest, setIsLoading, setChatItems, setModificationText])
+      setAwaitingApproval, setApprovalRequest, setIsLoading, setChatItems, setModificationText, t])
 
   const handleTimelineToolConfirmation = useCallback((itemId: string, decision: 'approve' | 'reject') => {
     if (isProcessingToolConfirmation.current) return
