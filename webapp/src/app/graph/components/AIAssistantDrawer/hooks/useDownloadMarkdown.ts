@@ -415,7 +415,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
             }
             const rawOutput = tool.output_chunks?.join('') || ''
             if (rawOutput) {
-              lines.push('<details><summary>Raw Output</summary>')
+              lines.push(`<details><summary>${t('assistant.export.rawOutput')}</summary>`)
               lines.push('')
               lines.push('```')
               lines.push(rawOutput)
