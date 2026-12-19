@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { Loader2, Terminal, Square, X } from 'lucide-react'
-import { WORKFLOW_TOOLS } from '@/components/projects/ProjectForm/WorkflowView/workflowDefinition'
+import { workflowToolLabel } from '@/components/projects/ProjectForm/WorkflowView/workflowDefinition'
 import type { PartialReconState } from '@/lib/recon-types'
 import { useRefusal } from '@/hooks/useRefusal'
 import styles from './PartialReconBadges.module.css'
@@ -72,7 +72,7 @@ export function PartialReconBadges({
                 <div key={run.run_id} className={styles.overflowItem}>
                   <span className={styles.overflowLabel}>
                     {isBusy && <Loader2 size={12} className={styles.spinner} />}
-                    {WORKFLOW_TOOLS.find(t => t.id === run.tool_id)?.label || run.tool_id}
+                    {workflowToolLabel(run.tool_id, t)}
                   </span>
                   <div className={styles.overflowActions}>
                     <button
@@ -124,7 +124,7 @@ function BadgeItem({
     <span className={styles.badgeGroup}>
       <span className={styles.badge}>
         {isBusy && <Loader2 size={12} className={styles.spinner} />}
-        <span>{WORKFLOW_TOOLS.find(t => t.id === run.tool_id)?.label || run.tool_id}</span>
+        <span>{workflowToolLabel(run.tool_id, t)}</span>
       </span>
       <button
         type="button"
