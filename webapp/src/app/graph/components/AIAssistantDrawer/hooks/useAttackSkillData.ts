@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useUserSkillsChanged } from '@/lib/userSkillsChannel'
 import { ApiError, readApiError, toApiError } from '@/lib/apiError'
 import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
 import { fetchProjectRow } from '@/hooks/useProjectRow'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface SkillData {
   builtIn: { id: string; name: string }[]
@@ -20,6 +21,9 @@ interface SkillData {
  * skills are the owner catalog's, by name; the built-in list is the same for everyone.
  */
 export function useAttackSkillData(userId: string, projectId: string) {
+  const { t } = useI18n()
+  const tRef = useRef(t)
+  useLayoutEffect(() => { tRef.current = t }, [t])
   const [fetched, setSkillData] = useState<SkillData | null>(null)
   const owner = useOwnerCatalogSource()
   const ownerCatalog = owner?.catalog ?? null
@@ -46,7 +50,7 @@ export function useAttackSkillData(userId: string, projectId: string) {
           fetchProjectRow(queryClient, projectId),
         ])
         if (cancelled) return
-        if (!availRes.ok) throw await readApiError(availRes, 'Failed to load the attack skills')
+        if (!availRes.ok) throw await readApiError(availRes, tRef.current('assistant.attackSkillsLoadFailed'))
         const avail = await availRes.json()
         const cfg = (proj.attackSkillConfig || { builtIn: {}, user: {} }) as { builtIn?: Record<string, boolean>; user?: Record<string, boolean> }
         setSkillData({
