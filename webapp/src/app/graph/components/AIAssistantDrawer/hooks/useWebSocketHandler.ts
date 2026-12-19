@@ -894,6 +894,10 @@ export function useWebSocketHandler(deps: WebSocketHandlerDeps) {
               rate_limited: tRef.current('agent.error.rateLimitedHint'),
               quota_exhausted: tRef.current('agent.error.quotaExhaustedHint'),
               request_too_large: tRef.current('agent.error.requestTooLargeHint'),
+            }, {
+              providerHttp: tRef.current('agent.error.providerHttp'),
+              http: tRef.current('agent.error.http'),
+              waited: tRef.current('agent.error.waited'),
             }),
             timestamp: new Date(),
           } as Message)
@@ -920,6 +924,10 @@ export function useWebSocketHandler(deps: WebSocketHandlerDeps) {
             rate_limited: tRef.current('agent.error.rateLimitedHint'),
             quota_exhausted: tRef.current('agent.error.quotaExhaustedHint'),
             request_too_large: tRef.current('agent.error.requestTooLargeHint'),
+          }, {
+            providerHttp: tRef.current('agent.error.providerHttp'),
+            http: tRef.current('agent.error.http'),
+            waited: tRef.current('agent.error.waited'),
           }),
           timestamp: new Date(),
         }
