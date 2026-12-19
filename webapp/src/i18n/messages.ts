@@ -11611,6 +11611,10 @@ export const messages = {
     'redzone.yes': 'Yes',
     'redzone.no': 'No',
     'redzone.unknown': 'Unknown',
+    'settings.badge.aiAgent': 'AI Agent',
+    'settings.badge.reconPipeline': 'Recon Pipeline',
+    'settings.badge.standaloneUncover': 'Standalone + Uncover',
+    'settings.uncoverMultiEngineSearch': 'Uncover (Multi-Engine Search)',
   },
 
   'zh-CN': {
@@ -23350,6 +23354,10 @@ export const messages = {
     'redzone.yes': '是',
     'redzone.no': '否',
     'redzone.unknown': '未知',
+    'settings.badge.aiAgent': 'AI 智能体',
+    'settings.badge.reconPipeline': '侦察流程',
+    'settings.badge.standaloneUncover': '独立模式 + Uncover',
+    'settings.uncoverMultiEngineSearch': 'Uncover（多引擎搜索）',
   },
 } as const
 
