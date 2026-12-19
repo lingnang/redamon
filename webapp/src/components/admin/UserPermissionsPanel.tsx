@@ -570,7 +570,7 @@ function ReviewChanges({ uid, edits, diff, inactive, setName, profileName }: {
   setName: (id: string) => string
   profileName: (id: string | null) => string
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const overrideLabels = { grant: t('admin.grant'), deny: t('admin.deny'), until: t('admin.until'), noExpiry: t('admin.noExpiry') }
   return (
     <section className={styles.review} aria-labelledby={`${uid}-review`}>
