@@ -46,6 +46,7 @@ describe('ListModeField', () => {
     await waitFor(() => expect(screen.getByText('GitHub 文件类型')).toBeInTheDocument())
     expect(screen.getByText('指定仓库地图中包含哪些文件类型，例如 .md、.txt、.rst、.py、.yml。')).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: '覆盖 GitHub 文件类型' })).toBeInTheDocument()
+    window.localStorage.removeItem('redamon-locale')
   })
 
   test('a text in list mode: the summary instructions', () => {
