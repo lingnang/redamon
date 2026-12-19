@@ -622,10 +622,10 @@ export function useConversationRestoration(deps: ConversationRestorationDeps) {
         lastApprovalRequest = null
         hasWorkAfterApproval = true
         const label = data.decision === 'approve'
-          ? 'Approved phase transition'
+          ? tRef.current('assistant.approvedPhaseTransition')
           : data.decision === 'modify'
-          ? `Modified: ${data.modification || ''}`
-          : 'Aborted phase transition'
+          ? `${tRef.current('assistant.modifiedLabel')}: ${data.modification || ''}`
+          : tRef.current('assistant.abortedPhaseTransition')
         return {
           type: 'message',
           id: msg.id,
