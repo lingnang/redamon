@@ -4,6 +4,7 @@ import type { PlanWaveItem, LatsSearchItem } from '../AgentTimeline'
 import type { TodoItem, LatsNodeView } from '@/lib/websocket-types'
 import { PHASE_CONFIG, formatModelDisplay } from '../phaseConfig'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import type { Phase } from '../types'
 import { downloadStreaming } from '../../../utils/exportHelpers'
 import { chatTokenTotals } from './useChatState'
@@ -30,7 +31,7 @@ interface DownloadMarkdownDeps {
 }
 
 // Human-readable wall time from a duration in seconds (e.g. 1960 -> "32m 40s").
-function formatWallClock(totalSeconds: number, t: (key: import('@/i18n/messages').MessageKey) => string): string {
+function formatWallClock(totalSeconds: number, t: (key: MessageKey) => string): string {
   const s = Math.max(0, Math.round(totalSeconds))
   const h = Math.floor(s / 3600)
   const m = Math.floor((s % 3600) / 60)
@@ -366,7 +367,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         }
         if (ft.status_counts && Object.keys(ft.status_counts).length > 0) {
           const counts = Object.entries(ft.status_counts)
-            .map(([k, v]) => `${v} ${k}`).join(' · ')
+            .map(([k, v]) => `${v} ${({ success: t('assistant.export.statusSuccess'), error: t('assistant.export.statusError'), failed: t('assistant.export.statusError'), running: t('assistant.export.running'), partial: t('assistant.export.statusPartial'), stopped: t('assistant.export.statusStopped') } as Record<string, string>)[k] ?? k}`).join(' · ')
           lines.push(`**${t('assistant.export.statusCounts')}:** ${counts}`)
           lines.push('')
         }
@@ -430,7 +431,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
           })
           // Render member's nested plan waves
           m.planWaves?.forEach(wave => {
-            const waveStatus = wave.status === 'success' ? 'OK' : wave.status === 'error' ? 'FAIL' : wave.status === 'partial' ? 'PARTIAL' : 'RUNNING'
+            const waveStatus = wave.status === 'success' ? t('assistant.export.ok') : wave.status === 'error' ? t('assistant.export.fail') : wave.status === 'partial' ? t('assistant.export.partial') : t('assistant.export.running')
             lines.push(`##### ${t('assistant.export.planWave')} - ${wave.tool_count} ${t('assistant.export.tools')}  [${waveStatus}]`)
             lines.push('')
             if (wave.plan_rationale) {
