@@ -293,7 +293,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         // Export each nested tool
         waveItem.tools.forEach(tool => {
           const toolStatusIcon = tool.status === 'success' ? t('assistant.export.ok') : tool.status === 'error' ? t('assistant.export.fail') : t('assistant.export.running')
-          lines.push(`#### Tool: \`${tool.tool_name}\`  [${toolStatusIcon}]`)
+          lines.push(`#### ${t('assistant.export.tool')}: \`${tool.tool_name}\`  [${toolStatusIcon}]`)
           lines.push('')
           if (tool.tool_args && Object.keys(tool.tool_args).length > 0) {
             lines.push(`**${t('assistant.export.arguments')}**`)
@@ -405,7 +405,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
           // Render member's tool calls
           m.tools?.forEach(tool => {
             const toolStatusIcon = tool.status === 'success' ? t('assistant.export.ok') : tool.status === 'error' ? t('assistant.export.fail') : t('assistant.export.running')
-            lines.push(`##### Tool: \`${tool.tool_name}\`  [${toolStatusIcon}]`)
+            lines.push(`##### ${t('assistant.export.tool')}: \`${tool.tool_name}\`  [${toolStatusIcon}]`)
             lines.push('')
             if (tool.tool_args && Object.keys(tool.tool_args).length > 0) {
               Object.entries(tool.tool_args).forEach(([k, v]) => {
