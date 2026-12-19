@@ -33,7 +33,7 @@ const LIST_FILTERS: ReadonlyArray<ListFilter> = ['all', 'owned', 'shared']
 const OVERSIGHT_FILTER: ListFilter = 'oversight'
 
 export default function ProjectsPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const router = useRouter()
   const { userId, setUserId, setCurrentProject, currentProject, checkAccessNow } = useProject()
   const { alertError, dangerConfirm, confirm } = useAlertModal()
@@ -186,7 +186,7 @@ export default function ProjectsPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reason: input.reason, durationMinutes: input.durationMinutes, stepUpPassword: input.password }),
     }, t('projects.breakGlassRefused'))
-    toast.success(t('projects.breakGlassOpened').replace('{time}', new Date(breakGlass.expiresAt).toLocaleTimeString()))
+    toast.success(t('projects.breakGlassOpened').replace('{time}', new Date(breakGlass.expiresAt).toLocaleTimeString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')))
     oversight.refetch()
   }
 
