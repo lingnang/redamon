@@ -187,7 +187,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
     try {
       skills = await fetchJson<ChatSkillSummary[]>(`/api/users/${userId}/chat-skills`, undefined, t('assistant.chatSkillsFetchFailed'))
     } catch (err) {
-      addSystemMessage(`${formatApiError({ ...toApiError(err, t('assistant.chatSkillsFetchFailed')), reason: t('assistant.chatSkillsFetchFailed') })} ${t('assistant.tryAgain')}`)
+      addSystemMessage(`${formatApiError({ ...toApiError(err, t('assistant.chatSkillsFetchFailed')), reason: t('assistant.chatSkillsFetchFailed') })}. ${t('assistant.tryAgain')}`)
       return
     }
 
