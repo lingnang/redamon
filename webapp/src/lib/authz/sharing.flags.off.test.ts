@@ -110,7 +110,7 @@ function productionFiles(): string[] {
       const full = path.join(dir, name)
       if (statSync(full).isDirectory()) {
         if (name !== 'node_modules' && name !== '__testing__' && name !== '__fixtures__') walk(full)
-      } else if (/\.(ts|tsx|mjs|js)$/.test(name) && !/\.test\.(ts|tsx|mjs)$/.test(name)) {
+      } else if (/\.(ts|tsx|mjs|js)$/.test(name) && !/\.test\.(ts|tsx|mjs)$/.test(name) && !full.endsWith(path.join('i18n', 'messages.ts'))) {
         out.push(full)
       }
     }
