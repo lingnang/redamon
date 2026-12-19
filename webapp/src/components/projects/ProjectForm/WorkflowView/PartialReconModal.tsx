@@ -22,7 +22,7 @@ import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { publicDocumentUrl, type OpenApiSourceRow } from '@/lib/openapiSourceStatus'
 import { SECTION_INPUT_MAP, SECTION_NODE_MAP, SECTION_ENRICH_MAP } from '../nodeMapping'
-import { WORKFLOW_TOOLS } from './workflowDefinition'
+import { WORKFLOW_TOOLS, workflowToolLabel } from './workflowDefinition'
 import { INPUT_LOGIC_TOOLTIPS } from './inputLogicTooltips'
 import { INPUT_LOGIC_TOOLTIPS_ZH } from './inputLogicTooltips.zh'
 
@@ -1021,14 +1021,14 @@ function OpenPartialReconModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={t('projects.partialRecon.modalTitle').replace('{tool}', WORKFLOW_TOOLS.find(tool => tool.id === toolId)?.label || toolId)}
+      title={t('projects.partialRecon.modalTitle').replace('{tool}', workflowToolLabel(toolId, t))}
       size="default"
       closeOnOverlayClick={false}
       closeOnEscape={false}
       headerActions={toolId ? (
         <WikiInfoButton
           target={toolId}
-          title={t('projects.partialRecon.openWiki').replace('{tool}', WORKFLOW_TOOLS.find(tool => tool.id === toolId)?.label || toolId)}
+          title={t('projects.partialRecon.openWiki').replace('{tool}', workflowToolLabel(toolId, t))}
         />
       ) : null}
     >
