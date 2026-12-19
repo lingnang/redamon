@@ -22,7 +22,7 @@ import { useCredentialKeys } from '@/hooks/useCredentialKeys'
 import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { publicDocumentUrl, type OpenApiSourceRow } from '@/lib/openapiSourceStatus'
 import { SECTION_INPUT_MAP, SECTION_NODE_MAP, SECTION_ENRICH_MAP } from '../nodeMapping'
-import { WORKFLOW_TOOLS, workflowToolLabel } from './workflowDefinition'
+import { workflowToolLabel } from './workflowDefinition'
 import { INPUT_LOGIC_TOOLTIPS } from './inputLogicTooltips'
 import { INPUT_LOGIC_TOOLTIPS_ZH } from './inputLogicTooltips.zh'
 
