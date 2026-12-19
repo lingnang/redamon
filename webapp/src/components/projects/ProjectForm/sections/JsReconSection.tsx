@@ -1025,7 +1025,7 @@ export function JsReconSection({ data, updateField, projectId, mode, onRun }: Js
                 wordBreak: 'break-word',
                 border: '1px solid var(--border-default)',
               }}>
-                {guide.example}
+                {t(`projects.jsRecon.file.${guideModal}.guideExample` as MessageKey)}
               </pre>
 
               <h4 style={{ fontWeight: 600, marginBottom: '6px', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: 'var(--text-xs)', letterSpacing: '0.05em' }}>{t('projects.jsRecon.howItWorks')}</h4>
