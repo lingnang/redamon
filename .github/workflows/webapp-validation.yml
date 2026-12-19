@@ -71,6 +71,10 @@ jobs:
         run: npx vitest run --no-file-parallelism src/i18n/messages.test.ts src/i18n/I18nProvider.test.tsx
 
       - name: Vitest
+        env:
+          # The wiki repository is not available to this CI checkout. Its own
+          # test helpers explicitly support this opt-in for wiki-dependent cases.
+          REDAMON_TEST_ALLOW_MISSING: wiki
         run: npm test
 
       - name: Next.js production build
