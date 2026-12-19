@@ -125,7 +125,7 @@ export function NavigatorPanel({
       onAnswerDone()
     },
     onModelNoTools: () => {
-      void ensureFeatureModel('navigator', { force: true, message: 'This model can’t call tools. Choose another.' })
+      void ensureFeatureModel('navigator', { force: true, message: t('navigator.error.modelNoTools') })
     },
   })
   const { open: openThread } = chat
