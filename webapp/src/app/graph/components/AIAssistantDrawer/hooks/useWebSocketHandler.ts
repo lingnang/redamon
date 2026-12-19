@@ -1,4 +1,5 @@
 import { useCallback, useRef, useEffect } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   MessageType,
   type ServerMessage,
@@ -101,6 +102,9 @@ interface WebSocketHandlerDeps {
 }
 
 export function useWebSocketHandler(deps: WebSocketHandlerDeps) {
+  const { t } = useI18n()
+  const tRef = useRef(t)
+  useEffect(() => { tRef.current = t }, [t])
   const {
     setChatItems, timeline, setIsLoading, setIsStopped, setIsStopping,
     setCurrentPhase, setIterationCount, setAttackPathType, setTodoList,
@@ -885,8 +889,12 @@ export function useWebSocketHandler(deps: WebSocketHandlerDeps) {
             type: 'message',
             id: `error-${Date.now()}`,
             role: 'assistant',
-            content: 'This chat is not being saved.',
-            error: agentErrorText(payload),
+            content: tRef.current('agent.error.persistFailed'),
+            error: agentErrorText(payload, tRef.current('agent.error.fallback'), {
+              rate_limited: tRef.current('agent.error.rateLimitedHint'),
+              quota_exhausted: tRef.current('agent.error.quotaExhaustedHint'),
+              request_too_large: tRef.current('agent.error.requestTooLargeHint'),
+            }),
             timestamp: new Date(),
           } as Message)
           break
@@ -907,8 +915,12 @@ export function useWebSocketHandler(deps: WebSocketHandlerDeps) {
           type: 'message',
           id: `error-${Date.now()}`,
           role: 'assistant',
-          content: 'An error occurred while processing your request.',
-          error: agentErrorText(payload),
+          content: tRef.current('agent.error.processingRequest'),
+          error: agentErrorText(payload, tRef.current('agent.error.fallback'), {
+            rate_limited: tRef.current('agent.error.rateLimitedHint'),
+            quota_exhausted: tRef.current('agent.error.quotaExhaustedHint'),
+            request_too_large: tRef.current('agent.error.requestTooLargeHint'),
+          }),
           timestamp: new Date(),
         }
         // A non-recoverable error ends the run; a recoverable one (e.g. a bad
