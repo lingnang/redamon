@@ -170,6 +170,7 @@ export function AIAssistantDrawer({
     isLoading,
     sessionId,
     projectId,
+    startingWord: t('assistant.sandboxStarting'),
     showUnavailable: showSandboxUnavailable,
     runEnded: () => !isLoadingRef.current && !awaitingApprovalRef.current && !awaitingQuestionRef.current && !awaitingToolConfirmationRef.current,
     resend: (query, shown) => resendRunRef.current(query, shown),
@@ -241,8 +242,8 @@ export function AIAssistantDrawer({
     onError: (action, err) => {
       if (action !== 'list') toast.error(err.message, t('assistant.sessionActionFailed'))
     },
-    onDeleteWarnings: (warnings) => toast.warning(deleteWarningsText(warnings), t('assistant.sessionDeletedWithWarnings')),
-    onAgentVulnerabilitiesDeleted: (result) => toast.success(agentVulnerabilitiesDeletedText(result), t('assistant.sessionDeleted')),
+    onDeleteWarnings: (warnings) => toast.warning(deleteWarningsText(warnings, t), t('assistant.sessionDeletedWithWarnings')),
+    onAgentVulnerabilitiesDeleted: (result) => toast.success(agentVulnerabilitiesDeletedText(result, t), t('assistant.sessionDeleted')),
   })
 
   // ─── handleNewChat (cross-cutting - touches state from multiple hooks) ─────
