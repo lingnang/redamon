@@ -274,7 +274,7 @@ export function FfufSection({ data, updateField, projectId, mode, onRun }: FfufS
                         </optgroup>
                       )}
                       {customWordlists.length > 0 && (
-                        <optgroup label="Your custom lists">
+                        <optgroup label={t('projects.ffuf.customLists')}>
                           {customWordlists.map((wl) => (
                             <option key={wl.path} value={wl.path}>
                               {wl.name} ({formatSize(wl.size)})
