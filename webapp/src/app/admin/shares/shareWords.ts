@@ -20,6 +20,7 @@ export interface ShareLevelWords {
   useAgent: string
   exploitationShells: string
   manage: string
+  unknownLevel: string
 }
 
 export function shareLevelLabel(access: string, toggles: ShareToggles, words?: ShareLevelWords): string {
@@ -27,7 +28,7 @@ export function shareLevelLabel(access: string, toggles: ShareToggles, words?: S
     rawData: words.rawData, runScans: words.runScans, useAgent: words.useAgent,
     exploit: words.exploitationShells, manage: words.manage,
   } : Object.fromEntries(TOGGLE_WORDS) as Record<keyof ShareToggles, string>
-  const level = access === 'write' ? (words?.readWrite ?? 'Read + Write') : access === 'read' ? (words?.read ?? 'Read') : `Unknown level (${access})`
+  const level = access === 'write' ? (words?.readWrite ?? 'Read + Write') : access === 'read' ? (words?.read ?? 'Read') : (words?.unknownLevel ?? `Unknown level (${access})`).replace('{access}', access)
   const on = TOGGLE_WORDS.filter(([key]) => toggles[key]).map(([key]) => labels[key])
   return on.length ? `${level} · ${on.join(', ')}` : level
 }
