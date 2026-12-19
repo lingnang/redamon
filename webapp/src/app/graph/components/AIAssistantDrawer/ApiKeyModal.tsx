@@ -4,10 +4,12 @@ import React from 'react'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import styles from './AIAssistantDrawer.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 interface ApiKeyInfo {
   label: string
   hint: string
+  hintKey?: MessageKey
   url: string
 }
 
@@ -63,7 +65,7 @@ export function ApiKeyModal({
             </button>
           </div>
           <span className="formHint">
-            {info.hint}
+            {info.hintKey ? t(info.hintKey) : info.hint}
             {' - '}
             <a href={info.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-primary)' }}>
               {t('assistant.getApiKey')}
