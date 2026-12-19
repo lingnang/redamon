@@ -3,10 +3,12 @@
 import { memo, useCallback } from 'react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { Globe, Settings } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './WorkflowView.module.css'
 
 function InputNodeComponent({ data }: NodeProps) {
-  const { label, onNodeClick, onOpenSettings, highlighted, dimmed } = data as unknown as {
+  const { t } = useI18n()
+  const { onNodeClick, onOpenSettings, highlighted, dimmed } = data as unknown as {
     label: string
     onNodeClick?: (nodeId: string) => void
     onOpenSettings?: (toolId: string) => void
@@ -25,7 +27,7 @@ function InputNodeComponent({ data }: NodeProps) {
     >
       <Globe size={16} className={styles.inputNodeIcon} />
       <div className={styles.inputNodeRow}>
-        <span className={styles.inputNodeLabel}>{label}</span>
+        <span className={styles.inputNodeLabel}>{t('projects.workflow.inputNodeLabel')}</span>
         <Settings size={10} className={styles.inputNodeSettingsIcon} />
       </div>
       <Handle type="source" position={Position.Right} className={styles.handle} />
