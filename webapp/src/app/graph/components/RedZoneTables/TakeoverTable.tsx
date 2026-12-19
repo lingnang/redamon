@@ -25,6 +25,7 @@ import {
 import { normalizeSeverity } from './types'
 import rowStyles from './RedZoneTableRow.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 interface TakeoverRow {
   nodeId: string | null
@@ -54,6 +55,16 @@ interface TakeoverRow {
 const PAGE_SIZE = 100
 
 /** Module-level so the filter profiles are not rebuilt on every render. */
+const TAKEOVER_COLUMN_KEYS: Record<string, MessageKey> = {
+  hostname: 'graph.redZone.takeover.header1', foundBy: 'graph.redZone.takeover.header2',
+  cnameTarget: 'graph.redZone.takeover.header3', provider: 'graph.redZone.takeover.header4',
+  method: 'graph.redZone.takeover.header5', verdict: 'graph.redZone.takeover.header6',
+  confidence: 'graph.redZone.takeover.header7', severity: 'graph.redZone.takeover.header8',
+  sources: 'graph.redZone.takeover.header9', confirmationCount: 'graph.redZone.takeover.confirmations',
+  evidence: 'graph.redZone.takeover.header10',
+  firstSeen: 'graph.supplyChainSca.columns.firstSeen', lastSeen: 'graph.supplyChainSca.columns.lastSeen',
+}
+
 const COLUMNS: RedZoneFilterColumn[] = [
   NODE_ID_COLUMN,
   { key: 'hostname', header: 'Hostname' },
@@ -93,8 +104,11 @@ export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
 
   const rows = useMemo(() => data?.rows ?? [], [data])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
+  const localizedColumns = useMemo(() => COLUMNS.map(column => ({
+    ...column, header: TAKEOVER_COLUMN_KEYS[column.key] ? t(TAKEOVER_COLUMN_KEYS[column.key]) : column.header,
+  })), [t])
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
-    rows: searched, columns: COLUMNS, projectId, slug: 'takeover',
+    rows: searched, columns: localizedColumns, projectId, slug: 'takeover',
   })
   const { sortedRows, sortDir, toggleSort } = useUpdatedAtSort(filtered)
   const sliced = useMemo(() => sortedRows.slice(0, limit), [sortedRows, limit])
@@ -103,12 +117,12 @@ export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
     rows.length > 0
       ? {
           rows: sortedRows,
-          sheetName: 'Takeover',
+          sheetName: t('graph.redZone.takeover.title'),
           fileSlug: 'redzone-takeover',
-          columns: COLUMNS,
+          columns: localizedColumns,
         }
       : undefined,
-    [sortedRows, rows.length],
+    [sortedRows, rows.length, localizedColumns, t],
   )
 
   const meta =
@@ -167,7 +181,7 @@ export const TakeoverTable = memo(function TakeoverTable({ projectId }: Props) {
               <td><NumCell value={r.confirmationCount} /></td>
               <td><Truncated text={r.evidence} max={260} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.hostname} graphId={r.nodeId} nodeId={r.id} label="Vulnerability" /></td>
+              <td><MuteNodeButton name={r.hostname} graphId={r.nodeId} nodeId={r.id} label={t('graph.aiTables.node.vulnerability')} /></td>
             </tr>
           ))}
         </tbody>
