@@ -23,6 +23,7 @@ import {
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 interface WebInitAccessRow {
   nodeId: string | null
@@ -81,6 +82,21 @@ function HeaderCell({ present }: { present: boolean }) {
 
 /** Module-level: the filter profiles are keyed off these, and a fresh array
  *  literal per render would re-profile every row. */
+const WEB_INIT_COLUMN_KEYS: Record<string, MessageKey> = {
+  baseUrl: 'graph.webInit.columns.baseUrl',
+  subdomain: 'graph.webInit.columns.subdomain',
+  scheme: 'graph.webInit.columns.scheme',
+  statusCode: 'graph.webInit.columns.status',
+  server: 'graph.webInit.columns.server',
+  grade: 'graph.webInit.columns.grade',
+  authEndpointCount: 'graph.webInit.columns.authEndpoints',
+  declaredAuthCount: 'graph.webInit.columns.declaredAuthEndpoints',
+  totalEndpointCount: 'graph.webInit.columns.totalEndpoints',
+  authEndpointPaths: 'graph.webInit.columns.authPaths',
+  authCategories: 'graph.webInit.columns.authCategories',
+  vulnTags: 'graph.webInit.columns.vulnTags',
+}
+
 const COLUMNS: RedZoneFilterColumn[] = [
   NODE_ID_COLUMN,
   { key: 'baseUrl', header: 'BaseURL' },
@@ -114,8 +130,11 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
 
   const rows = useMemo(() => data?.rows ?? [], [data])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
+  const localizedColumns = useMemo(() => COLUMNS.map(column => ({
+    ...column, header: WEB_INIT_COLUMN_KEYS[column.key] ? t(WEB_INIT_COLUMN_KEYS[column.key]) : column.header,
+  })), [t])
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
-    rows: searched, columns: COLUMNS, projectId, slug: 'webInitAccess',
+    rows: searched, columns: localizedColumns, projectId, slug: 'webInitAccess',
   })
   const { sortedRows, sortDir, toggleSort } = useUpdatedAtSort(filtered)
   const sliced = useMemo(() => sortedRows.slice(0, limit), [sortedRows, limit])
@@ -148,9 +167,9 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
       rows: flat,
       sheetName: 'Web-Init-Access',
       fileSlug: 'redzone-web-init-access',
-      columns: COLUMNS,
+      columns: localizedColumns,
     }
-  }, [sortedRows, rows.length])
+  }, [sortedRows, rows.length, localizedColumns, t])
 
   return (
     <RedZoneTableShell
@@ -198,7 +217,7 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
                 {(r.declaredAuthCount ?? 0) > 0 && (
                   <span className={rowStyles.declaredBadge}
                     title={t('graph.aiTables.declaredHint')}>
-                    +{r.declaredAuthCount} declared
+                    +{r.declaredAuthCount} {t('graph.aiTables.declared')}
                   </span>
                 )}
               </td>
@@ -209,7 +228,7 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
               <td><ListCell items={r.vulnTags} max={3} /></td>
               <td><Truncated text={r.server} max={120} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.baseUrl} graphId={r.nodeId} label="BaseURL" /></td>
+              <td><MuteNodeButton name={r.baseUrl} graphId={r.nodeId} label={t('graph.webInit.columns.baseUrl')} /></td>
             </tr>
           ))}
         </tbody>
@@ -217,7 +236,7 @@ export const WebInitAccessTable = memo(function WebInitAccessTable({ projectId }
       {limit < filtered.length && (
         <div className={rowStyles.loadMoreBar}>
           <button className={rowStyles.loadMoreBtn} onClick={() => setLimit(l => l + PAGE_SIZE)}>
-            Showing {sliced.length} of {filtered.length} - Load more
+            {t('graph.secretsTable.showingCount').replace('{shown}', String(sliced.length)).replace('{total}', String(filtered.length))}
           </button>
         </div>
       )}
