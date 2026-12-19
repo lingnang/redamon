@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MessageType } from '@/lib/websocket-types'
 import { useI18n } from '@/i18n/I18nProvider'
-import type { MessageKey } from '@/i18n/messages'
+import { messages, type MessageKey } from '@/i18n/messages'
 
 /**
  * A model call of the running chat waits for the provider's rate limit to
@@ -55,11 +55,7 @@ export function rateLimitWaitFromPayload(payload: unknown, now: number): RateLim
   return { until: now + whole * 1000, seconds: whole, retry, purpose }
 }
 
-const english: (key: MessageKey) => string = key => ({
-  'assistant.rateLimitRetryNow': 'Provider rate limit: retrying {purpose} now',
-  'assistant.rateLimitRetryIn': 'Provider rate limit: retrying {purpose} in {seconds} s',
-  'assistant.loop.purposeModelCall': 'the model call',
-}[key] ?? key)
+const english = (key: MessageKey): string => messages.en[key]
 
 export function rateLimitWaitText(wait: RateLimitWait | null, now: number, t: (key: MessageKey) => string = english): string | null {
   if (!wait) return null
