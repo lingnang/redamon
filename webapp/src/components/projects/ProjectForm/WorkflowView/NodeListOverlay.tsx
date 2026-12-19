@@ -1,6 +1,7 @@
 'use client'
 
 import { Modal } from '@/components/ui/Modal'
+import { useI18n } from '@/i18n/I18nProvider'
 import styles from './NodeListOverlay.module.css'
 
 interface NodeSlice {
@@ -19,6 +20,7 @@ interface NodeListOverlayProps {
 const MAX_ITEMS = 200
 
 export function NodeListOverlay({ isOpen, onClose, toolLabel, nodes }: NodeListOverlayProps) {
+  const { t } = useI18n()
   const capped = nodes.length > MAX_ITEMS
   const visible = capped ? nodes.slice(0, MAX_ITEMS) : nodes
 
@@ -39,7 +41,7 @@ export function NodeListOverlay({ isOpen, onClose, toolLabel, nodes }: NodeListO
         ))}
         {capped && (
           <div className={styles.moreIndicator}>
-            and {nodes.length - MAX_ITEMS} more...
+            {t('projects.workflow.nodeList.more').replace('{count}', String(nodes.length - MAX_ITEMS))}
           </div>
         )}
       </div>
