@@ -15,6 +15,8 @@ import {
   resolveLinkable,
 } from '@/lib/url-utils'
 import type { Severity } from './types'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import styles from './RedZoneTableRow.module.css'
 
 const SEV_CLASS: Record<Severity, string> = {
@@ -26,8 +28,18 @@ const SEV_CLASS: Record<Severity, string> = {
   unknown: styles.sevInfo,
 }
 
+const SEVERITY_LABEL_KEYS: Record<Severity, MessageKey> = {
+  critical: 'cypherfix.criticalSeverity',
+  high: 'cypherfix.high',
+  medium: 'cypherfix.medium',
+  low: 'cypherfix.low',
+  info: 'cypherfix.info',
+  unknown: 'redzone.unknown',
+}
+
 export function SeverityBadge({ severity }: { severity: Severity }) {
-  return <span className={`${styles.sevBadge} ${SEV_CLASS[severity] || styles.sevInfo}`}>{severity}</span>
+  const { t } = useI18n()
+  return <span className={`${styles.sevBadge} ${SEV_CLASS[severity] || styles.sevInfo}`}>{t(SEVERITY_LABEL_KEYS[severity])}</span>
 }
 
 export function Mono({ children }: { children: ReactNode }) {
@@ -67,10 +79,13 @@ export function CvssCell({ score }: { score: number | null | undefined }) {
 }
 
 export function BoolChip({ value, trueLabel = 'yes', falseLabel = 'no' }: { value: boolean | null | undefined; trueLabel?: string; falseLabel?: string }) {
+  const { t } = useI18n()
   if (value === null || value === undefined) return <span className={styles.nullCell}>-</span>
+  const yes = trueLabel === 'yes' ? t('redzone.yes') : trueLabel
+  const no = falseLabel === 'no' ? t('redzone.no') : falseLabel
   return (
     <span className={value ? styles.boolTrue : styles.boolFalse}>
-      {value ? trueLabel : falseLabel}
+      {value ? yes : no}
     </span>
   )
 }
