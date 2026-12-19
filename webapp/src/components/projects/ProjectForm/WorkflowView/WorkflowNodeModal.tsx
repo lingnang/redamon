@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react'
 import type { Project } from '@prisma/client'
 import { Save, Loader2 } from 'lucide-react'
 import { Modal, WikiInfoButton } from '@/components/ui'
-import { WORKFLOW_TOOLS, workflowToolLabel } from './workflowDefinition'
+import { workflowToolLabel } from './workflowDefinition'
 import { useI18n } from '@/i18n/I18nProvider'
 
 // The sections, memoized on the columns each reads: a keystroke renders the one it is in.
@@ -68,7 +68,6 @@ export function WorkflowNodeModal({
   if (!toolId) return null
 
   const isInput = toolId === 'input'
-  const toolDef = isInput ? null : WORKFLOW_TOOLS.find(t => t.id === toolId)
   const title = isInput ? t('projects.workflow.nodeModal.targetModules') : workflowToolLabel(toolId, t)
 
   function renderSection() {
