@@ -199,7 +199,7 @@ export const ParamMatrixTable = memo(function ParamMatrixTable({ projectId }: Pr
               <td><UrlCell url={r.matchedAt} max={240} /></td>
               <td>{r.subdomain ? <HostCell host={r.subdomain} /> : <Truncated text={r.subdomain} max={160} />}</td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.vulnName || r.paramName} graphId={r.nodeId} nodeId={r.vulnId} label={r.vulnId ? 'Vulnerability' : 'Parameter'} /></td>
+              <td><MuteNodeButton name={r.vulnName || r.paramName} graphId={r.nodeId} nodeId={r.vulnId} label={r.vulnId ? t('graph.aiTables.node.vulnerability') : t('graph.aiTables.columns.parameter')} /></td>
             </tr>
           ))}
         </tbody>
