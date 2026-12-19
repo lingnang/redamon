@@ -18,7 +18,7 @@ export function PluginNavLinks() {
       <div className={styles.loadError} role="status" data-testid="plugin-nav-error">
         <span>{errorMessage(error, t('plugins.pluginItemsLoadFailed'))}</span>
         <button type="button" className="secondaryButton" onClick={() => void refetch()}>
-          Retry
+          {t('plugins.retry')}
         </button>
       </div>
     )
@@ -34,7 +34,7 @@ export function PluginNavLinks() {
             <PluginBadge label={c.displayName} />
             {c.updating && <span className={styles.updating}>{t('plugins.updating')}</span>}
             <Link href={`/plugins/${c.pluginId}`} className="secondaryButton" aria-label={t('plugins.openPlugin').replace('{name}', c.nav!.label)}>
-              Open
+              {t('common.open')}
             </Link>
           </div>
         )

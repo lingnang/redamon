@@ -55,7 +55,7 @@ export function UninstallDialog({ isOpen, pluginId, pluginName, busy = false, ke
       footer={
         <>
           <button type="button" className="secondaryButton" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t('plugins.cancel')}
           </button>
           <button
             type="button"

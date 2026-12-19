@@ -25,7 +25,7 @@ const FACTORY_REVISION = 1
 function statusLabel(v: VersionRow, scope: ScopeVersions, t: (key: MessageKey) => string): string {
   if (v.status === 'active') {
     return scope.dormantReason
-      ? t('pluginVersions.statusActiveNotApplied').replace('{reason}', dormantCopy(scope.dormantReason))
+      ? t('pluginVersions.statusActiveNotApplied').replace('{reason}', dormantCopy(scope.dormantReason, t))
       : t('pluginVersions.statusActive')
   }
   if (v.status === 'stale') {
@@ -198,7 +198,7 @@ export function SkillVersionsModal({
 
         {!userSkillId && !model && !error && (
           <div className={styles.loading}>
-            <Loader2 size={14} className={styles.spin} /> Loading…
+            <Loader2 size={14} className={styles.spin} /> {t('pluginVersions.loading')}
           </div>
         )}
         {!userSkillId && error && <div className={styles.error} role="alert">{error}</div>}
@@ -252,7 +252,7 @@ function ScopeSection({
   onOpenReview?: (id: string) => void
   onReviewAgain?: (id: string) => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const revisions = useMemo(() => scope.versions.filter((v) => v.revision !== null).map((v) => v.revision as number), [scope.versions])
   const maxShown = revisions.length ? Math.max(...revisions) : FACTORY_REVISION
   const numbersSkip = scope.lastRevision > maxShown || revisions.length !== new Set(revisions).size || maxShown - FACTORY_REVISION > revisions.length
@@ -279,7 +279,7 @@ function ScopeSection({
                 <PluginBadge label={v.pluginDisplayName} />
               </div>
               {v.note && <div className={styles.rowNote}>{v.note}</div>}
-              <div className={styles.rowDate}>{new Date(v.decidedAt ?? v.createdAt).toLocaleDateString()}</div>
+              <div className={styles.rowDate}>{new Date(v.decidedAt ?? v.createdAt).toLocaleDateString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')}</div>
             </div>
           </div>
           <div className={styles.rowActions}>

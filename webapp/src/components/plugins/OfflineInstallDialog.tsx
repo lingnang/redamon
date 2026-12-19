@@ -170,7 +170,7 @@ export function OfflineInstallDialog({ isOpen, busy = false, installed = {}, res
       footer={
         <>
           <button type="button" className="secondaryButton" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t('plugins.cancel')}
           </button>
           <button type="button" className="primaryButton" disabled={!found || !signature || !agreed || busy} onClick={submit}>
             {busy ? (current ? t('plugins.updatingVerb') : t('plugins.installing')) : found ? `${verb} ${found.displayName} ${found.version}` : t('plugins.installFileAction')}

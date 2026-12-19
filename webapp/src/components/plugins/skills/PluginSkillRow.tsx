@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 import { History } from 'lucide-react'
 import { useAlertModal, useToast } from '@/components/ui'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
@@ -14,13 +16,13 @@ import type { ProjectSkillRowAction } from './usePluginSkillOverrides'
 import styles from './PluginSkillRow.module.css'
 
 /** The chip wording for one skill's governing version. */
-function chip(applies: NonNullable<SkillSummary['applies']>): string {
-  if (applies.applied) return `changed by ${applies.pluginDisplayName} · v${applies.revision}`
+function chip(applies: NonNullable<SkillSummary['applies']>, t: (key: MessageKey) => string): string {
+  if (applies.applied) return t('pluginVersions.skillRow.changedBy').replace('{plugin}', applies.pluginDisplayName).replace('{revision}', String(applies.revision))
   if (applies.status === 'stale') {
-    return applies.staleReason === 'part_removed' ? 'part removed · factory in use' : 'stale · factory in use'
+    return applies.staleReason === 'part_removed' ? t('pluginVersions.statusStalePartRemoved') : t('pluginVersions.statusStaleFactoryChanged')
   }
-  const why = applies.dormantReason ? dormantCopy(applies.dormantReason) : 'not applied'
-  return `v${applies.revision} · not applied (${why}) · factory in use`
+  const why = applies.dormantReason ? dormantCopy(applies.dormantReason, t) : t('pluginVersions.skillRow.notApplied')
+  return t('pluginVersions.statusActiveNotApplied').replace('{reason}', why)
 }
 
 /**
@@ -48,6 +50,7 @@ export function PluginSkillRow({
   onPending: (skillId: string) => void
   onReset: () => void
 }) {
+  const { t } = useI18n()
   const { dangerConfirm } = useAlertModal()
   const toast = useToast()
   const gate = useFeatureModelGate()
@@ -61,20 +64,18 @@ export function PluginSkillRow({
 
   const reset = async () => {
     const ok = await dangerConfirm(
-      scopeType === 'project'
-        ? 'This project will use your default version of this skill, or the factory text if you have none. From the next message or resume; a run in progress keeps the text it started with.'
-        : 'The factory text runs again in every project you own, from the next message or resume. A run in progress keeps the text it started with.',
-      'Reset to factory?',
-      { confirmLabel: 'Reset' },
+      scopeType === 'project' ? t('pluginVersions.resetProjectBody') : t('pluginVersions.resetUserBody'),
+      t('pluginVersions.skillRow.resetConfirmTitle'),
+      { confirmLabel: t('pluginVersions.resetToFactory') },
     )
     if (!ok) return
     setBusy(true)
     try {
       await resetSkill({ group: skillId, scopeType, scopeOwnerId: scopeType === 'user' ? scopeOwnerId : null, projectId: scopeType === 'project' ? projectId : null })
-      toast.success('Reset to factory.')
+      toast.success(t('pluginVersions.resetSuccess'))
       onReset()
     } catch (e) {
-      toast.error(errorMessage(e, 'Could not reset this skill.'))
+      toast.error(errorMessage(e, t('pluginVersions.actionFailed')))
       // The reset took effect; only what came after it failed. Show the factory state now.
       if (e instanceof OverrideApiError && e.extra.committed === true) onReset()
     } finally {
@@ -91,7 +92,7 @@ export function PluginSkillRow({
       handlers: {
         onReviewProposal: () => onReset(),
         onCoreScreen: () => {},
-        onJob: () => toast.info('Started; see the chat for progress.'),
+        onJob: () => toast.info(t('plugins.job.startedInChat')),
         toast,
       },
     })
@@ -104,22 +105,22 @@ export function PluginSkillRow({
     <div className={styles.row} data-testid={`plugin-skill-row-${skillId}`}>
       {applies && (
         <span className={`${styles.chip} ${applies.applied ? '' : styles.chipDormant}`} data-testid="plugin-skill-chip">
-          {chip(applies)}
+          {chip(applies, t)}
         </span>
       )}
       {applies && (
         <>
           <button type="button" className={styles.linkBtn} onClick={() => onVersions(skillId)}>
-            <History size={12} aria-hidden /> Versions
+            <History size={12} aria-hidden /> {t('pluginVersions.skillRow.versions')}
           </button>
           <button type="button" className={styles.linkBtn} onClick={() => void reset()} disabled={busy}>
-            Reset to factory
+            {t('pluginVersions.resetToFactory')}
           </button>
         </>
       )}
       {pending > 0 && (
         <button type="button" className={styles.pending} onClick={() => onPending(skillId)}>
-          {pending} pending
+          {t('pluginVersions.skillRow.pendingCount').replace('{count}', String(pending))}
         </button>
       )}
       {rowActions.map((row) => (

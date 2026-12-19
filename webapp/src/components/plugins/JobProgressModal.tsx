@@ -169,17 +169,17 @@ export function JobProgressModal({
       <div className={styles.jobButtons}>
         {canRetry && (
           <button type="button" className="primaryButton" onClick={() => void retry()}>
-            Choose a model and retry
+            {t('plugins.job.chooseModelAndRetry')}
           </button>
         )}
         <button type="button" className="secondaryButton" onClick={onClose}>
-          Close
+          {t('plugins.job.close')}
         </button>
       </div>
     ) : (
       <div className={styles.jobButtons}>
         <button type="button" className="secondaryButton" onClick={() => void cancel()}>
-          Cancel
+          {t('plugins.cancel')}
         </button>
       </div>
     )

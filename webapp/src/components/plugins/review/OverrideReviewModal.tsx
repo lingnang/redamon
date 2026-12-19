@@ -48,7 +48,7 @@ function warnings(m: ReviewModel, t: (key: MessageKey) => string): { tone: 'warn
         : m.registryErrorText ? `${m.registryErrorText}; ${t('pluginReview.cannotApproveNow')}` : t('pluginReview.agentUnreachable'),
     })
   }
-  if (m.dormantReason) out.push({ tone: 'warn', text: t('pluginReview.dormant').replace('{reason}', dormantCopy(m.dormantReason)) })
+  if (m.dormantReason) out.push({ tone: 'warn', text: t('pluginReview.dormant').replace('{reason}', dormantCopy(m.dormantReason, t)) })
   return out
 }
 

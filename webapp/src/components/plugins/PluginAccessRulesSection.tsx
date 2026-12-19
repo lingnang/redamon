@@ -78,7 +78,7 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
         <div className={styles.error} role="alert">
           {errorMessage(rules.error, t('plugins.accessRulesLoadFailed'))}{' '}
           <button type="button" className="secondaryButton" onClick={() => void rules.refetch()}>
-            Retry
+            {t('plugins.retry')}
           </button>
         </div>
       )}
@@ -96,7 +96,7 @@ export function PluginAccessRulesSection({ pluginId, displayName }: PluginAccess
             </label>
           ))}
           <button type="button" className="secondaryButton" disabled={!changed || saving} onClick={() => void save()}>
-            Save who may use it
+            {t('plugins.accessRulesSaveButton')}
           </button>
         </fieldset>
       )}

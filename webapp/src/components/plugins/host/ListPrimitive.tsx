@@ -1,6 +1,7 @@
 'use client'
 
 import type { ScreenNode } from '@/lib/plugins/schemas/screen'
+import { useI18n } from '@/i18n/I18nProvider'
 import { valueText } from './bindings'
 import { RowActions } from './RowActions'
 import { ErrorBox, Loading, Message } from './StatusLine'
@@ -11,6 +12,7 @@ import styles from './host.module.css'
 type ListNode = Extract<ScreenNode, { type: 'list' }>
 
 export function ListPrimitive({ node }: { node: ListNode }) {
+  const { t } = useI18n()
   const src = usePagedSource(node.source)
   const rows = useRowActions(src.reload)
   return (
@@ -20,7 +22,7 @@ export function ListPrimitive({ node }: { node: ListNode }) {
       {rows.message && <Message message={rows.message} />}
       {src.status === 'loading' && <Loading />}
       {src.status === 'error' && <ErrorBox message={src.error ?? ''} />}
-      {src.status === 'ready' && src.items.length === 0 && <div className={styles.empty}>{node.emptyText || 'Nothing to show.'}</div>}
+      {src.status === 'ready' && src.items.length === 0 && <div className={styles.empty}>{node.emptyText || t('plugins.hostTable.empty')}</div>}
       {src.status === 'ready' && src.items.length > 0 && (
         <ul className={styles.list}>
           {src.items.map((item, i) => (
@@ -39,7 +41,7 @@ export function ListPrimitive({ node }: { node: ListNode }) {
       {src.moreError && <ErrorBox message={src.moreError} />}
       {src.status === 'ready' && src.hasMore && (
         <button type="button" className="secondaryButton" onClick={src.loadMore} disabled={src.loadingMore}>
-          {src.loadingMore ? 'Loading…' : 'Load more'}
+          {src.loadingMore ? t('plugins.hostTable.loading') : t('plugins.hostTable.loadMore')}
         </button>
       )}
     </section>
