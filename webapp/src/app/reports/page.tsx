@@ -4,6 +4,7 @@ import { useState, useCallback, useMemo } from 'react'
 import { FileText, Download, ExternalLink, Trash2, Loader2, AlertCircle, Sparkles, ChevronDown } from 'lucide-react'
 import { useAllReports, type ReportMeta } from '@/hooks/useReports'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { Locale } from '@/i18n/messages'
 import { useProjects } from '@/hooks/useProjects'
 import { useProject } from '@/providers/ProjectProvider'
 import { projectTargetLabel } from '@/lib/projectSummary'
@@ -21,9 +22,9 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: Locale): string {
   try {
-    return new Date(iso).toLocaleString(undefined, {
+    return new Date(iso).toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', {
       year: 'numeric', month: 'short', day: 'numeric',
       hour: '2-digit', minute: '2-digit',
     })
@@ -65,7 +66,7 @@ function riskClass(label?: string): string {
 }
 
 export default function ReportsPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { userId } = useProject()
   const toast = useToast()
   const {
@@ -262,7 +263,7 @@ export default function ReportsPage() {
                       <span className={styles.sep}>|</span>
                     </>
                   )}
-                  <span>{formatDate(report.createdAt)}</span>
+                  <span>{formatDate(report.createdAt, locale)}</span>
                   <span className={styles.sep}>|</span>
                   <span>{formatBytes(report.fileSize)}</span>
                   {report.metrics.riskScore != null && (
