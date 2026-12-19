@@ -83,6 +83,7 @@ function HeaderCell({ present }: { present: boolean }) {
 /** Module-level: the filter profiles are keyed off these, and a fresh array
  *  literal per render would re-profile every row. */
 const WEB_INIT_COLUMN_KEYS: Record<string, MessageKey> = {
+  nodeId: 'graph.nodeId.header', updatedAt: 'graph.secretsTable.columns.updated',
   baseUrl: 'graph.webInit.columns.baseUrl',
   subdomain: 'graph.webInit.columns.subdomain',
   scheme: 'graph.webInit.columns.scheme',
