@@ -12,10 +12,10 @@ interface Props {
   buttonClassName: string
 }
 
-function timeOf(iso: string | null): string {
+function timeOf(iso: string | null, locale: 'en' | 'zh-CN'): string {
   if (!iso) return ''
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' })
 }
 
 /**
@@ -24,7 +24,7 @@ function timeOf(iso: string | null): string {
  * readable in the tooltip.
  */
 export function ApiUsageControls({ controller, buttonClassName }: Props) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { meta, running, runStartedAt, startCheck, openReport } = controller
   const keyCount = controller.summary.keys
   const disabledReason = !meta
@@ -43,7 +43,7 @@ export function ApiUsageControls({ controller, buttonClassName }: Props) {
   }
 
   const label = running
-    ? t('settings.apiUsage.checkingSince').replace('{time}', timeOf(runStartedAt))
+    ? t('settings.apiUsage.checkingSince').replace('{time}', timeOf(runStartedAt, locale))
     : meta ? t('settings.apiUsage.checkCount').replace('{count}', String(keyCount)).replace('{unit}', keyCount === 1 ? t('settings.apiUsage.key') : t('settings.apiUsage.keys')) : t('settings.apiUsage.check')
 
   return (
@@ -62,7 +62,7 @@ export function ApiUsageControls({ controller, buttonClassName }: Props) {
       </button>
       {meta?.report && (
         <button type="button" className={buttonClassName} onClick={openReport} title={t('settings.apiUsage.openReport')}>
-          <History size={13} /> {t('settings.apiUsage.lastReport')} · {formatDateTime(meta.report.finishedAt)}
+          <History size={13} /> {t('settings.apiUsage.lastReport')} · {formatDateTime(meta.report.finishedAt, false, locale)}
         </button>
       )}
     </>
