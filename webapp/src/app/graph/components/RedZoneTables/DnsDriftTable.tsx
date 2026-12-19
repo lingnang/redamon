@@ -207,7 +207,7 @@ export const DnsDriftTable = memo(function DnsDriftTable({ projectId }: Props) {
               </td>
               <td><NumCell value={r.danglingSubCount} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.domain} graphId={r.nodeId} label="Domain" /></td>
+              <td><MuteNodeButton name={r.domain} graphId={r.nodeId} label={t('graph.redZone.common.domain')} /></td>
             </tr>
           ))}
         </tbody>
