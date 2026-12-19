@@ -177,7 +177,7 @@ export const RouteExposureTable = memo(function RouteExposureTable({ projectId }
               <td><SecretsCell values={r.secretValues} types={r.secretValueTypes} /></td>
               <td><Truncated text={r.evidenceSnippet} max={120} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.url || r.path || 'route exposure finding'} graphId={r.nodeId} label="Vulnerability" /></td>
+              <td><MuteNodeButton name={r.url || r.path || 'route exposure finding'} graphId={r.nodeId} label={t('graph.aiTables.node.vulnerability')} /></td>
             </tr>
           ))}
         </tbody>
@@ -185,7 +185,7 @@ export const RouteExposureTable = memo(function RouteExposureTable({ projectId }
       {limit < filtered.length && (
         <div className={rowStyles.loadMoreBar}>
           <button className={rowStyles.loadMoreBtn} onClick={() => setLimit(l => l + PAGE_SIZE)}>
-            Showing {sliced.length} of {filtered.length} - Load more
+            {t('graph.secretsTable.showingCount').replace('{shown}', String(sliced.length)).replace('{total}', String(filtered.length))}
           </button>
         </div>
       )}
