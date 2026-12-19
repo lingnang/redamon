@@ -8,6 +8,7 @@ import styles from '../ProjectForm.module.css'
 import { NodeInfoTooltip } from '../NodeInfoTooltip'
 import { CredentialShortcut } from '@/components/settings/CredentialShortcut'
 import { useCredentialKeys } from '@/hooks/useCredentialKeys'
+import { useI18n } from '@/i18n/I18nProvider'
 import {
   HARVESTED_ECOSYSTEM,
   SUPPLY_CHAIN_ECOSYSTEMS,
@@ -31,6 +32,7 @@ interface SupplyChainReconSectionProps {
  * "Other Scans" tab; this section is only the pipeline tool.
  */
 export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChainReconSectionProps) {
+  const { t } = useI18n()
   const keys = useCredentialKeys()
   const [isOpen, setIsOpen] = useState(true)
 
@@ -53,10 +55,10 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
       <div className={styles.sectionHeader} onClick={() => setIsOpen(!isOpen)}>
         <h2 className={styles.sectionTitle}>
           <PackageSearch size={16} />
-          Supply Chain Recon
+          {t('projects.supplyChainRecon.title')}
           <NodeInfoTooltip section="SupplyChainRecon" />
           <WikiInfoButton target="SupplyChainRecon" />
-          <span className={styles.badgePassive}>Passive</span>
+          <span className={styles.badgePassive}>{t('projects.supplyChainRecon.passive')}</span>
         </h2>
         <div className={styles.sectionHeaderRight}>
           {onRun && enabled && (
@@ -64,16 +66,16 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
               type="button"
               onClick={(e) => { e.stopPropagation(); onRun() }}
               className={styles.runPartialButton}
-              title="Run Supply Chain Recon"
+              title={t('projects.supplyChainRecon.runTitle')}
             >
-              <Play size={10} /> Run partial recon
+              <Play size={10} /> {t('projects.supplyChainRecon.runPartial')}
             </button>
           )}
           <div onClick={(e) => e.stopPropagation()}>
             <Toggle
               checked={enabled}
               onChange={(checked) => updateField('supplyChainReconEnabled' as keyof FormData, checked as never)}
-              aria-label="Enable Supply Chain Recon"
+              aria-label={t('projects.supplyChainRecon.enableAria')}
             />
           </div>
           <ChevronDown size={16} className={`${styles.sectionIcon} ${isOpen ? styles.sectionIconOpen : ''}`} />
@@ -83,10 +85,7 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
       {isOpen && (
         <div className={styles.sectionContent}>
           <p className={styles.sectionDescription}>
-            Works out which packages the target actually ships, without a manifest. It mines package names from
-            source maps, module imports, and the detected technology stack, then checks them against a local copy
-            of the OSV vulnerability database. Runs after JS Recon and re-uses the JavaScript it already
-            downloaded, so it sends no extra traffic to the target, and the verdict is fully offline.
+            {t('projects.supplyChainRecon.description')}
           </p>
 
           {enabled && (
@@ -97,9 +96,9 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
                   is inseparable: the host is also the allowlist the token may be
                   sent to, and neither half is usable alone. */}
               <div className={styles.groupHeader}>
-                <h3 className={styles.subSectionTitle}>Credentials</h3>
+                <h3 className={styles.subSectionTitle}>{t('projects.supplyChainRecon.credentials')}</h3>
                 <p className={styles.fieldHint}>
-                  Only needed to reach a private repository. Public repos clone anonymously.
+                  {t('projects.supplyChainRecon.credentialsHint')}
                 </p>
               </div>
               <div className={styles.credentialStack}>
@@ -108,15 +107,14 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
                 <CredentialShortcut settingsKey="githubEnterpriseToken" keys={keys} optional />
               </div>
 
-              <h3 className={styles.subSectionTitle}>Configuration</h3>
+              <h3 className={styles.subSectionTitle}>{t('projects.supplyChainRecon.configuration')}</h3>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Ecosystems</label>
+                <label className={styles.fieldLabel}>{t('projects.supplyChainRecon.ecosystems')}</label>
                 <p className={styles.fieldHint}>
-                  Select the ecosystems to report. Each one must be present in the offline database, populated with{' '}
-                  <code>./redamon.sh supply-chain-sync npm</code> (one sync per ecosystem).
+                  {t('projects.supplyChainRecon.ecosystemsHint')}
                 </p>
-                <div className={styles.checkboxGroup} role="group" aria-label="Ecosystems">
+                <div className={styles.checkboxGroup} role="group" aria-label={t('projects.supplyChainRecon.ecosystems')}>
                   {SUPPLY_CHAIN_ECOSYSTEMS.map((eco) => (
                     <label key={eco} className="checkboxLabel">
                       <input
@@ -134,47 +132,40 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
                 </div>
                 {unknownTokens.length > 0 && (
                   <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                    Not an OSV ecosystem, so nothing can ever match it: {unknownTokens.join(', ')}. It is
-                    dropped as soon as you change the selection.
+                    {t('projects.supplyChainRecon.unknownEcosystems').replace('{tokens}', unknownTokens.join(', '))}
                   </span>
                 )}
                 {selectedEcosystems.length === 0 && unknownTokens.length === 0 && (
                   <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                    Nothing selected, so no filter is applied: every harvested package is reported.
+                    {t('projects.supplyChainRecon.noneSelected')}
                   </span>
                 )}
                 {selectedEcosystems.length > 0 && !selectedEcosystems.includes(HARVESTED_ECOSYSTEM) && (
                   <span className={`${styles.fieldHint} ${styles.fieldHintCaution}`}>
-                    This module harvests npm packages only, so with npm unticked nothing it harvests is
-                    reported. The retire.js pass is not affected by this filter.
+                    {t('projects.supplyChainRecon.npmNotSelected')}
                   </span>
                 )}
               </div>
 
               <div className={styles.toggleRow}>
                 <div style={{ flex: 1, paddingRight: '12px' }}>
-                  <span className={styles.toggleLabel}>Deep behavioural analysis (GuardDog)</span>
+                  <span className={styles.toggleLabel}>{t('projects.supplyChainRecon.deepAnalysis')}</span>
                   <p className={`${styles.toggleDescription} ${styles.fieldHintCaution}`}>
-                    Downloads the package archive of a flagged dependency and inspects it inside a hardened,
-                    network-isolated sandbox. This reaches out to public package registries, so it stays off unless
-                    you specifically need behavioural evidence.
+                    {t('projects.supplyChainRecon.deepAnalysisHint')}
                   </p>
                 </div>
                 <Toggle
                   checked={!!d.supplyChainReconDeepAnalysisEnabled}
                   onChange={(v) => updateField('supplyChainReconDeepAnalysisEnabled' as keyof FormData, v as never)}
-                  aria-label="Deep behavioural analysis"
+                  aria-label={t('projects.supplyChainRecon.deepAnalysis')}
                 />
               </div>
 
               <div className={styles.toggleRow}>
                 <div style={{ flex: 1, paddingRight: '12px' }}>
-                  <span className={styles.toggleLabel}>Detect malicious hosts</span>
+                  <span className={styles.toggleLabel}>{t('projects.supplyChainRecon.detectMaliciousHosts')}</span>
                   <p className={styles.toggleDescription}>
-                    Compares the hosts this scan already saw (the target&apos;s URLs and the servers its JavaScript
-                    came from) against a catalog of published supply-chain incidents. Local lookup only: no extra
-                    requests, and nothing is sent anywhere. Populate the catalog with
-                    {' '}<code>./redamon.sh sca-intel-sync</code>.
+                    {t('projects.supplyChainRecon.detectMaliciousHostsHint')}
                   </p>
                 </div>
                 <Toggle
@@ -183,23 +174,21 @@ export function SupplyChainReconSection({ data, updateField, onRun }: SupplyChai
                   // undefined the first time the form is touched.
                   checked={d.scaIntelCorrelationEnabled ?? true}
                   onChange={(v) => updateField('scaIntelCorrelationEnabled' as keyof FormData, v as never)}
-                  aria-label="Detect malicious hosts"
+                  aria-label={t('projects.supplyChainRecon.detectMaliciousHosts')}
                 />
               </div>
 
               <div className={styles.toggleRow}>
                 <div style={{ flex: 1, paddingRight: '12px' }}>
-                  <span className={styles.toggleLabel}>Detect typosquatting</span>
+                  <span className={styles.toggleLabel}>{t('projects.supplyChainRecon.detectTyposquatting')}</span>
                   <p className={styles.toggleDescription}>
-                    Flags harvested package names that are one or two characters away from a popular package without
-                    being it. Off by default because near-miss matching can produce false positives; the exact-match
-                    check against known-bad names always runs and is unaffected by this switch.
+                    {t('projects.supplyChainRecon.detectTyposquattingHint')}
                   </p>
                 </div>
                 <Toggle
                   checked={d.supplyChainTyposquatEnabled ?? false}
                   onChange={(v) => updateField('supplyChainTyposquatEnabled' as keyof FormData, v as never)}
-                  aria-label="Detect typosquatting"
+                  aria-label={t('projects.supplyChainRecon.detectTyposquatting')}
                 />
               </div>
             </div>
