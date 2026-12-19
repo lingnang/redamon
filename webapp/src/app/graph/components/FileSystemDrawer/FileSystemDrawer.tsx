@@ -475,7 +475,7 @@ export function FileSystemDrawer({
           path: entry.path,
           newName: renameValue,
         }),
-      }, 'rename failed')
+      }, t('graph.fs.renameFailed'))
       setRenamingPath(null)
       fetchEntries(currentPath)
     } catch (e) {
@@ -493,7 +493,7 @@ export function FileSystemDrawer({
   const performDelete = useCallback(async (entry: Entry) => {
     try {
       const url = `/api/agent/workspace/delete?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(entry.path)}&recursive=${entry.isDir}`
-      await fetchJson(url, { method: 'DELETE' }, 'delete failed')
+      await fetchJson(url, { method: 'DELETE' }, t('graph.fs.deleteFailed'))
       fetchEntries(currentPath)
     } catch (e) {
       alertError(busyAwareMessage(e, t('graph.fs.deleteFailed'), t), t('graph.fs.deleteFailedTitle'))
@@ -613,8 +613,8 @@ export function FileSystemDrawer({
         const picked = entriesFromFileList(files)
         if (picked.folders.length === 0 && picked.files.length === 0) {
           alertWarning(
-            'The browser sent no files for that folder. To upload an empty folder, drag it onto the drawer.',
-            'Nothing to upload',
+            t('graph.fs.browserSentNoFiles'),
+            t('graph.fs.nothingToUpload'),
           )
           return
         }
@@ -862,7 +862,7 @@ export function FileSystemDrawer({
     for (const e of toDelete) {
       try {
         const url = `/api/agent/workspace/delete?projectId=${encodeURIComponent(projectId)}&path=${encodeURIComponent(e.path)}&recursive=${e.isDir}`
-        await fetchJson(url, { method: 'DELETE' }, 'delete failed')
+        await fetchJson(url, { method: 'DELETE' }, t('graph.fs.deleteFailed'))
       } catch (err) {
         failures.push(`${e.path}: ${busyAwareMessage(err, t('graph.fs.deleteFailed'), t)}`)
       }
