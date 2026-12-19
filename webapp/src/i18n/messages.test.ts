@@ -57,4 +57,16 @@ describe('locale message catalogs', () => {
       ).toBe(false)
     }
   })
+
+
+  it('localizes every registry-generated project setting label and hint', () => {
+    const fields = ["agentBruteForceMaxWordlistAttempts","agentBruteforceSpeed","agentLlmParseMaxRetries","fireteamConfirmationTimeoutSec","wappalyzerNpmVersion","nucleiTakeoverRunTimeout","supplyChainDeepAnalysisEnabled","supplyChainEcosystems","supplyChainOrgDeepAnalysisEnabled","supplyChainOrgIncludeArchived","supplyChainOrgIncludeForks","supplyChainOrgMaxRepos","supplyChainOrgRef","supplyChainRepoScope","jsluiceExcludePatterns","jsluiceVerifyAcceptStatus","baddnsNameservers","baddnsRunTimeout","subjackRunTimeout","subjackTimeout","takeoverCertValidationEnabled","tlsxCipherConcurrency","tlsxDelay","tlsxMaxHostnamesPerIp","tlsxRetries","tlsxRunTimeout","tlsxScanMode","webCachePoisonCacheBusterParam","webCachePoisonTimeout","webCachePoisonTimeoutPerReq","webCachePoisonVerifySsl","routeExposureMaxRps","routeExposureWorkers","routeExposureTimeout","routeExposureMaxRoutesPerHost","routeExposureMaxRoutesTotal","captureProxyEnabled"]
+    for (const field of fields) {
+      for (const part of ['label', 'hint']) {
+        const key = `projects.registryField.${field}.${part}` as keyof typeof messages.en
+        expect(messages.en[key], `English registry text for ${field}.${part}`).toBeTruthy()
+        expect(messages['zh-CN'][key], `Chinese registry text for ${field}.${part}`).toBeTruthy()
+      }
+    }
+  })
 })
