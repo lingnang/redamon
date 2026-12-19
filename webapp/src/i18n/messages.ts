@@ -11597,6 +11597,12 @@ export const messages = {
     'graph.supplyChainSca.node.package': 'Package',
     'graph.supplyChainSca.node.vulnerability': 'Vulnerability'
     'graph.redZone.takeover.confirmations': 'Confirmations',
+    'graph.webInit.columns.meta': '{count} BaseURLs with auth endpoints or header/auth findings',
+    'graph.redZone.threatIntel.meta': '{domains} domains · {ips} IPs flagged',
+    'graph.redZone.takeover.meta': '{confirmed} confirmed / {likely} likely / {manual} manual review',
+    'graph.redZone.takeover.verdict.confirmed': 'Confirmed',
+    'graph.redZone.takeover.verdict.likely': 'Likely',
+    'graph.redZone.takeover.verdict.manualReview': 'Manual review',
   },
 
   'zh-CN': {
@@ -23322,6 +23328,12 @@ export const messages = {
     'graph.supplyChainSca.node.package': '软件包',
     'graph.supplyChainSca.node.vulnerability': '漏洞'
     'graph.redZone.takeover.confirmations': '确认次数',
+    'graph.webInit.columns.meta': '{count} 个基础 URL 存在认证端点或安全响应头/认证相关发现',
+    'graph.redZone.threatIntel.meta': '{domains} 个域名 · {ips} 个 IP 已标记',
+    'graph.redZone.takeover.meta': '已确认 {confirmed} / 很可能 {likely} / 需人工复核 {manual}',
+    'graph.redZone.takeover.verdict.confirmed': '已确认',
+    'graph.redZone.takeover.verdict.likely': '很可能',
+    'graph.redZone.takeover.verdict.manualReview': '需人工复核',
   },
 } as const
 
