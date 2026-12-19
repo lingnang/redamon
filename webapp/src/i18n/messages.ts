@@ -11596,6 +11596,7 @@ export const messages = {
     'graph.supplyChainSca.node.maliciousFinding': 'Malicious package finding',
     'graph.supplyChainSca.node.package': 'Package',
     'graph.supplyChainSca.node.vulnerability': 'Vulnerability'
+    'graph.redZone.takeover.confirmations': 'Confirmations',
   },
 
   'zh-CN': {
@@ -23320,6 +23321,7 @@ export const messages = {
     'graph.supplyChainSca.node.maliciousFinding': '恶意软件包发现项',
     'graph.supplyChainSca.node.package': '软件包',
     'graph.supplyChainSca.node.vulnerability': '漏洞'
+    'graph.redZone.takeover.confirmations': '确认次数',
   },
 } as const
 
