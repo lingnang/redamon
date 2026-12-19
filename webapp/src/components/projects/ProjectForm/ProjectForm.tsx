@@ -52,7 +52,7 @@ import { ReconLogsDrawer } from '@/app/graph/components/ReconLogsDrawer'
 import { PartialReconBadges } from '@/components/PartialReconBadges'
 import styles from './ProjectForm.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
-import type { MessageKey } from '@/i18n/messages'
+
 
 import {
   TargetSection, AuthenticationSection, ScanModulesSection, NaabuSection, MasscanSection,
