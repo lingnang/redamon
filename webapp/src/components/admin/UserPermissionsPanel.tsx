@@ -582,8 +582,8 @@ function ReviewChanges({ uid, edits, diff, inactive, setName, profileName }: {
             {edits.setsAdded.map((id) => <li key={`sa-${id}`} className={styles.changeAdd} >{t('admin.setInReview')} <strong>{setName(id)}</strong> {t('admin.ticked')}</li>)}
             {edits.setsRemoved.map((id) => <li key={`sr-${id}`} className={styles.changeRemove} >{t('admin.setInReview')} <strong>{setName(id)}</strong> {t('admin.unticked')}</li>)}
             {edits.overridesAdded.map((o) => <li key={`oa-${o.permission}`} className={styles.changeAdd}>{t('admin.overrideAdded')}: {overrideText(o, overrideLabels, locale)}</li>)}
-            {edits.overridesChanged.map((o) => <li key={`oc-${o.permission}`} className={styles.changeEdit}>{t('admin.overrideChanged')}: {overrideText(o, overrideLabels)}</li>)}
-            {edits.overridesRemoved.map((o) => <li key={`or-${o.permission}`} className={styles.changeRemove}>{t('admin.overrideRemoved')}: {overrideText(o, overrideLabels)}</li>)}
+            {edits.overridesChanged.map((o) => <li key={`oc-${o.permission}`} className={styles.changeEdit}>{t('admin.overrideChanged')}: {overrideText(o, overrideLabels, locale)}</li>)}
+            {edits.overridesRemoved.map((o) => <li key={`or-${o.permission}`} className={styles.changeRemove}>{t('admin.overrideRemoved')}: {overrideText(o, overrideLabels, locale)}</li>)}
             {edits.profile && (
               <li className={styles.changeEdit} >{t('admin.adminProfile')}: {profileName(edits.profile.from)} → <strong>{profileName(edits.profile.to)}</strong></li>
             )}
