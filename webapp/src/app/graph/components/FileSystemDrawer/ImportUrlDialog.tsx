@@ -609,7 +609,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
               onClick={() => startCheckFromLink(url)}
               disabled={!url.trim() || check.phase === 'checking'}
             >
-              Check
+              {t('graph.import.check')}
             </button>
           </div>
           <p className={styles.hint}>
@@ -619,7 +619,7 @@ export function ImportUrlDialog({ onClose, projectId, defaultDestDir, onImportJo
 
         {check.phase === 'checking' && (
           <div className={styles.checking} role="status" aria-label={t('graph.import.checkingLink')}>
-            <span className={`spinner spinnerSmall ${styles.spinner}`} aria-hidden="true" /> Checking…
+            <span className={`spinner spinnerSmall ${styles.spinner}`} aria-hidden="true" /> {t('graph.import.checking')}
           </div>
         )}
 
