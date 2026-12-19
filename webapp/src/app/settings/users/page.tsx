@@ -900,15 +900,15 @@ function AccountStatusCell({ status, mustChange }: { status?: string; mustChange
  * account without one may have signed in before that: "Not recorded", never "Never".
  */
 function LastLogin({ at }: { at?: string | null }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const when = at ? new Date(at) : null
   if (!when || Number.isNaN(when.getTime())) {
     return <span className={styles.muted} title={t('users.noSignInRecorded')}>{t('users.notRecorded')}</span>
   }
   return (
-    <time className={styles.when} dateTime={when.toISOString()} title={when.toLocaleString()}>
-      <span className={styles.whenDate}>{when.toLocaleDateString(undefined, { dateStyle: 'medium' })}</span>{' '}
-      <span className={styles.whenTime}>{when.toLocaleTimeString(undefined, { timeStyle: 'short' })}</span>
+    <time className={styles.when} dateTime={when.toISOString()} title={when.toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')}>
+      <span className={styles.whenDate}>{when.toLocaleDateString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { dateStyle: 'medium' })}</span>{' '}
+      <span className={styles.whenTime}>{when.toLocaleTimeString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { timeStyle: 'short' })}</span>
     </time>
   )
 }
