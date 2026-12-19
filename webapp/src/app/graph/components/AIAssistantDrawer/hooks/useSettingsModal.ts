@@ -7,7 +7,8 @@ import { fetchProjectRow } from '@/hooks/useProjectRow'
 import { postUserSkillsChanged, useUserSkillsChanged } from '@/lib/userSkillsChannel'
 import { postTradecraftCountsChanged } from '@/lib/tradecraft/channels'
 import { announceProjectWrite, versionOf } from '@/lib/projectVersion'
-import { STALE_FIELD_NOTICE, isStaleSave } from '@/lib/projectFieldSave'
+import { isStaleSave } from '@/lib/projectFieldSave'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** The project row as its GET answers it; `tradecraftOff` is the owner's resources turned off here (§3.4). */
 export type ProjectFormData = Omit<Project, 'id' | 'userId' | 'createdAt' | 'updatedAt' | 'user'> & { tradecraftOff?: string[] }
@@ -57,6 +58,9 @@ export function mergeOwnOff(base: unknown, local: unknown, fresh: unknown): stri
  * switch saved in the project form is never turned back by the drawer's next save (R-064).
  */
 export function useSettingsModal(projectId: string) {
+  const { t } = useI18n()
+  const tRef = useRef(t)
+  useLayoutEffect(() => { tRef.current = t }, [t])
   const toast = useToast()
   const queryClient = useQueryClient()
   const [showSettingsDropdown, setShowSettingsDropdown] = useState(false)
@@ -125,19 +129,19 @@ export function useSettingsModal(projectId: string) {
         const body = await res.json().catch(() => null)
         if (isStaleSave(res.status, body)) {
           // Someone else changed the row: this window takes it as it is now (its unsaved fields go).
-          toastRef.current.warning(STALE_FIELD_NOTICE)
+          toastRef.current.warning(tRef.current('assistant.settingsStaleSave'))
           dirtyRef.current = new Set()
           setReloadToken(t => t + 1)
           return
         }
         for (const k of keys) dirtyRef.current.add(k)
         toastRef.current.error(
-          typeof body?.error === 'string' ? `Settings not saved: ${body.error}` : `Settings not saved (HTTP ${res.status}).`,
+          typeof body?.error === 'string' ? tRef.current('assistant.settingsNotSavedReason').replace('{reason}', body.error) : tRef.current('assistant.settingsNotSavedHttp').replace('{status}', String(res.status)),
         )
       })
       .catch(() => {
         for (const k of keys) dirtyRef.current.add(k)
-        toastRef.current.error('Settings not saved: the server could not be reached.')
+        toastRef.current.error(tRef.current('assistant.settingsNotSavedNetwork'))
       })
   }, [projectId])
 
@@ -163,7 +167,7 @@ export function useSettingsModal(projectId: string) {
     setProjectLoadError(null)
     dirtyRef.current = new Set()
     let cancelled = false
-    const failed = 'Could not load the project settings'
+    const failed = tRef.current('assistant.projectSettingsLoadFailed')
     // Read now, as the edit opens, through the shared row: every other reader of the project gets it.
     fetchProjectRow(queryClient, projectId)
       .then(data => {
