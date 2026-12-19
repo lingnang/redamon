@@ -1,7 +1,7 @@
 'use client'
 
-import type { ScreenNode } from '@/lib/plugins/schemas/screen'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { ScreenNode } from '@/lib/plugins/schemas/screen'
 import { valueText } from './bindings'
 import { RowActions } from './RowActions'
 import { ErrorBox, Loading, Message } from './StatusLine'

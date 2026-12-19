@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { History } from 'lucide-react'
 import { useI18n } from '@/i18n/I18nProvider'
 import type { MessageKey } from '@/i18n/messages'
-import { History } from 'lucide-react'
 import { useAlertModal, useToast } from '@/components/ui'
 import { PluginBadge } from '@/components/plugins/PluginBadge'
 import { dormantCopy } from '@/components/plugins/review/dormantCopy'

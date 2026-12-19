@@ -1,5 +1,5 @@
-import type { DormantReason } from '@/lib/plugins/registry'
 import type { MessageKey } from '@/i18n/messages'
+import type { DormantReason } from '@/lib/plugins/registry'
 
 /**
  * Plain-words copy for why an active version is not reaching the agent (RV-26). Shown in the
