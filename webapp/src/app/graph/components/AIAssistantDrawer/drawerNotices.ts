@@ -18,6 +18,8 @@ const english: Translator = (key) => ({
   'assistant.sessionDelete.vulnerabilityMany': '{count} vulnerabilities',
   'assistant.sessionDelete.deletedOnly': 'Session deleted with {items} the agent found only there.',
   'assistant.sessionDelete.noneDeleted': 'Session deleted. No vulnerability was deleted.',
+  'assistant.sessionDelete.pronounOne': 'it',
+  'assistant.sessionDelete.pronounMany': 'them',
   'assistant.sessionDelete.keptShared': '{items} kept: another session also found {pronoun}.',
   'assistant.sessionDelete.keptProtected': '{items} kept: a person recorded a verdict, a mute or a fix item on {pronoun}.',
 }[key] ?? key)
@@ -62,12 +64,12 @@ export function agentVulnerabilitiesDeletedText(result: AgentVulnerabilitiesDele
   if (result.keptShared > 0) {
     parts.push(t('assistant.sessionDelete.keptShared')
       .replace('{items}', vulnerabilityPhrase(result.keptShared, t))
-      .replace('{pronoun}', result.keptShared === 1 ? 'it' : 'them'))
+      .replace('{pronoun}', t(result.keptShared === 1 ? 'assistant.sessionDelete.pronounOne' : 'assistant.sessionDelete.pronounMany')))
   }
   if (result.keptProtected > 0) {
     parts.push(t('assistant.sessionDelete.keptProtected')
       .replace('{items}', vulnerabilityPhrase(result.keptProtected, t))
-      .replace('{pronoun}', result.keptProtected === 1 ? 'it' : 'them'))
+      .replace('{pronoun}', t(result.keptProtected === 1 ? 'assistant.sessionDelete.pronounOne' : 'assistant.sessionDelete.pronounMany')))
   }
   return parts.join(' ')
 }
