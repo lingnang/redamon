@@ -22,7 +22,7 @@ export interface InviteLink {
  * (step 2.10) is shown the same way.
  */
 export function InviteLinkPanel({ result, id, kind = 'invite' }: { result: InviteLink; id: string; kind?: 'invite' | 'reset' }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const what = kind === 'invite' ? t('admin.invite') : t('admin.reset')
   return (
     <div className={styles.form}>
@@ -40,7 +40,7 @@ export function InviteLinkPanel({ result, id, kind = 'invite' }: { result: Invit
           <CopyButton text={result.link} title={t('admin.copyLink').replace('{kind}', what)} />
         </div>
         <span id={`${id}-hint`} className={styles.hint}>
-          {t('admin.inviteLinkExpiry').replace('{expiry}', new Date(result.expiresAt).toLocaleString())} {kind === 'invite' ? t('admin.inviteLinkSingleUse') : t('admin.resetLinkSingleUse')}
+          {t('admin.inviteLinkExpiry').replace('{expiry}', new Date(result.expiresAt).toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US'))} {kind === 'invite' ? t('admin.inviteLinkSingleUse') : t('admin.resetLinkSingleUse')}
         </span>
       </div>
       {result.localhostWarning && (
