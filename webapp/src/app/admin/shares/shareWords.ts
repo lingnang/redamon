@@ -34,8 +34,8 @@ export function shareLevelLabel(access: string, toggles: ShareToggles, words?: S
 }
 
 /** A date and time as the console shows them, or the fallback when there is none. */
-export function whenLabel(iso: string | null, fallback: string): string {
+export function whenLabel(iso: string | null, fallback: string, locale?: 'en' | 'zh-CN'): string {
   const when = iso ? new Date(iso) : null
   if (!when || Number.isNaN(when.getTime())) return fallback
-  return when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return when.toLocaleString(locale === 'zh-CN' ? 'zh-CN' : locale === 'en' ? 'en-US' : undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
