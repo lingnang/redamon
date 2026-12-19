@@ -1,5 +1,6 @@
 import { SECTION_INPUT_MAP, SECTION_NODE_MAP, SECTION_ENRICH_MAP } from '../nodeMapping'
 import { NODE_COLORS } from '@/app/graph/config/colors'
+import type { MessageKey } from '@/i18n/messages'
 
 // ---- Tool definitions ----
 
@@ -79,6 +80,38 @@ export const WORKFLOW_TOOLS: WorkflowToolDef[] = [
   { id: 'SecurityChecks', label: 'Security Checks', enabledField: 'securityCheckEnabled', group: 8, badge: 'active' },
   { id: 'OriginDiscovery', label: 'Origin Discovery', enabledField: 'originDiscoveryEnabled', group: 8, badge: 'both' },
 ]
+
+const TOOL_LABEL_KEYS: Partial<Record<string, MessageKey>> = {
+  SubdomainDiscovery: 'projects.workflow.toolLabel.subdomainDiscovery',
+  OsintEnrichment: 'projects.workflow.toolLabel.osintEnrichment',
+  Tlsx: 'projects.workflow.toolLabel.tlsx',
+  IpAttribution: 'projects.workflow.toolLabel.ipAttribution',
+  ZapAjaxSpider: 'projects.workflow.toolLabel.zapAjaxSpider',
+  EndpointAiClassifier: 'projects.workflow.toolLabel.endpointAiClassifier',
+  JsRecon: 'projects.workflow.toolLabel.jsRecon',
+  SerializedScan: 'projects.workflow.toolLabel.serializedScan',
+  AiSurfaceRecon: 'projects.workflow.toolLabel.aiSurfaceRecon',
+  SupplyChainRecon: 'projects.workflow.toolLabel.supplyChainRecon',
+  GraphqlScan: 'projects.workflow.toolLabel.graphqlScan',
+  SubdomainTakeover: 'projects.workflow.toolLabel.subdomainTakeover',
+  VhostSni: 'projects.workflow.toolLabel.vhostSni',
+  WebCachePoison: 'projects.workflow.toolLabel.webCachePoison',
+  RouteExposure: 'projects.workflow.toolLabel.routeExposure',
+  CveLookup: 'projects.workflow.toolLabel.cveLookup',
+  SecurityChecks: 'projects.workflow.toolLabel.securityChecks',
+  OriginDiscovery: 'projects.workflow.toolLabel.originDiscovery',
+}
+
+export function workflowToolLabel(toolId: string, t: (key: MessageKey) => string): string {
+  const key = TOOL_LABEL_KEYS[toolId]
+  if (key) return t(key)
+  return WORKFLOW_TOOLS.find(tool => tool.id === toolId)?.label ?? toolId
+}
+
+export function workflowToolLabelByName(label: string, t: (key: MessageKey) => string): string {
+  const tool = WORKFLOW_TOOLS.find(item => item.label === label)
+  return tool ? workflowToolLabel(tool.id, t) : label
+}
 
 // ---- Data node definitions ----
 
