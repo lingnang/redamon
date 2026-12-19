@@ -192,7 +192,7 @@ export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Pr
   return (
     <RedZoneTableShell
       title={t('graph.redZone.threatIntel.title')}
-      meta={rows.length ? `${data?.meta?.domainCount ?? 0} domain · ${data?.meta?.ipCount ?? 0} ip flagged` : undefined}
+      meta={rows.length ? t('graph.redZone.threatIntel.meta').replace('{domains}', String(data?.meta?.domainCount ?? 0)).replace('{ips}', String(data?.meta?.ipCount ?? 0)) : undefined}
       search={search}
       onSearchChange={setSearch}
       searchPlaceholder={t('graph.redZone.threatIntel.search')}
