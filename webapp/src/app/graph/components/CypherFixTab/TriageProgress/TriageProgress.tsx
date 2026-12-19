@@ -14,6 +14,14 @@ import type { MessageKey } from '@/i18n/messages'
 
 export const PHASE_LABELS = TRIAGE_PHASE_LABELS
 
+const TRIAGE_SEVERITY_KEYS: Record<string, MessageKey> = {
+  critical: 'cypherfix.criticalSeverity',
+  high: 'cypherfix.high',
+  medium: 'cypherfix.medium',
+  low: 'cypherfix.low',
+  info: 'cypherfix.info',
+}
+
 const LOCALIZED_PHASE_KEYS: Record<TriagePhase, MessageKey> = {
   authorizing: 'cypherfix.phase.authorizing',
   scoring: 'cypherfix.phase.scoring',
@@ -183,7 +191,7 @@ export const TriageProgress = memo(function TriageProgress({
             <div className={styles.findingsList}>
               {findings.slice(-6).map((f, i) => (
                 <div key={i} className={styles.findingItem}>
-                  <span className={`${styles.findingSeverity} ${styles[`sev_${f.severity}`]}`}>
+                  <span className={`${styles.findingSeverity} ${styles[`sev_${TRIAGE_SEVERITY_KEYS[f.severity.toLowerCase()] ? t(TRIAGE_SEVERITY_KEYS[f.severity.toLowerCase()]) : f.severity}`]}`}>
                     {f.severity}
                   </span>
                   <span className={styles.findingTitle}>{f.title}</span>
