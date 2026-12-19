@@ -339,7 +339,7 @@ export default function SettingsPage() {
 }
 
 function GlobalSettings() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { userId } = useProject()
   const { alertError, alert: showAlert, confirm: showConfirm } = useAlertModal()
   const toast = useToast()
@@ -1207,7 +1207,7 @@ function GlobalSettings() {
                     {skill.description || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>{t('settings.noDescription')}</span>}
                   </div>
                   <div className={styles.providerMeta}>
-                    {t('settings.uploadedDate').replace('{date}', new Date(skill.createdAt).toLocaleDateString())}
+                    {t('settings.uploadedDate').replace('{date}', new Date(skill.createdAt).toLocaleDateString(locale === 'zh-CN' ? 'zh-CN' : 'en-US'))}
                   </div>
                 </div>
                 <div className={styles.providerActions}>
