@@ -42,8 +42,8 @@ function statusClassName(code: number | null): string {
   return ''
 }
 
-function fmtTime(iso: string): string {
-  try { return new Date(iso).toLocaleString() } catch { return iso }
+function fmtTime(iso: string, locale: 'en' | 'zh-CN'): string {
+  try { return new Date(iso).toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US') } catch { return iso }
 }
 
 function fmtBytes(n: number): string {
@@ -96,7 +96,7 @@ export default function TrafficPage() {
 }
 
 function TrafficBody() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { projectId, userId, currentProject } = useProject()
   const canManageCapture = useCan('platform:traffic_capture')
   // A read share with Raw data & files reads and exports the owner's traffic and deletes none (4.11).
@@ -220,7 +220,7 @@ function TrafficBody() {
         {projectId && (
           <TrafficCaptureStatus key={statusRead} projectId={projectId} projectName={currentProject?.name} />
         )}
-        <span className={styles.count}>{total.toLocaleString()} {t('traffic.transactions')}</span>
+        <span className={styles.count}>{total.toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')} {t('traffic.transactions')}</span>
         <a className={styles.pageBtn} href={exportUrl('csv')}>{t('traffic.exportCsv')}</a>
         <a className={styles.pageBtn} href={exportUrl('json')}>{t('traffic.exportJson')}</a>
         {selected.size > 0 && (
@@ -381,7 +381,7 @@ function TrafficBody() {
                 <td onClick={e => e.stopPropagation()}>
                   <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleSelect(r.id)} />
                 </td>
-                <td>{fmtTime(r.startedAt)}</td>
+                <td>{fmtTime(r.startedAt, locale)}</td>
                 <td>
                   <span className={`${styles.badge} ${r.source === 'recon' ? styles.badgeRecon : r.source === 'operator' ? styles.badgeOperator : styles.badgeAgent}`}>
                     {r.source === 'recon' ? t('traffic.recon') : r.source === 'operator' ? t('traffic.operator') : t('traffic.agent')}
