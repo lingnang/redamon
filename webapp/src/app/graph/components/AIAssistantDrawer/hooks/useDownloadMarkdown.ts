@@ -30,15 +30,15 @@ interface DownloadMarkdownDeps {
 }
 
 // Human-readable wall time from a duration in seconds (e.g. 1960 -> "32m 40s").
-function formatWallClock(totalSeconds: number): string {
+function formatWallClock(totalSeconds: number, t: (key: import('@/i18n/messages').MessageKey) => string): string {
   const s = Math.max(0, Math.round(totalSeconds))
   const h = Math.floor(s / 3600)
   const m = Math.floor((s % 3600) / 60)
   const sec = s % 60
   const parts: string[] = []
-  if (h > 0) parts.push(`${h}h`)
-  if (h > 0 || m > 0) parts.push(`${m}m`)
-  parts.push(`${sec}s`)
+  if (h > 0) parts.push(`${h}${t('assistant.export.hours')}`)
+  if (h > 0 || m > 0) parts.push(`${m}${t('assistant.export.minutes')}`)
+  parts.push(`${sec}${t('assistant.export.seconds')}`)
   return parts.join(' ')
 }
 
@@ -73,21 +73,21 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
     const wallSeconds = firstTs !== null && lastTs !== null ? (lastTs - firstTs) / 1000 : null
 
     // Header
-    lines.push('# AI Agent Session Report')
+    lines.push(`# ${t('assistant.export.reportTitle')}`)
     lines.push('')
-    lines.push(`**Date:** ${new Date().toLocaleString()}  `)
-    if (sessionId) lines.push(`**Session:** ${sessionId}  `)
-    lines.push(`**Phase:** ${t(PHASE_CONFIG[currentPhase].labelKey)}  `)
-    if (iterationCount > 0) lines.push(`**Step:** ${iterationCount}  `)
-    if (modelName) lines.push(`**Model:** ${formatModelDisplay(modelName)}  `)
+    lines.push(`**${t('assistant.export.date')}:** ${new Date().toLocaleString()}  `)
+    if (sessionId) lines.push(`**${t('assistant.export.session')}:** ${sessionId}  `)
+    lines.push(`**${t('assistant.export.phase')}:** ${t(PHASE_CONFIG[currentPhase].labelKey)}  `)
+    if (iterationCount > 0) lines.push(`**${t('assistant.export.step')}:** ${iterationCount}  `)
+    if (modelName) lines.push(`**${t('assistant.export.model')}:** ${formatModelDisplay(modelName)}  `)
     if (wallSeconds !== null) {
-      lines.push(`**Wall time:** ${formatWallClock(wallSeconds)} (${Math.round(wallSeconds)}s)  `)
+      lines.push(`**${t('assistant.export.wallTime')}:** ${formatWallClock(wallSeconds, t)} (${Math.round(wallSeconds)}${t('assistant.export.seconds')})  `)
     }
     if (hasTokenTotal) {
-      lines.push(`**Tokens:** in ${totalInput.toLocaleString()} · out ${totalOutput.toLocaleString()} · total ${(totalInput + totalOutput).toLocaleString()}  `)
+      lines.push(`**${t('assistant.export.tokens')}:** ${t('assistant.export.tokensIn')} ${totalInput.toLocaleString()} · ${t('assistant.export.tokensOut')} ${totalOutput.toLocaleString()} · ${t('assistant.export.tokensTotal')} ${(totalInput + totalOutput).toLocaleString()}  `)
     }
     if (dropped > 0) {
-      lines.push(`**Dropped:** the ${dropped.toLocaleString()} earliest timeline items, no longer held by this browser, are not in this transcript  `)
+      lines.push(`**${t('assistant.export.dropped')}:** ${t('assistant.export.droppedDescription').replace('{count}', dropped.toLocaleString())}  `)
     }
     lines.push('')
     lines.push('---')
@@ -95,11 +95,11 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
 
     // Todo list snapshot
     if (todoList.length > 0) {
-      lines.push('## Task List')
+      lines.push(`## ${t('assistant.export.taskList')}`)
       lines.push('')
       todoList.forEach((item: TodoItem) => {
         const icon = item.status === 'completed' ? '[x]' : item.status === 'in_progress' ? '[-]' : '[ ]'
-        const desc = item.description || item.content || item.activeForm || 'No description'
+        const desc = item.description || item.content || item.activeForm || t('assistant.export.noDescription')
         lines.push(`- ${icon} ${desc}`)
       })
       lines.push('')
@@ -108,7 +108,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
     }
 
     // Chat timeline
-    lines.push('## Session Timeline')
+    lines.push(`## ${t('assistant.export.sessionTimeline')}`)
     lines.push('')
 
     timeline.forEach(item => {
@@ -116,12 +116,12 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         // Message
         const time = item.timestamp.toLocaleTimeString()
         if (item.role === 'user') {
-          lines.push(`### User  \`${time}\``)
-          if (item.isGuidance) lines.push('> *[Guidance]*')
+          lines.push(`### ${t('assistant.export.user')}  \`${time}\``)
+          if (item.isGuidance) lines.push(`> *[${t('assistant.export.guidance')}]*`)
         } else {
-          lines.push(`### Assistant  \`${time}\``)
-          if (item.responseTier === 'full_report') lines.push('> **[Report]**')
-          else if (item.responseTier === 'summary') lines.push('> **[Summary]**')
+          lines.push(`### ${t('assistant.export.assistant')}  \`${time}\``)
+          if (item.responseTier === 'full_report') lines.push(`> **[${t('assistant.export.report')}]**`)
+          else if (item.responseTier === 'summary') lines.push(`> **[${t('assistant.export.summary')}]**`)
         }
         lines.push('')
         lines.push(item.content)
@@ -134,7 +134,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'thinking') {
         const time = item.timestamp.toLocaleTimeString()
-        lines.push(`### Thinking  \`${time}\``)
+        lines.push(`### ${t('assistant.export.thinking')}  \`${time}\``)
         lines.push('')
         if (item.thought) {
           lines.push(`> ${item.thought}`)
@@ -142,7 +142,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         }
         if (item.reasoning) {
           lines.push('<details>')
-          lines.push('<summary>Reasoning</summary>')
+          lines.push(`<summary>${t('assistant.export.reasoning')}</summary>`)
           lines.push('')
           lines.push(item.reasoning)
           lines.push('')
@@ -151,7 +151,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         }
         if (item.updated_todo_list && item.updated_todo_list.length > 0) {
           lines.push('<details>')
-          lines.push('<summary>Todo List Update</summary>')
+          lines.push(`<summary>${t('assistant.export.todoListUpdate')}</summary>`)
           lines.push('')
           item.updated_todo_list.forEach(todo => {
             const icon = todo.status === 'completed' ? '[x]' : todo.status === 'in_progress' ? '[-]' : '[ ]'
@@ -166,9 +166,9 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'deep_think') {
         const time = item.timestamp.toLocaleTimeString()
-        lines.push(`### Deep Think  \`${time}\``)
+        lines.push(`### ${t('assistant.export.deepThink')}  \`${time}\``)
         lines.push('')
-        lines.push(`> **Trigger:** ${item.trigger_reason}`)
+        lines.push(`> **${t('assistant.export.trigger')}:** ${item.trigger_reason}`)
         lines.push('')
         if (item.analysis) {
           lines.push(item.analysis)
@@ -181,22 +181,22 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         const time = lats.timestamp.toLocaleTimeString()
         const snap = lats.latest
         const outcome = lats.outcome ? ` - ${lats.outcome}` : ''
-        const statusTag = lats.status === 'complete' ? 'COMPLETE' : 'RUNNING'
-        lines.push(`### LATS Exploit-Path Search  \`${time}\`  [${statusTag}${outcome}]`)
+        const statusTag = lats.status === 'complete' ? t('assistant.export.complete') : t('assistant.export.running')
+        lines.push(`### ${t('assistant.export.latsSearch')}  \`${time}\`  [${statusTag}${outcome}]`)
         lines.push('')
-        lines.push(`> **Objective:** ${lats.objective || '(none)'}`)
-        lines.push(`> **Phase:** ${lats.phase}${lats.shadow_mode ? ' · shadow (observe-only)' : ''}`)
+        lines.push(`> **${t('assistant.export.objective')}:** ${lats.objective || t('assistant.export.none')}`)
+        lines.push(`> **${t('assistant.export.phase')}:** ${lats.phase}${lats.shadow_mode ? ` · ${t('assistant.export.shadowObserveOnly')}` : ''}`)
         lines.push('')
         if (snap) {
           const nodes = snap.nodes || []
           const probes = nodes.filter((n: LatsNodeView) => n.depth >= 1)
           lines.push(
-            `**Search:** ${snap.rollouts} rollouts (max ${snap.budget?.max_rollouts ?? '?'}) · ` +
-            `${nodes.length} nodes · depth cap ${snap.budget?.max_depth ?? '?'} · ${probes.length} probes`
+            `**${t('assistant.export.search')}:** ${snap.rollouts} ${t('assistant.export.rollouts')} (${t('assistant.export.max')} ${snap.budget?.max_rollouts ?? '?'}) · ` +
+            `${nodes.length} ${t('assistant.export.nodes')} · ${t('assistant.export.depthCap')} ${snap.budget?.max_depth ?? '?'} · ${probes.length} ${t('assistant.export.probes')}`
           )
           lines.push('')
           if (probes.length > 0) {
-            lines.push('**Probes (tree nodes)**')
+            lines.push(`**${t('assistant.export.probesTreeNodes')}**`)
             lines.push('')
             probes
               .slice()
@@ -215,7 +215,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
             lines.push('')
           }
           if (snap.best_trajectory && snap.best_trajectory.length > 0) {
-            lines.push(`**Best trajectory:** ${snap.best_trajectory.join(' → ')}`)
+            lines.push(`**${t('assistant.export.bestTrajectory')}:** ${snap.best_trajectory.join(' → ')}`)
             lines.push('')
           }
         }
@@ -223,15 +223,15 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'tool_execution') {
         const time = item.timestamp.toLocaleTimeString()
-        const statusIcon = item.status === 'success' ? 'OK'
-          : item.status === 'error' ? (item.interrupted ? 'INTERRUPTED' : 'FAIL')
-          : item.finished ? 'ANALYZING' : 'RUNNING'
-        lines.push(`### Tool: \`${item.tool_name}\`  \`${time}\`  [${statusIcon}]`)
+        const statusIcon = item.status === 'success' ? t('assistant.export.ok')
+          : item.status === 'error' ? (item.interrupted ? t('assistant.export.interrupted') : t('assistant.export.fail'))
+          : item.finished ? t('assistant.export.analyzing') : t('assistant.export.running')
+        lines.push(`### ${t('assistant.export.tool')}: \`${item.tool_name}\`  \`${time}\`  [${statusIcon}]`)
         lines.push('')
 
         // Arguments
         if (item.tool_args && Object.keys(item.tool_args).length > 0) {
-          lines.push('**Arguments**')
+          lines.push(`**${t('assistant.export.arguments')}**`)
           lines.push('')
           Object.entries(item.tool_args).forEach(([key, value]) => {
             lines.push(`- **${key}:** \`${typeof value === 'string' ? value : JSON.stringify(value)}\``)
@@ -243,7 +243,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         const rawOutput = item.output_chunks.join('')
         if (rawOutput) {
           lines.push('<details>')
-          lines.push('<summary>Raw Output</summary>')
+          lines.push(`<summary>${t('assistant.export.rawOutput')}</summary>`)
           lines.push('')
           lines.push('```')
           lines.push(rawOutput)
@@ -255,7 +255,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
 
         // Analysis
         if (item.final_output) {
-          lines.push('**Analysis**')
+          lines.push(`**${t('assistant.export.analysis')}**`)
           lines.push('')
           lines.push(item.final_output)
           lines.push('')
@@ -263,7 +263,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
 
         // Actionable Findings
         if (item.actionable_findings && item.actionable_findings.length > 0) {
-          lines.push('**Actionable Findings**')
+          lines.push(`**${t('assistant.export.actionableFindings')}**`)
           lines.push('')
           item.actionable_findings.forEach(f => lines.push(`- ${f}`))
           lines.push('')
@@ -271,7 +271,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
 
         // Recommended Next Steps
         if (item.recommended_next_steps && item.recommended_next_steps.length > 0) {
-          lines.push('**Recommended Next Steps**')
+          lines.push(`**${t('assistant.export.recommendedNextSteps')}**`)
           lines.push('')
           item.recommended_next_steps.forEach(s => lines.push(`- ${s}`))
           lines.push('')
@@ -282,8 +282,8 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
       } else if (item.type === 'plan_wave') {
         const waveItem = item as PlanWaveItem
         const time = waveItem.timestamp.toLocaleTimeString()
-        const statusIcon = waveItem.status === 'success' ? 'OK' : waveItem.status === 'error' ? 'FAIL' : waveItem.status === 'partial' ? 'PARTIAL' : 'RUNNING'
-        lines.push(`### Wave - ${waveItem.tool_count} tools  \`${time}\`  [${statusIcon}]`)
+        const statusIcon = waveItem.status === 'success' ? t('assistant.export.ok') : waveItem.status === 'error' ? t('assistant.export.fail') : waveItem.status === 'partial' ? t('assistant.export.partial') : t('assistant.export.running')
+        lines.push(`### ${t('assistant.export.wave')} - ${waveItem.tool_count} ${t('assistant.export.tools')}  \`${time}\`  [${statusIcon}]`)
         lines.push('')
         if (waveItem.plan_rationale) {
           lines.push(`> ${waveItem.plan_rationale}`)
@@ -291,11 +291,11 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         }
         // Export each nested tool
         waveItem.tools.forEach(tool => {
-          const toolStatusIcon = tool.status === 'success' ? 'OK' : tool.status === 'error' ? 'FAIL' : 'RUNNING'
+          const toolStatusIcon = tool.status === 'success' ? t('assistant.export.ok') : tool.status === 'error' ? t('assistant.export.fail') : t('assistant.export.running')
           lines.push(`#### Tool: \`${tool.tool_name}\`  [${toolStatusIcon}]`)
           lines.push('')
           if (tool.tool_args && Object.keys(tool.tool_args).length > 0) {
-            lines.push('**Arguments**')
+            lines.push(`**${t('assistant.export.arguments')}**`)
             lines.push('')
             Object.entries(tool.tool_args).forEach(([key, value]) => {
               lines.push(`- **${key}:** \`${typeof value === 'string' ? value : JSON.stringify(value)}\``)
@@ -305,7 +305,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
           const rawToolOutput = tool.output_chunks.join('')
           if (rawToolOutput) {
             lines.push('<details>')
-            lines.push('<summary>Raw Output</summary>')
+            lines.push(`<summary>${t('assistant.export.rawOutput')}</summary>`)
             lines.push('')
             lines.push('```')
             lines.push(rawToolOutput)
@@ -315,19 +315,19 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
             lines.push('')
           }
           if (tool.final_output) {
-            lines.push('**Analysis**')
+            lines.push(`**${t('assistant.export.analysis')}**`)
             lines.push('')
             lines.push(tool.final_output)
             lines.push('')
           }
           if (tool.actionable_findings && tool.actionable_findings.length > 0) {
-            lines.push('**Actionable Findings**')
+            lines.push(`**${t('assistant.export.actionableFindings')}**`)
             lines.push('')
             tool.actionable_findings.forEach(f => lines.push(`- ${f}`))
             lines.push('')
           }
           if (tool.recommended_next_steps && tool.recommended_next_steps.length > 0) {
-            lines.push('**Recommended Next Steps**')
+            lines.push(`**${t('assistant.export.recommendedNextSteps')}**`)
             lines.push('')
             tool.recommended_next_steps.forEach(s => lines.push(`- ${s}`))
             lines.push('')
@@ -335,19 +335,19 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         })
         // Wave-level analysis
         if (waveItem.interpretation) {
-          lines.push('**Analysis**')
+          lines.push(`**${t('assistant.export.analysis')}**`)
           lines.push('')
           lines.push(waveItem.interpretation)
           lines.push('')
         }
         if (waveItem.actionable_findings && waveItem.actionable_findings.length > 0) {
-          lines.push('**Actionable Findings**')
+          lines.push(`**${t('assistant.export.actionableFindings')}**`)
           lines.push('')
           waveItem.actionable_findings.forEach(f => lines.push(`- ${f}`))
           lines.push('')
         }
         if (waveItem.recommended_next_steps && waveItem.recommended_next_steps.length > 0) {
-          lines.push('**Recommended Next Steps**')
+          lines.push(`**${t('assistant.export.recommendedNextSteps')}**`)
           lines.push('')
           waveItem.recommended_next_steps.forEach(s => lines.push(`- ${s}`))
           lines.push('')
@@ -358,7 +358,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         const ft = item as FireteamItem
         const time = ft.timestamp.toLocaleTimeString()
         const wall = ft.wall_clock_seconds !== undefined ? ` · ${ft.wall_clock_seconds.toFixed(1)}s` : ''
-        lines.push(`### Fireteam - ${ft.members.length} members  \`${time}\`  [${ft.status.toUpperCase()}${wall}]`)
+        lines.push(`### ${t('assistant.export.fireteam')} - ${ft.members.length} ${t('assistant.export.members')}  \`${time}\`  [${ft.status === 'success' ? t('assistant.export.statusSuccess') : ft.status === 'error' ? t('assistant.export.statusError') : ft.status === 'partial' ? t('assistant.export.statusPartial') : ft.status === 'stopped' ? t('assistant.export.statusStopped') : ft.status.toUpperCase()}${wall}]`)
         lines.push('')
         if (ft.plan_rationale) {
           lines.push(`> ${ft.plan_rationale}`)
@@ -367,30 +367,30 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         if (ft.status_counts && Object.keys(ft.status_counts).length > 0) {
           const counts = Object.entries(ft.status_counts)
             .map(([k, v]) => `${v} ${k}`).join(' · ')
-          lines.push(`**Status counts:** ${counts}`)
+          lines.push(`**${t('assistant.export.statusCounts')}:** ${counts}`)
           lines.push('')
         }
         ft.members.forEach(m => {
-          lines.push(`#### Member: ${m.name}  \`${m.member_id}\`  [${m.status.toUpperCase()}]`)
+          lines.push(`#### ${t('assistant.export.member')}: ${m.name}  \`${m.member_id}\`  [${m.status === 'success' ? t('assistant.export.statusSuccess') : m.status === 'error' ? t('assistant.export.statusError') : m.status === 'partial' ? t('assistant.export.statusPartial') : m.status === 'stopped' ? t('assistant.export.statusStopped') : m.status.toUpperCase()}]`)
           lines.push('')
           if (m.task) {
             lines.push(`> ${m.task}`)
             lines.push('')
           }
           const meta: string[] = []
-          if (m.skills && m.skills.length > 0) meta.push(`skills: ${m.skills.join(', ')}`)
-          if (m.iterations_used > 0) meta.push(`${m.iterations_used} iter`)
-          if (m.tokens_used > 0) meta.push(`${m.tokens_used} tok`)
+          if (m.skills && m.skills.length > 0) meta.push(`${t('assistant.export.skills')}: ${m.skills.join(', ')}`)
+          if (m.iterations_used > 0) meta.push(`${m.iterations_used} ${t('assistant.export.iter')}`)
+          if (m.tokens_used > 0) meta.push(`${m.tokens_used} ${t('assistant.export.tok')}`)
           const toolCount = (m.tools?.length || 0)
             + (m.planWaves?.reduce((n, w) => n + (w.tools?.length || 0), 0) || 0)
-          if (toolCount > 0) meta.push(`${toolCount} tools`)
-          if (m.findings_count > 0) meta.push(`${m.findings_count} findings`)
+          if (toolCount > 0) meta.push(`${toolCount} ${t('assistant.export.tools')}`)
+          if (m.findings_count > 0) meta.push(`${m.findings_count} ${t('assistant.export.findings')}`)
           if (meta.length > 0) {
             lines.push(`*${meta.join(' · ')}*`)
             lines.push('')
           }
           if (m.completion_reason && m.status !== 'success') {
-            lines.push(`**Completion reason:** ${m.completion_reason}`)
+            lines.push(`**${t('assistant.export.completionReason')}:** ${m.completion_reason}`)
             lines.push('')
           }
           if (m.error_message) {
@@ -398,12 +398,12 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
             lines.push('')
           }
           if (m.latest_thought) {
-            lines.push(`*Latest thought:* ${m.latest_thought}`)
+            lines.push(`*${t('assistant.export.latestThought')}:* ${m.latest_thought}`)
             lines.push('')
           }
           // Render member's tool calls
           m.tools?.forEach(tool => {
-            const toolStatusIcon = tool.status === 'success' ? 'OK' : tool.status === 'error' ? 'FAIL' : 'RUNNING'
+            const toolStatusIcon = tool.status === 'success' ? t('assistant.export.ok') : tool.status === 'error' ? t('assistant.export.fail') : t('assistant.export.running')
             lines.push(`##### Tool: \`${tool.tool_name}\`  [${toolStatusIcon}]`)
             lines.push('')
             if (tool.tool_args && Object.keys(tool.tool_args).length > 0) {
@@ -431,14 +431,14 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
           // Render member's nested plan waves
           m.planWaves?.forEach(wave => {
             const waveStatus = wave.status === 'success' ? 'OK' : wave.status === 'error' ? 'FAIL' : wave.status === 'partial' ? 'PARTIAL' : 'RUNNING'
-            lines.push(`##### Plan Wave - ${wave.tool_count} tools  [${waveStatus}]`)
+            lines.push(`##### ${t('assistant.export.planWave')} - ${wave.tool_count} ${t('assistant.export.tools')}  [${waveStatus}]`)
             lines.push('')
             if (wave.plan_rationale) {
               lines.push(`> ${wave.plan_rationale}`)
               lines.push('')
             }
             wave.tools?.forEach(tool => {
-              const toolStatusIcon = tool.status === 'success' ? 'OK' : tool.status === 'error' ? 'FAIL' : 'RUNNING'
+              const toolStatusIcon = tool.status === 'success' ? t('assistant.export.ok') : tool.status === 'error' ? t('assistant.export.fail') : t('assistant.export.running')
               lines.push(`- \`${tool.tool_name}\` [${toolStatusIcon}]`)
             })
             lines.push('')
@@ -448,12 +448,12 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'file_download') {
         const time = item.timestamp.toLocaleTimeString()
-        lines.push(`### File Download  \`${time}\``)
+        lines.push(`### ${t('assistant.export.fileDownload')}  \`${time}\``)
         lines.push('')
-        lines.push(`- **File:** ${item.filename}`)
-        lines.push(`- **Path:** \`${item.filepath}\``)
-        lines.push(`- **Source:** ${item.source}`)
-        lines.push(`- **Description:** ${item.description}`)
+        lines.push(`- **${t('assistant.export.file')}:** ${item.filename}`)
+        lines.push(`- **${t('assistant.export.path')}:** \`${item.filepath}\``)
+        lines.push(`- **${t('assistant.export.source')}:** ${item.source}`)
+        lines.push(`- **${t('assistant.export.description')}:** ${item.description}`)
         lines.push('')
         lines.push('---')
         lines.push('')
@@ -475,7 +475,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
       'text/markdown;charset=utf-8',
       () => sessionChunks(),
     )
-  }, [chatItems, history, currentPhase, iterationCount, modelName, todoList, sessionId])
+  }, [chatItems, history, currentPhase, iterationCount, modelName, todoList, sessionId, t])
 
   return { handleDownloadMarkdown }
 }
