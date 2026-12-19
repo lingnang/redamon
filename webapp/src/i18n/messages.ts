@@ -11606,6 +11606,8 @@ export const messages = {
     'insights.chartExploitLikelihood': 'Exploit likelihood (L)',
     'insights.chartImpact': 'Impact (I)',
     'graph.redZone.common.domain': 'Domain',
+    'graph.redZone.common.ip': 'IP',
+    'graph.redZone.common.certificate': 'Certificate',
   },
 
   'zh-CN': {
@@ -23340,6 +23342,8 @@ export const messages = {
     'insights.chartExploitLikelihood': '利用可能性 (L)',
     'insights.chartImpact': '影响程度 (I)',
     'graph.redZone.common.domain': '域名',
+    'graph.redZone.common.ip': 'IP 地址',
+    'graph.redZone.common.certificate': '证书',
   },
 } as const
 
