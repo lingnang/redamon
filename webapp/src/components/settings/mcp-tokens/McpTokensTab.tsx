@@ -140,8 +140,8 @@ function expiryPayload(choice: EditExpiry, date: string): string | number | unde
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
 
-const fmtDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : null
+const fmtDate = (iso: string | null, locale: 'en' | 'zh-CN') =>
+  iso ? new Date(iso).toLocaleDateString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : null
 
 function tokenState(t: TokenRow): 'active' | 'revoked' | 'expired' {
   if (t.revokedAt) return 'revoked'
@@ -159,7 +159,7 @@ function clientSnippet(token: string): string {
 }
 
 export default function McpTokensTab({ userId, onDirtyChange }: Props) {
-  const { t: tr } = useI18n()
+  const { t: tr, locale } = useI18n()
   const profileLabel = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.label` as MessageKey)
   const profileBlurb = (id: ProfileId) => tr(`settings.mcpTokens.profile.${id}.blurb` as MessageKey)
   const { dangerConfirm, confirm, alertError } = useAlertModal()
@@ -819,7 +819,7 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
               >
                 <option value="keep">
                   {editing.expiresAt
-                    ? tr('settings.mcpTokens.keepCurrentDate').replace('{state}', tokenState(editing) === 'expired' ? tr('settings.mcpTokens.expired') + ' ' : '').replace('{date}', fmtDate(editing.expiresAt) ?? '')
+                    ? tr('settings.mcpTokens.keepCurrentDate').replace('{state}', tokenState(editing) === 'expired' ? tr('settings.mcpTokens.expired') + ' ' : '').replace('{date}', fmtDate(editing.expiresAt, locale) ?? '')
                     : tr('settings.mcpTokens.keepCurrentNoExpiry')}
                 </option>
                 {editExpiryPresets(maxExpiryDays).map(o => (
@@ -982,9 +982,9 @@ export default function McpTokensTab({ userId, onDirtyChange }: Props) {
                         <span key={s} className={styles.tag}>{s}</span>
                       ))}
                     </td>
-                    <td>{fmtDate(t.createdAt)}</td>
-                    <td>{fmtDate(t.expiresAt) ?? <span className={styles.muted}>{tr('settings.mcpTokens.never')}</span>}</td>
-                    <td>{fmtDate(t.lastUsedAt) ?? <span className={styles.muted}>{tr('settings.mcpTokens.neverUsed')}</span>}</td>
+                    <td>{fmtDate(t.createdAt, locale)}</td>
+                    <td>{fmtDate(t.expiresAt, locale) ?? <span className={styles.muted}>{tr('settings.mcpTokens.never')}</span>}</td>
+                    <td>{fmtDate(t.lastUsedAt, locale) ?? <span className={styles.muted}>{tr('settings.mcpTokens.neverUsed')}</span>}</td>
                     <td className={styles.actionsCell}>
                       <Menu
                         align="right"
