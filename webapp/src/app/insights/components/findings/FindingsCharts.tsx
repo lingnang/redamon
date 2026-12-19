@@ -135,12 +135,12 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
             table={{ cols: [t('insights.finding'), 'L', 'I', 'R', t('insights.chartTier')], rows: scatter.slice(0, 40).map(p => [p.name, p.L, p.I, p.R, p.tier]), onRow: i => open(scatter[i].id) }}
             foot={t('insights.chartFinalFactors')}>
             {d.scatter === null ? <Unreadable /> : !d.ranked ? <div className={cx('empty')}>{t('insights.chartNoRank')}</div>
-              : <Dots c={c} data={scatter} x="L" y="I" z="R" xLabel="Exploit likelihood (L)" yLabel="Impact (I)" xDomain={[0, 1]} yDomain={[0, 1.2]} refX={0.5} refY={0.5}
+              : <Dots c={c} data={scatter} x="L" y="I" z="R" xLabel={t('insights.chartExploitLikelihood')} yLabel={t('insights.chartImpact')} xDomain={[0, 1]} yDomain={[0, 1.2]} refX={0.5} refY={0.5}
                   groupOf={p => String(p.tier)} groups={tiers} height={270} onClick={p => open(String(p.id))}
                   title={p => (<>
                     <div className={cx('tt-h')}>{String(p.host || '')}</div>
                     <div style={{ fontWeight: 600, marginBottom: 4 }}>{String(p.name)}</div>
-                    <div className={cx('tt-row')}><b>{Number(p.score).toFixed(1)}</b><span>score · {String(p.tier)}</span></div>
+                    <div className={cx('tt-row')}><b>{Number(p.score).toFixed(1)}</b><span>{t('insights.chartScore')} · {String(p.tier)}</span></div>
                     <div className={cx('tt-row')}><b>{Number(p.L).toFixed(2)}</b><span>L</span><b>{Number(p.I).toFixed(2)}</b><span>I</span><b>{Number(p.R).toFixed(2)}</b><span>R</span></div>
                   </>)} />}
           </ChartCard>
@@ -198,7 +198,7 @@ export function FindingsAnalysis({ projectId, c, filter, open }: { projectId: st
           <ChartCard span={5} source="Priority Board" q={t('insights.chartHostsCarry')} id="chart-hosts"
             sub={t('insights.chartCountedHosts')}
             legend={openDisp}
-            table={{ cols: [t('insights.chartHost'), t('insights.reportable'), t('insights.chartCandidate'), t('insights.info'), t('insights.chartTotal')], rows: hosts.map(h => [h.host || '(no host)', h.reportable, h.candidate, h.info, h.total]), onRow: i => filter({ host: hosts[i].host }) }}
+            table={{ cols: [t('insights.chartHost'), t('insights.reportable'), t('insights.chartCandidate'), t('insights.info'), t('insights.chartTotal')], rows: hosts.map(h => [h.host || t('insights.noHost'), h.reportable, h.candidate, h.info, h.total]), onRow: i => filter({ host: hosts[i].host }) }}
             foot={t('insights.chartHostBarFilters')}>
             {d.hosts === null ? <Unreadable /> : hosts.length ? <HStack c={c} data={hosts} cat="name" series={openDisp} catWidth={180} barSize={12} onClick={r => filter({ host: String(r.host) })} />
               : <div className={cx('empty')}>{t('insights.chartNoOpenFinding')}</div>}
