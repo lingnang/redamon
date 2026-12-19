@@ -14,6 +14,7 @@ import { TriageProgress } from './TriageProgress/TriageProgress'
 import { TriageRunBanner } from '@/components/triage/TriageRunBanner'
 import type { Remediation, RemediationSeverity, RemediationStatus } from '@/lib/cypherfix-types'
 import styles from './CypherFixTab.module.css'
+import { useI18n } from '@/i18n/I18nProvider'
 
 type SubView = 'dashboard' | 'detail' | 'diffviewer'
 
@@ -37,6 +38,7 @@ export function CypherFixTab({
   onOpenTriageProgress,
   onCloseTriageProgress,
 }: CypherFixTabProps) {
+  const { t } = useI18n()
   const [subView, setSubView] = useState<SubView>('dashboard')
   // The id, not a copy of the row: the detail and the diff show the row as the list holds it now
   // (after a dismiss, a CodeFix run, a refresh), and a filter that hides it keeps it open.
@@ -64,12 +66,12 @@ export function CypherFixTab({
   const missingSettings = useMemo(() => {
     if (!project) return []
     const missing: string[] = []
-    if (!project.cypherfixGithubToken) missing.push('GitHub Token (CypherFix)')
-    if (!project.cypherfixDefaultRepo) missing.push('Default Repository')
-    if (!project.cypherfixDefaultBranch) missing.push('Default Branch')
-    if (!project.cypherfixBranchPrefix) missing.push('Branch Prefix')
+    if (!project.cypherfixGithubToken) missing.push(t('projects.cypherfix.githubToken'))
+    if (!project.cypherfixDefaultRepo) missing.push(t('projects.cypherfix.defaultRepository'))
+    if (!project.cypherfixDefaultBranch) missing.push(t('projects.cypherfix.defaultBranch'))
+    if (!project.cypherfixBranchPrefix) missing.push(t('projects.cypherfix.branchPrefix'))
     return missing
-  }, [project])
+  }, [project, t])
 
   const selectedRemediation = useMemo(
     () => (selectedId ? allRemediations.find(r => r.id === selectedId) ?? null : null),
@@ -106,22 +108,22 @@ export function CypherFixTab({
     try {
       await updateRemediationAsync({ id, data: { status: 'dismissed' } })
     } catch (e) {
-      await alertError(errorMessage(e, 'The remediation could not be dismissed'), 'Dismiss')
+      await alertError(errorMessage(e, t('cypherfix.dismissFailed')), t('cypherfix.dismiss'))
     }
-  }, [updateRemediationAsync, alertError])
+  }, [updateRemediationAsync, alertError, t])
 
   const handleDelete = useCallback(async (id: string) => {
     try {
       await deleteRemediationAsync(id)
     } catch (e) {
       // Stay on the remediation: going back looked like the delete worked.
-      await alertError(errorMessage(e, 'The remediation could not be deleted'), 'Delete')
+      await alertError(errorMessage(e, t('cypherfix.deleteFailed')), t('cypherfix.delete'))
       return
     }
     if (selectedId === id) {
       handleBackToDashboard()
     }
-  }, [deleteRemediationAsync, selectedId, handleBackToDashboard, alertError])
+  }, [deleteRemediationAsync, selectedId, handleBackToDashboard, alertError, t])
 
   // A failed load is not an empty project: the dashboard shows the error
   // rather than offering to start triage over remediations that exist.
@@ -133,9 +135,9 @@ export function CypherFixTab({
   const banner = running && !showTriageProgress ? (
     <TriageRunBanner
       projectId={projectId || null}
-      label="Triage running"
+      label={t('cypherfix.triageRunning')}
       phase={triage.currentPhase}
-      hint="The fix list updates when it publishes; you can leave this page"
+      hint={t('cypherfix.triageRunningHint')}
       notice={triage.notice}
       onDetails={onOpenTriageProgress}
       onStop={triage.stopTriage}
