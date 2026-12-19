@@ -71,8 +71,33 @@ interface SecretRow {
 
 /** The row node's label. A `JsReconFinding` origin is still a Secret node,
  *  one the route reached through a JS file. */
-function secretNodeLabel(origin: string): string {
-  return origin === 'JsReconFinding' ? 'Secret' : origin
+const SECRET_ORIGIN_KEYS: Partial<Record<string, MessageKey>> = {
+  Secret: 'graph.secretsTable.origin.secret',
+  JsReconFinding: 'graph.secretsTable.origin.jsReconFinding',
+  MultiscannerFinding: 'graph.secretsTable.origin.multiscannerFinding',
+  GithubSecret: 'graph.secretsTable.origin.githubSecret',
+  GithubSensitiveFile: 'graph.secretsTable.origin.githubSensitiveFile',
+  ChainFinding: 'graph.secretsTable.origin.chainFinding',
+}
+
+function secretNodeLabel(origin: string, t: ReturnType<typeof useI18n>['t']): string {
+  const key = SECRET_ORIGIN_KEYS[origin === 'JsReconFinding' ? 'Secret' : origin]
+  return key ? t(key) : origin
+}
+
+const VALIDATION_KEYS: Partial<Record<string, MessageKey>> = {
+  validated: 'graph.secretsTable.validation.live',
+  format_validated: 'graph.secretsTable.validation.formatOk',
+  unknown: 'graph.secretsTable.validation.couldNotCheck',
+  verify_error: 'graph.secretsTable.validation.verifyError',
+  incomplete: 'graph.secretsTable.validation.incomplete',
+  unvalidated: 'graph.secretsTable.validation.noValidator',
+  rejected: 'graph.secretsTable.validation.rejected',
+  unverified: 'graph.secretsTable.validation.notChecked',
+  skipped: 'graph.secretsTable.validation.notChecked',
+  invalid: 'graph.secretsTable.validation.invalid',
+  error: 'graph.secretsTable.validation.error',
+  format_invalid: 'graph.secretsTable.validation.malformed',
 }
 
 const PAGE_SIZE = 100
@@ -87,10 +112,13 @@ const TONE_CLASS: Record<ValidationTone, string> = {
 }
 
 function ValidationChip({ status, origin }: { status: string | null; origin: string }) {
+  const { t } = useI18n()
   if (!status) return <span className={rowStyles.nullCell}>-</span>
+  const effectiveStatus = status === 'unvalidated' && origin === 'MultiscannerFinding' ? 'rejected' : status
+  const key = VALIDATION_KEYS[effectiveStatus]
   return (
     <span className={`${rowStyles.sevBadge} ${TONE_CLASS[validationTone(status, origin)]}`}>
-      {validationLabel(status, origin)}
+      {key ? t(key) : validationLabel(status, origin)}
     </span>
   )
 }
@@ -154,7 +182,7 @@ function SecretCell({ row }: { row: SecretRow }) {
     return (
       <span title={t('graph.secretsTable.maskedHint')}>
         <span className={rowStyles.listChip}>{t('graph.secretsTable.masked')}</span>{' '}
-        <Mono>{row.valueLength != null ? `${row.valueLength} chars` : t('graph.secretsTable.valueNotStored')}</Mono>
+        <Mono>{row.valueLength != null ? t('graph.secretsTable.characterCount').replace('{count}', String(row.valueLength)) : t('graph.secretsTable.valueNotStored')}</Mono>
       </span>
     )
   }
@@ -249,7 +277,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
                 {r.publicClientKey && (
                   <span className={rowStyles.listChip}
                     title={t('graph.secretsTable.publicKeyHint')}>
-                    public key
+                    {t('graph.secretsTable.publicKey')}
                   </span>
                 )}
               </td>
@@ -259,7 +287,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
               <td>{r.confidence != null ? <span className={rowStyles.numCell}>{String(r.confidence)}</span> : <span className={rowStyles.nullCell}>-</span>}</td>
               <td><SeverityBadge severity={normalizeSeverity(r.severity)} /></td>
               <td><ValidationChip status={r.validationStatus} origin={r.origin} /></td>
-              <td><span className={rowStyles.listChip}>{r.origin}</span></td>
+              <td><span className={rowStyles.listChip}>{secretNodeLabel(r.origin, t)}</span></td>
               <td>{r.trufflehogSource || r.sourceModule
                 ? <span className={rowStyles.listChip}>{r.trufflehogSource || r.sourceModule}</span>
                 : <span className={rowStyles.nullCell}>-</span>}</td>
@@ -268,7 +296,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
               <td><UrlCell url={r.sourceUrl} max={260} /></td>
               <td>{r.subdomain ? <HostCell host={r.subdomain} /> : <Truncated text={r.subdomain} max={180} />}</td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.secretType} graphId={r.nodeId} nodeId={r.id} label={secretNodeLabel(r.origin)} /></td>
+              <td><MuteNodeButton name={r.secretType} graphId={r.nodeId} nodeId={r.id} label={secretNodeLabel(r.origin, t)} /></td>
             </tr>
           ))}
         </tbody>
@@ -276,7 +304,7 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
       {limit < filtered.length && (
         <div className={rowStyles.loadMoreBar}>
           <button className={rowStyles.loadMoreBtn} onClick={() => setLimit(l => l + PAGE_SIZE)}>
-            Showing {sliced.length} of {filtered.length} - Load more
+            {t('graph.secretsTable.showingCount').replace('{shown}', String(sliced.length)).replace('{total}', String(filtered.length))}
           </button>
         </div>
       )}
