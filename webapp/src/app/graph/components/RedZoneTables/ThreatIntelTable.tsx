@@ -25,6 +25,7 @@ import {
 } from './formatters'
 import rowStyles from './RedZoneTableRow.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 interface ThreatIntelRow {
   nodeId: string | null
@@ -93,6 +94,27 @@ function GradeChip({ grade }: { grade: string | null }) {
 
 /** Module-level: the filter profiles are keyed off these, and a fresh array
  *  literal per render would re-profile every row. */
+const THREAT_INTEL_COLUMN_KEYS: Record<string, MessageKey> = {
+  assetType: 'graph.redZone.threatIntel.header1', asset: 'graph.redZone.threatIntel.header2',
+  vtMaliciousCount: 'graph.redZone.threatIntel.header3', vtSuspiciousCount: 'graph.redZone.threatIntel.header3',
+  vtReputation: 'graph.redZone.threatIntel.header4', vtTags: 'graph.redZone.threatIntel.header10',
+  vtJarm: 'graph.redZone.threatIntel.header3', otxPulseCount: 'graph.redZone.threatIntel.header5',
+  otxUrlCount: 'graph.redZone.threatIntel.header5', otxAdversaries: 'graph.redZone.threatIntel.header6',
+  otxMalwareFamilies: 'graph.redZone.threatIntel.header7', otxTlp: 'graph.redZone.threatIntel.header10',
+  otxAttackIds: 'graph.redZone.threatIntel.header6', criminalipRiskGrade: 'graph.redZone.threatIntel.header8',
+  criminalipAbuseCount: 'graph.redZone.threatIntel.header8', criminalipCurrentService: 'graph.redZone.threatIntel.header8',
+  criminalipScoreInbound: 'graph.redZone.threatIntel.header8', criminalipIsTor: 'graph.redZone.threatIntel.header9',
+  criminalipIsProxy: 'graph.redZone.threatIntel.header9', criminalipIsVpn: 'graph.redZone.threatIntel.header9',
+  criminalipIsDarkweb: 'graph.redZone.threatIntel.header9', criminalipCountry: 'graph.redZone.threatIntel.header8',
+  subdomains: 'graph.redZone.threatIntel.header2', pulseNames: 'graph.redZone.threatIntel.header5',
+  pulseAdversaries: 'graph.redZone.threatIntel.header6', pulseCount: 'graph.redZone.threatIntel.header5',
+  malwareHashes: 'graph.redZone.threatIntel.header7', malwareCount: 'graph.redZone.threatIntel.header7',
+  contactedHost: 'graph.redZone.threatIntel.header11', contactEvidence: 'graph.redZone.threatIntel.header11',
+  incidentId: 'graph.redZone.threatIntel.header11', incidentStatus: 'graph.redZone.threatIntel.header8',
+  incidentSummary: 'graph.redZone.threatIntel.header8', incidentVectors: 'graph.redZone.threatIntel.header9',
+  incidentUrl: 'graph.redZone.threatIntel.header11', incidentFeedRevised: 'graph.redZone.threatIntel.header8',
+}
+
 const COLUMNS: RedZoneFilterColumn[] = [
   NODE_ID_COLUMN,
   { key: 'assetType', header: 'Type' },
@@ -146,8 +168,11 @@ export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Pr
 
   const rows = useMemo(() => data?.rows ?? [], [data])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
+  const localizedColumns = useMemo(() => COLUMNS.map(column => ({
+    ...column, header: THREAT_INTEL_COLUMN_KEYS[column.key] ? t(THREAT_INTEL_COLUMN_KEYS[column.key]) : column.header,
+  })), [t])
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
-    rows: searched, columns: COLUMNS, projectId, slug: 'threatIntel',
+    rows: searched, columns: localizedColumns, projectId, slug: 'threatIntel',
   })
   const { sortedRows, sortDir, toggleSort } = useUpdatedAtSort(filtered)
   const sliced = useMemo(() => sortedRows.slice(0, limit), [sortedRows, limit])
@@ -156,12 +181,12 @@ export const ThreatIntelTable = memo(function ThreatIntelTable({ projectId }: Pr
     rows.length > 0
       ? {
           rows: sortedRows,
-          sheetName: 'Threat-Intel',
+          sheetName: t('graph.redZone.threatIntel.title'),
           fileSlug: 'redzone-threat-intel',
-          columns: COLUMNS,
+          columns: localizedColumns,
         }
       : undefined,
-    [sortedRows, rows.length],
+    [sortedRows, rows.length, localizedColumns, t],
   )
 
   return (
