@@ -1,3 +1,5 @@
+import { appErrorCopy } from './appErrorCopy'
+
 export const messages = {
   en: {
     'redzone.filterRowsByColumn': 'Filter rows by column',
@@ -5571,9 +5573,9 @@ export const messages = {
     'nav.cypherFix': 'CypherFix',
     'nav.insights': 'Insights',
     'nav.trafficMind': 'TrafficMind',
-        'appError.title': 'An error occurred',
-    'appError.unexpected': 'An unexpected error occurred. Please try again.',
-    'appError.retry': 'Retry',
+        'appError.title': appErrorCopy.en.title,
+    'appError.unexpected': appErrorCopy.en.unexpected,
+    'appError.retry': appErrorCopy.en.retry,
     'graphError.title': 'Failed to load graph view',
     'graphError.unexpected': 'An unexpected error occurred while rendering the graph.',
     'plugins.pageError': 'This plugin page could not be loaded',
@@ -19391,9 +19393,9 @@ export const messages = {
     'nav.cypherFix': '漏洞修复',
     'nav.insights': '安全洞察',
     'nav.trafficMind': '流量分析',
-        'appError.title': '出现错误',
-    'appError.unexpected': '发生了意外错误，请重试。',
-    'appError.retry': '重试',
+        'appError.title': appErrorCopy['zh-CN'].title,
+    'appError.unexpected': appErrorCopy['zh-CN'].unexpected,
+    'appError.retry': appErrorCopy['zh-CN'].retry,
     'graphError.title': '图谱视图加载失败',
     'graphError.unexpected': '渲染图谱时发生意外错误。',
     'plugins.pageError': '无法加载此插件页面',

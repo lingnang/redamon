@@ -15,10 +15,21 @@ describe('GlobalError (root error boundary)', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders a friendly message and a retry button instead of a white screen', () => {
+  it('renders the English fallback when no language preference is saved', () => {
+    render(<GlobalError error={new Error('boom')} reset={vi.fn()} />)
+    expect(screen.getByText('An error occurred')).toBeInTheDocument()
+    expect(screen.getByText('An unexpected error occurred. Please try again.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+  })
+
+  it('restores the saved Simplified Chinese language preference', () => {
+    window.localStorage.setItem('redamon-locale', 'zh-CN')
     render(<GlobalError error={new Error('boom')} reset={vi.fn()} />)
     expect(screen.getByText('出现错误')).toBeInTheDocument()
+    expect(screen.getByText('发生了意外错误，请重试。')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '重试' })).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('zh-CN')
   })
 
   it('does not leak the raw error message into the UI', () => {
@@ -30,7 +41,7 @@ describe('GlobalError (root error boundary)', () => {
   it('calls reset() when the retry button is clicked', () => {
     const reset = vi.fn()
     render(<GlobalError error={new Error('boom')} reset={reset} />)
-    fireEvent.click(screen.getByRole('button', { name: /try again/i }))
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
     expect(reset).toHaveBeenCalledTimes(1)
   })
 

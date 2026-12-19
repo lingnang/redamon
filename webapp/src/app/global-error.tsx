@@ -14,7 +14,10 @@
  * layout it is replacing), so all styling is inline and self-contained.
  */
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { appErrorCopy } from '@/i18n/appErrorCopy'
+
+type ErrorLocale = keyof typeof appErrorCopy
 
 const isChunkLoadError = (error: Error) =>
   error.name === 'ChunkLoadError' ||
@@ -28,6 +31,20 @@ export default function GlobalError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const [locale, setLocale] = useState<ErrorLocale>('en')
+
+  useEffect(() => {
+    let initialLocale: ErrorLocale = 'en'
+    try {
+      if (window.localStorage.getItem('redamon-locale') === 'zh-CN') initialLocale = 'zh-CN'
+    } catch {
+      // Storage may be unavailable in restricted browser contexts.
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the saved language in the standalone root boundary.
+    setLocale(initialLocale)
+    document.documentElement.lang = initialLocale
+  }, [])
+
   useEffect(() => {
     // A stale/rotated build chunk after a redeploy: a hard reload recovers it.
     if (isChunkLoadError(error)) {
@@ -38,7 +55,7 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <html lang="zh-CN">
+    <html lang={locale}>
       <body
         style={{
           margin: 0,
@@ -57,10 +74,10 @@ export default function GlobalError({
         }}
       >
         <h2 style={{ fontSize: 24, fontWeight: 700, margin: 0 }}>
-          出现错误
+          {appErrorCopy[locale].title}
         </h2>
         <p style={{ color: '#9aa7b4', maxWidth: 480, margin: 0, lineHeight: 1.5 }}>
-          应用程序遇到了意外错误。后端可能正忙于处理任务（例如正在运行大型扫描），请稍后重试。
+          {appErrorCopy[locale].unexpected}
         </p>
         <button
           type="button"
@@ -76,7 +93,7 @@ export default function GlobalError({
             cursor: 'pointer',
           }}
         >
-          重试
+          {appErrorCopy[locale].retry}
         </button>
       </body>
     </html>
