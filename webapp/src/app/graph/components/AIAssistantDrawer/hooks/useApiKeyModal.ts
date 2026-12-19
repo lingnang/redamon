@@ -4,14 +4,16 @@ import { useAlertModal } from '@/components/ui'
 import { readApiError, toApiError } from '@/lib/apiError'
 import { useOwnerCatalogSource } from '@/hooks/useOwnerCatalog'
 import { invalidateUserSettings, useUserSettings } from '@/hooks/useUserSettings'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
-export const API_KEY_INFO: Record<string, { field: string; label: string; hint: string; url: string }> = {
-  web_search: { field: 'tavilyApiKey', label: 'Tavily', hint: 'Enables web_search tool for CVE research and exploit lookups', url: 'https://app.tavily.com/home' },
-  shodan: { field: 'shodanApiKey', label: 'Shodan', hint: 'Enables the shodan tool for internet-wide OSINT (search, host info, DNS, count)', url: 'https://account.shodan.io/' },
-  google_dork: { field: 'serpApiKey', label: 'SerpAPI', hint: 'Enables google_dork tool for Google dorking OSINT (site:, inurl:, filetype:)', url: 'https://serpapi.com/manage-api-key' },
-  execute_wpscan: { field: 'wpscanApiToken', label: 'WPScan', hint: 'Enriches execute_wpscan results with vulnerability data from the WPScan database (free: 25 req/day)', url: 'https://wpscan.com/register' },
-  execute_gau: { field: 'urlscanApiKey', label: 'URLScan', hint: 'Enriches execute_gau results with URLScan archived data (free tier available)', url: 'https://urlscan.io/user/signup' },
-  cve_intel: { field: 'pdcpApiKey', label: 'PDCP', hint: 'Optional. Lifts the 10 req/min anonymous rate limit on the ProjectDiscovery CVE database (vulnx).', url: 'https://cloud.projectdiscovery.io' },
+export const API_KEY_INFO: Record<string, { field: string; label: string; hint: string; hintKey: MessageKey; url: string }> = {
+  web_search: { field: 'tavilyApiKey', label: 'Tavily', hint: 'Enables web_search tool for CVE research and exploit lookups', hintKey: 'assistant.apiKeyHint.webSearch', url: 'https://app.tavily.com/home' },
+  shodan: { field: 'shodanApiKey', label: 'Shodan', hint: 'Enables the shodan tool for internet-wide OSINT (search, host info, DNS, count)', hintKey: 'assistant.apiKeyHint.shodan', url: 'https://account.shodan.io/' },
+  google_dork: { field: 'serpApiKey', label: 'SerpAPI', hint: 'Enables google_dork tool for Google dorking OSINT (site:, inurl:, filetype:)', hintKey: 'assistant.apiKeyHint.googleDork', url: 'https://serpapi.com/manage-api-key' },
+  execute_wpscan: { field: 'wpscanApiToken', label: 'WPScan', hint: 'Enriches execute_wpscan results with vulnerability data from the WPScan database (free: 25 req/day)', hintKey: 'assistant.apiKeyHint.wpscan', url: 'https://wpscan.com/register' },
+  execute_gau: { field: 'urlscanApiKey', label: 'URLScan', hint: 'Enriches execute_gau results with URLScan archived data (free tier available)', hintKey: 'assistant.apiKeyHint.urlscan', url: 'https://urlscan.io/user/signup' },
+  cve_intel: { field: 'pdcpApiKey', label: 'PDCP', hint: 'Optional. Lifts the 10 req/min anonymous rate limit on the ProjectDiscovery CVE database (vulnx).', hintKey: 'assistant.apiKeyHint.cveIntel', url: 'https://cloud.projectdiscovery.io' },
 }
 
 const NONE_MISSING = new Set<string>()
@@ -28,6 +30,7 @@ function missingKeyTools(settings: Record<string, unknown>): Set<string> {
  * the owner's settings. Otherwise the person's own settings, as before.
  */
 export function useApiKeyModal(userId: string) {
+  const { t } = useI18n()
   const { alertError } = useAlertModal()
   const owner = useOwnerCatalogSource()
   const apiKeysReadOnly = owner !== null
@@ -75,7 +78,7 @@ export function useApiKeyModal(userId: string) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [info.field]: apiKeyValue.trim() }),
       })
-      if (!resp.ok) throw await readApiError(resp, `Could not save the ${info.label} key`)
+      if (!resp.ok) throw await readApiError(resp, t('assistant.apiKeySaveFailed').replace('{provider}', info.label))
       closeApiKeyModal()
       void invalidateUserSettings(queryClient, userId)
     } catch (err) {
@@ -84,7 +87,7 @@ export function useApiKeyModal(userId: string) {
     } finally {
       setApiKeySaving(false)
     }
-  }, [userId, apiKeysReadOnly, apiKeyModal, apiKeyValue, closeApiKeyModal, queryClient, alertError])
+  }, [userId, apiKeysReadOnly, apiKeyModal, apiKeyValue, closeApiKeyModal, queryClient, alertError, t])
 
   return {
     missingApiKeys,
