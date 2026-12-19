@@ -32,7 +32,11 @@ const KIND_HINTS: Record<string, string> = {
 const httpStatus = (v: unknown): number | null =>
   typeof v === 'number' && Number.isInteger(v) && v >= 100 && v <= 599 ? v : null
 
-export function agentErrorText(payload: AgentErrorPayload | null | undefined, fallback = 'Agent error'): string {
+export function agentErrorText(
+  payload: AgentErrorPayload | null | undefined,
+  fallback = 'Agent error',
+  kindHints: Record<string, string> = KIND_HINTS,
+): string {
   const p = payload ?? {}
   const message = typeof p.message === 'string' && p.message.trim() ? p.message.trim() : fallback
   const parts: string[] = []
@@ -47,8 +51,8 @@ export function agentErrorText(payload: AgentErrorPayload | null | undefined, fa
     parts.push(`waited ${waited} s`)
   }
   const text = parts.length ? `${message} (${parts.join(' · ')})` : message
-  const hint = typeof p.provider_error_kind === 'string' && Object.hasOwn(KIND_HINTS, p.provider_error_kind)
-    ? KIND_HINTS[p.provider_error_kind]
+  const hint = typeof p.provider_error_kind === 'string' && Object.hasOwn(kindHints, p.provider_error_kind)
+    ? kindHints[p.provider_error_kind]
     : null
   return hint ? `${text}. ${hint}` : text
 }
