@@ -26,9 +26,11 @@ import consoleStyles from '../../admin.module.css'
 import pageStyles from '@/app/settings/users/page.module.css'
 import styles from '../users.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { Locale } from '@/i18n/messages'
 
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : null)
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateStyle: 'medium' })
+const dateLocale = (locale: Locale) => locale === 'zh-CN' ? 'zh-CN' : 'en-US'
+const when = (iso: string | null, locale: Locale) => (iso ? new Date(iso).toLocaleString(dateLocale(locale), { dateStyle: 'medium', timeStyle: 'short' }) : null)
+const day = (iso: string, locale: Locale) => new Date(iso).toLocaleDateString(dateLocale(locale), { dateStyle: 'medium' })
 
 /**
  * One account in the admin console (step 6.2; GV-01, ID-27): its profile and status, its permission
@@ -38,7 +40,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { dateS
  * so a section the person may not read says so and the others still show.
  */
 export default function AdminUserDetailPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const { user: me } = useAuth()
@@ -132,7 +134,7 @@ export default function AdminUserDetailPage() {
           <dt>{t('admin.lastSignIn')}</dt>
           <dd><LastLogin at={user.lastLoginAt} /></dd>
           <dt>{t('admin.accountCreated')}</dt>
-          <dd>{day(user.createdAt)}</dd>
+          <dd>{day(user.createdAt, locale)}</dd>
         </dl>
       </section>
 
@@ -160,8 +162,8 @@ export default function AdminUserDetailPage() {
                   <tr key={p.id} className={pageStyles.tr}>
                     <td className={pageStyles.td}>{p.name}</td>
                     {owned.some((o) => o.targetLabel !== undefined) && <td className={pageStyles.td}>{p.targetLabel}</td>}
-                    <td className={pageStyles.td}>{day(p.createdAt)}</td>
-                    <td className={pageStyles.td}>{day(p.updatedAt)}</td>
+                    <td className={pageStyles.td}>{day(p.createdAt, locale)}</td>
+                    <td className={pageStyles.td}>{day(p.updatedAt, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -190,7 +192,7 @@ export default function AdminUserDetailPage() {
                     <td className={pageStyles.td}>{p.name}</td>
                     <td className={pageStyles.td}><IdentityLabel name={p.owner.name} email={p.owner.email} /></td>
                     <td className={pageStyles.td}>{p.access === 'write' ? t('admin.write') : t('admin.read')}</td>
-                    <td className={pageStyles.td}>{p.expiresAt ? day(p.expiresAt) : t('admin.never')}</td>
+                    <td className={pageStyles.td}>{p.expiresAt ? day(p.expiresAt, locale) : t('admin.never')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -290,7 +292,7 @@ function McpTokensSection({ user, tokens, canRevoke }: {
   tokens: UseQueryResult<TokenRow[], ApiError>
   canRevoke: boolean
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const alerts = useAlertModal()
   const queryClient = useQueryClient()
   const base = tokensUrl(user.id)
@@ -345,8 +347,8 @@ function McpTokensSection({ user, tokens, canRevoke }: {
               <td className={pageStyles.td}>{token.name}</td>
               <td className={pageStyles.td}><code>{token.tokenPrefix}</code></td>
               <td className={pageStyles.td}>{token.scopes.join(', ')}</td>
-              <td className={pageStyles.td}>{when(token.lastUsedAt) ?? t('admin.never')}</td>
-              <td className={pageStyles.td}>{token.expiresAt ? day(token.expiresAt) : t('admin.never')}</td>
+              <td className={pageStyles.td}>{when(token.lastUsedAt, locale) ?? t('admin.never')}</td>
+              <td className={pageStyles.td}>{token.expiresAt ? day(token.expiresAt, locale) : t('admin.never')}</td>
               <td className={pageStyles.td}>{tokenState(token, { revoked: t('admin.revoked'), expired: t('admin.expired'), active: t('admin.active') })}</td>
               {canRevoke && (
                 <td className={pageStyles.td}>
@@ -370,7 +372,7 @@ function McpTokensSection({ user, tokens, canRevoke }: {
 
 /** The latest audit rows about the account: who, what and when; the details are the audit viewer's. */
 function AuditRows({ userId, rows }: { userId: string; rows: AuditRowView[] }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   if (rows.length === 0) return <p className={consoleStyles.state}>{t('admin.noAuditRowsForAccount')}</p>
   const who = (r: AuditRowView) => (r.actorId === userId ? t('admin.thisAccount') : r.actorEmail ?? (r.actorId ? t('admin.anotherAccount') : t('admin.theSystem')))
   const target = (r: AuditRowView) => (r.targetType === 'user' && r.targetId === userId ? t('admin.thisAccount') : r.targetType)
@@ -388,7 +390,7 @@ function AuditRows({ userId, rows }: { userId: string; rows: AuditRowView[] }) {
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} className={pageStyles.tr}>
-              <td className={pageStyles.td}><time dateTime={r.createdAt}>{when(r.createdAt)}</time></td>
+              <td className={pageStyles.td}><time dateTime={r.createdAt}>{when(r.createdAt, locale)}</time></td>
               <td className={pageStyles.td}><code>{r.action}</code></td>
               <td className={pageStyles.td}>
                 {who(r)}
