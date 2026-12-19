@@ -13,12 +13,11 @@
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import {
-  PUBLISHING_STOP_REFUSAL,
-  triagePhaseLabel,
   type TriagePhase,
 } from '@/lib/cypherfix-types'
 import styles from './TriageRunBanner.module.css'
 import { useRefusal } from '@/hooks/useRefusal'
+import { useI18n } from '@/i18n/I18nProvider'
 
 /** `liveRun` from GET /api/triage/preflight. */
 export interface LiveTriageRun {
@@ -53,9 +52,12 @@ export function useLiveTriageRun(projectId: string | null, active: boolean): Liv
 }
 
 /** "Started over MCP · rdm_ab12", or '' for a run started in the app. */
-export function runOrigin(run: Pick<LiveTriageRun, 'trigger' | 'tokenPrefix'> | null): string {
+export function runOrigin(
+  run: Pick<LiveTriageRun, 'trigger' | 'tokenPrefix'> | null,
+  startedOverMcp = 'Started over MCP',
+): string {
   if (run?.trigger !== 'mcp') return ''
-  return run.tokenPrefix ? `Started over MCP · ${run.tokenPrefix}` : 'Started over MCP'
+  return run.tokenPrefix ? `${startedOverMcp} · ${run.tokenPrefix}` : startedOverMcp
 }
 
 interface TriageRunBannerProps {
@@ -74,8 +76,17 @@ interface TriageRunBannerProps {
 export function TriageRunBanner({
   projectId, label, phase, hint, notice, onDetails, onStop,
 }: TriageRunBannerProps) {
+  const { t } = useI18n()
   const run = useLiveTriageRun(projectId, true)
-  const origin = runOrigin(run)
+  const origin = runOrigin(run, t('cypherfix.startedOverMcp'))
+  const phaseLabels: Record<TriagePhase, string> = {
+    authorizing: t('cypherfix.phase.authorizing'),
+    scoring: t('cypherfix.phase.scoring'),
+    grouping: t('cypherfix.phase.grouping'),
+    reviewing: t('cypherfix.phase.reviewing'),
+    writing_remediations: t('cypherfix.phase.writing_remediations'),
+    publishing: t('cypherfix.phase.publishing'),
+  }
   const publishing = phase === 'publishing'
   // Stopping is the run's own permission; a read share watches the owner's run (step 4.11).
   const stopRefusal = useRefusal('triage:run', projectId)?.text ?? null
@@ -86,13 +97,13 @@ export function TriageRunBanner({
       <span className={styles.text}>
         {label}
         {origin && <> · <span className={styles.origin}>{origin}</span></>}
-        {phase ? ` — ${triagePhaseLabel(phase)}` : ''}
+        {phase ? ` — ${phaseLabels[phase]}` : ''}
         {hint ? `. ${hint}` : ''}
         {notice && <span className={styles.notice}>{notice}</span>}
       </span>
       {onDetails && (
         <button type="button" className={styles.button} onClick={onDetails}>
-          Details
+          {t('cypherfix.details')}
         </button>
       )}
       {onStop && (
@@ -101,9 +112,9 @@ export function TriageRunBanner({
           className={styles.button}
           onClick={onStop}
           disabled={publishing || !!stopRefusal}
-          title={stopRefusal ?? (publishing ? PUBLISHING_STOP_REFUSAL : 'Stop the run; nothing is published')}
+          title={stopRefusal ?? (publishing ? t('cypherfix.publishingStopRefusal') : t('cypherfix.stopRunNothingPublished'))}
         >
-          Stop
+          {t('cypherfix.stop')}
         </button>
       )}
     </div>
