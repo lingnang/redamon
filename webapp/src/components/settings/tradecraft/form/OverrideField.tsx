@@ -1,6 +1,7 @@
 'use client'
 
 import { useId } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { cloneValue, type SettingDef, type SettingValue } from '@/lib/tradecraft/settingsSpec'
 import { Control, VALUE_LABELS } from '../dialog/SettingField'
 import { formatValue } from '../dialog/draft'
@@ -27,27 +28,28 @@ export interface OverrideFieldProps {
 export function OverrideField(props: OverrideFieldProps) {
   const { def, inherited, value, onChange, userId, error, hint } = props
   const id = useId()
+  const { t } = useI18n()
   if (def.listMode) return <ListModeField {...props} />
   const overridden = value !== undefined
   const labels = VALUE_LABELS[def.key]
-  const source = def.level === 'resource' ? 'Default' : 'Using your setting'
+  const source = def.level === 'resource' ? t('settings.tradecraft.defaultSource') : t('settings.inherit')
   return (
     <div className={css.field} data-setting={def.key}>
       <div className={css.fieldHead}>
         <label className={css.fieldLabel} htmlFor={id}>{def.label}</label>
         <label className={css.overrideToggle}>
           <input
-            type="checkbox" className="checkbox" aria-label={`Override ${def.label}`} checked={overridden}
+            type="checkbox" className="checkbox" aria-label={t("settings.tradecraft.overrideField").replace("{field}", def.label)} checked={overridden}
             onChange={e => onChange(e.target.checked ? cloneValue(inherited) : undefined)}
           />
-          Override
+          {t('settings.tradecraft.override')}
         </label>
       </div>
       {overridden ? (
         def.type === 'bool' ? (
           <label className={css.checkLine}>
             <input id={id} type="checkbox" className="checkbox" checked={value === true} onChange={e => onChange(e.target.checked)} />
-            <span>{value === true ? 'On' : 'Off'}</span>
+            <span>{value === true ? t('settings.on') : t('settings.off')}</span>
           </label>
         ) : (
           <Control id={id} def={def} value={value} labels={labels} userId={userId} onChange={onChange} />
