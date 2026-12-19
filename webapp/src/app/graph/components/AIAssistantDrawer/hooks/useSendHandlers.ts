@@ -7,6 +7,7 @@ import { saveProjectSession } from '../sessionMemory'
 import { wrapNodeContextQuery } from '@/lib/agentQueryEnvelope'
 import { fetchJson, formatApiError, toApiError } from '@/lib/apiError'
 import { fireteamUndoKey, withFireteamWaveDecided, type AnswerUndo } from './answerUndo'
+import { useI18n } from '@/i18n/I18nProvider'
 
 interface ChatSkillSummary {
   id: string
@@ -99,6 +100,7 @@ interface SendHandlersDeps {
 }
 
 export function useSendHandlers(deps: SendHandlersDeps) {
+  const { t } = useI18n()
   const {
     inputValue, setInputValue,
     isLoading, setIsLoading, setIsStopped, setIsStopping,
@@ -135,11 +137,11 @@ export function useSendHandlers(deps: SendHandlersDeps) {
   const activateSkill = useCallback(async (skillId: string, skillName?: string): Promise<ChatSkillFull | null> => {
     let fullSkill: ChatSkillFull
     try {
-      fullSkill = await fetchJson<ChatSkillFull>(`/api/users/${userId}/chat-skills/${skillId}`, undefined, 'Failed to fetch skill content')
+      fullSkill = await fetchJson<ChatSkillFull>(`/api/users/${userId}/chat-skills/${skillId}`, undefined, t('assistant.skillContentFetchFailed'))
     } catch (err) {
       // A 404 means the skill was deleted, which no retry fixes; the status tells it apart.
-      const reason = `Failed to load Chat Skill${skillName ? ` '${skillName}'` : ''}`
-      addSystemMessage(`${formatApiError({ ...toApiError(err, reason), reason })}. Please try again.`)
+      const reason = t('assistant.skillLoadFailed').replace('{skill}', skillName ? `Chat Skill '${skillName}'` : 'Chat Skill')
+      addSystemMessage(`${formatApiError({ ...toApiError(err, reason), reason })} ${t('assistant.tryAgain')}`)
       return null
     }
 
@@ -162,7 +164,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
       })
     }
 
-    addSystemMessage(`[Chat Skill Active: ${fullSkill.name}] Category: ${fullSkill.category}`)
+    addSystemMessage(t('assistant.skillActivated').replace('{name}', fullSkill.name).replace('{category}', fullSkill.category))
     return fullSkill
   }, [userId, isLoading, sendSkillInject, addSystemMessage, setActiveSkill, conversationId, updateConvMeta])
 
@@ -176,14 +178,14 @@ export function useSendHandlers(deps: SendHandlersDeps) {
       if (conversationId) {
         updateConvMeta({ activeSkillId: '' }).catch(() => {})
       }
-      addSystemMessage('Skill removed.')
+      addSystemMessage(t('assistant.skillRemoved'))
       return
     }
 
     // Fetch all user chat skills
     let skills: ChatSkillSummary[]
     try {
-      skills = await fetchJson<ChatSkillSummary[]>(`/api/users/${userId}/chat-skills`, undefined, 'Failed to fetch chat skills')
+      skills = await fetchJson<ChatSkillSummary[]>(`/api/users/${userId}/chat-skills`, undefined, t('assistant.chatSkillsFetchFailed'))
     } catch (err) {
       addSystemMessage(`${formatApiError({ ...toApiError(err, 'Failed to fetch chat skills'), reason: 'Failed to fetch chat skills' })}. Please try again.`)
       return
@@ -192,7 +194,7 @@ export function useSendHandlers(deps: SendHandlersDeps) {
     // /skill or /skill list -- show all skills grouped by category
     if (!query || query.toLowerCase() === 'list') {
       if (skills.length === 0) {
-        addSystemMessage('No Chat Skills found. Create skills in Settings > Chat Skills.')
+        addSystemMessage(t('assistant.noChatSkillsFound'))
         return
       }
       const grouped: Record<string, ChatSkillSummary[]> = {}
@@ -201,14 +203,14 @@ export function useSendHandlers(deps: SendHandlersDeps) {
         if (!grouped[cat]) grouped[cat] = []
         grouped[cat].push(s)
       }
-      let text = '[Chat Skills]\n'
+      let text = `${t('assistant.chatSkillsListTitle')}\n`
       for (const [cat, items] of Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b))) {
-        text += `\n${cat}:\n`
+        text += `\n${t('assistant.skillCategory')}: ${cat}\n`
         for (const s of items) {
           text += `  - ${s.name}${s.description ? ` -- ${s.description}` : ''}\n`
         }
       }
-      text += '\nUsage: /skill <name> to load a skill, /skill remove to clear'
+      text += `\n${t('assistant.chatSkillsUsage')}`
       addSystemMessage(text)
       return
     }
@@ -247,13 +249,13 @@ export function useSendHandlers(deps: SendHandlersDeps) {
       )
 
       if (matches.length === 0) {
-        addSystemMessage(`No Chat Skill found matching '${firstWord}'`)
+        addSystemMessage(t('assistant.noChatSkillMatch').replace('{name}', firstWord))
         return
       }
 
       if (matches.length > 1) {
         const list = matches.map(s => `  - ${s.name} (${s.category})`).join('\n')
-        addSystemMessage(`Multiple Chat Skills match '${firstWord}'. Be more specific:\n${list}`)
+        addSystemMessage(t('assistant.multipleChatSkillsMatch').replace('{name}', firstWord).replace('{list}', list))
         return
       }
 
@@ -452,10 +454,10 @@ export function useSendHandlers(deps: SendHandlersDeps) {
       id: `decision-${Date.now()}`,
       role: 'user',
       content: decision === 'approve'
-        ? 'Approved phase transition'
+        ? t('assistant.approvedPhaseTransition')
         : decision === 'modify'
         ? `Modified: ${modificationText}`
-        : 'Aborted phase transition',
+        : t('assistant.abortedPhaseTransition'),
       timestamp: new Date(),
     }
     answerUndo.current.approval = approvalRequest ? { request: approvalRequest, messageId: decisionMessage.id } : null
