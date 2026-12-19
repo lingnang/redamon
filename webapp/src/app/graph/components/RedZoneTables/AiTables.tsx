@@ -93,7 +93,7 @@ interface ColumnDef { key: string; header: string; kind: CellKind; max?: number 
  * mute there.
  */
 interface SheetNode {
-  label: string
+  label: MessageKey
   /** Row field naming the node in the mute confirm. */
   nameKey: string
   /** Row field carrying the finding's stored id, when the route projects it. */
@@ -243,7 +243,7 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
                     name={String(r[sheet.node.nameKey] ?? '')}
                     graphId={r[NODE_ID_KEY]}
                     nodeId={sheet.node.idKey ? (r[sheet.node.idKey] as string | null) : null}
-                    label={sheet.node.label}
+                    label={t(sheet.node.label)}
                   />
                 )}
               </td>
@@ -258,7 +258,7 @@ const MultiSheetTable = memo(function MultiSheetTable({ projectId, slug, title, 
 // --------------------------------------------------------------------------- //
 const AI_SURFACE_SHEETS: SheetDef[] = [
   { key: 'llmEndpoints', label: 'LLM Endpoints',
-    node: { label: 'Endpoint', nameKey: 'path' },
+    node: { label: 'graph.aiTables.columns.endpoint', nameKey: 'path' },
     empty: 'No AI/LLM endpoints detected. Run a scan with AI Surface Recon enabled.',
     columns: [
       { key: 'baseUrl', header: 'Base URL', kind: 'url' },
@@ -291,7 +291,7 @@ const AI_SURFACE_SHEETS: SheetDef[] = [
       { key: 'toolsHash', header: 'Tools Hash', kind: 'mono', max: 16 },
     ] },
   { key: 'technologies', label: 'AI Technologies',
-    node: { label: 'Technology', nameKey: 'name' },
+    node: { label: 'graph.aiTables.node.technology', nameKey: 'name' },
     empty: 'No AI technologies fingerprinted.',
     columns: [
       { key: 'name', header: 'Name', kind: 'text' },
@@ -321,7 +321,7 @@ const AI_SURFACE_SHEETS: SheetDef[] = [
 
 const AI_RISK_SHEETS: SheetDef[] = [
   { key: 'findings', label: 'MCP Tool Poisoning',
-    node: { label: 'Vulnerability', nameKey: 'name', idKey: 'findingId' },
+    node: { label: 'graph.aiTables.node.vulnerability', nameKey: 'name', idKey: 'findingId' },
     empty: 'No MCP tool-poisoning findings. Good - or MCP analysis was disabled.',
     columns: [
       { key: 'severity', header: 'Severity', kind: 'sev' },
@@ -334,7 +334,7 @@ const AI_RISK_SHEETS: SheetDef[] = [
       { key: 'endpointPath', header: 'Path', kind: 'mono' },
     ] },
   { key: 'injectableParams', label: 'Injectable Params',
-    node: { label: 'Parameter', nameKey: 'name' },
+    node: { label: 'graph.aiTables.columns.parameter', nameKey: 'name' },
     empty: 'No prompt-injectable parameters flagged.',
     columns: [
       { key: 'name', header: 'Parameter', kind: 'text' },
