@@ -158,7 +158,7 @@ export const WebCachePoisonTable = memo(function WebCachePoisonTable({ projectId
                   : <Truncated text={r.curlVerify} max={40} />}
               </td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.endpointUrl || r.baseUrl || 'cache poisoning finding'} graphId={r.nodeId} label="Vulnerability" /></td>
+              <td><MuteNodeButton name={r.endpointUrl || r.baseUrl || 'cache poisoning finding'} graphId={r.nodeId} label={t('graph.aiTables.node.vulnerability')} /></td>
             </tr>
           ))}
         </tbody>
@@ -166,7 +166,7 @@ export const WebCachePoisonTable = memo(function WebCachePoisonTable({ projectId
       {limit < filtered.length && (
         <div className={rowStyles.loadMoreBar}>
           <button className={rowStyles.loadMoreBtn} onClick={() => setLimit(l => l + PAGE_SIZE)}>
-            Showing {sliced.length} of {filtered.length} - Load more
+            {t('graph.secretsTable.showingCount').replace('{shown}', String(sliced.length)).replace('{total}', String(filtered.length))}
           </button>
         </div>
       )}
