@@ -23,14 +23,35 @@ export interface RedZoneFilterColumn {
   header: string
 }
 
-// Reuse the table-specific header translations for filter labels and active chips.
-// Several tables expose more filterable fields than visible table columns, so an
-// exact English-label match is safer than deriving a header key from the column index.
+// Reuse table-specific headers first, then shared labels and generic Red Zone column labels.
+// Exact English-label matching covers extra filterable fields without duplicating per-table maps.
 const REDZONE_HEADER_KEYS = new Map<string, MessageKey>()
 for (const [key, value] of Object.entries(messages.en)) {
   if (key.startsWith('graph.redZone.') && /\.header\d+$/.test(key) && !REDZONE_HEADER_KEYS.has(value)) {
     REDZONE_HEADER_KEYS.set(value, key as MessageKey)
   }
+}
+for (const [key, value] of Object.entries(messages.en)) {
+  if ((key.startsWith('graph.redZone.common.')
+    || key.startsWith('graph.secretsTable.columns.')
+    || key.startsWith('graph.aiTables.columns.'))
+    && !REDZONE_HEADER_KEYS.has(value)) {
+    REDZONE_HEADER_KEYS.set(value, key as MessageKey)
+  }
+}
+for (const [key, value] of Object.entries(messages.en)) {
+  if (key.startsWith('graph.redZone.columns.') && !REDZONE_HEADER_KEYS.has(value)) {
+    REDZONE_HEADER_KEYS.set(value, key as MessageKey)
+  }
+}
+
+export function localizeRedZoneColumnHeader(column: RedZoneFilterColumn, t: (key: MessageKey) => string): string {
+  const key: MessageKey | undefined = column.key === 'nodeId'
+    ? 'graph.nodeId.header'
+    : column.key === 'updatedAt'
+      ? 'graph.secretsTable.columns.updated'
+      : REDZONE_HEADER_KEYS.get(column.header)
+  return key ? t(key) : column.header
 }
 
 /** Everything `RedZoneTableShell` needs to render the filter UI. */
@@ -87,14 +108,10 @@ export function useRedZoneFilters<T extends object>({
   const scope = tableFilterScope(`redzone:${slug}`, sheet)
   const { filters, setColumnFilter, clearColumnFilter, clearAllFilters, pruneUnknown } =
     useColumnFilterState(projectId, scope)
-  const localizedColumns = useMemo(() => columns.map(column => {
-    const key: MessageKey | undefined = column.key === 'nodeId'
-      ? 'graph.nodeId.header'
-      : column.key === 'updatedAt'
-        ? 'graph.secretsTable.columns.updated'
-        : REDZONE_HEADER_KEYS.get(column.header)
-    return key ? { ...column, header: t(key) } : column
-  }), [columns, t])
+  const localizedColumns = useMemo(
+    () => columns.map(column => ({ ...column, header: localizeRedZoneColumnHeader(column, t) })),
+    [columns, t],
+  )
 
   const defaultAccessor = useCallback<CellAccessor<T>>(
     (row, columnId) => (row as Record<string, unknown>)[columnId],

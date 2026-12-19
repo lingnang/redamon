@@ -1,11 +1,11 @@
 'use client'
 
-import { memo, useCallback, useState, type ReactNode } from 'react'
+import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { Loader2, AlertTriangle, Database, Search, Download, RefreshCw, SearchX } from 'lucide-react'
 import styles from './RedZoneTableShell.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 import { ColumnFilterButton, ActiveFilterChips } from '../ColumnFilterPanel'
-import type { RedZoneFilterUi } from './useRedZoneFilters'
+import { localizeRedZoneColumnHeader, type RedZoneFilterUi } from './useRedZoneFilters'
 import {
   exportRedZoneCsv,
   exportRedZoneJson,
@@ -61,6 +61,14 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
   const searchLabel = searchPlaceholder ?? t('redzone.search')
   const emptyText = emptyLabel ?? t('redzone.emptyDefault')
   const noMatchText = noMatchLabel ?? t('redzone.noMatch')
+  const localizedExportConfig = useMemo(() => exportConfig ? ({
+    ...exportConfig,
+    sheetName: title,
+    columns: exportConfig.columns.map(column => ({
+      ...column,
+      header: localizeRedZoneColumnHeader(column, t),
+    })),
+  }) : undefined, [exportConfig, title, t])
   const [exporting, setExporting] = useState<'csv' | 'json' | 'md' | null>(null)
   const runExport = useCallback(
     async (format: 'csv' | 'json' | 'md', fn: () => Promise<void>) => {
@@ -71,23 +79,23 @@ export const RedZoneTableShell = memo(function RedZoneTableShell({
     [exporting],
   )
   const handleCsv = useCallback(() => {
-    if (!exportConfig) return
+    if (!localizedExportConfig) return
     runExport('csv', () =>
-      exportRedZoneCsv(exportConfig.rows, exportConfig.sheetName, exportConfig.columns, exportConfig.fileSlug),
+      exportRedZoneCsv(localizedExportConfig.rows, localizedExportConfig.sheetName, localizedExportConfig.columns, localizedExportConfig.fileSlug),
     )
-  }, [exportConfig, runExport])
+  }, [localizedExportConfig, runExport])
   const handleJson = useCallback(() => {
-    if (!exportConfig) return
+    if (!localizedExportConfig) return
     runExport('json', () =>
-      exportRedZoneJson(exportConfig.rows, exportConfig.sheetName, exportConfig.columns, exportConfig.fileSlug),
+      exportRedZoneJson(localizedExportConfig.rows, localizedExportConfig.sheetName, localizedExportConfig.columns, localizedExportConfig.fileSlug),
     )
-  }, [exportConfig, runExport])
+  }, [localizedExportConfig, runExport])
   const handleMd = useCallback(() => {
-    if (!exportConfig) return
+    if (!localizedExportConfig) return
     runExport('md', () =>
-      exportRedZoneMarkdown(exportConfig.rows, exportConfig.sheetName, exportConfig.columns, exportConfig.fileSlug),
+      exportRedZoneMarkdown(localizedExportConfig.rows, localizedExportConfig.sheetName, localizedExportConfig.columns, localizedExportConfig.fileSlug),
     )
-  }, [exportConfig, runExport])
+  }, [localizedExportConfig, runExport])
 
   return (
     <div className={styles.container}>
