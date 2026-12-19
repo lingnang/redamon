@@ -7865,6 +7865,7 @@ export const messages = {
     'projects.partialReconTitle': 'Partial Recon: {phase}',
     'projects.partialReconRunning': 'Running',
     'projects.projectNameRequired': 'Project name is required',
+    'projects.targetDomainRequired': 'Target domain is required',
     'projects.validationErrors': 'Validation errors:\n{errors}',
     'projects.reconMayBeRunning': '{error} — a recon may be running; the graph page shows its status.',
     'projects.loadingWorkflow': "Loading workflow…",
@@ -13812,6 +13813,7 @@ export const messages = {
     'settings.secretMultiscannerIntro': '每个数据源配置一个密钥。必需密钥未设置时，该数据源无法启动；扫描卡片会指出缺少哪个密钥。密钥按用户分别存储，绝不会包含在项目导出文件中。',
 
     'projects.projectNameRequired': '项目名称为必填项',
+    'projects.targetDomainRequired': '目标域名为必填项',
     'projects.validationErrors': '存在以下验证错误：\n{errors}',
 
     'projects.projectChangedElsewhere': '此项目已在另一个窗口中修改；请重新加载后再保存。',

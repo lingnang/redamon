@@ -275,13 +275,13 @@ const ALL_TAB_IDS = new Set<string>(TAB_GROUPS.flatMap(g => g.tabs.map(t => t.id
 
 /** The target requirement per mode, shared by Save and Save-and-stay so the two
  *  can never disagree about what a valid target is. Returns a message or null. */
-function validateTargetForMode(formData: ProjectFormData): string | null {
+function validateTargetForMode(formData: ProjectFormData, t: (key: MessageKey) => string): string | null {
   if (formData.domainBatchMode) {
     const result = validateDomainBatch(formData.domainBatchHosts || [])
     return result.ok ? null : result.errors.join('\n')
   }
   if (!formData.ipMode && !formData.targetDomain.trim()) {
-    return 'Target domain is required'
+    return t('projects.targetDomainRequired')
   }
   return null
 }
@@ -1205,7 +1205,7 @@ export function ProjectForm({
       return
     }
 
-    const targetError = validateTargetForMode(formData)
+    const targetError = validateTargetForMode(formData, tr)
     if (targetError) {
       alertWarning(targetError)
       return
@@ -1292,7 +1292,7 @@ export function ProjectForm({
       alertWarning(tr('projects.projectNameRequired'))
       return false
     }
-    const targetError = validateTargetForMode(formData)
+    const targetError = validateTargetForMode(formData, tr)
     if (targetError) {
       setActiveTab('target')
       alertWarning(targetError)
