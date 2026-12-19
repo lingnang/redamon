@@ -56,6 +56,7 @@ const PAGE_SIZE = 100
 
 /** Module-level so the filter profiles are not rebuilt on every render. */
 const TAKEOVER_COLUMN_KEYS: Record<string, MessageKey> = {
+  nodeId: 'graph.nodeId.header', updatedAt: 'graph.secretsTable.columns.updated',
   hostname: 'graph.redZone.takeover.header1', foundBy: 'graph.redZone.takeover.header2',
   cnameTarget: 'graph.redZone.takeover.header3', provider: 'graph.redZone.takeover.header4',
   method: 'graph.redZone.takeover.header5', verdict: 'graph.redZone.takeover.header6',
