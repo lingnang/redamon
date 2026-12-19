@@ -279,7 +279,7 @@ const AI_SURFACE_SHEETS: SheetDef[] = [
       { key: 'declaredOnly', header: 'Declared', kind: 'declared' },
     ] },
   { key: 'mcpServers', label: 'MCP Servers',
-    node: { label: 'Endpoint', nameKey: 'path' },
+    node: { label: 'graph.aiTables.columns.endpoint', nameKey: 'path' },
     empty: 'No MCP servers detected.',
     columns: [
       { key: 'baseUrl', header: 'Base URL', kind: 'url' },
@@ -305,7 +305,7 @@ const AI_SURFACE_SHEETS: SheetDef[] = [
       { key: 'attachedTo', header: 'Attached', kind: 'num' },
     ] },
   { key: 'vectorDbs', label: 'Vector DBs',
-    node: { label: 'Technology', nameKey: 'name' },
+    node: { label: 'graph.aiTables.node.technology', nameKey: 'name' },
     empty: 'No vector databases confirmed.',
     columns: [
       { key: 'name', header: 'Name', kind: 'text' },
@@ -349,7 +349,7 @@ const AI_RISK_SHEETS: SheetDef[] = [
       { key: 'declaredOnly', header: 'Declared', kind: 'declared' },
     ] },
   { key: 'ragPoints', label: 'RAG Ingestion',
-    node: { label: 'Endpoint', nameKey: 'path' },
+    node: { label: 'graph.aiTables.columns.endpoint', nameKey: 'path' },
     empty: 'No RAG ingestion endpoints flagged.',
     columns: [
       { key: 'baseUrl', header: 'Base URL', kind: 'url' },
@@ -359,7 +359,7 @@ const AI_RISK_SHEETS: SheetDef[] = [
       { key: 'declaredOnly', header: 'Declared', kind: 'declared' },
     ] },
   { key: 'exposedRuntimes', label: 'Exposed Runtimes',
-    node: { label: 'Technology', nameKey: 'name' },
+    node: { label: 'graph.aiTables.node.technology', nameKey: 'name' },
     empty: 'No exposed AI runtimes or gateways.',
     columns: [
       { key: 'name', header: 'Name', kind: 'text' },
@@ -368,7 +368,7 @@ const AI_RISK_SHEETS: SheetDef[] = [
       { key: 'exposedOn', header: 'Exposed On', kind: 'list' },
     ] },
   { key: 'unauthenticatedMcp', label: 'Unauthenticated MCP',
-    node: { label: 'Endpoint', nameKey: 'path' },
+    node: { label: 'graph.aiTables.columns.endpoint', nameKey: 'path' },
     empty: 'No unauthenticated MCP servers.',
     columns: [
       { key: 'baseUrl', header: 'Base URL', kind: 'url' },
