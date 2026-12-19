@@ -117,7 +117,7 @@ function dialogChunkFailed<P extends { isOpen: boolean; onClose: () => void }>(t
     const title = t(titleKey)
     return (
       <Modal isOpen={props.isOpen} onClose={props.onClose} title={title} size="small">
-        <ChunkFailed {...failed} label={title} />
+        <ChunkFailed {...failed} />
       </Modal>
     )
   }
