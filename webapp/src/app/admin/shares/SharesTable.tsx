@@ -36,6 +36,9 @@ function Person({ person, link }: { person: { id: string; name: string; email: s
  */
 export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, caption, onRevoked }: SharesTableProps) {
   const { t } = useI18n()
+  const collaboratorStatus = (status: string) => status === 'active' ? t('admin.active')
+    : status === 'invited' ? t('admin.invited')
+      : status === 'disabled' ? t('admin.disabled') : status
   return (
     <div className={styles.tableWrap}>
       <table className={pageStyles.table} aria-label={caption}>
@@ -57,9 +60,9 @@ export function SharesTable({ shares, canRevoke, linkUsers, showProject = true, 
               {showProject && <td className={pageStyles.td}><Person person={s.owner} link={linkUsers} /></td>}
               <td className={pageStyles.td}>
                 <Person person={s.collaborator} link={linkUsers} />
-                {s.collaborator.status !== 'active' && <span className={styles.muted}> ({s.collaborator.status})</span>}
+                {s.collaborator.status !== 'active' && <span className={styles.muted}> ({collaboratorStatus(s.collaborator.status)})</span>}
               </td>
-              <td className={pageStyles.td}>{shareLevelLabel(s.access, s.toggles, { read: t('admin.read'), readWrite: t('admin.readWrite'), rawData: t('admin.rawData'), runScans: t('admin.runScans'), useAgent: t('admin.useAgent'), exploitationShells: t('admin.exploitationShells'), manage: t('admin.manageCoOwner') })}</td>
+              <td className={pageStyles.td}>{shareLevelLabel(s.access, s.toggles, { read: t('admin.read'), readWrite: t('admin.readWrite'), rawData: t('admin.rawData'), runScans: t('admin.runScans'), useAgent: t('admin.useAgent'), exploitationShells: t('admin.exploitationShells'), manage: t('admin.manageCoOwner'), unknownLevel: t('admin.unknownAccessLevel').replace('{access}', '{access}') })}</td>
               <td className={pageStyles.td}>
                 {s.expiresAt ? <time dateTime={s.expiresAt}>{whenLabel(s.expiresAt, t('admin.never'))}</time> : t('admin.never')}
                 {s.expired && <span className={pageStyles.badgeWarn}> {t('admin.expired')}</span>}
