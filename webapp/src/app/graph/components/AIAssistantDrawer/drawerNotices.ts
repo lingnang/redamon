@@ -5,6 +5,22 @@
  */
 import type { ConversationAction, ConversationDeleteWarning } from '@/hooks/useConversations'
 import type { AgentVulnerabilitiesDeleteResult } from '@/lib/agentVulnerabilities/types'
+import type { MessageKey } from '@/i18n/messages'
+
+type Translator = (key: MessageKey) => string
+
+const english: Translator = (key) => ({
+  'assistant.sessionDelete.agentStop': 'its agent could not be stopped and may still be running ({cause})',
+  'assistant.sessionDelete.agentLogs': 'its agent logs could not be deleted ({cause})',
+  'assistant.sessionDelete.graphNodes': 'its attack-chain nodes could not be removed from the graph ({cause})',
+  'assistant.sessionDelete.summary': 'Session deleted, but {warnings}.',
+  'assistant.sessionDelete.vulnerabilityOne': '{count} vulnerability',
+  'assistant.sessionDelete.vulnerabilityMany': '{count} vulnerabilities',
+  'assistant.sessionDelete.deletedOnly': 'Session deleted with {items} the agent found only there.',
+  'assistant.sessionDelete.noneDeleted': 'Session deleted. No vulnerability was deleted.',
+  'assistant.sessionDelete.keptShared': '{items} kept: another session also found {pronoun}.',
+  'assistant.sessionDelete.keptProtected': '{items} kept: a person recorded a verdict, a mute or a fix item on {pronoun}.',
+}[key] ?? key)
 
 /** Toast titles for a failed session action; the list's own failure is shown in the history panel. */
 export const CONVERSATION_FAILURE_TITLE: Record<Exclude<ConversationAction, 'list'>, string> = {
@@ -15,29 +31,44 @@ export const CONVERSATION_FAILURE_TITLE: Record<Exclude<ConversationAction, 'lis
   share: 'Could not change the session sharing',
 }
 
-function warningText(w: ConversationDeleteWarning): string {
+function warningText(w: ConversationDeleteWarning, t: Translator): string {
   const cause = [w.code, w.status ? `HTTP ${w.status}` : null].filter(Boolean).join(' · ')
-  if (w.step === 'agent_stop') return `its agent could not be stopped and may still be running (${cause})`
-  if (w.step === 'log_cleanup') return `its agent logs could not be deleted (${cause})`
-  return `its attack-chain nodes could not be removed from the graph (${cause})`
+  const key = w.step === 'agent_stop'
+    ? 'assistant.sessionDelete.agentStop'
+    : w.step === 'log_cleanup'
+      ? 'assistant.sessionDelete.agentLogs'
+      : 'assistant.sessionDelete.graphNodes'
+  return t(key).replace('{cause}', cause)
 }
 
-/** "Session deleted, but its agent could not be stopped and may still be running (agent_unreachable)." */
-export function deleteWarningsText(warnings: ConversationDeleteWarning[]): string {
-  return `Session deleted, but ${warnings.map(warningText).join('; ')}.`
+/** Summarizes partial cleanup after deleting a conversation. */
+export function deleteWarningsText(warnings: ConversationDeleteWarning[], t: Translator = english): string {
+  const details = warnings.map(w => warningText(w, t)).join('; ')
+  return t('assistant.sessionDelete.summary').replace('{warnings}', details)
 }
 
-const vulnerabilities = (n: number) => `${n} ${n === 1 ? 'vulnerability' : 'vulnerabilities'}`
+function vulnerabilityPhrase(n: number, t: Translator): string {
+  return t(n === 1 ? 'assistant.sessionDelete.vulnerabilityOne' : 'assistant.sessionDelete.vulnerabilityMany')
+    .replace('{count}', String(n))
+}
 
 /** The counts of an "Also delete": how many went, and why the others stayed. */
-export function agentVulnerabilitiesDeletedText(result: AgentVulnerabilitiesDeleteResult): string {
+export function agentVulnerabilitiesDeletedText(result: AgentVulnerabilitiesDeleteResult, t: Translator = english): string {
   const parts = [
     result.deleted > 0
-      ? `Session deleted with ${vulnerabilities(result.deleted)} the agent found only there.`
-      : 'Session deleted. No vulnerability was deleted.',
+      ? t('assistant.sessionDelete.deletedOnly').replace('{items}', vulnerabilityPhrase(result.deleted, t))
+      : t('assistant.sessionDelete.noneDeleted'),
   ]
-  if (result.keptShared > 0) parts.push(`${vulnerabilities(result.keptShared)} kept: another session also found ${result.keptShared === 1 ? 'it' : 'them'}.`)
-  if (result.keptProtected > 0) parts.push(`${vulnerabilities(result.keptProtected)} kept: a person recorded a verdict, a mute or a fix item on ${result.keptProtected === 1 ? 'it' : 'them'}.`)
+  if (result.keptShared > 0) {
+    parts.push(t('assistant.sessionDelete.keptShared')
+      .replace('{items}', vulnerabilityPhrase(result.keptShared, t))
+      .replace('{pronoun}', result.keptShared === 1 ? 'it' : 'them'))
+  }
+  if (result.keptProtected > 0) {
+    parts.push(t('assistant.sessionDelete.keptProtected')
+      .replace('{items}', vulnerabilityPhrase(result.keptProtected, t))
+      .replace('{pronoun}', result.keptProtected === 1 ? 'it' : 'them'))
+  }
   return parts.join(' ')
 }
 
