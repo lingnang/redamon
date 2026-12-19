@@ -386,6 +386,7 @@ const EXPORT_COLUMNS: Record<SheetKey, { key: string; header: string }[]> = {
 }
 
 const SCA_COLUMN_KEYS: Record<string, MessageKey> = {
+  nodeId: 'graph.nodeId.header', updatedAt: 'graph.secretsTable.columns.updated',
   Verdict: 'graph.supplyChainSca.columns.verdict',
   Severity: 'graph.supplyChainSca.columns.severity',
   'Advisory / Rule': 'graph.supplyChainSca.columns.advisoryRule',
