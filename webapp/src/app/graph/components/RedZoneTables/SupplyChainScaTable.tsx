@@ -385,7 +385,41 @@ const EXPORT_COLUMNS: Record<SheetKey, { key: string; header: string }[]> = {
   ],
 }
 
-const SHEET_LABEL: Record<SheetKey, MessageKey> = {
+const SCA_COLUMN_KEYS: Record<string, MessageKey> = {
+  Verdict: 'graph.supplyChainSca.columns.verdict',
+  Severity: 'graph.supplyChainSca.columns.severity',
+  'Advisory / Rule': 'graph.supplyChainSca.columns.advisoryRule',
+  Aliases: 'graph.supplyChainSca.columns.aliases',
+  Package: 'graph.supplyChainSca.columns.package',
+  Version: 'graph.supplyChainSca.columns.version',
+  Ecosystem: 'graph.supplyChainSca.columns.ecosystem',
+  Tool: 'graph.supplyChainSca.columns.tool',
+  Confidence: 'graph.supplyChainSca.columns.confidence',
+  'Not Analysed': 'graph.supplyChainSca.columns.unchecked',
+  Title: 'graph.supplyChainSca.columns.title',
+  Detail: 'graph.supplyChainSca.columns.detail',
+  'Harvest Source': 'graph.supplyChainSca.columns.harvest',
+  'Manifest Path': 'graph.supplyChainSca.columns.manifestPath',
+  'Served By': 'graph.supplyChainSca.columns.servedBy',
+  Repository: 'graph.supplyChainSca.columns.repository',
+  'SBOM File': 'graph.supplyChainSca.columns.sbomFile',
+  'First Seen': 'graph.supplyChainSca.columns.firstSeen',
+  'Last Seen': 'graph.supplyChainSca.columns.lastSeen',
+  Incident: 'graph.supplyChainSca.columns.incident',
+  'Incident Status': 'graph.supplyChainSca.columns.incidentStatus',
+  'Incident Summary': 'graph.supplyChainSca.columns.incidentSummary',
+  'Blast Radius': 'graph.supplyChainSca.columns.blastRadius',
+  Remediation: 'graph.supplyChainSca.columns.remediation',
+  'Incident URL': 'graph.supplyChainSca.columns.incidentUrl',
+  'Feed Revision': 'graph.supplyChainSca.columns.feedRevision',
+  Malicious: 'graph.supplyChainSca.status.malicious',
+  Suspicious: 'graph.supplyChainSca.status.suspicious',
+  Advisories: 'graph.supplyChainSca.columns.advisories',
+  Advisory: 'graph.supplyChainSca.columns.advisory',
+  Description: 'graph.supplyChainSca.columns.description',
+}
+
+const SHEET_LABEL: Record<SheetKey, MessageKey> = [
   verdicts: 'graph.supplyChainSca.tabs.verdicts',
   packages: 'graph.supplyChainSca.tabs.packages',
   advisories: 'graph.supplyChainSca.tabs.advisories',
@@ -426,10 +460,13 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
     () => (data?.sheets?.[active] ?? []) as unknown as Record<string, unknown>[],
     [data, active])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
+  const localizedColumns = useMemo(() => EXPORT_COLUMNS[active].map(column => ({
+    ...column, header: SCA_COLUMN_KEYS[column.header] ? t(SCA_COLUMN_KEYS[column.header]) : column.header,
+  })), [active, t])
   // The three sheets filter independently: their columns do not overlap, so a
   // verdict filter would be meaningless on the packages sheet.
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
-    rows: searched, columns: EXPORT_COLUMNS[active], projectId, slug: 'supplyChainSca', sheet: active,
+    rows: searched, columns: localizedColumns, projectId, slug: 'supplyChainSca', sheet: active,
   })
   const { sortedRows, sortDir, toggleSort } = useUpdatedAtSort(filtered)
   const sliced = useMemo(() => sortedRows.slice(0, limit), [sortedRows, limit])
@@ -440,9 +477,9 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
 
   const exportConfig = useMemo<RedZoneExportConfig | undefined>(() =>
     filtered.length > 0
-      ? { rows: sortedRows, sheetName: t(SHEET_LABEL[active]), fileSlug: `supply-chain-sca-${active}`, columns: EXPORT_COLUMNS[active] }
+      ? { rows: sortedRows, sheetName: t(SHEET_LABEL[active]), fileSlug: `supply-chain-sca-${active}`, columns: localizedColumns }
       : undefined,
-    [filtered.length, sortedRows, active, t])
+    [filtered.length, sortedRows, active, t, localizedColumns])
 
   const originLabel = (row: { repos: string[]; baseUrls: string[]; sboms: string[]; harvestSource: string | null }) => {
     const key = originOf(row)
@@ -547,7 +584,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
                   <td><Truncated text={r.detail} max={240} /></td>
                   <td><IncidentToggle row={r} open={!!expanded[r.findingId]} onToggle={toggleIncident} /></td>
                   <td><UpdatedAtCell value={r.updatedAt} /></td>
-                  <td><MuteNodeButton name={r.name || r.purl} graphId={r.nodeId} nodeId={r.findingId} label="MalPackageFinding" /></td>
+                  <td><MuteNodeButton name={r.name || r.purl} graphId={r.nodeId} nodeId={r.findingId} label={t('graph.supplyChainSca.node.maliciousFinding')} /></td>
                 </tr>
                 {expanded[r.findingId] && <IncidentDetailRow row={r} />}
               </Fragment>
@@ -587,7 +624,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
                     : <span className={rowStyles.nullCell}>-</span>}
                 </td>
                 <td><UpdatedAtCell value={r.updatedAt} /></td>
-                <td><MuteNodeButton name={r.name || r.purl} graphId={r.nodeId} label="Package" /></td>
+                <td><MuteNodeButton name={r.name || r.purl} graphId={r.nodeId} label={t('graph.supplyChainSca.node.package')} /></td>
               </tr>
             ))}
           </tbody>
@@ -619,7 +656,7 @@ export const SupplyChainScaTable = memo(function SupplyChainScaTable({ projectId
                 <td><Truncated text={r.title} max={240} /></td>
                 <td><Truncated text={r.description} max={280} /></td>
                 <td><UpdatedAtCell value={r.updatedAt} /></td>
-                <td><MuteNodeButton name={r.advisoryId} graphId={r.nodeId} nodeId={r.advisoryId} label="Vulnerability" /></td>
+                <td><MuteNodeButton name={r.advisoryId} graphId={r.nodeId} nodeId={r.advisoryId} label={t('graph.supplyChainSca.node.vulnerability')} /></td>
               </tr>
             ))}
           </tbody>
