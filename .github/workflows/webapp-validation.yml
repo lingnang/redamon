@@ -74,9 +74,9 @@ jobs:
         run: npm test
 
       - name: Next.js production build
-        if: always() && steps.install.outcome == 'success' && steps.type_check.outcome == 'success'
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.type_check.outcome == 'success' }}
         run: npm run build
 
       - name: Build production Docker image
-        if: always() && steps.install.outcome == 'success'
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: docker build --pull=false --tag redamon-webapp:i18n-validation .
