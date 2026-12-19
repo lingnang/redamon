@@ -28,18 +28,26 @@ export interface OverrideFieldProps {
 export function OverrideField(props: OverrideFieldProps) {
   const { def, inherited, value, onChange, userId, error, hint } = props
   const id = useId()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   if (def.listMode) return <ListModeField {...props} />
   const overridden = value !== undefined
-  const labels = VALUE_LABELS[def.key]
-  const source = def.level === 'resource' ? t('settings.tradecraft.defaultSource') : t('settings.inherit')
+  const rawLabels = VALUE_LABELS[def.key]
+  const labels = rawLabels
+    ? Object.fromEntries(Object.entries(rawLabels).map(([value, label]) => [value, t(`settings.tradecraft.enum.${def.key}.${value}` as import('@/i18n/messages').MessageKey) || label]))
+    : undefined
+  const fieldLabel = t(`settings.tradecraft.field.${def.key}.label` as import('@/i18n/messages').MessageKey) || def.label
+  const helpText = t(`settings.tradecraft.field.${def.key}.help` as import('@/i18n/messages').MessageKey) || def.help
+  const inheritedValue = formatValue(def, inherited, labels, t, locale)
+  const inheritedText = def.level === 'resource'
+    ? `${t('settings.tradecraft.defaultLabel')}: ${inheritedValue}`
+    : t('settings.tradecraft.usingYourSetting').replace('{value}', inheritedValue)
   return (
     <div className={css.field} data-setting={def.key}>
       <div className={css.fieldHead}>
-        <label className={css.fieldLabel} htmlFor={id}>{def.label}</label>
+        <label className={css.fieldLabel} htmlFor={id}>{fieldLabel}</label>
         <label className={css.overrideToggle}>
           <input
-            type="checkbox" className="checkbox" aria-label={t("settings.tradecraft.overrideField").replace("{field}", def.label)} checked={overridden}
+            type="checkbox" className="checkbox" aria-label={t("settings.tradecraft.overrideField").replace("{field}", fieldLabel)} checked={overridden}
             onChange={e => onChange(e.target.checked ? cloneValue(inherited) : undefined)}
           />
           {t('settings.tradecraft.override')}
@@ -52,12 +60,12 @@ export function OverrideField(props: OverrideFieldProps) {
             <span>{value === true ? t('settings.on') : t('settings.off')}</span>
           </label>
         ) : (
-          <Control id={id} def={def} value={value} labels={labels} userId={userId} onChange={onChange} />
+          <Control id={id} def={def} value={value} labels={labels} fieldLabel={fieldLabel} userId={userId} onChange={onChange} />
         )
       ) : (
-        <span id={id} className={css.inheritedValue}>{source}: {formatValue(def, inherited, labels)}</span>
+        <span id={id} className={css.inheritedValue}>{inheritedText}</span>
       )}
-      <span className="formHint">{def.help}</span>
+      <span className="formHint">{helpText}</span>
       {hint}
       {error && <div className="formError" role="alert">{error}</div>}
     </div>
