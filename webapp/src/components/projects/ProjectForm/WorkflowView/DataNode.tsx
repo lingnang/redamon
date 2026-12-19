@@ -2,6 +2,8 @@
 
 import { memo, useCallback } from 'react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
+import { useI18n } from '@/i18n/I18nProvider'
+import { workflowToolLabelByName } from './workflowDefinition'
 import styles from './WorkflowView.module.css'
 
 interface DataNodeData {
@@ -21,12 +23,13 @@ interface DataNodeData {
 }
 
 function DataNodeComponent({ data }: NodeProps) {
+  const { t } = useI18n()
   const { nodeType, isUniversal, status, color, producers, consumers, enrichers, onNodeClick, highlighted, dimmed, nodeCount, onBadgeClick } = data as unknown as DataNodeData
 
   const tooltipLines = []
-  if (producers.length > 0) tooltipLines.push(`Produced by: ${producers.join(', ')}`)
-  if (enrichers?.length > 0) tooltipLines.push(`Enriched by: ${enrichers.join(', ')}`)
-  if (consumers.length > 0) tooltipLines.push(`Consumed by: ${consumers.join(', ')}`)
+  if (producers.length > 0) tooltipLines.push(`${t('projects.workflow.dataNode.producedBy')}: ${producers.map(label => workflowToolLabelByName(label, t)).join(', ')}`)
+  if (enrichers?.length > 0) tooltipLines.push(`${t('projects.workflow.dataNode.enrichedBy')}: ${enrichers.map(label => workflowToolLabelByName(label, t)).join(', ')}`)
+  if (consumers.length > 0) tooltipLines.push(`${t('projects.workflow.dataNode.consumedBy')}: ${consumers.map(label => workflowToolLabelByName(label, t)).join(', ')}`)
   const tooltip = tooltipLines.join('\n')
 
   const handleBadgeClick = useCallback((e: React.MouseEvent) => {
