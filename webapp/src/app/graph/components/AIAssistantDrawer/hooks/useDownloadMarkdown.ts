@@ -395,7 +395,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
             lines.push('')
           }
           if (m.error_message) {
-            lines.push(`> **Error:** ${m.error_message}`)
+            lines.push(`> **${t('assistant.error')}:** ${m.error_message}`)
             lines.push('')
           }
           if (m.latest_thought) {
