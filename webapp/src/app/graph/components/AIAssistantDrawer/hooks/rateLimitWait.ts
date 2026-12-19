@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MessageType } from '@/lib/websocket-types'
+import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 /**
  * A model call of the running chat waits for the provider's rate limit to
@@ -16,15 +18,15 @@ export interface RateLimitWait {
 
 const PURPOSE = /^[a-z_]{1,40}$/
 
-const PURPOSE_WORDS: Record<string, string> = {
-  think: 'the next step',
-  report: 'the summary',
-  deep_think: 'Deep Think',
-  scope_guardrail: 'the scope check',
-  classify: 'the request classification',
-  cypher: 'the graph query',
-  fireteam_member: 'a Fireteam member',
-  lats_expand: 'the attack-path search',
+const PURPOSE_KEYS: Record<string, MessageKey> = {
+  think: 'assistant.loop.purposeNextAction',
+  report: 'assistant.loop.purposeFinalReport',
+  deep_think: 'assistant.loop.purposeDeepThink',
+  scope_guardrail: 'assistant.loop.purposeScopeCheck',
+  classify: 'assistant.loop.purposeRequestClassification',
+  cypher: 'assistant.loop.purposeGraphQuery',
+  fireteam_member: 'assistant.loop.purposeFireteamMember',
+  lats_expand: 'assistant.loop.purposeExploitPathSearch',
 }
 
 /**
@@ -53,13 +55,20 @@ export function rateLimitWaitFromPayload(payload: unknown, now: number): RateLim
   return { until: now + whole * 1000, seconds: whole, retry, purpose }
 }
 
-export function rateLimitWaitText(wait: RateLimitWait | null, now: number): string | null {
+const english: (key: MessageKey) => string = key => ({
+  'assistant.rateLimitRetryNow': 'Provider rate limit: retrying {purpose} now',
+  'assistant.rateLimitRetryIn': 'Provider rate limit: retrying {purpose} in {seconds} s',
+  'assistant.loop.purposeModelCall': 'the model call',
+}[key] ?? key)
+
+export function rateLimitWaitText(wait: RateLimitWait | null, now: number, t: (key: MessageKey) => string = english): string | null {
   if (!wait) return null
-  const what = PURPOSE_WORDS[wait.purpose] ?? 'the model call'
+  const purposeKey = PURPOSE_KEYS[wait.purpose] ?? 'assistant.loop.purposeModelCall'
+  const purpose = t(purposeKey)
   // Clamped: until the first tick, `now` can be older than the frame.
   const left = Math.min(Math.ceil((wait.until - now) / 1000), wait.seconds)
-  if (left <= 0) return `Provider rate limit: retrying ${what} now`
-  return `Provider rate limit: retrying ${what} in ${left} s`
+  if (left <= 0) return t('assistant.rateLimitRetryNow').replace('{purpose}', purpose)
+  return t('assistant.rateLimitRetryIn').replace('{purpose}', purpose).replace('{seconds}', String(left))
 }
 
 /**
@@ -79,11 +88,12 @@ export function useRateLimitWait(isLoading: boolean, sessionId: unknown) {
 
 /** The countdown text of a wait, re-rendered every second while one is shown. */
 export function useRateLimitWaitText(wait: RateLimitWait | null): string | null {
+  const { t } = useI18n()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!wait) return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [wait])
-  return rateLimitWaitText(wait, now)
+  return rateLimitWaitText(wait, now, t)
 }
