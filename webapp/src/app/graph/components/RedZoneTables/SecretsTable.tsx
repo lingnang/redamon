@@ -217,14 +217,14 @@ export const SecretsTable = memo(function SecretsTable({ projectId }: Props) {
   const rows = useMemo(() => data?.rows ?? [], [data])
   const searched = useMemo(() => filterRowsByText(rows, search), [rows, search])
   const localizedColumns = useMemo(() => COLUMNS.map(column => ({
-    ...column, header: COLUMN_LABELS[column.key] ? t(columnLabels[column.key]!) : column.header,
+    ...column, header: COLUMN_LABELS[column.key] ? t(COLUMN_LABELS[column.key]!) : column.header,
   })), [t])
   const localizedExportColumns = useMemo(() => EXPORT_COLUMNS.map(column => {
     const key = column.key === 'secretValue'
       ? 'graph.secretsTable.columns.secret'
       : column.key === 'pairedSecret'
         ? 'graph.secretsTable.columns.pairedSecret'
-        : columnLabels[column.key]
+        : COLUMN_LABELS[column.key]
     return { ...column, header: key ? t(key) : column.header }
   }), [t])
   const { filteredRows: filtered, filterUi } = useRedZoneFilters({
