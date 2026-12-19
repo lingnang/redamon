@@ -1,6 +1,7 @@
 'use client'
 
 import { RotateCcw } from 'lucide-react'
+import { useI18n } from '@/i18n/I18nProvider'
 import type { SettingDef } from '@/lib/tradecraft/settingsSpec'
 import { SettingField } from './SettingField'
 import type { Draft } from './draft'
@@ -30,12 +31,13 @@ export function SectionFields({ defs, draft, errors, inactive, userId, onChange 
 
 /** One section of a settings dialog: its title, its own reset and its fields. */
 export function SettingsSection({ label, onReset, children }: { label: string; onReset: () => void; children: React.ReactNode }) {
+  const { t } = useI18n()
   return (
     <section className={css.pane} aria-label={label}>
       <div className={css.paneHead}>
         <h3 className={css.paneTitle}>{label}</h3>
-        <button type="button" className="secondaryButton" onClick={onReset} aria-label={`Reset ${label} to defaults`}>
-          <RotateCcw size={12} /> Reset section
+        <button type="button" className="secondaryButton" onClick={onReset} aria-label={t('settings.tradecraft.dialog.resetSectionAria').replace('{label}', label)}>
+          <RotateCcw size={12} /> {t('settings.tradecraft.dialog.resetSection')}
         </button>
       </div>
       {children}

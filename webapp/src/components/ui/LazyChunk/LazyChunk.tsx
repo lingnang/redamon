@@ -40,8 +40,10 @@ const CHUNK_LABEL_KEYS: Readonly<Record<string, MessageKey>> = {
 }
 
 export function ChunkFailed({ label, retrying, failedAgain, onRetry }: ChunkFailedProps) {
-  const { t } = useI18n()
-  const translatedLabel = CHUNK_LABEL_KEYS[label] ? t(CHUNK_LABEL_KEYS[label]) : label
+  const { t, locale } = useI18n()
+  const translatedLabel = CHUNK_LABEL_KEYS[label]
+    ? t(CHUNK_LABEL_KEYS[label])
+    : /[\u3400-\u9fff]/.test(label) ? label : locale === 'zh-CN' ? t('lazyChunk.genericLabel') : label
   return (
     <div className={styles.failed} role="alert">
       <span>{t(failedAgain ? 'lazyChunk.loadFailedAgain' : 'lazyChunk.loadFailed').replace('{label}', translatedLabel)}</span>

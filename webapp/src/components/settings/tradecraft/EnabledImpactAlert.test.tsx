@@ -20,6 +20,7 @@ import { ENABLED_ALERT_TITLE, enabledImpactText } from './EnabledImpactAlert'
 import { ResourceCard } from './ResourceCard'
 import { ResourceFormV2 } from './form/ResourceFormV2'
 import { RESOURCE } from './__testing__/resourceView'
+import { messages, type MessageKey } from '@/i18n/messages'
 
 const fetchMock = vi.fn()
 const onToggleEnabled = vi.fn()
@@ -42,6 +43,11 @@ const card = (enabled: boolean) => render(
 )
 
 describe('the words', () => {
+  test('renders the impact alert in Simplified Chinese', () => {
+    const zh = (key: MessageKey) => messages['zh-CN'][key]
+    expect(enabledImpactText('HackTricks', true, { projects: 7, turnedOffIn: 2 }, zh))
+      .toBe('HackTricks 将在你的全部 7 个项目中启用，包括此前已关闭的 2 个项目。')
+  })
   test('disable_text', () => {
     expect(enabledImpactText('HackTricks', false, { projects: 7, turnedOffIn: 2 })).toBe('HackTricks will be disabled in all your 7 projects.')
     expect(enabledImpactText('HackTricks', false, { projects: 1, turnedOffIn: 0 })).toBe('HackTricks will be disabled in your 1 project.')

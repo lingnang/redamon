@@ -52,6 +52,7 @@ import { ReconLogsDrawer } from '@/app/graph/components/ReconLogsDrawer'
 import { PartialReconBadges } from '@/components/PartialReconBadges'
 import styles from './ProjectForm.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
+import type { MessageKey } from '@/i18n/messages'
 
 import {
   TargetSection, AuthenticationSection, ScanModulesSection, NaabuSection, MasscanSection,
@@ -110,11 +111,13 @@ const WorkflowView = dynamic(
 )
 
 /** A dialog whose code did not load says so where it would have opened, with its Retry. */
-function dialogChunkFailed<P extends { isOpen: boolean; onClose: () => void }>(title: string): ChunkFallback<P> {
+function dialogChunkFailed<P extends { isOpen: boolean; onClose: () => void }>(titleKey: MessageKey): ChunkFallback<P> {
   return function DialogChunkFailed({ props, ...failed }: ChunkFailedProps & { props: P }) {
+    const { t } = useI18n()
+    const title = t(titleKey)
     return (
       <Modal isOpen={props.isOpen} onClose={props.onClose} title={title} size="small">
-        <ChunkFailed {...failed} />
+        <ChunkFailed {...failed} label={title} />
       </Modal>
     )
   }
@@ -124,7 +127,7 @@ function dialogChunkFailed<P extends { isOpen: boolean; onClose: () => void }>(t
 const ReconPresetModal = dynamic(
   () => loadChunk(() => import('./ReconPresetModal').then(m => m.ReconPresetModal), {
     label: 'the recon presets',
-    fallback: dialogChunkFailed('Recon Presets'),
+    fallback: dialogChunkFailed('projects.reconPresets.dialogTitle'),
   }),
   { ssr: false },
 )
@@ -133,7 +136,7 @@ const ReconPresetModal = dynamic(
 const PartialReconModal = dynamic(
   () => loadChunk(() => import('./WorkflowView/PartialReconModal').then(m => m.PartialReconModal), {
     label: 'the partial recon settings',
-    fallback: dialogChunkFailed('Partial Recon'),
+    fallback: dialogChunkFailed('projects.partialRecon.dialogTitle'),
   }),
   { ssr: false },
 )

@@ -15,8 +15,10 @@ export const LIBRARIAN_SUGGESTION = { suggestFrom: 'tradecraft_section_picker', 
 
 /** The gate for an Add or an Enabled turned on (`tradecraftClient.create` / `update`). */
 export function useLibrarianGate(): (doFetch: () => Promise<Response>) => Promise<Response> {
+  const { t } = useI18n()
   const gate = useFeatureModelGate()
-  return doFetch => gate.fetchWithFeatureModel(LIBRARIAN_FEATURE, doFetch, {}, LIBRARIAN_SUGGESTION)
+  const suggestion = { ...LIBRARIAN_SUGGESTION, suggestedFrom: t('settings.tradecraft.librarianSuggestionFrom') }
+  return doFetch => gate.fetchWithFeatureModel(LIBRARIAN_FEATURE, doFetch, {}, suggestion)
 }
 
 export const NO_LIBRARIAN_TEXT = 'No librarian model: the agent can only use plain search on your resources'
@@ -54,7 +56,7 @@ export function useLibrarianModel(userId: string, { checkUsable = false }: { che
   const state: LibrarianModelState = saved.isPending ? { kind: 'loading' }
     : saved.isError ? { kind: 'error', text: toApiError(saved.error, t('settings.librarianLoadFailed')).message }
       : { kind: 'ready', model, usable }
-  return { state, choose: () => void gate.ensureFeatureModel(LIBRARIAN_FEATURE, { force: true, ...LIBRARIAN_SUGGESTION }) }
+  return { state, choose: () => void gate.ensureFeatureModel(LIBRARIAN_FEATURE, { force: true, ...LIBRARIAN_SUGGESTION, suggestedFrom: t('settings.tradecraft.librarianSuggestionFrom') }) }
 }
 
 /** "Librarian model: <name> (change)", the line above the resource list and in Configure search. */
