@@ -7,33 +7,33 @@ import styles from './AIAssistantDrawer.module.css'
 import { useI18n } from '@/i18n/I18nProvider'
 
 const SUGGESTION_GROUP_KEYS = {
-  attackSurface: 'assistant.suggestionGroup.attackSurface',
-  vulnerabilityAnalysis: 'assistant.suggestionGroup.vulnerabilityAnalysis',
-  technologyIntelligence: 'assistant.suggestionGroup.technologyIntelligence',
-  webApplicationRecon: 'assistant.suggestionGroup.webApplicationRecon',
-  networkRecon: 'assistant.suggestionGroup.networkRecon',
-  credentialExposure: 'assistant.suggestionGroup.credentialExposure',
-  tlsSecurity: 'assistant.suggestionGroup.tlsSecurity',
-  osintResearch: 'assistant.suggestionGroup.osintResearch',
-  shodanDork: 'assistant.suggestionGroup.shodanDork',
-  activeVerification: 'assistant.suggestionGroup.activeVerification',
-  cveExploit: 'assistant.suggestionGroup.cveExploit',
-  credentialTesting: 'assistant.suggestionGroup.credentialTesting',
-  webApplicationAttacks: 'assistant.suggestionGroup.webApplicationAttacks',
-  availabilityTesting: 'assistant.suggestionGroup.availabilityTesting',
-  insecureDeserialization: 'assistant.suggestionGroup.insecureDeserialization',
-  pathTraversal: 'assistant.suggestionGroup.pathTraversal',
-  brokenAccessControl: 'assistant.suggestionGroup.brokenAccessControl',
-  httpRequestSmuggling: 'assistant.suggestionGroup.httpRequestSmuggling',
-  xmlExternalEntity: 'assistant.suggestionGroup.xmlExternalEntity',
-  cryptographicAttacks: 'assistant.suggestionGroup.cryptographicAttacks',
-  manualExploitation: 'assistant.suggestionGroup.manualExploitation',
-  credentialHarvesting: 'assistant.suggestionGroup.credentialHarvesting',
-  privilegeEscalation: 'assistant.suggestionGroup.privilegeEscalation',
-  lateralMovement: 'assistant.suggestionGroup.lateralMovement',
-  dataAccessVerification: 'assistant.suggestionGroup.dataAccessVerification',
-  persistenceAssessment: 'assistant.suggestionGroup.persistenceAssessment',
-  systemEnumeration: 'assistant.suggestionGroup.systemEnumeration',
+  attack_surface: 'assistant.suggestionGroup.attackSurface',
+  vuln_analysis: 'assistant.suggestionGroup.vulnerabilityAnalysis',
+  tech_intel: 'assistant.suggestionGroup.technologyIntelligence',
+  web_recon: 'assistant.suggestionGroup.webApplicationRecon',
+  network_recon: 'assistant.suggestionGroup.networkRecon',
+  cred_exposure: 'assistant.suggestionGroup.credentialExposure',
+  tls_security: 'assistant.suggestionGroup.tlsSecurity',
+  osint_research: 'assistant.suggestionGroup.osintResearch',
+  shodan_dork: 'assistant.suggestionGroup.shodanDork',
+  active_verify: 'assistant.suggestionGroup.activeVerification',
+  cve_exploit: 'assistant.suggestionGroup.cveExploit',
+  brute_force: 'assistant.suggestionGroup.credentialTesting',
+  web_attacks: 'assistant.suggestionGroup.webApplicationAttacks',
+  dos: 'assistant.suggestionGroup.availabilityTesting',
+  deserialization: 'assistant.suggestionGroup.insecureDeserialization',
+  path_traversal: 'assistant.suggestionGroup.pathTraversal',
+  access_control: 'assistant.suggestionGroup.brokenAccessControl',
+  http_request_smuggling: 'assistant.suggestionGroup.httpRequestSmuggling',
+  xxe: 'assistant.suggestionGroup.xmlExternalEntity',
+  crypto_attack: 'assistant.suggestionGroup.cryptographicAttacks',
+  manual_exploit: 'assistant.suggestionGroup.manualExploitation',
+  cred_harvest: 'assistant.suggestionGroup.credentialHarvesting',
+  privesc: 'assistant.suggestionGroup.privilegeEscalation',
+  lateral_movement: 'assistant.suggestionGroup.lateralMovement',
+  data_exfil: 'assistant.suggestionGroup.dataAccessVerification',
+  persistence: 'assistant.suggestionGroup.persistenceAssessment',
+  sys_enum: 'assistant.suggestionGroup.systemEnumeration',
 } as const
 
 interface SuggestionPanelsProps {
@@ -69,7 +69,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   className={`${styles.templateSubGroupHeader} ${openInfoSubGroup === group.id ? styles.templateSubGroupHeaderOpen : ''}`}
                   onClick={() => setOpenInfoSubGroup(prev => prev === group.id ? null : group.id)}
                 >
-                  <span>{t(SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS] ?? 'assistant.informational')}</span>
+                  <span>{SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS] ? t(SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS]) : group.title}</span>
                   <ChevronDown size={12} className={styles.templateSubGroupChevron} />
                 </button>
                 {openInfoSubGroup === group.id && (
