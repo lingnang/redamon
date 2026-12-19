@@ -40,14 +40,14 @@ export function StatusCell({ status, mustChange }: { status: string; mustChange:
  * account without one may have signed in before that: "Not recorded", never "Never".
  */
 export function LastLogin({ at }: { at: string | null }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const when = at ? new Date(at) : null
   if (!when || Number.isNaN(when.getTime())) {
     return <span className={pageStyles.badgeNo} title={t('admin.noSignInRecorded')}>{t('admin.notRecorded')}</span>
   }
   return (
-    <time dateTime={when.toISOString()} title={when.toLocaleString()}>
-      {when.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+    <time dateTime={when.toISOString()} title={when.toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US')}>
+      {when.toLocaleString(locale === 'zh-CN' ? 'zh-CN' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' })}
     </time>
   )
 }
