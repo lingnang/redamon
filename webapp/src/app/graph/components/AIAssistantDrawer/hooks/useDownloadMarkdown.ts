@@ -44,7 +44,7 @@ function formatWallClock(totalSeconds: number, t: (key: MessageKey) => string): 
 }
 
 export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { chatItems, history, currentPhase, iterationCount, modelName, todoList, sessionId } = deps
 
   const handleDownloadMarkdown = useCallback(async () => {
@@ -76,7 +76,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
     // Header
     lines.push(`# ${t('assistant.export.reportTitle')}`)
     lines.push('')
-    lines.push(`**${t('assistant.export.date')}:** ${new Date().toLocaleString()}  `)
+    lines.push(`**${t('assistant.export.date')}:** ${new Date().toLocaleString(locale)}  `)
     if (sessionId) lines.push(`**${t('assistant.export.session')}:** ${sessionId}  `)
     lines.push(`**${t('assistant.export.phase')}:** ${t(PHASE_CONFIG[currentPhase].labelKey)}  `)
     if (iterationCount > 0) lines.push(`**${t('assistant.export.step')}:** ${iterationCount}  `)
@@ -85,10 +85,10 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
       lines.push(`**${t('assistant.export.wallTime')}:** ${formatWallClock(wallSeconds, t)} (${Math.round(wallSeconds)}${t('assistant.export.seconds')})  `)
     }
     if (hasTokenTotal) {
-      lines.push(`**${t('assistant.export.tokens')}:** ${t('assistant.export.tokensIn')} ${totalInput.toLocaleString()} · ${t('assistant.export.tokensOut')} ${totalOutput.toLocaleString()} · ${t('assistant.export.tokensTotal')} ${(totalInput + totalOutput).toLocaleString()}  `)
+      lines.push(`**${t('assistant.export.tokens')}:** ${t('assistant.export.tokensIn')} ${totalInput.toLocaleString(locale)} · ${t('assistant.export.tokensOut')} ${totalOutput.toLocaleString(locale)} · ${t('assistant.export.tokensTotal')} ${(totalInput + totalOutput).toLocaleString(locale)}  `)
     }
     if (dropped > 0) {
-      lines.push(`**${t('assistant.export.dropped')}:** ${t('assistant.export.droppedDescription').replace('{count}', dropped.toLocaleString())}  `)
+      lines.push(`**${t('assistant.export.dropped')}:** ${t('assistant.export.droppedDescription').replace('{count}', dropped.toLocaleString(locale))}  `)
     }
     lines.push('')
     lines.push('---')
@@ -115,7 +115,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
     timeline.forEach(item => {
       if ('role' in item) {
         // Message
-        const time = item.timestamp.toLocaleTimeString()
+        const time = item.timestamp.toLocaleTimeString(locale)
         if (item.role === 'user') {
           lines.push(`### ${t('assistant.export.user')}  \`${time}\``)
           if (item.isGuidance) lines.push(`> *[${t('assistant.export.guidance')}]*`)
@@ -128,13 +128,13 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push(item.content)
         lines.push('')
         if (item.error) {
-          lines.push(`> **Error:** ${item.error}`)
+          lines.push(`> **${t('assistant.error')}:** ${item.error}`)
           lines.push('')
         }
         lines.push('---')
         lines.push('')
       } else if (item.type === 'thinking') {
-        const time = item.timestamp.toLocaleTimeString()
+        const time = item.timestamp.toLocaleTimeString(locale)
         lines.push(`### ${t('assistant.export.thinking')}  \`${time}\``)
         lines.push('')
         if (item.thought) {
@@ -166,7 +166,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('---')
         lines.push('')
       } else if (item.type === 'deep_think') {
-        const time = item.timestamp.toLocaleTimeString()
+        const time = item.timestamp.toLocaleTimeString(locale)
         lines.push(`### ${t('assistant.export.deepThink')}  \`${time}\``)
         lines.push('')
         lines.push(`> **${t('assistant.export.trigger')}:** ${item.trigger_reason}`)
@@ -179,7 +179,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'lats_search') {
         const lats = item as LatsSearchItem
-        const time = lats.timestamp.toLocaleTimeString()
+        const time = lats.timestamp.toLocaleTimeString(locale)
         const snap = lats.latest
         const outcome = lats.outcome ? ` - ${lats.outcome}` : ''
         const statusTag = lats.status === 'complete' ? t('assistant.export.complete') : t('assistant.export.running')
@@ -223,7 +223,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('---')
         lines.push('')
       } else if (item.type === 'tool_execution') {
-        const time = item.timestamp.toLocaleTimeString()
+        const time = item.timestamp.toLocaleTimeString(locale)
         const statusIcon = item.status === 'success' ? t('assistant.export.ok')
           : item.status === 'error' ? (item.interrupted ? t('assistant.export.interrupted') : t('assistant.export.fail'))
           : item.finished ? t('assistant.export.analyzing') : t('assistant.export.running')
@@ -282,7 +282,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'plan_wave') {
         const waveItem = item as PlanWaveItem
-        const time = waveItem.timestamp.toLocaleTimeString()
+        const time = waveItem.timestamp.toLocaleTimeString(locale)
         const statusIcon = waveItem.status === 'success' ? t('assistant.export.ok') : waveItem.status === 'error' ? t('assistant.export.fail') : waveItem.status === 'partial' ? t('assistant.export.partial') : t('assistant.export.running')
         lines.push(`### ${t('assistant.export.wave')} - ${waveItem.tool_count} ${t('assistant.export.tools')}  \`${time}\`  [${statusIcon}]`)
         lines.push('')
@@ -357,8 +357,8 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('')
       } else if (item.type === 'fireteam') {
         const ft = item as FireteamItem
-        const time = ft.timestamp.toLocaleTimeString()
-        const wall = ft.wall_clock_seconds !== undefined ? ` · ${ft.wall_clock_seconds.toFixed(1)}s` : ''
+        const time = ft.timestamp.toLocaleTimeString(locale)
+        const wall = ft.wall_clock_seconds !== undefined ? ` · ${ft.wall_clock_seconds.toFixed(1)}${t('assistant.export.seconds')}` : ''
         lines.push(`### ${t('assistant.export.fireteam')} - ${ft.members.length} ${t('assistant.export.members')}  \`${time}\`  [${ft.status === 'success' ? t('assistant.export.statusSuccess') : ft.status === 'error' ? t('assistant.export.statusError') : ft.status === 'partial' ? t('assistant.export.statusPartial') : ft.status === 'stopped' ? t('assistant.export.statusStopped') : ft.status.toUpperCase()}${wall}]`)
         lines.push('')
         if (ft.plan_rationale) {
@@ -448,7 +448,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
         lines.push('---')
         lines.push('')
       } else if (item.type === 'file_download') {
-        const time = item.timestamp.toLocaleTimeString()
+        const time = item.timestamp.toLocaleTimeString(locale)
         lines.push(`### ${t('assistant.export.fileDownload')}  \`${time}\``)
         lines.push('')
         lines.push(`- **${t('assistant.export.file')}:** ${item.filename}`)
@@ -476,7 +476,7 @@ export function useDownloadMarkdown(deps: DownloadMarkdownDeps) {
       'text/markdown;charset=utf-8',
       () => sessionChunks(),
     )
-  }, [chatItems, history, currentPhase, iterationCount, modelName, todoList, sessionId, t])
+  }, [chatItems, history, currentPhase, iterationCount, modelName, todoList, sessionId, t, locale])
 
   return { handleDownloadMarkdown }
 }
