@@ -37,10 +37,12 @@ export interface SandboxStatusOptions {
   runEnded: () => boolean
   /** Sends the run's query again, as a new run, shown in the chat as `shown`. */
   resend: (query: string, shown: string) => void
+  startingWord?: string
 }
 
 export function useSandboxStatus(opts: SandboxStatusOptions) {
   const { isLoading, sessionId, projectId } = opts
+  const startingWord = opts.startingWord ?? SANDBOX_STARTING_WORD
   const [sandboxWord, setSandboxWord] = useState<string | null>(null)
   // The socket handler captures its callbacks once: everything they read lives in refs.
   const optsRef = useRef(opts)
@@ -79,7 +81,7 @@ export function useSandboxStatus(opts: SandboxStatusOptions) {
     // A frame with no run in flight (it ended, or never started in this tab) is late or
     // stray: it neither shows a line the next run would inherit nor offers a re-send.
     if (!status || optsRef.current.runEnded()) return
-    if (status.state === 'starting') { setSandboxWord(SANDBOX_STARTING_WORD); return }
+    if (status.state === 'starting') { setSandboxWord(startingWord); return }
     setSandboxWord(null)
     if (status.state !== 'unavailable') return
 
