@@ -1253,7 +1253,7 @@ export function ProjectForm({
       // (create mode usually navigates away, but this keeps state correct if not).
       setBaseline(formData)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to save project'
+      const message = error instanceof Error ? error.message : tr('projects.saveFailed')
       if (await savedDespiteError(error)) {
         setBaseline(formData)
         alertError(tr('projects.projectSavedPostFailure').replace('{error}', message))
@@ -1334,7 +1334,7 @@ export function ProjectForm({
       after?.()
       return true
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to save project'
+      const message = error instanceof Error ? error.message : tr('projects.saveFailed')
       if (await savedDespiteError(error)) {
         // Written, so the caller may act on it; `after` is skipped so the
         // alert is not navigated away from.
