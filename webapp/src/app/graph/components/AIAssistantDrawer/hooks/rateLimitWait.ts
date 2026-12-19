@@ -19,14 +19,14 @@ export interface RateLimitWait {
 const PURPOSE = /^[a-z_]{1,40}$/
 
 const PURPOSE_KEYS: Record<string, MessageKey> = {
-  think: 'assistant.loop.purposeNextAction',
-  report: 'assistant.loop.purposeFinalReport',
-  deep_think: 'assistant.loop.purposeDeepThink',
-  scope_guardrail: 'assistant.loop.purposeScopeCheck',
-  classify: 'assistant.loop.purposeRequestClassification',
-  cypher: 'assistant.loop.purposeGraphQuery',
-  fireteam_member: 'assistant.loop.purposeFireteamMember',
-  lats_expand: 'assistant.loop.purposeExploitPathSearch',
+  think: 'assistant.rateLimitPurpose.think',
+  report: 'assistant.rateLimitPurpose.report',
+  deep_think: 'assistant.rateLimitPurpose.deepThink',
+  scope_guardrail: 'assistant.rateLimitPurpose.scopeCheck',
+  classify: 'assistant.rateLimitPurpose.requestClassification',
+  cypher: 'assistant.rateLimitPurpose.graphQuery',
+  fireteam_member: 'assistant.rateLimitPurpose.fireteamMember',
+  lats_expand: 'assistant.rateLimitPurpose.exploitPathSearch',
 }
 
 /**
