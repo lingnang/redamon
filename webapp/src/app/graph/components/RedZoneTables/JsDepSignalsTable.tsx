@@ -187,7 +187,7 @@ export const JsDepSignalsTable = memo(function JsDepSignalsTable({ projectId }: 
               <td>{r.subdomain ? <HostCell host={r.subdomain} /> : <Truncated text={r.subdomain} max={160} />}</td>
               <td><Truncated text={r.evidence || r.detail} max={260} /></td>
               <td><UpdatedAtCell value={r.updatedAt} /></td>
-              <td><MuteNodeButton name={r.title || r.findingType} graphId={r.nodeId} nodeId={r.id} label="JsReconFinding" /></td>
+              <td><MuteNodeButton name={r.title || r.findingType} graphId={r.nodeId} nodeId={r.id} label={t('graph.secretsTable.origin.jsReconFinding')} /></td>
             </tr>
           ))}
         </tbody>
