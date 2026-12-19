@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useI18n } from '@/i18n/I18nProvider'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchJson } from '@/lib/apiError'
 import { projectKeys, queryClass } from '@/lib/queryKeys'
@@ -26,6 +27,7 @@ const NOT_LOADED: TradecraftCountsState = { v2: false, counts: null }
  * read the counts a second time on every first open. A failed read keeps the last numbers.
  */
 export function useTradecraftCounts(projectId: string | null | undefined, reloadKey?: unknown): TradecraftCountsState {
+  const { t } = useI18n()
   const queryClient = useQueryClient()
   const { data } = useQuery({
     queryKey: projectKeys.tradecraft(projectId ?? ''),
@@ -52,7 +54,7 @@ export function useTradecraftCounts(projectId: string | null | undefined, reload
 
   return useMemo(() => (
     data
-      ? { v2: data.v2, counts: data.v2 ? data.counts : null, librarianWarning: data.v2 ? librarianWarning(data) : '' }
+      ? { v2: data.v2, counts: data.v2 ? data.counts : null, librarianWarning: data.v2 ? librarianWarning(data, t) : '' }
       : NOT_LOADED
-  ), [data])
+  ), [data, t])
 }
