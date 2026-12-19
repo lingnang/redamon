@@ -111,7 +111,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   className={`${styles.templateSubGroupHeader} ${openExploitSubGroup === group.id ? styles.templateSubGroupHeaderOpen : ''}`}
                   onClick={() => setOpenExploitSubGroup(prev => prev === group.id ? null : group.id)}
                 >
-                  <span>{group.title}</span>
+                  <span>{SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS] ? t(SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS]) : group.title}</span>
                   <ChevronDown size={12} className={styles.templateSubGroupChevron} />
                 </button>
                 {openExploitSubGroup === group.id && (
@@ -153,7 +153,7 @@ export function SuggestionPanels({ isConnected, setInputValue }: SuggestionPanel
                   className={`${styles.templateSubGroupHeader} ${openPostSubGroup === group.id ? styles.templateSubGroupHeaderOpen : ''}`}
                   onClick={() => setOpenPostSubGroup(prev => prev === group.id ? null : group.id)}
                 >
-                  <span>{group.title}</span>
+                  <span>{SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS] ? t(SUGGESTION_GROUP_KEYS[group.id as keyof typeof SUGGESTION_GROUP_KEYS]) : group.title}</span>
                   <ChevronDown size={12} className={styles.templateSubGroupChevron} />
                 </button>
                 {openPostSubGroup === group.id && (
