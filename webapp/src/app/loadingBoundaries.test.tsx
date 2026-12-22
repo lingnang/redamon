@@ -79,7 +79,7 @@ describe('route loading boundaries', () => {
   test.each(['admin', 'plugins'])('%s/loading.tsx imports only the skeleton kit, styles and the pathname', (segment) => {
     const imports = [...source(segment).matchAll(/^import .* from '([^']+)'$/gm)].map((m) => m[1])
     for (const from of imports) {
-      expect(from).toMatch(/^(@\/components\/layout\/AppLayout\/RouteSkeleton|next\/navigation|\.\/[\w.]+\.module\.css)$/)
+      expect(from).toMatch(/^(@\/components\/layout\/AppLayout\/RouteSkeleton|@\/i18n\/I18nProvider|next\/navigation|\.\/[\w.]+\.module\.css)$/)
     }
     expect(source(segment)).not.toMatch(/\b(fetch|useQuery|useAuth|useOptionalAuth|useProject|useCan)\b/)
   })
