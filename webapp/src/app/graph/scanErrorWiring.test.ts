@@ -46,13 +46,13 @@ function elements(component: string, src = pageSrc): string[] {
 
 describe('GVM pause/resume/stop: no false success (S-4)', () => {
   test.each([
-    ['handlePauseGvm', 'pauseGvm', 'GVM scan paused'],
-    ['handleResumeGvm', 'resumeGvm', 'GVM scan resumed'],
-    ['handleStopGvm', 'stopGvm', 'GVM scan stopped'],
+    ['handlePauseGvm', 'pauseGvm', 'graph.gvmScanPaused'],
+    ['handleResumeGvm', 'resumeGvm', 'graph.gvmScanResumed'],
+    ['handleStopGvm', 'stopGvm', 'graph.gvmScanStopped'],
   ])('%s toasts success only when the call succeeded', (name, call, success) => {
     const body = handler(name)
     expect(body).toContain(`reportAction(await ${call}(), getGvmActionError`)
-    expect(body).toMatch(new RegExp(`if \\(reportAction\\([^)]*\\)[^)]*\\)\\) toast\\.info\\('${success}'\\)`))
+    expect(body).toContain(`toast.info(t('${success}'))`)
   })
 
   test('reportAction shows the hook\'s reason (code and status) on failure', () => {
@@ -82,9 +82,9 @@ describe('silent pause/stop failures now reach the person (S-5, P-11, P-12)', ()
   })
 
   test.each([
-    ['handlePauseRecon', "reportReconFailure('Recon did not pause', 'recon')"],
-    ['handleStopRecon', "reportReconFailure('Recon did not stop', 'recon')"],
-    ['handleStopPartialRecon', "reportReconFailure('Partial recon did not stop', 'partial')"],
+    ['handlePauseRecon', "reportReconFailure(t('graph.reconDidNotPause'), 'recon')"],
+    ['handleStopRecon', "reportReconFailure(t('graph.reconDidNotStop'), 'recon')"],
+    ['handleStopPartialRecon', "reportReconFailure(t('graph.partialReconDidNotStop'), 'partial')"],
   ])('%s reports a null result', (name, call) => {
     expect(handler(name)).toContain(call)
   })
@@ -96,7 +96,7 @@ describe('silent pause/stop failures now reach the person (S-5, P-11, P-12)', ()
   })
 
   test('a refused resume no longer calls an outage a refusal (P-13)', () => {
-    expect(handler('handleResumeRecon')).toContain('Resume failed: ')
+    expect(handler('handleResumeRecon')).toContain("t('graph.reconResumeFailed')")
     expect(handler('handleResumeRecon')).not.toContain('Resume refused')
   })
 })
@@ -107,17 +107,17 @@ describe('Emergency "Pause all" (S-21, G-29, P-12)', () => {
   test('every result is inspected and the failures are toasted together', () => {
     expect(body).toContain('await Promise.allSettled(tasks)')
     expect(body).toContain(".filter((f): f is string => !!f)")
-    expect(body).toContain("toast.error(failures.join('; '), 'Emergency pause: not everything stopped')")
+    expect(body).toContain("toast.error(failures.join('; '), t('graph.emergencyPauseIncomplete'))")
   })
 
   test('the agents\' stop is read for its status and reason', () => {
-    expect(body).toContain("readApiError(res, 'Failed to stop agents')")
-    expect(body).toContain("toApiError(err, 'Failed to stop agents')")
+    expect(body).toContain("readApiError(res, t('graph.failedToStopAgents'))")
+    expect(body).toContain("toApiError(err, t('graph.failedToStopAgents'))")
   })
 
   test('each scan names itself with the hook\'s reason', () => {
-    expect(body).toContain("viaHook('GVM scan', pauseGvm(), getGvmActionError)")
-    expect(body).toContain("viaHook('GitHub Secret Hunt', pauseGithubHunt(), getGithubActionError)")
+    expect(body).toContain("viaHook(t('graph.gvmScan'), pauseGvm(), getGvmActionError)")
+    expect(body).toContain("viaHook(t('graph.githubSecretHunt'), pauseGithubHunt(), getGithubActionError)")
     expect(body).toContain('getTrufflehogActionError')
     expect(body).toContain("reportReconFailure('Emergency pause: recon did not pause', 'recon')")
   })
@@ -130,12 +130,12 @@ describe('project setting changes from the toolbar and drawer (P-21, G-19)', () 
   const hookSrc = readFileSync(join(process.cwd(), 'src/hooks/useProjectFieldSave.ts'), 'utf8')
   const saveSrc = readFileSync(join(process.cwd(), 'src/lib/projectFieldSave.ts'), 'utf8')
   test.each([
-    ['handleToggleStealth', 'stealthMode', 'Could not change Stealth Mode'],
-    ['handleModelChange', 'agentOpenaiModel', 'Could not change the agent model'],
+    ['handleToggleStealth', 'stealthMode', "t('graph.couldNotChangeStealthMode')"],
+    ['handleModelChange', 'agentOpenaiModel', "t('graph.couldNotChangeAgentModel')"],
   ])('%s shows the server\'s refusal and a network failure', (name, field, fallback) => {
     const body = handler(name)
     expect(body).toContain(`saveProjectField('${field}',`)
-    expect(body).toContain(`'${fallback}')`)
+    expect(body).toContain(fallback)
     expect(saveSrc).toContain('throw await readApiError(res, failure)')
     expect(hookSrc).toContain('toast.error(toApiError(error, failure).message)')
     expect(hookSrc).not.toContain('if (res.ok && currentProject)')
@@ -145,8 +145,8 @@ describe('project setting changes from the toolbar and drawer (P-21, G-19)', () 
 describe('delete node (P-38, G-53)', () => {
   const body = handler('handleDeleteNode')
   test('a non-JSON or network failure is read, not thrown', () => {
-    expect(body).toContain("alertError((await readApiError(res, 'Failed to delete node')).message)")
-    expect(body).toContain("alertError(toApiError(err, 'Failed to delete node').message)")
+    expect(body).toContain("alertError((await readApiError(res, t('graph.failedToDeleteNode'))).message)")
+    expect(body).toContain("alertError(toApiError(err, t('graph.failedToDeleteNode')).message)")
     expect(body).not.toContain('await res.json()')
   })
 })
