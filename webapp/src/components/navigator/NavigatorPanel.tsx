@@ -231,7 +231,7 @@ export function NavigatorPanel({
         <Compass size={16} aria-hidden />
         <span className={styles.title}>{t('navigator.panelTitle')}</span>
         <span className={styles.projectChip} title={projectName ?? undefined}>
-          {status.isLoading ? <span className={styles.spinner} aria-hidden /> : (projectName ?? 'No project')}
+          {status.isLoading ? <span className={styles.spinner} aria-hidden /> : (projectName ?? t('navigator.noProject'))}
         </span>
         <span className={styles.headerSpacer} />
         <button type="button" className={styles.iconButton} aria-label={t('navigator.history')} aria-pressed={view === 'history'}
