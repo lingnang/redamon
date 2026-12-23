@@ -315,6 +315,8 @@ describe('RBAC_IDENTITY_ENABLED off (step 2.1)', () => {
     expect(files).toContain(path.join(WEBAPP, 'src/lib/session.ts'))
     expect(files).toContain(path.join(WEBAPP, 'scripts/backfill-rbac-legacy-grants.mjs'))
     const readers = files
+      // Translation catalogs contain identity-related UI labels, not database readers.
+      .filter((f) => !f.endsWith(path.join('i18n', 'messages.ts')))
       .filter((f) => IDENTITY_NAMES.test(readFileSync(f, 'utf8')))
       .map((f) => path.relative(WEBAPP, f))
       .sort()
