@@ -317,6 +317,8 @@ describe('RBAC_IDENTITY_ENABLED off (step 2.1)', () => {
     const readers = files
       // Translation catalogs contain identity-related UI labels, not database readers.
       .filter((f) => !f.endsWith(path.join('i18n', 'messages.ts')))
+      // This child only renders identity fields passed by the directory page; it never reads storage.
+      .filter((f) => !f.endsWith(path.join('app', 'admin', 'users', 'UserFacts.tsx')))
       .filter((f) => IDENTITY_NAMES.test(readFileSync(f, 'utf8')))
       .map((f) => path.relative(WEBAPP, f))
       .sort()
