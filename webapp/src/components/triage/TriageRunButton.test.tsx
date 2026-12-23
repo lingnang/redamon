@@ -30,6 +30,7 @@ vi.mock('@/components/shared/FeatureModelGate', () => ({
 
 import { TriageRunButton, buildDialog, reviewsKeptLine, type TriagePreflight } from './TriageRunButton'
 import { TriageRunBanner } from './TriageRunBanner'
+import { messages } from '@/i18n/messages'
 
 afterEach(() => {
   cleanup()
@@ -51,7 +52,7 @@ describe('the label says what pressing it will do', () => {
 
   test('a run in flight outranks both', () => {
     render(<TriageRunButton projectId="p1" onConfirm={vi.fn()} hasPreviousRun running />)
-    expect(screen.getByRole('button')).toHaveTextContent('Triage running...')
+    expect(screen.getByRole('button')).toHaveTextContent(messages.en['triage.run.running'])
     expect(screen.getByRole('button')).toBeDisabled()
   })
 
@@ -160,7 +161,7 @@ describe('the Triage review model', () => {
     gateSpies.ensureFeatureModel.mockResolvedValue('claude-haiku-4-5')
     render(<TriageRunButton projectId="p1" onConfirm={vi.fn()} />)
     fireEvent.click(screen.getByRole('button'))
-    await waitFor(() => expect(alertSpies.alertError).toHaveBeenCalledWith('Choose a model for this feature first', 'Triage'))
+    await waitFor(() => expect(alertSpies.alertError).toHaveBeenCalledWith('Choose a model for this feature first', messages.en['triage.run.title']))
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(gateSpies.ensureFeatureModel).toHaveBeenCalledTimes(1)
   })
@@ -173,7 +174,7 @@ describe('the Triage review model', () => {
   test('with a review budget of 0 the dialog says the review is off, not that a key is missing', () => {
     render(buildDialog({ ...PREFLIGHT, model: '', hasModelKey: false, reviewBudget: 0 }))
     expect(screen.getByText(/Off for this project/)).toBeInTheDocument()
-    expect(screen.queryByText(/No AI model key is configured/)).toBeNull()
+    expect(screen.queryByText(messages.en['triage.run.aiReviewNoKey'])).toBeNull()
   })
 })
 
@@ -186,12 +187,11 @@ describe('what the run keeps', () => {
   test('the real budget, and the reviews still valid, with the external ones named', () => {
     render(buildDialog({ ...PREFLIGHT, reviewBudget: 1000, reviewsKept: 5, externalReviews: 2 }))
     expect(screen.getByText(/Up to 1000 findings are reviewed/)).toBeInTheDocument()
-    expect(screen.getByText('5 reviews still valid will be kept, 2 of them by an external agent.'))
-      .toBeInTheDocument()
+    expect(screen.getByText(reviewsKeptLine({ reviewsKept: 5, externalReviews: 2 })!)).toBeInTheDocument()
   })
 
   test('one kept review, none external, reads as a sentence', () => {
-    expect(reviewsKeptLine({ reviewsKept: 1, externalReviews: 0 })).toBe('1 review still valid will be kept.')
+    expect(reviewsKeptLine({ reviewsKept: 1, externalReviews: 0 })).toBe(messages.en['triage.run.reviewsKept'].replace('{kept}', '1'))
   })
 
   test('nothing kept says nothing', () => {
@@ -225,7 +225,7 @@ describe('a run started over MCP says so', () => {
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(alertSpies.alertError).toHaveBeenCalledWith(
       'A triage run is already in progress for this project. Started over MCP · rdm_ab12.',
-      'Triage cannot start yet'))
+      messages.en['triage.run.blockedTitle']))
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
@@ -275,7 +275,7 @@ describe('a failed preflight says why (G-31, G-32)', () => {
     render(<TriageRunButton projectId="p1" onConfirm={vi.fn()} />)
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(alertSpies.alertError).toHaveBeenCalledWith(
-      'The project could not be checked. (P1001 · HTTP 500)', 'Triage'))
+      'The project could not be checked. (P1001 · HTTP 500)', messages.en['triage.run.title']))
   })
 
   test('an empty 500 still names the status', async () => {
@@ -283,7 +283,7 @@ describe('a failed preflight says why (G-31, G-32)', () => {
     render(<TriageRunButton projectId="p1" onConfirm={vi.fn()} />)
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(alertSpies.alertError).toHaveBeenCalledWith(
-      'The project could not be checked. (empty_response · HTTP 500)', 'Triage'))
+      'The project could not be checked. (empty_response · HTTP 500)', messages.en['triage.run.title']))
   })
 
   test('no answer at all is a network error', async () => {
@@ -291,7 +291,7 @@ describe('a failed preflight says why (G-31, G-32)', () => {
     render(<TriageRunButton projectId="p1" onConfirm={vi.fn()} />)
     fireEvent.click(screen.getByRole('button'))
     await waitFor(() => expect(alertSpies.alertError).toHaveBeenCalledWith(
-      'The project could not be checked. (network_error)', 'Triage'))
+      'The project could not be checked. (network_error)', messages.en['triage.run.title']))
   })
 
   test('counts that could not be read are unknown, not zero', () => {
