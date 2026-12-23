@@ -129,7 +129,9 @@ describe('one button, in all three places', () => {
     // The button stays enabled: the ranking does not need a model, and
     // disabling it here would hide the whole feature from a project with no key.
     expect(BUTTON).toContain('hasModelKey')
-    expect(BUTTON).toContain('ranked by the score alone')
+    expect(BUTTON).toContain("t('triage.run.aiReviewNoKey')")
+    expect(BUTTON).toContain('disabled={busy || disabled || !projectId || !!refusal}')
+    expect(BUTTON).not.toMatch(/disabled=\{[^}]*hasModelKey/)
   })
 })
 
