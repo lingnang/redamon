@@ -5,6 +5,7 @@ import { Bone, LoadingStatus, RowBones } from '@/components/layout/AppLayout/Rou
 import styles from './page.module.css'
 
 export default function AccountLoading() {
+  const { t } = useI18n()
   return (
     <main className={styles.page} aria-busy="true">
       <LoadingStatus label={t('layout.loading.page')} />
