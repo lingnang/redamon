@@ -1,10 +1,13 @@
+'use client'
+
+import { useI18n } from '@/i18n/I18nProvider'
 import { Bone, LoadingStatus, RowBones, skeletonStyles as s } from '@/components/layout/AppLayout/RouteSkeleton'
 import styles from './page.module.css'
 
 export default function ReportsLoading() {
   return (
     <div className={styles.page} aria-busy="true">
-      <LoadingStatus label="Loading the reports…" />
+      <LoadingStatus label={t('layout.loading.page')} />
       <div className={styles.header}>
         <div className={s.row}>
           <Bone width={18} height={18} />
