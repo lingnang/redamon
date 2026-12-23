@@ -43,12 +43,12 @@ describe('root layout Suspense (SHELL-20)', () => {
     const html = renderToString(<RootLayout><SuspendingPage /></RootLayout>)
     expect(html).toContain('RedAmon header')
     expect(html).toContain('RedAmon footer')
-    expect(html).toContain('Loading the page…')
+    expect(html).toContain('正在加载页面…')
   })
 
   test('a page that renders is shown inside the shell', () => {
     const html = renderToString(<RootLayout><p>page body</p></RootLayout>)
     expect(html).toMatch(/<main>.*page body.*<\/main>/)
-    expect(html).not.toContain('Loading the page…')
+    expect(html).not.toContain('正在加载页面…')
   })
 })
