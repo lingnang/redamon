@@ -11926,7 +11926,7 @@ export const messages = {
     'projects.aiHook.routeExposureJevAssess.label': "Route Exposure: Assess Leads with Jev",
     'projects.aiHook.routeExposureJevAssess.summary': "Prioritize leads by route type and the sensitivity of returned content.",
     'projects.aiHook.routeExposureJevAssess.description': "Jev assesses each lead using evidence such as status, content class, masked key names and closed hints. It does not receive route-class labels or values. The route kind and sensitivity are saved on the lead, helping the agent confirm sensitive routes first. No lead is dropped and the route class is not rewritten. Limited to 200 leads per scan.",
-    'admin.navLabel': 'Identity and Access Management',
+    'admin.navLabel': 'IAM',
     'admin.notice.compatibilityLabel': "Compatibility mode is on",
     'admin.notice.compatibilityTitle': "Compatibility mode is on.",
     'admin.notice.compatibilityBody': "REDAMON_SHARED_TOOLS_COMPAT gives every account created before the upgrade the shared tools without a grant; every use is audited. Turn it off in .env once nobody needs it.",
