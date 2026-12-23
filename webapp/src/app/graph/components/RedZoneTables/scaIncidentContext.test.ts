@@ -13,6 +13,7 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { messages } from '@/i18n/messages'
 import { suspiciousVerdictTitle, hasIncident } from './SupplyChainScaTable'
 
 const SOURCE = readFileSync(
@@ -67,9 +68,9 @@ describe('hasIncident', () => {
 describe('table wiring', () => {
   test('the packages-sheet suspicious tooltip is tool-neutral', () => {
     // That sheet rolls up findings from several tools, so it cannot name one.
-    const match = SOURCE.match(/suspicious: '([^']+)'/)
-    expect(match).toBeTruthy()
-    expect(match![1]).not.toContain('GuardDog')
+    expect(SOURCE).toContain("Suspicious: 'graph.supplyChainSca.status.suspicious'")
+    expect(messages.en['graph.supplyChainSca.status.suspicious']).toBe('Suspicious')
+    expect(messages['zh-CN']['graph.supplyChainSca.status.suspicious']).toBeTruthy()
   })
 
   test('every incident column is declared for export and filtering', () => {
@@ -84,7 +85,10 @@ describe('table wiring', () => {
 
   test('the detail row carries the required catalog attribution', () => {
     // A licence condition of the feed, not decoration.
-    expect(SOURCE).toContain('Incident data: supplychainattack.org')
+    expect(SOURCE).toContain("t('graph.supplyChainSca.detail.incidentData')")
+    expect(messages.en['graph.supplyChainSca.detail.incidentData']).toBe('Incident data')
+    expect(messages['zh-CN']['graph.supplyChainSca.detail.incidentData']).toBeTruthy()
+    expect(SOURCE).toContain("t('graph.supplyChainSca.detail.incidentLink')")
   })
 
   test('the incident detail row spans the full verdicts table', () => {
