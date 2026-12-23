@@ -206,13 +206,13 @@ describe('recon JSON download and the version list', () => {
   test('the download is fetched, so a refusal is shown instead of a raw tab', () => {
     const body = handler('handleDownloadJSON')
     expect(body).toContain("downloadScanFile(`/api/recon/${projectId}/download`, `recon_${projectId}.json`)")
-    expect(body).toContain("toast.error(error, 'Recon JSON not downloaded')")
+    expect(body).toContain("toast.error(error, t('graph.reconJsonNotDownloaded'))")
     expect(body).not.toContain('window.open')
   })
 
   test('a failed version list is toasted once per reason', () => {
     const block = pageSrc.slice(pageSrc.indexOf('const scanVersionsErrorText'), pageSrc.indexOf('const viewedVersion'))
-    expect(block).toContain("toast.error(scanVersionsErrorText, 'Scan versions unavailable')")
+    expect(block).toContain("toast.error(scanVersionsErrorText, t('graph.scanVersionsUnavailable'))")
     expect(block).toContain('scanVersionsErrorShownRef.current !== scanVersionsErrorText')
   })
 })
@@ -237,6 +237,6 @@ describe('GVM confirm modal (S-18)', () => {
 describe('a filter deleted from the toolbar (G-26)', () => {
   test("toasts the graph-view hook's error, which nothing else on this page shows", () => {
     expect(pageSrc).toContain('actionError: graphViewActionError } = useGraphViews(projectId)')
-    expect(pageSrc).toContain("useErrorToast(graphViewFailure, 'Filter not changed')")
+    expect(pageSrc).toContain("useErrorToast(graphViewFailure, t('graph.filterNotChanged'))")
   })
 })
