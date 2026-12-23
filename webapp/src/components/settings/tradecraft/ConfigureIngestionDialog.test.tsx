@@ -80,7 +80,7 @@ describe('ConfigureIngestionDialog', () => {
     await screen.findByText(APPLIES_TEXT)
     expect(nav().getAllByRole('button').at(-1)).toHaveTextContent(label('focus'))
     open(label('crawl'))
-    expect(screen.queryByText(fieldLabel('crawl.startPages'))).toBeNull()
+    expect(screen.queryByText('Start pages')).toBeNull()
   })
 
   test('real_title_fields: "Use real page titles" and "Max title fetches" in Known site types, the limit used only when on (T6.10)', async () => {
