@@ -6,6 +6,7 @@ import styles from './insights.module.css'
 import { cx } from './ui/cx'
 
 export default function InsightsLoading() {
+  const { t } = useI18n()
   return (
     <div className={styles.root} aria-busy="true">
       <LoadingStatus label={t('layout.loading.page')} />
