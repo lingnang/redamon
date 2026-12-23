@@ -106,7 +106,7 @@ describe('every Red Zone table renders the column leftmost', () => {
 
   test('AiTables prepends it to every sheet', () => {
     // Its headers are generated from a column list, so the order lives there.
-    expect(source(join(DIR, 'AiTables.tsx'))).toMatch(/\[NODE_ID_CELL, \.\.\.sheet\.columns/)
+    expect(source(join(DIR, 'AiTables.tsx'))).toMatch(/\{ \.\.\.NODE_ID_CELL, header: t\('graph\.nodeId\.header'\) \}, \.\.\.sheet\.columns/)
   })
 
   test.each(TABLE_FILES.filter(f => f !== 'AiTables.tsx'))(
