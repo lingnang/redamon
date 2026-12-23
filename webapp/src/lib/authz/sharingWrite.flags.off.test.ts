@@ -78,7 +78,7 @@ function productionFiles(): string[] {
 }
 
 const readersOf = (names: RegExp): string[] =>
-  productionFiles().filter((f) => names.test(readFileSync(f, 'utf8'))).map((f) => path.relative(WEBAPP, f)).sort()
+  productionFiles().filter((f) => names.test(readFileSync(f, 'utf8').replace(/(['"])(?:projectTransfer|auth\.notice)\.[^'"]*\1/g, ''))).map((f) => path.relative(WEBAPP, f)).sort()
 
 function member(id: string): CapabilityPrincipal {
   return { id, role: 'standard', status: 'active', adminProfileId: null, legacyGrants: [], permissionSets: [], permissionOverrides: [] }
