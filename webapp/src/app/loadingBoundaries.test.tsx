@@ -68,7 +68,7 @@ describe('route loading boundaries', () => {
   test.each(BOUNDARIES)('%s: a skeleton that says it is loading and asks the server nothing', (_segment, pathname, Loading) => {
     mockPathname = pathname
     render(<Loading />)
-    expect(screen.getByRole('status').textContent).toMatch(/^正在加载.+…$/)
+    expect(screen.getByRole('status').textContent).toMatch(/^Loading .+…$/)
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull()
     expect(fetchSpy).not.toHaveBeenCalled()
   })
@@ -104,13 +104,13 @@ describe('route loading boundaries', () => {
 describe('a boundary draws the page below it that is being opened', () => {
   test.each([
     ['projects', ProjectsLoading, '/projects', 'Loading the projects…'],
-    ['projects', ProjectsLoading, '/projects/p1/settings', '正在加载项目设置…'],
-    ['projects', ProjectsLoading, '/projects/new', '正在加载项目设置…'],
-    ['projects', ProjectsLoading, '/projects/p1/activity', '正在加载页面…'],
-    ['settings', SettingsLoading, '/settings', '正在加载页面…'],
-    ['settings', SettingsLoading, '/settings/users', '正在加载页面…'],
-    ['plugins', PluginsLoading, '/plugins', '正在加载页面…'],
-    ['plugins', PluginsLoading, '/plugins/echo/main', '正在加载页面…'],
+    ['projects', ProjectsLoading, '/projects/p1/settings', 'Loading the project settings…'],
+    ['projects', ProjectsLoading, '/projects/new', 'Loading the project settings…'],
+    ['projects', ProjectsLoading, '/projects/p1/activity', 'Loading the page…'],
+    ['settings', SettingsLoading, '/settings', 'Loading the page…'],
+    ['settings', SettingsLoading, '/settings/users', 'Loading the page…'],
+    ['plugins', PluginsLoading, '/plugins', 'Loading the page…'],
+    ['plugins', PluginsLoading, '/plugins/echo/main', 'Loading the page…'],
   ] as const)('%s boundary on %s', (_segment, Loading, pathname, label) => {
     mockPathname = pathname
     render(<Loading />)
