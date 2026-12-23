@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import { usePathname } from 'next/navigation'
 import { Bone, LoadingStatus, PageSkeleton, RowBones, skeletonStyles as s } from '@/components/layout/AppLayout/RouteSkeleton'
 import styles from '@/components/settings/Settings.module.css'
@@ -7,10 +8,10 @@ import styles from '@/components/settings/Settings.module.css'
 /** Also the boundary of /settings/users (the header's Users link), which is a list, not tabs. */
 export default function SettingsLoading() {
   const pathname = usePathname() ?? ''
-  if (pathname !== '/settings') return <PageSkeleton label="Loading the users…" maxWidth={1320} />
+  if (pathname !== '/settings') return <PageSkeleton label={t('layout.loading.page')} maxWidth={1320} />
   return (
     <div className={styles.page} aria-busy="true">
-      <LoadingStatus label="Loading the settings…" />
+      <LoadingStatus label={t('layout.loading.page')} />
       <Bone width={320} height={28} className={styles.pageTitle} />
       <Bone width="55%" height={14} className={s.gapBelow} />
       <div className={styles.tabBar}>
