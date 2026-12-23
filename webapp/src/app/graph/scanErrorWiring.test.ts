@@ -119,7 +119,7 @@ describe('Emergency "Pause all" (S-21, G-29, P-12)', () => {
     expect(body).toContain("viaHook(t('graph.gvmScan'), pauseGvm(), getGvmActionError)")
     expect(body).toContain("viaHook(t('graph.githubSecretHunt'), pauseGithubHunt(), getGithubActionError)")
     expect(body).toContain('getTrufflehogActionError')
-    expect(body).toContain("reportReconFailure('Emergency pause: recon did not pause', 'recon')")
+    expect(body).toContain("reportReconFailure(t('graph.emergencyPauseReconNotPaused'), 'recon')")
   })
 })
 
