@@ -15,12 +15,13 @@
 import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { messages } from '@/i18n/messages'
 
 const HERE = join(process.cwd(), 'src/app/graph')
 const viewTabsSrc = readFileSync(join(HERE, 'components/ViewTabs/ViewTabs.tsx'), 'utf8')
 const pageSrc = readFileSync(join(HERE, 'page.tsx'), 'utf8')
 
-/** Modes declared in the TABLE_MODE_LABELS map (the source of truth). */
+/** Modes declared in the TABLE_MODE_LABEL_KEYS map (the source of truth). */
 function declaredModes(): string[] {
   const block = viewTabsSrc.match(/const TABLE_MODE_LABELS: Record<TableViewMode, string> = \{([\s\S]*?)\n\}/)
   expect(block, 'TABLE_MODE_LABELS block not found').toBeTruthy()
@@ -62,8 +63,12 @@ describe('table view wiring', () => {
     const modes = declaredModes()
     expect(modes).toContain('jsDepSignals')
     expect(modes).toContain('supplyChainSca')
-    expect(viewTabsSrc).toMatch(/jsDepSignals: 'JS Dep Signals'/)
-    expect(viewTabsSrc).toMatch(/supplyChainSca: 'Supply-Chain SCA'/)
+    expect(viewTabsSrc).toMatch(/jsDepSignals: 'graph\\.viewTabs\\.jsDepSignals'/)
+    expect(viewTabsSrc).toMatch(/supplyChainSca: 'graph\\.viewTabs\\.supplyChainSca'/)
+    expect(messages.en['graph.viewTabs.jsDepSignals']).toBe('JS Dep Signals')
+    expect(messages.en['graph.viewTabs.supplyChainSca']).toBe('Supply-Chain SCA')
+    expect(messages['zh-CN']['graph.viewTabs.jsDepSignals']).toBeTruthy()
+    expect(messages['zh-CN']['graph.viewTabs.supplyChainSca']).toBeTruthy()
     expect(pageSrc).toContain('<JsDepSignalsTable')
     expect(pageSrc).toContain('<SupplyChainScaTable')
   })
