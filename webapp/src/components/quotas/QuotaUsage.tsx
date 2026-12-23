@@ -23,10 +23,10 @@ type View =
   | { kind: 'error'; message: string }
   | { kind: 'ready'; report: QuotaReportView }
 
-function fromWords(s: Source, own: boolean, labels: { setForYou: string; setForAccount: string; permissionSet: string; instanceDefault: string }): string {
+function fromWords(s: Source, own: boolean, labels: { setForYou: string; setForAccount: string; permissionSetLabel: string; instanceDefault: string }): string {
   switch (s.kind) {
     case 'user': return own ? labels.setForYou : labels.setForAccount
-    case 'set': return `${labels.permissionSet} ${s.setName ?? s.setId}`
+    case 'set': return `${labels.permissionSetLabel} ${s.setName ?? s.setId}`
     case 'default': return labels.instanceDefault
     default: return ''
   }
@@ -44,7 +44,7 @@ export function QuotaUsage({ userId, own, classes = {} }: {
   classes?: { section?: string; title?: string }
 }) {
   const { t } = useI18n()
-  const quotaSourceLabels = { setForYou: t('admin.quotaSetForYou'), setForAccount: t('admin.quotaSetForAccount'), permissionSet: t('admin.permissionSet'), instanceDefault: t('admin.instanceDefault') }
+  const quotaSourceLabels = { setForYou: t('admin.quotaSetForYou'), setForAccount: t('admin.quotaSetForAccount'), permissionSetLabel: t('admin.permissionSet'), instanceDefault: t('admin.instanceDefault') }
   const [view, setView] = useState<View>({ kind: 'loading' })
 
   const load = useCallback(async () => {
