@@ -7,6 +7,7 @@ import styles from '@/components/settings/Settings.module.css'
 
 /** Also the boundary of /settings/users (the header's Users link), which is a list, not tabs. */
 export default function SettingsLoading() {
+  const { t } = useI18n()
   const pathname = usePathname() ?? ''
   if (pathname !== '/settings') return <PageSkeleton label={t('layout.loading.page')} maxWidth={1320} />
   return (
