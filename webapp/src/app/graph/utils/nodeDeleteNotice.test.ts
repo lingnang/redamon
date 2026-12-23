@@ -44,8 +44,8 @@ describe('nodeDeleteNotice', () => {
     const page = readFileSync(resolve(__dirname, '../page.tsx'), 'utf8')
     const handler = page.slice(page.indexOf('const handleDeleteNode'), page.indexOf('const viewMutedNodes'))
     expect(handler).toContain('const notice = await readNodeDeleteNotice(res)')
-    expect(handler).toContain("toast.warning(notice.message, 'Node deleted')")
-    expect(handler).toContain("else toast.success('Node deleted')")
+    expect(handler).toContain("toast.warning(notice.message, t('graph.nodeDeleted'))")
+    expect(handler).toContain("else toast.success(t('graph.nodeDeleted'))")
     // scanErrorWiring.test.ts forbids reading the body in the handler itself.
     expect(handler).not.toContain('await res.json()')
   })
