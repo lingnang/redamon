@@ -1,10 +1,13 @@
+'use client'
+
+import { useI18n } from '@/i18n/I18nProvider'
 import { Bone, LoadingStatus, RowBones, skeletonStyles as s } from '@/components/layout/AppLayout/RouteSkeleton'
 import styles from './page.module.css'
 
 export default function CypherFixLoading() {
   return (
     <div className={styles.page} aria-busy="true">
-      <LoadingStatus label="Loading CypherFix…" />
+      <LoadingStatus label={t('layout.loading.page')} />
       <div className={s.strip}>
         <Bone width={18} height={18} />
         <Bone width={180} height={18} />
