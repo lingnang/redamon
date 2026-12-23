@@ -128,17 +128,32 @@ const SET_VIA: Record<SetVia, string> = {
   dangling: 'every set assigned is gone',
 }
 
-export function setInForceText(set: SetInForceView): string {
-  const what = set.kind === 'admin' ? 'admin profile' : 'set'
-  return `${what} ${set.name} (${SET_VIA[set.via]})`
+export interface SetInForceLabels {
+  adminProfile: string
+  set: string
+  assigned: string
+  instanceDefaultNoSet: string
+  defaultNoSet: string
+  allAssignedSetsGone: string
 }
 
-function when(iso: string | null): string {
-  return iso ? ` until ${new Date(iso).toLocaleString()}` : ''
+export function setInForceText(set: SetInForceView, labels?: SetInForceLabels): string {
+  const what = labels ? (set.kind === 'admin' ? labels.adminProfile : labels.set) : (set.kind === 'admin' ? 'admin profile' : 'set')
+  const via = labels ? ({
+    assigned: labels.assigned,
+    instance_default: labels.instanceDefaultNoSet,
+    default: labels.defaultNoSet,
+    dangling: labels.allAssignedSetsGone,
+  } satisfies Record<SetVia, string>)[set.via] : SET_VIA[set.via]
+  return `${what} ${set.name} (${via})`
+}
+
+function when(iso: string | null, until: string, locale?: 'en' | 'zh-CN'): string {
+  return iso ? ` ${until} ${new Date(iso).toLocaleString(locale === 'zh-CN' ? 'zh-CN' : locale === 'en' ? 'en-US' : undefined)}` : ''
 }
 
 /** One "because" line (PE-16, UI-12): why a permission is held or not. */
-export function reasonText(r: ReasonView, labels: Record<string, string>): string {
+export function reasonText(r: ReasonView, labels: Record<string, string>, locale?: 'en' | 'zh-CN'): string {
   const setVia: Record<SetVia, string> = {
     assigned: labels.assigned,
     instance_default: labels.instanceDefaultNoSet,
@@ -158,7 +173,7 @@ export function reasonText(r: ReasonView, labels: Record<string, string>): strin
       return labels.reasonPhase1Admin
     case 'override':
       return (r.effect === 'grant' ? labels.reasonOverrideGranted : labels.reasonOverrideDenied)
-        .replace('{until}', when(r.expiresAt)).replace('{reason}', r.reason ? `: ${r.reason}` : '')
+        .replace('{until}', when(r.expiresAt, labels.until ?? 'until', locale)).replace('{reason}', r.reason ? `: ${r.reason}` : '')
     case 'instance_cap':
       return labels[r.setting] ?? labels.reasonInstanceDisabled.replace('{setting}', r.setting)
     case 'inactive':
