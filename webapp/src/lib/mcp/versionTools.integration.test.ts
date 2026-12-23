@@ -33,7 +33,7 @@ import { serializeSnapshot } from '@/lib/scanSnapshot'
 import { compareScanVersions, listScanVersions } from './versionTools'
 import { assertVersionInProject } from './childAccess'
 import { McpToolError } from '@/lib/mcp/errors'
-import { __resetRateLimiter } from '@/lib/mcpAuth'
+import { McpAccessDenied, __resetRateLimiter } from '@/lib/mcpAuth'
 import type { McpContext } from './tools'
 
 const HAS_DB = process.env.DATABASE_URL !== undefined
