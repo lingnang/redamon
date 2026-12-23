@@ -23,8 +23,8 @@ const pageSrc = readFileSync(join(HERE, 'page.tsx'), 'utf8')
 
 /** Modes declared in the TABLE_MODE_LABEL_KEYS map (the source of truth). */
 function declaredModes(): string[] {
-  const block = viewTabsSrc.match(/const TABLE_MODE_LABELS: Record<TableViewMode, string> = \{([\s\S]*?)\n\}/)
-  expect(block, 'TABLE_MODE_LABELS block not found').toBeTruthy()
+  const block = viewTabsSrc.match(/const TABLE_MODE_LABEL_KEYS: Record<TableViewMode, MessageKey> = \{([\s\S]*?)\n\}/)
+  expect(block, 'TABLE_MODE_LABEL_KEYS block not found').toBeTruthy()
   return [...block![1].matchAll(/^\s{2}(\w+):/gm)].map(m => m[1])
 }
 
