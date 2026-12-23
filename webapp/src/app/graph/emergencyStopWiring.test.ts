@@ -51,8 +51,8 @@ describe('the emergency stop scope on the graph page', () => {
   test('a failed press names whose runs it was about, with the route\'s reason', () => {
     const body = handler('handleEmergencyPauseAll')
     expect(body).toContain('agentStopFailureLabel(emergencyStopScope)')
-    expect(body).toContain("readApiError(res, 'Failed to stop agents')")
-    expect(body).toContain("toApiError(err, 'Failed to stop agents')")
+    expect(body).toContain("readApiError(res, t('graph.failedToStopAgents'))")
+    expect(body).toContain("toApiError(err, t('graph.failedToStopAgents'))")
     expect(body).not.toContain('`AI agents: ')
   })
 
@@ -67,7 +67,7 @@ describe('the Kali sandboxes in the press (gaps G-02, G-19)', () => {
     const body = handler('handleEmergencyPauseAll')
     expect(body).toContain('res.clone().json()')
     expect(body).toContain('sandboxStopSummary(')
-    expect(body).toMatch(/label: 'Retry'/)
+    expect(body).toMatch(/label: t('graph.retry')/)
   })
 
   test('the toolbar enables PAUSE ALL for Kali work alone', () => {
