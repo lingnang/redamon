@@ -28,7 +28,7 @@ const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(
  * a deny, an instance switch, the account's status).
  */
 export function EffectivePermissions({ explain, emptyText, changes }: EffectivePermissionsProps) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const areaLabel = (id: string, fallback: string) => ({
     administration: t('admin.areaAdministration'), platform: t('admin.areaPlatform'), self: t('admin.areaSelf'),
     projects: t('admin.areaProjects'), recon: t('admin.areaRecon'), agent: t('admin.areaAgent'),
@@ -36,7 +36,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
     reports: t('admin.areaReports'), traffic: t('admin.areaTraffic'), plugins: t('admin.areaPlugins'),
   }[id] ?? fallback)
   const reasonLabels: Record<string, string> = {
-    assigned: t('admin.assigned'), instanceDefaultNoSet: t('admin.instanceDefaultNoSet'), defaultNoSet: t('admin.defaultNoSet'), allAssignedSetsGone: t('admin.allAssignedSetsGone'),
+    assigned: t('admin.assigned'), instanceDefaultNoSet: t('admin.instanceDefaultNoSet'), defaultNoSet: t('admin.defaultNoSet'), allAssignedSetsGone: t('admin.allAssignedSetsGone'), until: t('admin.until'),
     adminProfile: t('admin.adminProfile'), set: t('admin.set'), reasonRoot: t('admin.reasonRoot'), reasonRootUnconfirmedGrant: t('admin.reasonRootUnconfirmedGrant'),
     reasonRootUnconfirmedDeny: t('admin.reasonRootUnconfirmedDeny'), reasonGrantedBySet: t('admin.reasonGrantedBySet'), reasonLegacyGrant: t('admin.reasonLegacyGrant'),
     reasonPhase1Admin: t('admin.reasonPhase1Admin'), reasonOverrideGranted: t('admin.reasonOverrideGranted'), reasonOverrideDenied: t('admin.reasonOverrideDenied'),
@@ -54,7 +54,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
     <div className={styles.section}>
       <label className={styles.choice} htmlFor={toggleId}>
         <input id={toggleId} type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-        Show the permissions not held
+        {t('admin.showPermissionsNotHeld')}
       </label>
       {held.length === 0 && <p className={styles.description} role="status">{emptyText ?? t('admin.accountHoldsNoPermission')}</p>}
       <div className={styles.scroll}>
@@ -79,7 +79,7 @@ export function EffectivePermissions({ explain, emptyText, changes }: EffectiveP
                     <ul className={styles.because}>
                       {e.reasons.map((r, i) => (
                         <li key={i} className={r.effect === 'deny' ? styles.deny : undefined}>
-                          {e.held ? `${t('admin.because')} ${reasonText(r, reasonLabels)}` : capitalized(reasonText(r, reasonLabels))}
+                          {e.held ? `${t('admin.because')} ${reasonText(r, reasonLabels, locale)}` : capitalized(reasonText(r, reasonLabels))}
                         </li>
                       ))}
                     </ul>
