@@ -5,6 +5,7 @@ import { Bone, LoadingStatus, RowBones, skeletonStyles as s } from '@/components
 import styles from './page.module.css'
 
 export default function CypherFixLoading() {
+  const { t } = useI18n()
   return (
     <div className={styles.page} aria-busy="true">
       <LoadingStatus label={t('layout.loading.page')} />
