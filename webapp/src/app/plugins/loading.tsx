@@ -11,6 +11,7 @@ import styles from './page.module.css'
  * every navigation; this only fills the wait for its answer.
  */
 export default function PluginsLoading() {
+  const { t } = useI18n()
   const pathname = usePathname() ?? ''
   if (pathname !== '/plugins') return <PageSkeleton label={t('layout.loading.page')} maxWidth={1100} />
   // The catalog page's own first frame (PluginsPageClient while /api/plugins loads), so the
