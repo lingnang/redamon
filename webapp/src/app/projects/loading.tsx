@@ -21,7 +21,7 @@ export default function ProjectsLoading() {
   if (pathname !== '/projects') return <PageSkeleton />
   return (
     <div className={styles.container} aria-busy="true">
-      <LoadingStatus label={t('layout.loading.page')} />
+      <LoadingStatus label={t('layout.loading.projects')} />
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <Bone width={20} height={20} />
