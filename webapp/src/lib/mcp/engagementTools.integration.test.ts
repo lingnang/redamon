@@ -51,7 +51,7 @@ const args = (key: string) => ({
   name: 'row7',
   engagementKind: 'third_party',
   targetDomain: 'example.invalid',
-  roe: { roeEnabled: true, roeGlobalMaxRps: 3 },
+  settings: { roeEnabled: true, roeGlobalMaxRps: 3 },
   authorization: AUTH,
   idempotencyKey: key,
 })
