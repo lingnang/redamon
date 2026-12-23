@@ -11,11 +11,11 @@ interface I18nContextValue {
   t: (key: MessageKey) => string
 }
 
-// Components rendered in isolation (tests, embedded previews) use Simplified Chinese unless an app provider supplies a locale.
+// Components rendered in isolation (tests, embedded previews) retain the English fallback unless an app provider supplies a locale.
 const DEFAULT_I18N_CONTEXT: I18nContextValue = {
-  locale: 'zh-CN',
+  locale: 'en',
   setLocale: () => {},
-  t: (key) => messages['zh-CN'][key],
+  t: (key) => messages.en[key],
 }
 const I18nContext = createContext<I18nContextValue>(DEFAULT_I18N_CONTEXT)
 
