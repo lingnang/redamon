@@ -47,6 +47,6 @@ describe('the /graph page invalidates its tables', () => {
     // A stable callback, for the memoized version manager.
     expect(pageSrc).toContain('onActivated={handleVersionActivated}')
     expect(body(/const handleVersionActivated = useCallback\(\(\) => \{/)).toMatch(/^[^}]*invalidateGraphReads\(\)/)
-    expect(body(/toast\.success\('Node deleted'\)/)).toMatch(/refetchGraphAndTables\(\)/)
+    expect(body(/toast\.success\(t\('graph\.nodeDeleted'\)\)/)).toMatch(/refetchGraphAndTables\(\)/)
   })
 })
