@@ -4842,7 +4842,7 @@ export const messages = {
     'settings.skillUpload.discard': "Discard",
     'settings.skillUpload.aiWriteFailed': "The AI could not write the missing fields",
     'settings.skillUpload.aiUnavailable': "The AI could not be reached. Try again in a moment.",
-    'settings.skillUpload.skillUploaded': "Uploaded 1 skill",
+    'settings.skillUpload.skillUploaded': "Skill uploaded",
     'settings.skillUpload.skillsUploaded': "Uploaded {count} skills",
     'settings.skillUpload.uploadedAndEnabled': "{head}; {count} turned on for this project.",
     'settings.skillUpload.oneLeftOffLimit': "{count} was left off: a project can use at most {limit} of your skills.",
