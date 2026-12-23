@@ -62,7 +62,9 @@ jobs:
         run: npm run type-check
 
       - name: Prepare test database
-        run: npx prisma db push --skip-generate
+        run: |
+          npx prisma db push --skip-generate
+          node scripts/apply-engagement-immutability.mjs
 
       - name: ESLint
         run: npm run lint
