@@ -391,7 +391,7 @@ export function MyPermissionsSection({ account }: { account: AuthUser }) {
           <p className={styles.sectionHint}>
             {state.view.accountType === 'root'
               ? t('account.rootEveryPermission')
-              : t('account.permissionsInForce').replace('{sets}', state.view.sets.map(setInForceText).join('；') || t('account.nothing'))}
+              : t('account.permissionsInForce').replace('{sets}', state.view.sets.map((set) => setInForceText(set, { adminProfile: t('admin.adminProfile'), set: t('admin.set'), assigned: t('admin.assigned'), instanceDefaultNoSet: t('admin.instanceDefaultNoSet'), defaultNoSet: t('admin.defaultNoSet'), allAssignedSetsGone: t('admin.allAssignedSetsGone') })).join('；') || t('account.nothing'))}
             {' '}{t('account.askAdminForPermission')}
           </p>
           {state.view.assignment.overrides.length > 0 && (
