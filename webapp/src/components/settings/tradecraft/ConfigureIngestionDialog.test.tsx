@@ -17,6 +17,7 @@ vi.mock('@/components/ui', async orig => ({ ...((await orig()) as Record<string,
 
 import { ConfigureIngestionDialog, DIALOG_SECTIONS, HIDDEN_KEYS, APPLIES_TEXT } from './ConfigureIngestionDialog'
 import { SECTIONS, SETTINGS } from '@/lib/tradecraft/settingsSpec'
+import { messages } from '@/i18n/messages'
 import { estimateText, estimateWebsite } from '@/lib/tradecraft/estimate'
 
 const URL = '/api/users/user-1/tradecraft-settings'
@@ -55,7 +56,8 @@ const open = (label: string) => fireEvent.click(nav().getByRole('button', { name
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement
 const puts = () => fetchMock.mock.calls.filter(c => (c[1] as RequestInit | undefined)?.method === 'PUT')
 const sent = () => JSON.parse(String((puts()[0][1] as RequestInit).body))
-const label = (id: string) => SECTIONS.find(s => s.id === id)!.label
+const label = (id: string) => messages.en[`settings.ingestionSection.${id}` as keyof typeof messages.en]
+const fieldLabel = (key: string, part: 'label' | 'help' = 'label') => messages.en[`settings.tradecraft.field.${key}.${part}` as keyof typeof messages.en]
 
 describe('ConfigureIngestionDialog', () => {
   test('renders_every_section_from_spec: each stage, each of its user settings with label, help, default and range', async () => {
@@ -66,18 +68,18 @@ describe('ConfigureIngestionDialog', () => {
       open(label(id))
       const pane = within(screen.getByRole('region', { name: label(id) }))
       for (const def of USER_DEFS.filter(d => d.section === id && !HIDDEN_KEYS.has(d.key))) {
-        expect(pane.getAllByText(def.label).length).toBeGreaterThan(0)
-        expect(pane.getAllByText(new RegExp(def.help.slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0)
+        expect(pane.getAllByText(fieldLabel(def.key)).length).toBeGreaterThan(0)
+        expect(pane.getAllByText(new RegExp(fieldLabel(def.key, 'help').slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).length).toBeGreaterThan(0)
       }
     }
-    open('Website crawl')
+    open(label('crawl'))
     expect(screen.getByText(/Default: 200 pages\. Allowed: 1–500 pages\./)).toBeInTheDocument()
   })
 
   test('the focus defaults are the last section (T5.6); resource-only settings are not in the dialog', async () => {
     renderDialog()
     await screen.findByText(APPLIES_TEXT)
-    expect(nav().getAllByRole('button').at(-1)).toHaveTextContent('Ingestion focus')
+    expect(nav().getAllByRole('button').at(-1)).toHaveTextContent(label('focus'))
     open('Website crawl')
     expect(screen.queryByText('Start pages')).toBeNull()
   })
@@ -86,12 +88,12 @@ describe('ConfigureIngestionDialog', () => {
     renderDialog()
     await screen.findByText(APPLIES_TEXT)
     expect(HIDDEN_KEYS.size).toBe(0)
-    open('Known site types')
+    open(label('knownTypes'))
     const pane = within(screen.getByRole('region', { name: 'Known site types' }))
-    expect(pane.getByText('Real page titles')).toBeInTheDocument()
-    const fetches = pane.getByLabelText('Max title fetches').closest('[data-setting]') as HTMLElement
+    expect(pane.getByText(fieldLabel('knownTypes.realTitles'))).toBeInTheDocument()
+    const fetches = pane.getByLabelText(fieldLabel('knownTypes.maxTitleFetches')).closest('[data-setting]') as HTMLElement
     expect(within(fetches).getByText(/Used only when "Use real page titles" is on\./)).toBeInTheDocument()
-    fireEvent.click(pane.getByLabelText('Use real page titles'))
+    fireEvent.click(pane.getByLabelText(fieldLabel('knownTypes.realTitles')))
     expect(within(fetches).queryByText(/Used only when "Use real page titles" is on\./)).toBeNull()
     fireEvent.change(pane.getByLabelText('Max title fetches'), { target: { value: '800' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
