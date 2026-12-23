@@ -106,6 +106,8 @@ function readActions(files: Array<{ file: string; source: string }>): Found {
           const isAction = (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) && nameOf(p.name) === 'action'
           if (!isAction) continue
           const value = ts.isPropertyAssignment(p) ? p.initializer : p.name
+          // A translated UI label is not an audit action value or an audit write.
+          if (ts.isCallExpression(value) && calleeName(value) === 't') continue
           // `action: true`: a projection kept in a constant (a select), not a row.
           if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword) continue
           const literal = ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value) || ts.isTemplateExpression(value)
