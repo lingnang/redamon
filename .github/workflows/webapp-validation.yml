@@ -84,5 +84,5 @@ jobs:
         run: npm run build
 
       - name: Build production Docker image
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.type_check.outcome == 'success' }}
         run: docker build --pull=false --tag redamon-webapp:i18n-validation .
