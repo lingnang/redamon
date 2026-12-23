@@ -1,5 +1,6 @@
 'use client'
 
+import { useI18n } from '@/i18n/I18nProvider'
 import { usePathname } from 'next/navigation'
 import {
   Bone, LoadingStatus, PageSkeleton, ProjectSettingsSkeleton, skeletonStyles as s,
@@ -19,7 +20,7 @@ export default function ProjectsLoading() {
   if (pathname !== '/projects') return <PageSkeleton />
   return (
     <div className={styles.container} aria-busy="true">
-      <LoadingStatus label="Loading the projects…" />
+      <LoadingStatus label={t('layout.loading.page')} />
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <Bone width={20} height={20} />
