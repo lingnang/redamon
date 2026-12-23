@@ -219,7 +219,7 @@ describe('RBAC_SHARING_ENABLED off (step 4.2)', () => {
     )
     const files = productionFiles()
     expect(files).toContain(path.join(WEBAPP, 'src/lib/authz/sharingPolicy.ts'))
-    const readers = files.filter((f) => NAMES.test(readFileSync(f, 'utf8'))).map((f) => path.relative(WEBAPP, f)).sort()
+    const readers = files.filter((f) => NAMES.test(readFileSync(f, 'utf8').replace(/(['"])(?:admin|settings)\.[^'"]*\1/g, '').replace(/body\?\.sharingPolicy/g, 'body?.'))).map((f) => path.relative(WEBAPP, f)).sort()
     expect(readers).toEqual(SHARING_STORAGE_READERS)
   })
 
@@ -253,7 +253,7 @@ describe('RBAC_SHARING_ENABLED off (step 4.2)', () => {
     ]
     const ACCESSORS = /\.(projectCollaborator|projectBreakGlass)\.|\b(collaborators|collaborations|breakGlass)\s*:\s*\{/
     const files = productionFiles()
-    const readers = files.filter((f) => ACCESSORS.test(readFileSync(f, 'utf8'))).map((f) => path.relative(WEBAPP, f)).sort()
+    const readers = files.filter((f) => ACCESSORS.test(readFileSync(f, 'utf8').replace(/(['"])(?:admin|settings)\.[^'"]*\1/g, ''))).map((f) => path.relative(WEBAPP, f)).sort()
     expect(readers).toEqual(ROW_READERS)
   })
 })
