@@ -227,7 +227,7 @@ function IncidentDetailRow({ row }: { row: VerdictRow }) {
           // happily. The sync gates it too; this covers rows an earlier sync
           // stored before that gate existed.
           <a href={row.incidentUrl!} target="_blank" rel="noopener noreferrer">
-            supplychainattack.org incident ↗
+            {t('graph.supplyChainSca.detail.incidentLink')} ↗
           </a>
         )}
         <div style={{ marginTop: 6, opacity: 0.6, fontSize: 11 }}>
