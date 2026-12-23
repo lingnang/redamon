@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { messages } from './messages'
+import { SETTINGS } from '@/lib/tradecraft/settingsSpec'
 
 describe('locale message catalogs', () => {
   it('does not define duplicate keys in either source catalog', () => {
@@ -58,6 +59,16 @@ describe('locale message catalogs', () => {
     }
   })
 
+
+  it('localizes every Tradecraft setting label and help in both catalogs', () => {
+    for (const setting of SETTINGS) {
+      for (const part of ['label', 'help'] as const) {
+        const key = `settings.tradecraft.field.${setting.key}.${part}` as keyof typeof messages.en
+        expect(messages.en[key], `English Tradecraft copy for ${setting.key}.${part}`).toBeTruthy()
+        expect(messages['zh-CN'][key], `Chinese Tradecraft copy for ${setting.key}.${part}`).toBeTruthy()
+      }
+    }
+  })
 
   it('localizes every registry-generated project setting label and hint', () => {
     const fields = ["agentBruteForceMaxWordlistAttempts","agentBruteforceSpeed","agentLlmParseMaxRetries","fireteamConfirmationTimeoutSec","wappalyzerNpmVersion","nucleiTakeoverRunTimeout","supplyChainDeepAnalysisEnabled","supplyChainEcosystems","supplyChainOrgDeepAnalysisEnabled","supplyChainOrgIncludeArchived","supplyChainOrgIncludeForks","supplyChainOrgMaxRepos","supplyChainOrgRef","supplyChainRepoScope","jsluiceExcludePatterns","jsluiceVerifyAcceptStatus","baddnsNameservers","baddnsRunTimeout","subjackRunTimeout","subjackTimeout","takeoverCertValidationEnabled","tlsxCipherConcurrency","tlsxDelay","tlsxMaxHostnamesPerIp","tlsxRetries","tlsxRunTimeout","tlsxScanMode","webCachePoisonCacheBusterParam","webCachePoisonTimeout","webCachePoisonTimeoutPerReq","webCachePoisonVerifySsl","routeExposureMaxRps","routeExposureWorkers","routeExposureTimeout","routeExposureMaxRoutesPerHost","routeExposureMaxRoutesTotal","captureProxyEnabled"]
