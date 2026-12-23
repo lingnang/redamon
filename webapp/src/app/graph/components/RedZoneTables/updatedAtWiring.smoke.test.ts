@@ -17,6 +17,7 @@
 import { describe, test, expect } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { messages } from '@/i18n/messages'
 
 const DIR = __dirname
 const REDZONE_API = join(DIR, '../../../api/analytics/redzone')
@@ -176,7 +177,9 @@ describe('the graph-backed tables in other sections are wired', () => {
     // the tables in the same view switcher, so it carries the column too.
     const src = readFileSync(join(SRC, 'app/graph/components/VersionManager/VersionManager.tsx'), 'utf8')
     expect(src).toContain('UpdatedAtCell')
-    expect(src).toContain('<th>Created</th>')
+    expect(src).toContain("t('graph.versions.created')")
+    expect(messages.en['graph.versions.created']).toBe('Created')
+    expect(messages['zh-CN']['graph.versions.created']).toBeTruthy()
   })
 
   test('their routes return the timestamp', () => {
