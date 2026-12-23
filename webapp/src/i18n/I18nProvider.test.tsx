@@ -16,9 +16,9 @@ describe('I18nProvider', () => {
   it('starts in Simplified Chinese when no preference has been saved', async () => {
     const { result } = renderHook(() => useI18n(), { wrapper })
 
-    await waitFor(() => expect(result.current.locale).toBe('en'))
-    expect(document.documentElement.lang).toBe('en')
-    expect(result.current.t('language.label')).toBe('Language')
+    await waitFor(() => expect(result.current.locale).toBe('zh-CN'))
+    expect(document.documentElement.lang).toBe('zh-CN')
+    expect(result.current.t('language.label')).toBe('语言')
   })
 
   it('restores a saved Simplified Chinese preference', async () => {
