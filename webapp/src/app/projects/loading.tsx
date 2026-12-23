@@ -13,6 +13,7 @@ import styles from './page.module.css'
  * Ops Config opens /projects/<id>/settings, the project menu /projects/new).
  */
 export default function ProjectsLoading() {
+  const { t } = useI18n()
   const pathname = usePathname() ?? ''
   if (pathname === '/projects/new' || /^\/projects\/[^/]+\/settings\/?$/.test(pathname)) {
     return <ProjectSettingsSkeleton />
