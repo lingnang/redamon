@@ -173,7 +173,7 @@ describe('the Triage review model', () => {
 
   test('with a review budget of 0 the dialog says the review is off, not that a key is missing', () => {
     render(buildDialog({ ...PREFLIGHT, model: '', hasModelKey: false, reviewBudget: 0 }))
-    expect(screen.getByText(/Off for this project/)).toBeInTheDocument()
+    expect(screen.getByText(messages.en['triage.run.aiReviewOff'])).toBeInTheDocument()
     expect(screen.queryByText(messages.en['triage.run.aiReviewNoKey'])).toBeNull()
   })
 })
