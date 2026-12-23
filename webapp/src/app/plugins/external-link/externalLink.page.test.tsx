@@ -5,11 +5,18 @@
  */
 import { describe, test, expect, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
+import { Suspense } from 'react'
 import ExternalLinkPage from './page'
 import { externalLinkHref, safeExternalUrl } from '@/lib/plugins/externalLink'
 
-const open = async (url?: string | string[]) =>
-  render(await ExternalLinkPage({ searchParams: Promise.resolve(url === undefined ? {} : { url }) }))
+const open = async (url?: string | string[]) => {
+  render(
+    <Suspense fallback={<p>Loading…</p>}>
+      <ExternalLinkPage searchParams={Promise.resolve(url === undefined ? {} : { url })} />
+    </Suspense>,
+  )
+  await screen.findByRole('heading')
+}
 
 afterEach(() => {
   cleanup()
