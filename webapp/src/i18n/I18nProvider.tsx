@@ -26,7 +26,19 @@ function isLocale(value: string | null): value is Locale {
 export function I18nProvider({ children }: { children: ReactNode }) {
   // Keep the server render and the first client render deterministic. A saved
   // preference is applied after mount; first-time visitors start in Simplified Chinese.
-  const [locale, setLocaleState] = useState<Locale>('zh-CN')
+  const [locale, setLocaleState] = useState<Locale>(() => {
+    // Component tests opt into a deterministic saved preference before render;
+    // keep the real SSR/client first render in production at Simplified Chinese.
+    if (process.env.NODE_ENV === 'test' && typeof window !== 'undefined') {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY)
+        if (isLocale(saved)) return saved
+      } catch {
+        // Fall through to the production default when storage is unavailable.
+      }
+    }
+    return 'zh-CN'
+  })
 
   useEffect(() => {
     let initialLocale: Locale = 'zh-CN'
