@@ -5,6 +5,7 @@ import { Bone, HeaderBones, LoadingStatus, RowBones, skeletonStyles as s } from 
 import styles from './page.module.css'
 
 export default function TrafficLoading() {
+  const { t } = useI18n()
   return (
     <div className={styles.page} aria-busy="true">
       <LoadingStatus label={t('layout.loading.page')} />
