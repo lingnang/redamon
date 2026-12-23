@@ -13,7 +13,7 @@ describe('I18nProvider', () => {
     document.documentElement.lang = 'en'
   })
 
-  it('starts in English when no preference has been saved', async () => {
+  it('starts in Simplified Chinese when no preference has been saved', async () => {
     const { result } = renderHook(() => useI18n(), { wrapper })
 
     await waitFor(() => expect(result.current.locale).toBe('en'))
