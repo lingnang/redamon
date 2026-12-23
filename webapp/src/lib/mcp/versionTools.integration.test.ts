@@ -32,7 +32,8 @@ import { PrismaClient } from '@prisma/client'
 import { serializeSnapshot } from '@/lib/scanSnapshot'
 import { compareScanVersions, listScanVersions } from './versionTools'
 import { assertVersionInProject } from './childAccess'
-import { McpAccessDenied, __resetRateLimiter } from '@/lib/mcpAuth'
+import { McpToolError } from '@/lib/mcp/errors'
+import { __resetRateLimiter } from '@/lib/mcpAuth'
 import type { McpContext } from './tools'
 
 const HAS_DB = process.env.DATABASE_URL !== undefined
@@ -168,7 +169,9 @@ describe.skipIf(!HAS_DB)('ROW 8: the raw SQL runs against a real Postgres', () =
       data: { projectId: outsider.id, seq: 1, label: 'Theirs', snapshot: null },
     })
     await expect(assertVersionInProject(userId, projectId, theirs.id))
-      .rejects.toBeInstanceOf(McpAccessDenied)
+      .rejects.toMatchObject({
+        name: 'McpToolError', code: 'not_found', message: 'No such scan version in this project.',
+      })
     await prisma.project.delete({ where: { id: outsider.id } })
   })
 
