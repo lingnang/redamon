@@ -269,7 +269,7 @@ export function FindingDrawer({ projectId, row, proof, onClose, onOpenFinding, s
             </section>
           )}
           <section className={cx('drawer-sec')}>
-            <h4>Evidence {evidence.data && !evidence.data.matches_last_run ? t('findingDrawer.evidenceChanged') : ''}</h4>
+            <h4>{t('findingDrawer.evidence')}{evidence.data && !evidence.data.matches_last_run ? t('findingDrawer.evidenceChanged') : ''}</h4>
             {evidence.isLoading ? <p className={cx('para')}>{t('findingDrawer.readingEvidence')}</p>
               : evidence.isError ? <p className={cx('para')}>{t('findingDrawer.evidenceUnreadable')}</p>
                 : evidence.data?.evidence ? <pre className={cx('quote')} style={{ whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}>{evidence.data.evidence}</pre>
