@@ -46,7 +46,7 @@ function renderSection(overrides: Record<string, unknown> = {}) {
   return { updateField }
 }
 
-const toggle = () => screen.getByRole('switch', { name: 'Run TruffleHog' })
+const toggle = () => screen.getByRole('switch', { name: 'Run Secret Multiscanner' })
 const resultsGroup = () => screen.getByRole('group', { name: 'Keep TruffleHog-only keys that are' })
 const box = (label: RegExp) => within(resultsGroup()).getByRole('checkbox', { name: label })
 const answered = () => waitFor(() => expect(fetchMock).toHaveBeenCalledWith(AVAILABLE_URL))
