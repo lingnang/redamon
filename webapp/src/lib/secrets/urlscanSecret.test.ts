@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, test, expect, vi } from 'vitest'
 import { secretSourceLabel } from './jsReconSecret'
+import { messages } from '@/i18n/messages'
 
 const mockRun = vi.fn()
 vi.mock('@/lib/authz/guards', () => import('@/lib/authz/__testing__/routeGuardDoubles').then(m => m.overGuardProject()))
@@ -71,7 +72,11 @@ describe('urlscan secrets', () => {
 
   test('the table shows a masked secret as masked, with its length', () => {
     const table = readFileSync(resolve(__dirname, '../../app/graph/components/RedZoneTables/SecretsTable.tsx'), 'utf8')
-    expect(table).toContain('masked</span>')
-    expect(table).toContain('chars')
+    expect(table).toContain("t('graph.secretsTable.masked')")
+    expect(table).toContain("t('graph.secretsTable.characterCount')")
+    expect(messages.en['graph.secretsTable.masked']).toBe('masked')
+    expect(messages['zh-CN']['graph.secretsTable.masked']).toBe('已遮蔽')
+    expect(messages.en['graph.secretsTable.characterCount']).toContain('{count}')
+    expect(messages['zh-CN']['graph.secretsTable.characterCount']).toContain('{count}')
   })
 })
