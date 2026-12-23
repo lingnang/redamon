@@ -25,6 +25,13 @@ const auth = vi.hoisted(() => ({ userId: '' }))
 vi.mock('@/lib/session', () => ({
   getEffectiveUser: async () => (auth.userId ? { userId: auth.userId } : null),
   getSession: async () => (auth.userId ? { userId: auth.userId, role: 'user' } : null),
+  getAuthzIdentity: async () => {
+    if (!auth.userId) return null
+    const { loadPrincipal } = await import('@/lib/authz/principal')
+    const principal = await loadPrincipal(auth.userId)
+    if (!principal) return null
+    return { session: { userId: auth.userId, role: principal.role }, principal, actingAs: null }
+  },
   isInternalRequest: () => false,
   isScannerRequest: () => false,
 }))
