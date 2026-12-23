@@ -58,7 +58,7 @@ export function markdownComponents(citations: readonly CitationView[], t: (key: 
       const label = textOf(children)
       return <span className={styles.plainLink}>{label && label !== to ? `${label} (${to})` : to}</span>
     },
-    img: ({ alt }) => <span className={styles.plainLink}>[image: {alt || 'no description'}]</span>,
+    img: ({ alt }) => <span className={styles.plainLink}>[image: {alt || t('navigator.imageNoDescription')}]</span>,
     pre: ({ children }) => {
       const code = textOf((children as { props?: { children?: React.ReactNode } })?.props?.children ?? children)
       return (
