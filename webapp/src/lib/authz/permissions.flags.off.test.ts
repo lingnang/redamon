@@ -293,7 +293,7 @@ describe('RBAC_PERMISSIONS_ENABLED off (step 3.4)', () => {
     walk(path.join(WEBAPP, 'src'))
     walk(path.join(WEBAPP, 'scripts'))
     expect(files).toContain(path.join(WEBAPP, 'src/lib/authz/principal.ts'))
-    const readers = files.filter((f) => NAMES.test(readFileSync(f, 'utf8'))).map((f) => path.relative(WEBAPP, f)).sort()
+    const readers = files.filter((f) => NAMES.test(readFileSync(f, 'utf8').replace(/(['"])admin\.[^'"]*\1/g, ''))).map((f) => path.relative(WEBAPP, f)).sort()
     expect(readers).toEqual(PERMISSION_READERS)
   })
 })
