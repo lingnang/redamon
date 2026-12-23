@@ -5,6 +5,7 @@ import { Bone, LoadingStatus, skeletonStyles as s } from '@/components/layout/Ap
 import styles from './page.module.css'
 
 export default function GraphLoading() {
+  const { t } = useI18n()
   return (
     <div className={styles.page} aria-busy="true">
       <LoadingStatus label={t('layout.loading.page')} />
