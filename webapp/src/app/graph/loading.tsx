@@ -1,10 +1,13 @@
+'use client'
+
+import { useI18n } from '@/i18n/I18nProvider'
 import { Bone, LoadingStatus, skeletonStyles as s } from '@/components/layout/AppLayout/RouteSkeleton'
 import styles from './page.module.css'
 
 export default function GraphLoading() {
   return (
     <div className={styles.page} aria-busy="true">
-      <LoadingStatus label="Loading the graph…" />
+      <LoadingStatus label={t('layout.loading.page')} />
       <div className={s.graphToolbar}>
         <Bone width={160} height={28} />
         <Bone width={120} height={28} />
