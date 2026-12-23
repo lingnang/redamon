@@ -11,11 +11,11 @@ interface I18nContextValue {
   t: (key: MessageKey) => string
 }
 
-// Components rendered in isolation (tests, embedded previews) use English unless an app provider supplies a locale.
+// Components rendered in isolation (tests, embedded previews) use Simplified Chinese unless an app provider supplies a locale.
 const DEFAULT_I18N_CONTEXT: I18nContextValue = {
-  locale: 'en',
+  locale: 'zh-CN',
   setLocale: () => {},
-  t: (key) => messages.en[key],
+  t: (key) => messages['zh-CN'][key],
 }
 const I18nContext = createContext<I18nContextValue>(DEFAULT_I18N_CONTEXT)
 
@@ -25,11 +25,11 @@ function isLocale(value: string | null): value is Locale {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   // Keep the server render and the first client render deterministic. A saved
-  // preference is applied after mount; first-time visitors start in English.
-  const [locale, setLocaleState] = useState<Locale>('en')
+  // preference is applied after mount; first-time visitors start in Simplified Chinese.
+  const [locale, setLocaleState] = useState<Locale>('zh-CN')
 
   useEffect(() => {
-    let initialLocale: Locale = 'en'
+    let initialLocale: Locale = 'zh-CN'
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY)
       if (isLocale(saved)) initialLocale = saved
