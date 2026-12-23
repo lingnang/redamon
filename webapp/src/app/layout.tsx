@@ -27,7 +27,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'RedAmon',
-  description: 'Security reconnaissance and vulnerability assessment platform',
+  description: '攻击面测绘、自动化安全侦察与漏洞评估平台',
   icons: {
     icon: '/favicon.ico',
     apple: '/favicon.png',
@@ -46,7 +46,7 @@ export default function RootLayout({
   // AGENT_WS_PUBLIC_URL (or bakes NEXT_PUBLIC_AGENT_WS_URL) and stays same-origin.
   const wsHint = resolveWsHint(process.env)
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
         {wsHint && (
           <script
