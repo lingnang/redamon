@@ -52,7 +52,7 @@ function queryOf(f: Filters, cursor?: string | null, limit?: number | null): str
  * state to anyone without projects:oversee before this page renders.
  */
 export default function AdminProjectsPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const uid = useId()
   const { user: me } = useAuth()
   const sections = useConsoleSections()
@@ -105,7 +105,7 @@ export default function AdminProjectsPage() {
       },
       t('admin.breakGlassRefused'),
     )
-    setNotice(t('admin.breakGlassOpenedNotice').replace('{project}', glassTarget.name).replace('{expiry}', whenLabel(breakGlass.expiresAt, t('admin.itsExpiry'))))
+    setNotice(t('admin.breakGlassOpenedNotice').replace('{project}', glassTarget.name).replace('{expiry}', whenLabel(breakGlass.expiresAt, t('admin.itsExpiry'), locale)))
   }
 
   function revoked(s: AdminShareRow, socketsClosed: boolean) {
@@ -213,7 +213,7 @@ function ProjectRows({ project: p, page, own, linkUsers, listShares, expanded, o
   onBreakGlass: () => void
   onRevoked: (s: AdminShareRow, socketsClosed: boolean) => void
 }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const panelId = `shares-${p.id}`
   return (
     <>
@@ -246,8 +246,8 @@ function ProjectRows({ project: p, page, own, linkUsers, listShares, expanded, o
             <span>{p.collaborators}</span>
           )}
         </td>
-        <td className={pageStyles.td}><time dateTime={p.lastActivityAt}>{whenLabel(p.lastActivityAt, '')}</time></td>
-        <td className={pageStyles.td}><time dateTime={p.createdAt}>{whenLabel(p.createdAt, '')}</time></td>
+        <td className={pageStyles.td}><time dateTime={p.lastActivityAt}>{whenLabel(p.lastActivityAt, '', locale)}</time></td>
+        <td className={pageStyles.td}><time dateTime={p.createdAt}>{whenLabel(p.createdAt, '', locale)}</time></td>
         <td className={pageStyles.td}>
           <span className={styles.rowActions}>
             {page.actions.openReadOnly && (
